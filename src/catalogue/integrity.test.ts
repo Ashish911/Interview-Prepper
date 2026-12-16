@@ -1,0 +1,154 @@
+import { describe, expect, it } from 'vitest'
+import { catalogue as realCatalogue } from '../content'
+import { checkCatalogue } from './integrity'
+import type { BehaviouralTopic, Catalogue, Question, TechnicalTopic } from './types'
+
+const q = (id: string, stepId = 's1'): Question => ({
+  id,
+  prompt: `Prompt ${id}?`,
+  options: ['right', 'wrong'],
+  answer: 'right',
+  explanation: 'Because.',
+  stepId,
+})
+
+const technical = (id: string, overrides: Partial<TechnicalTopic> = {}): TechnicalTopic => ({
+  kind: 'technical',
+  id,
+  title: id,
+  summary: 'Summary.',
+  steps: [
+    { id: 's1', heading: 'One', explanation: 'One.' },
+    { id: 's2', heading: 'Two', explanation: 'Two.' },
+  ],
+  questions: [1, 2, 3, 4, 5].map((n) => q(`${id}-q${n}`)),
+  ...overrides,
+})
+
+const behavioural = (id: string, overrides: Partial<BehaviouralTopic> = {}): BehaviouralTopic => ({
+  kind: 'behavioural',
+  id,
+  title: id,
+  summary: 'Summary.',
+  steps: [{ id: 's1', heading: 'One', explanation: 'One.' }],
+  storyIds: ['story-a'],
+  ...overrides,
+})
+
+function catalogueWith(topics: TechnicalTopic[], behaviouralTopics: BehaviouralTopic[] = []): Catalogue {
+  return {
+    sections: [
+      { kind: 'technical', id: 'tech', title: 'Tech', description: '', modules: [{ id: 'mod', title: 'Mod', topics }] },
+      { kind: 'behavioural', id: 'behavioural', title: 'Behavioural', description: '', topics: behaviouralTopics },
+    ],
+    stories: [{ id: 'story-a', title: 'A', situation: 'S', task: 'T', action: 'A', result: 'R' }],
+  }
+}
+
+describe('Content integrity checks', () => {
+  it('pass a well-formed catalogue', () => {
+    expect(checkCatalogue(catalogueWith([technical('a')], [behavioural('b')]))).toEqual([])
+  })
+
+  it('catch a Question that links to a Step that doesn’t exist', () => {
+    const topic = technical('a', { questions: [q('a-q1', 'nope'), ...technical('a').questions.slice(1)] })
+
+    expect(checkCatalogue(catalogueWith([topic]))).toContain(
+      'Question "a-q1" links to Step "nope", which is not in Topic "a"',
+    )
+  })
+
+  it.each([
+    ['4', 4],
+    ['11', 11],
+  ])('catch a technical Topic with %s Questions', (_, count) => {
+    const topic = technical('a', { questions: Array.from({ length: count }, (_, n) => q(`a-q${n}`)) })
+
+    expect(checkCatalogue(catalogueWith([topic]))).toContain(
+      `Topic "a" has ${count} Questions; a technical Topic needs 5–10`,
+    )
+  })
+
+  it('catch a Question whose answer is not one of its options', () => {
+    const topic = technical('a', {
+      questions: [{ ...q('a-q1'), answer: 'missing' }, ...technical('a').questions.slice(1)],
+    })
+
+    expect(checkCatalogue(catalogueWith([topic]))).toContain(
+      'Question "a-q1" must have exactly one correct option among its options',
+    )
+  })
+
+  it('catch a Question with its correct option listed twice', () => {
+    const topic = technical('a', {
+      questions: [{ ...q('a-q1'), options: ['right', 'right'] }, ...technical('a').questions.slice(1)],
+    })
+
+    expect(checkCatalogue(catalogueWith([topic]))).toContain(
+      'Question "a-q1" must have exactly one correct option among its options',
+    )
+  })
+
+  it('catch ids that must be unique but aren’t', () => {
+    const a = technical('a')
+    const twin = technical('a', { questions: a.questions })
+    const repeatedStep = technical('c', {
+      steps: [
+        { id: 's1', heading: 'One', explanation: 'One.' },
+        { id: 's1', heading: 'Again', explanation: 'Again.' },
+      ],
+    })
+
+    const problems = checkCatalogue(catalogueWith([a, twin, repeatedStep]))
+
+    expect(problems).toContain('Topic id "a" is used more than once')
+    expect(problems).toContain('Question id "a-q1" is used more than once')
+    expect(problems).toContain('Step id "s1" is used more than once in Topic "c"')
+  })
+
+  it('catch a Topic with no Steps', () => {
+    expect(checkCatalogue(catalogueWith([technical('a', { steps: [] })]))).toContain(
+      'Topic "a" has no Steps',
+    )
+  })
+
+  it('catch an id that clashes with the Question Bank route', () => {
+    expect(checkCatalogue(catalogueWith([technical('question-bank')]))).toContain(
+      'Topic id "question-bank" is reserved for Question Bank routes',
+    )
+  })
+
+  it('catch a Behavioural Topic pointing to a Story that doesn’t exist', () => {
+    const topic = behavioural('b', { storyIds: ['story-a', 'ghost'] })
+
+    expect(checkCatalogue(catalogueWith([technical('a')], [topic]))).toContain(
+      'Behavioural Topic "b" points to Story "ghost", which does not exist',
+    )
+  })
+
+  it('catch a Behavioural Topic with Questions', () => {
+    // Types forbid this; content loaded or cast at runtime still gets checked.
+    const topic = { ...behavioural('b'), questions: [q('b-q1')] } as BehaviouralTopic
+
+    expect(checkCatalogue(catalogueWith([technical('a')], [topic]))).toContain(
+      'Behavioural Topic "b" has Questions; Behavioural Topics have none',
+    )
+  })
+})
+
+describe('The real catalogue', () => {
+  it('passes every integrity check', () => {
+    expect(checkCatalogue(realCatalogue)).toEqual([])
+  })
+
+  it('has the v1 Topics where the spec puts them', () => {
+    const where = realCatalogue.sections.flatMap((section) =>
+      section.kind === 'technical'
+        ? section.modules.flatMap((m) => m.topics.map((t) => `${section.title} → ${m.title} → ${t.title}`))
+        : section.topics.map((t) => `${section.title} → ${t.title}`),
+    )
+
+    expect(where).toContain('System Design → Caching → Eviction Policies')
+    expect(where).toContain('Tech Stack → JavaScript → Event Loop')
+  })
+})

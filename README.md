@@ -1,1 +1,55 @@
 # Interview-Prepper
+
+A personal, interactive revision book for technical and behavioural interviews. Each **Topic** is a short run of **Steps** with animated isometric visuals or code samples, and each technical Topic ends in a multiple-choice **Question Bank**. The design follows Dilum Sanjaya's [designed-to-scale](https://designed-to-scale.vercel.app) and [Algo Lab](https://byte-sized-algorithms.vercel.app).
+
+The spec is [#1](https://github.com/Ashish911/Interview-Prepper/issues/1). Domain terms (Section, Module, Topic, Step, Question, Question Bank, Story, Source Document) are defined in [`GLOSSARY.md`](GLOSSARY.md), and the decisions behind them are in [`docs/adr/`](docs/adr).
+
+## Running it
+
+```sh
+npm install
+npm run dev          # local dev server, including the local-only Behavioural Section
+npm test             # Seam 1 (the app at a route) and Seam 2 (content integrity)
+npm run test:build   # Seam 3: production build contains no Behavioural content
+npm run typecheck
+npm run build        # static site in dist/
+```
+
+The site is fully static with hash routing, so deep links work on any static host without rewrites:
+
+| Route | Shows |
+| --- | --- |
+| `#/` | Section picker |
+| `#/<section>` | A Section's Modules and Topics |
+| `#/<section>/<module>/<topic>/<step>` | A Step of a technical Topic (1-based) |
+| `#/<section>/<module>/<topic>/question-bank` | A Topic's Question Bank |
+| `#/<section>/<module>/question-bank` | A Module's pooled Question Bank |
+| `#/behavioural/<topic>/<step>` | A Behavioural Topic (local only) |
+
+Progress (the furthest Step reached per Topic, and the latest result per Question) is kept in `localStorage` under `interview-prepper:progress`. If storage is unavailable, the site still works and simply doesn't remember anything.
+
+## Behavioural is local-only (ADR-0002)
+
+Behavioural Topics and Stories are real experiences, so they must never be deployed. Only the dev server includes them, because `__BEHAVIOURAL__` in `vite.config.ts` is true only for `vite` (serve). Every `vite build` drops the Behavioural content module from the bundle, whatever the mode or `NODE_ENV`. `npm run test:build` builds the site and fails if any fragment of Behavioural content appears in the output. Don't "fix" the build to include it.
+
+## Adding a Topic
+
+1. Write its **Source Document** in `docs/source/<Section>/<Module>/<Topic>.md`, using the outline What it is → Why it matters → How it works → Trade-offs → Common interview angles → Sources. Check it against its sources (ADR-0001).
+2. Build the Topic as typed data in `src/content/...` (`TechnicalTopic` or `BehaviouralTopic` from `src/catalogue/types.ts`) and add it to a Module in `src/content/index.ts`. Don't contradict the Source Document, and write any new fact back into it.
+3. Visuals are SVG components in `src/visuals/`. `cacheShelfVisual` and `eventLoopVisual` take one frame per Step id, and Steps that share a visual animate from frame to frame.
+4. `npm test` runs the integrity checks: 5–10 Questions per technical Topic, exactly one correct option each, every "revise this" link pointing at a real Step, Story references that exist, and unique ids.
+
+## Layout
+
+```
+src/
+  app/          App root (takes the catalogue as a prop) and Seam 1 tests
+  catalogue/    Content types, visibility, Question Bank pooling, integrity checks
+  content/      The real catalogue: Topics built from Source Documents
+  progress/     The progress store: the only code that touches localStorage
+  routing/      Hash routing, paths and route resolution
+  views/        Section picker, sidebar, Step player, Question Bank, Stories
+  visuals/      Hand-built isometric SVG visuals
+test/           Fake catalogue, render harness, and the Seam 3 build check
+docs/source/    Source Documents
+```

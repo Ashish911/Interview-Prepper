@@ -1,0 +1,41 @@
+# Interview-Prepper
+
+A personal, interactive revision book for technical and behavioural interviews: curated knowledge rendered as visual, step-by-step **Topics**, with self-tests for the technical ones.
+
+## Structure
+
+**Section**:
+One of the three top-level areas chosen on entry: Tech Stack, System Design, or Behavioural.
+_Avoid_: Category, track, area
+
+**Module**:
+A group of related **Topics** within the Tech Stack or System Design **Section** — one technology (Java, React) or one system design concern (Caching, Replication).
+_Avoid_: Chapter, course, subject
+
+**Topic**:
+The unit of learning: one subject walked through as an ordered series of **Steps** (e.g. Event Loop, Eviction Policies). Belongs to exactly one **Module** — except Behavioural **Topics**, which sit directly under their **Section**, each being one common interview question (e.g. "Tell me about yourself").
+_Avoid_: Lesson, subtopic, page
+
+**Step**:
+One small, ordered chunk of a **Topic**: a heading, a short explanation, and at most one illustration — either an animated visual or a code sample.
+_Avoid_: Slide, part
+
+## Content
+
+**Source Document**:
+The reference material for one **Topic**, gathered from the internet with AI assistants and checked by the learner against its cited sources. The **Topic's** content is built from it; any fact the **Topic** adds is written back into it, so it never knows less than the **Topic** does.
+_Avoid_: Notes, content file, article
+
+**Story**:
+One real experience of the learner's, written once in Situation–Task–Action–Result form. A Behavioural **Topic** points to the **Stories** that answer it; one **Story** can serve many **Topics**.
+_Avoid_: Example, anecdote, answer
+
+## Self-test
+
+**Question**:
+A multiple-choice check on one **Topic**, with an explanation of the right answer and a link to the **Step** that teaches it.
+_Avoid_: Quiz item, check
+
+**Question Bank**:
+The **Questions** of a **Topic**, or the pooled **Questions** of all **Topics** in a **Module**. Behavioural **Topics** have none.
+_Avoid_: Quiz, test, exam
