@@ -6,6 +6,7 @@ import { sectionPath, stepPath, topicBankPath } from '../routing/paths'
 import { Link } from '../routing/Link'
 import { Callout } from './Callout'
 import { Icon } from './Icon'
+import { Meter } from './Meter'
 import { RichText } from './RichText'
 import { Stage } from './Stage'
 import { StoryList } from './StoryList'
@@ -85,9 +86,7 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
             <p className="step-count">
               Step {index + 1} of {steps.length}
             </p>
-            <div className="meter" aria-hidden="true">
-              <span className="meter__fill" style={{ width: `${((index + 1) / steps.length) * 100}%` }} />
-            </div>
+            <Meter value={index + 1} total={steps.length} />
           </div>
           <h2 id="step-heading" className="step-heading">
             {step.heading}

@@ -13,13 +13,13 @@ interface LayoutProps {
   /** The path of the Question Bank being shown, if any. */
   readonly currentBank?: string
   /** The picker is the page "All Sections" leads to, so it doesn't link to itself. */
-  readonly onPicker: boolean
+  readonly isPicker: boolean
   /** Changes on every route, so the phone menu closes after navigating. */
   readonly path: string
   readonly children: ReactNode
 }
 
-export function Layout({ section, currentTopicId, currentBank, onPicker, path, children }: LayoutProps) {
+export function Layout({ section, currentTopicId, currentBank, isPicker, path, children }: LayoutProps) {
   // The phone menu is open for the page it was opened on, so navigating closes it.
   const [menuOpenOn, setMenuOpenOn] = useState<string | null>(null)
   const menuOpen = menuOpenOn === path
@@ -48,7 +48,7 @@ export function Layout({ section, currentTopicId, currentBank, onPicker, path, c
             Interview-<span className="brand__accent">Prepper</span>
           </span>
         </Link>
-        {!onPicker && (
+        {!isPicker && (
           <Link className="topbar__sections" to={pickerPath()}>
             <Icon name="grid" />
             <span>All Sections</span>

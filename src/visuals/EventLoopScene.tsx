@@ -1,6 +1,6 @@
 import type { Visual, VisualProps } from '../catalogue/types'
 import { IsoBlock, IsoGrid, iso, type Tone } from './iso'
-import { useNarrow } from './useNarrow'
+import { useNarrowStage } from './useNarrowStage'
 
 export type LoopPhase = 'task' | 'microtasks' | 'render'
 
@@ -26,7 +26,7 @@ const PHASES: readonly { id: LoopPhase; label: string; short: string }[] = [
 ]
 
 /** Where everything goes: side by side when there is room, stacked when not. */
-interface Layout {
+interface SceneLayout {
   readonly width: number
   readonly height: number
   readonly phase: { readonly width: number; readonly pitch: number; readonly short: boolean }
@@ -37,27 +37,40 @@ interface Layout {
   readonly lane: { readonly x: number; readonly width: number; readonly ys: readonly number[] }
 }
 
-const WIDE: Layout = {
-  width: 600,
-  height: 470,
-  phase: { width: 170, pitch: 196, short: false },
-  programTop: 60,
-  stackTitleY: 198,
-  tower: { x: 92, y: 330 },
-  lane: { x: 300, width: 286, ys: [188, 258, 328, 398] },
+const LINE_H = 22
+/** The bottom of the program card: its lines plus padding. */
+const programBottom = (top: number, lines: number) => top + lines * LINE_H + 20
+
+/** Program on top, then the call stack on the left beside the four lanes. */
+function wideLayout(lines: number): SceneLayout {
+  const programTop = 60
+  return {
+    width: 600,
+    height: 470,
+    phase: { width: 170, pitch: 196, short: false },
+    programTop,
+    stackTitleY: programBottom(programTop, lines) + 30,
+    tower: { x: 92, y: 330 },
+    lane: { x: 300, width: 286, ys: [188, 258, 328, 398] },
+  }
 }
 
-/** Below this stage width the wide layout's text shrinks past readable. */
-const COMPACT_BELOW = 520
-
-const COMPACT: Layout = {
-  width: 380,
-  height: 700,
-  phase: { width: 100, pitch: 126, short: true },
-  programTop: 56,
-  stackTitleY: 194,
-  tower: { x: 149, y: 262 },
-  lane: { x: 14, width: 352, ys: [424, 494, 564, 634] },
+/** Everything in one column: program, call stack, then the four lanes. */
+function compactLayout(lines: number): SceneLayout {
+  const programTop = 56
+  const stackTitleY = programBottom(programTop, lines) + 30
+  const towerY = stackTitleY + 68
+  const firstLane = towerY + 162
+  const ys = [0, 1, 2, 3].map((i) => firstLane + i * 70)
+  return {
+    width: 380,
+    height: ys[3] + 66,
+    phase: { width: 100, pitch: 126, short: true },
+    programTop,
+    stackTitleY,
+    tower: { x: 149, y: towerY },
+    lane: { x: 14, width: 352, ys },
+  }
 }
 
 interface LaneProps {
@@ -123,21 +136,23 @@ function describe(frame: LoopFrame) {
  * task queues, and the console. Frames are keyed by Step id.
  */
 export function eventLoopVisual(program: readonly string[], frames: Readonly<Record<string, LoopFrame>>): Visual {
+  const wide = wideLayout(program.length)
+  const compact = compactLayout(program.length)
+
   function EventLoopScene({ step }: VisualProps) {
-    const [figure, narrow] = useNarrow<HTMLElement>(COMPACT_BELOW)
+    const [figure, narrow] = useNarrowStage<HTMLElement>()
     const frame = frames[step.id]
     if (!frame) return null
-    const layout = narrow ? COMPACT : WIDE
-    const { width: WIDTH, height: HEIGHT, phase: pill, lane } = layout
+    const layout = narrow ? compact : wide
+    const { width, height, phase: pill, lane, programTop } = layout
     const slab = { w: 150, d: 56, h: 26 }
     const towerBase = layout.tower
-    const { programTop } = layout
 
     return (
       <figure ref={figure} className={narrow ? 'visual visual--compact' : 'visual'} aria-label="Event loop visual">
-        <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="visual__svg" role="img" aria-labelledby={`loop-desc-${step.id}`}>
+        <svg viewBox={`0 0 ${width} ${height}`} className="visual__svg" role="img" aria-labelledby={`loop-desc-${step.id}`}>
           <desc id={`loop-desc-${step.id}`}>{describe(frame)}</desc>
-          <IsoGrid width={WIDTH} height={HEIGHT} id="loop-grid" />
+          <IsoGrid width={width} height={height} id="loop-grid" />
 
           {/* The loop's three phases, current one highlighted. */}
           <g transform="translate(14 14)">
@@ -160,10 +175,10 @@ export function eventLoopVisual(program: readonly string[], frames: Readonly<Rec
 
           {/* The program, with the running line marked. */}
           <g transform={`translate(14 ${programTop})`}>
-            <rect className="program__card" width={WIDTH - 28} height={program.length * 22 + 20} rx={10} />
+            <rect className="program__card" width={width - 28} height={program.length * LINE_H + 20} rx={10} />
             {program.map((line, i) => (
-              <g key={i} transform={`translate(0 ${10 + i * 22})`} data-current={frame.line === i + 1} className="program__line">
-                <rect className="program__highlight" x={4} y={0} width={WIDTH - 36} height={22} rx={5} />
+              <g key={i} transform={`translate(0 ${10 + i * LINE_H})`} data-current={frame.line === i + 1} className="program__line">
+                <rect className="program__highlight" x={4} y={0} width={width - 36} height={LINE_H} rx={5} />
                 <text className="program__number" x={14} y={11.5} dominantBaseline="middle">
                   {i + 1}
                 </text>
@@ -200,10 +215,10 @@ export function eventLoopVisual(program: readonly string[], frames: Readonly<Rec
             ))}
           </g>
 
-          <Lane {...lane} y={lane.ys[0]} title="Web APIs (host)" items={frame.webApis} tone="violet" empty="nothing pending" />
-          <Lane {...lane} y={lane.ys[1]} title="Microtask queue" items={frame.microtasks} tone="green" empty="empty" />
-          <Lane {...lane} y={lane.ys[2]} title="Task queue" items={frame.tasks} tone="orange" empty="empty" />
-          <Lane {...lane} y={lane.ys[3]} title="Console" items={frame.console} tone="paper" empty="nothing logged yet" />
+          <Lane x={lane.x} width={lane.width} y={lane.ys[0]} title="Web APIs (host)" items={frame.webApis} tone="violet" empty="nothing pending" />
+          <Lane x={lane.x} width={lane.width} y={lane.ys[1]} title="Microtask queue" items={frame.microtasks} tone="green" empty="empty" />
+          <Lane x={lane.x} width={lane.width} y={lane.ys[2]} title="Task queue" items={frame.tasks} tone="orange" empty="empty" />
+          <Lane x={lane.x} width={lane.width} y={lane.ys[3]} title="Console" items={frame.console} tone="paper" empty="nothing logged yet" />
         </svg>
         <figcaption className="visual__caption">{frame.caption}</figcaption>
       </figure>

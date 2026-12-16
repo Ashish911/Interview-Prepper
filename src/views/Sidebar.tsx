@@ -8,6 +8,7 @@ import {
 } from '../routing/paths'
 import { Link } from '../routing/Link'
 import { Icon } from './Icon'
+import { Meter } from './Meter'
 import { ModuleBankLink } from './ModuleBankLink'
 
 interface SidebarProps {
@@ -21,11 +22,12 @@ interface SidebarProps {
 export function Sidebar({ section, currentTopicId, currentBank }: SidebarProps) {
   const progress = useProgress()
 
+  const isOpenBank = (place: TopicPlace) => currentBank === topicBankPath(place)
   const topicLink = (place: TopicPlace) => (
     <TopicLink
       place={place}
       isCurrent={currentTopicId === place.topic.id}
-      onItsBank={currentBank === topicBankPath(place)}
+      isOnItsBank={isOpenBank(place)}
       isComplete={progress.isTopicComplete(place.topic)}
     />
   )
@@ -36,7 +38,7 @@ export function Sidebar({ section, currentTopicId, currentBank }: SidebarProps) 
         className="sidebar__bank"
         to={topicBankPath(place)}
         aria-label={`${place.topic.title}: Question Bank`}
-        aria-current={currentBank === topicBankPath(place) ? 'page' : undefined}
+        aria-current={isOpenBank(place) ? 'page' : undefined}
       >
         <Icon name="list-checks" />
         Question Bank
@@ -104,17 +106,17 @@ interface TopicLinkProps {
   readonly place: TopicPlace
   readonly isCurrent: boolean
   /** On the Topic's Question Bank, the Topic is where you are but not the page. */
-  readonly onItsBank: boolean
+  readonly isOnItsBank: boolean
   readonly isComplete: boolean
 }
 
-function TopicLink({ place, isCurrent, onItsBank, isComplete }: TopicLinkProps) {
+function TopicLink({ place, isCurrent, isOnItsBank, isComplete }: TopicLinkProps) {
   const topic: Topic = place.topic
   return (
     <Link
       className="sidebar__topic"
       to={stepPath(place, 1)}
-      aria-current={isCurrent ? (onItsBank ? 'true' : 'page') : undefined}
+      aria-current={isCurrent ? (isOnItsBank ? 'true' : 'page') : undefined}
       aria-label={isComplete ? `${topic.title} (completed)` : undefined}
       data-complete={isComplete}
     >
@@ -134,9 +136,7 @@ function SectionProgress({ section }: { section: Section }) {
       <p className="sidebar__progress-text">
         {done} of {topics.length} {topics.length === 1 ? 'Topic' : 'Topics'} completed
       </p>
-      <div className="meter" aria-hidden="true">
-        <span className="meter__fill" style={{ width: `${(done / topics.length) * 100}%` }} />
-      </div>
+      <Meter value={done} total={topics.length} />
     </div>
   )
 }

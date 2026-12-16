@@ -34,7 +34,7 @@ describe('Step progress', () => {
     expect(within(card).getByText('2 of 3 Steps')).toBeInTheDocument()
   })
 
-  it('offers to continue a Topic from the furthest Step reached', async () => {
+  it('offers to continue a started Topic from the furthest Step reached', async () => {
     const { user } = renderApp('/tech-stack/javascript/closures/1')
     await user.keyboard('{ArrowRight}')
     await user.keyboard('{ArrowLeft}')
@@ -42,12 +42,17 @@ describe('Step progress', () => {
     await user.click(screen.getAllByRole('link', { name: /Tech Stack/ })[0])
 
     const card = screen.getByRole('article', { name: 'Closures' })
-    expect(within(card).getByText('Continue')).toBeInTheDocument()
-    expect(within(card).getByRole('link', { name: 'Closures' })).toHaveAttribute(
+    expect(within(card).getByRole('link', { name: 'Continue Closures at Step 2' })).toHaveAttribute(
       'href',
       '#/tech-stack/javascript/closures/2',
     )
-    expect(within(screen.getByRole('article', { name: 'Promises' })).getByText('Start')).toBeInTheDocument()
+    // The Topic itself still opens on its first Step.
+    expect(within(card).getByRole('link', { name: 'Closures' })).toHaveAttribute(
+      'href',
+      '#/tech-stack/javascript/closures/1',
+    )
+    const unstarted = within(screen.getByRole('article', { name: 'Promises' })).getByRole('link', { name: 'Promises' })
+    expect(unstarted).toHaveAccessibleDescription(/Start/)
   })
 
   it('offers to review a completed Topic from its first Step', async () => {
@@ -55,12 +60,9 @@ describe('Step progress', () => {
 
     await user.click(screen.getAllByRole('link', { name: /Tech Stack/ })[0])
 
-    const card = screen.getByRole('article', { name: 'Closures' })
-    expect(within(card).getByText('Review')).toBeInTheDocument()
-    expect(within(card).getByRole('link', { name: 'Closures' })).toHaveAttribute(
-      'href',
-      '#/tech-stack/javascript/closures/1',
-    )
+    const link = within(screen.getByRole('article', { name: 'Closures' })).getByRole('link', { name: 'Closures' })
+    expect(link).toHaveAccessibleDescription(/Review/)
+    expect(link).toHaveAttribute('href', '#/tech-stack/javascript/closures/1')
   })
 
   it('marks a Topic complete in the sidebar once its last Step is reached', async () => {

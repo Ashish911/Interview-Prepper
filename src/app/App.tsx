@@ -40,7 +40,7 @@ export function App({ catalogue, showBehavioural }: AppProps) {
         section={sectionOf(view)}
         currentTopicId={topicIdOf(view)}
         currentBank={bankPathOf(view)}
-        onPicker={view.kind === 'picker'}
+        isPicker={view.kind === 'picker'}
         path={path}
       >
         <ViewContent key={key} view={view} catalogue={visible} />

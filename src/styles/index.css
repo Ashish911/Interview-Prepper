@@ -35,7 +35,7 @@
   --primary-hover: var(--tone-green-strong);
   --danger: #b3321f;
   --danger-soft: #f8d5cf;
-  --right: #2a7a3d;
+  --right: #246d35;
   --wrong: #a5321f;
   --focus: #1f63a0;
 
@@ -878,14 +878,17 @@ code {
   box-shadow: 4px 5px 0 var(--drop);
 }
 
-/* The title link stretches over the card, so the card shows its focus. */
-.topic-card:has(.topic-card__link:focus-visible) {
-  outline: 2.5px solid var(--focus);
-  outline-offset: 3px;
-}
+/* The title link stretches over the card, so the card shows its focus
+   (only where :has() can, or the link keeps its own ring). */
+@supports selector(:has(*)) {
+  .topic-card:has(.topic-card__link:focus-visible) {
+    outline: 2.5px solid var(--focus);
+    outline-offset: 3px;
+  }
 
-.topic-card__link:focus-visible {
-  outline: none;
+  .topic-card__link:focus-visible {
+    outline: none;
+  }
 }
 
 .topic-card__title {
@@ -936,6 +939,22 @@ code {
   border-radius: 999px;
   background: var(--primary);
   box-shadow: 1px 1.5px 0 var(--drop);
+}
+
+/* Sits above the title link's stretched hit area. */
+.topic-card__continue {
+  position: relative;
+  z-index: 1;
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.topic-card__continue:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 3px 0 var(--drop);
 }
 
 .topic-card__action .icon {

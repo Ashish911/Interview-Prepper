@@ -1,6 +1,6 @@
 import type { Visual, VisualProps } from '../catalogue/types'
 import { IsoBlock, IsoGrid, Tag, iso, type Tone } from './iso'
-import { useNarrow } from './useNarrow'
+import { useNarrowStage } from './useNarrowStage'
 
 /** One cache entry on the shelf. */
 export interface ShelfEntry {
@@ -37,8 +37,6 @@ const OY = 188
 // How far a tag floats above its block's top face, clear of the block's label.
 const TAG_LIFT = 26
 
-/** Below this stage width the full scene's tags shrink past readable. */
-const COMPACT_BELOW = 520
 /**
  * In a narrow stage, show only the part of the scene the frames draw on (the
  * incoming tag's left edge to the leaving tag's right) and grow the tags, so
@@ -65,7 +63,7 @@ function describe(frame: ShelfFrame) {
  */
 export function cacheShelfVisual(frames: Readonly<Record<string, ShelfFrame>>): Visual {
   function CacheShelf({ step }: VisualProps) {
-    const [figure, narrow] = useNarrow<HTMLElement>(COMPACT_BELOW)
+    const [figure, narrow] = useNarrowStage<HTMLElement>()
     const frame = frames[step.id]
     if (!frame) return null
     const view = narrow ? COMPACT_VIEW : { x: 0, y: 0, width: WIDTH, height: HEIGHT }

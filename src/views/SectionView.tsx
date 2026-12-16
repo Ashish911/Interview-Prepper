@@ -4,6 +4,7 @@ import { useProgress } from '../progress/ProgressContext'
 import { stepPath } from '../routing/paths'
 import { Link } from '../routing/Link'
 import { Icon } from './Icon'
+import { Meter } from './Meter'
 import { ModuleBankLink } from './ModuleBankLink'
 
 export function SectionView({ section }: { section: Section }) {
@@ -49,19 +50,22 @@ function TopicCard({ place }: { place: TopicPlace }) {
   const { topic } = place
   const progress = useProgress()
   const titleId = useId()
+  const actionId = useId()
   const reached = progress.furthestStepIndex(topic) + 1
   const total = topic.steps.length
   const complete = progress.isTopicComplete(topic)
   const started = reached > 0 && !complete
   const status = complete ? 'Completed' : reached === 0 ? 'Not started' : `${reached} of ${total} Steps`
-  // An unfinished Topic picks up where the learner left off.
-  const opensAt = started ? reached : 1
-  const action = complete ? 'Review' : started ? 'Continue' : 'Start'
 
   return (
     <article className="topic-card" data-complete={complete} aria-labelledby={titleId}>
       <h3 id={titleId} className="topic-card__title">
-        <Link className="topic-card__link" to={stepPath(place, opensAt)}>
+        {/* A Topic opens on its first Step (spec #1, story 12); Continue is separate. */}
+        <Link
+          className="topic-card__link"
+          to={stepPath(place, 1)}
+          aria-describedby={started ? undefined : actionId}
+        >
           {topic.title}
         </Link>
       </h3>
@@ -71,19 +75,28 @@ function TopicCard({ place }: { place: TopicPlace }) {
           {complete && <Icon name="circle-check" />}
           {status}
         </span>
-        <div className="meter" aria-hidden="true">
-          <span className="meter__fill" style={{ width: `${(reached / total) * 100}%` }} />
-        </div>
+        <Meter value={reached} total={total} />
       </div>
       <div className="topic-card__meta">
         <span className="badge">
           <Icon name="layers" />
           {total} Steps
         </span>
-        <span className="topic-card__action">
-          {action}
-          <Icon name="arrow-right" />
-        </span>
+        {started ? (
+          <Link
+            className="topic-card__action topic-card__continue"
+            to={stepPath(place, reached)}
+            aria-label={`Continue ${topic.title} at Step ${reached}`}
+          >
+            Continue
+            <Icon name="arrow-right" />
+          </Link>
+        ) : (
+          <span id={actionId} className="topic-card__action">
+            {complete ? 'Review' : 'Start'}
+            <Icon name="arrow-right" />
+          </span>
+        )}
       </div>
     </article>
   )
