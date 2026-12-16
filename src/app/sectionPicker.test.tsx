@@ -8,7 +8,7 @@ describe('Section picker', () => {
 
     const picker = screen.getByRole('navigation', { name: 'Sections' })
     const links = within(picker).getAllByRole('link')
-    expect(links.map((link) => link.querySelector('h2')?.textContent)).toEqual([
+    expect(links.map((link) => within(link).getByRole('heading', { level: 2 }).textContent)).toEqual([
       'Tech Stack',
       'System Design',
       'Behavioural',

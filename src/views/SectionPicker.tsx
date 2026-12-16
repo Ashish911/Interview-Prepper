@@ -41,7 +41,7 @@ export function SectionPicker({ catalogue }: { catalogue: Catalogue }) {
       <header className="picker__hero">
         <p className="eyebrow">Interactive revision book</p>
         <h1>
-          Revise it, <span className="picker__highlight">watch it move</span>, then test yourself.
+          Revise it, <span className="picker__highlight">watch it move</span>, then answer the Questions.
         </h1>
         <p className="page__lede">
           Step-by-step visual Topics for interview prep. Pick a Section to start.

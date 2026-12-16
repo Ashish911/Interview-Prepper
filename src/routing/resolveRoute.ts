@@ -31,6 +31,15 @@ function topicView(place: TopicPlace, rest: readonly string[]): View {
   return index === null ? notFound(place.section) : { kind: 'step', place, index }
 }
 
+/** The path's segments, or null when one isn't valid URI encoding (e.g. `%E0`). */
+function decodeSegments(path: string): string[] | null {
+  try {
+    return path.split('/').filter(Boolean).map(decodeURIComponent)
+  } catch {
+    return null
+  }
+}
+
 /**
  * Routes:
  * - `/` Section picker
@@ -40,7 +49,8 @@ function topicView(place: TopicPlace, rest: readonly string[]): View {
  * - `/<section>/<topic>[/<step>]` Behavioural Topic
  */
 export function resolveRoute(catalogue: Catalogue, path: string): View {
-  const segments = path.split('/').filter(Boolean).map(decodeURIComponent)
+  const segments = decodeSegments(path)
+  if (segments === null) return notFound()
   if (segments.length === 0) return { kind: 'picker' }
 
   const [sectionId, ...rest] = segments

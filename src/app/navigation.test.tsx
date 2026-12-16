@@ -96,6 +96,7 @@ describe('Not found', () => {
     ['a hidden empty Module', '/tech-stack/rust'],
     ['a hidden empty Section', '/empty-section'],
     ['extra segments', '/tech-stack/javascript/closures/1/more'],
+    ['a malformed escape', '/tech-stack/%E0'],
   ])('is shown for %s, with a link back', (_, route) => {
     renderApp(route)
 

@@ -6,7 +6,7 @@ Source Document for the **Eviction Policies** Topic (System Design → Caching).
 
 ## What it is
 
-An **eviction policy** is the rule a size-bounded cache uses to choose which entry to remove when it is full and something new must go in. The goal is a high **hit ratio**: keep the entries most likely to be asked for again, and drop the ones least likely to be. [1][2]
+An **eviction policy** is the rule a size-bounded cache uses to choose which entry to remove when it is full and something new must go in. The goal is a high **hit ratio**: keep the entries most likely to be asked for again, and drop the ones least likely to be. [1]
 
 Eviction is not expiry. A **TTL** removes an entry because it has lived too long, even with plenty of free memory. **Eviction** removes an entry because the cache is out of room, even if that entry is still fresh. They answer different questions: "is this copy too old to trust?" against "what do we give up to make space?" [2][3]
 
@@ -111,7 +111,7 @@ Choosing, as a rule of thumb:
 ## Sources
 
 1. Wikipedia, "Cache replacement policies": <https://en.wikipedia.org/wiki/Cache_replacement_policies>
-2. Caching Masterclass (this repo), section 3 "Eviction policies": `docs/source/System Design/Caching Masterclass from fundamentals to Redis, Spring Boot and system design.md`
+2. Redis docs, `EXPIRE` (how a TTL removes a key once it times out): <https://redis.io/docs/latest/commands/expire/>
 3. Redis docs, "Key eviction" (policies, defaults, approximated LRU, LFU tuning, LRM): <https://redis.io/docs/latest/develop/reference/eviction/>
 4. Caffeine wiki, "Design" (W-TinyLFU structure): <https://github.com/ben-manes/caffeine/wiki/Design>
 5. Caffeine wiki, "Efficiency" (W-TinyLFU, LRU/LFU weaknesses, hit-rate comparisons): <https://github.com/ben-manes/caffeine/wiki/Efficiency>

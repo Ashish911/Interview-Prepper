@@ -357,7 +357,7 @@ fs.readFile(__filename, () => {
       ],
       answer: 'Schedule the next chunk as a task, e.g. with setTimeout',
       explanation:
-        'Rendering can happen between tasks, after microtasks drain. Microtasks run before the browser gets a chance to paint, so only a task actually yields.',
+        'Rendering can happen between tasks, after microtasks drain. Microtasks run before the browser gets a chance to paint, so of these options only setTimeout, which queues a task, actually yields.',
       stepId: 'rendering',
     },
     {

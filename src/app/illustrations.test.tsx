@@ -18,10 +18,9 @@ describe('Step illustrations', () => {
 
     const sample = screen.getByRole('figure', { name: /javascript/i })
     expect(within(sample).getByText(/javascript/i)).toBeInTheDocument()
-    expect(sample.querySelector('pre code')).toHaveTextContent(
-      'function makeCounter() { let count = 0 return () => ++count }',
-      { normalizeWhitespace: true },
-    )
+    expect(sample).toHaveTextContent('function makeCounter() { let count = 0 return () => ++count }', {
+      normalizeWhitespace: true,
+    })
     expect(screen.queryByRole('figure', { name: 'Scope chain visual' })).not.toBeInTheDocument()
   })
 

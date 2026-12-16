@@ -2,20 +2,20 @@ import { useState, type ReactNode } from 'react'
 import type { Section } from '../catalogue/types'
 import { pickerPath } from '../routing/paths'
 import { Link } from '../routing/Link'
-import { Sidebar, type SidebarCurrent } from './Sidebar'
+import { Sidebar } from './Sidebar'
 import { Icon } from './Icon'
 import { ThemeToggle } from './ThemeToggle'
 
 interface LayoutProps {
   /** The Section whose Modules and Topics the sidebar lists; none on the picker. */
   readonly section: Section | null
-  readonly current?: SidebarCurrent
+  readonly currentTopicId?: string
   /** Changes on every route, so the phone menu closes after navigating. */
   readonly path: string
   readonly children: ReactNode
 }
 
-export function Layout({ section, current, path, children }: LayoutProps) {
+export function Layout({ section, currentTopicId, path, children }: LayoutProps) {
   // The phone menu is open for the page it was opened on, so navigating closes it.
   const [menuOpenOn, setMenuOpenOn] = useState<string | null>(null)
   const menuOpen = menuOpenOn === path
@@ -52,7 +52,7 @@ export function Layout({ section, current, path, children }: LayoutProps) {
       </header>
       {section && (
         <div id="sidebar" className="shell__sidebar" data-open={menuOpen}>
-          <Sidebar section={section} current={current} />
+          <Sidebar section={section} currentTopicId={currentTopicId} />
         </div>
       )}
       <main id="main" className="shell__main" tabIndex={-1}>

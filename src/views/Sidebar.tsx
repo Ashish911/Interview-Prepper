@@ -1,28 +1,28 @@
 import { useState } from 'react'
-import { hasQuestions } from '../catalogue/questionBanks'
 import type { Section, Topic, TopicPlace } from '../catalogue/types'
 import { useProgress } from '../progress/ProgressContext'
 import {
-  moduleBankPath,
   sectionPath,
   stepPath,
   topicBankPath,
 } from '../routing/paths'
 import { Link } from '../routing/Link'
 import { Icon } from './Icon'
+import { ModuleBankLink } from './ModuleBankLink'
 
-/** Which Topic (if any) the learner is on. */
-export interface SidebarCurrent {
-  readonly topicId?: string
+interface SidebarProps {
+  readonly section: Section
+  /** The Topic the learner is on, if any. */
+  readonly currentTopicId?: string
 }
 
-export function Sidebar({ section, current }: { section: Section; current?: SidebarCurrent }) {
+export function Sidebar({ section, currentTopicId }: SidebarProps) {
   const progress = useProgress()
 
   const topicLink = (place: TopicPlace) => (
     <TopicLink
       place={place}
-      isCurrent={current?.topicId === place.topic.id}
+      isCurrent={currentTopicId === place.topic.id}
       isComplete={progress.isTopicComplete(place.topic)}
     />
   )
@@ -71,16 +71,7 @@ export function Sidebar({ section, current }: { section: Section; current?: Side
                     </li>
                   ))}
                 </ul>
-                {hasQuestions(module) && (
-                  <Link
-                    className="sidebar__module-bank"
-                    to={moduleBankPath(section, module)}
-                    aria-label={`${module.title}: Module Question Bank`}
-                  >
-                    <Icon name="list-checks" />
-                    Module Question Bank
-                  </Link>
-                )}
+                <ModuleBankLink section={section} module={module} className="sidebar__module-bank" />
               </li>
             )
           })}

@@ -26,7 +26,7 @@ The site is fully static with hash routing, so deep links work on any static hos
 | `#/<section>/<module>/question-bank` | A Module's pooled Question Bank |
 | `#/behavioural/<topic>/<step>` | A Behavioural Topic (local only) |
 
-Progress (the furthest Step reached per Topic, and the latest result per Question) is kept in `localStorage` under `interview-prepper:progress`. If storage is unavailable, the site still works and simply doesn't remember anything.
+Progress (the furthest Step reached per Topic, and the latest result per Question) is kept in `localStorage` under `interview-prepper:progress`, by the progress store, the only code that touches browser storage. If storage is unavailable, the site still works and simply doesn't remember anything. The light/dark toggle follows your system setting and lasts for the visit.
 
 ## Behavioural is local-only (ADR-0002)
 

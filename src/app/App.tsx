@@ -35,7 +35,7 @@ export function App({ catalogue, showBehavioural }: AppProps) {
 
   return (
     <ProgressProvider>
-      <Layout section={sectionOf(view)} current={{ topicId: topicIdOf(view) }} path={path}>
+      <Layout section={sectionOf(view)} currentTopicId={topicIdOf(view)} path={path}>
         <ViewContent key={key} view={view} catalogue={visible} />
       </Layout>
     </ProgressProvider>

@@ -1,10 +1,10 @@
 import { useId } from 'react'
-import { hasQuestions } from '../catalogue/questionBanks'
 import type { Section, TopicPlace } from '../catalogue/types'
 import { useProgress } from '../progress/ProgressContext'
-import { moduleBankPath, stepPath } from '../routing/paths'
+import { stepPath } from '../routing/paths'
 import { Link } from '../routing/Link'
 import { Icon } from './Icon'
+import { ModuleBankLink } from './ModuleBankLink'
 
 export function SectionView({ section }: { section: Section }) {
   return (
@@ -25,16 +25,7 @@ export function SectionView({ section }: { section: Section }) {
                 </span>
                 {module.title}
               </h2>
-              {hasQuestions(module) && (
-                <Link
-                  className="pop-button pop-button--small"
-                  to={moduleBankPath(section, module)}
-                  aria-label={`${module.title}: Module Question Bank`}
-                >
-                  <Icon name="list-checks" />
-                  Module Question Bank
-                </Link>
-              )}
+              <ModuleBankLink section={section} module={module} className="pop-button pop-button--small" />
             </div>
             <div className="topic-grid">
               {module.topics.map((topic) => (
@@ -60,8 +51,8 @@ function TopicCard({ place }: { place: TopicPlace }) {
   const titleId = useId()
   const reached = progress.furthestStepIndex(topic) + 1
   const total = topic.steps.length
-  const status =
-    reached === 0 ? 'Not started' : reached === total ? 'Completed' : `${reached} of ${total} Steps`
+  const complete = progress.isTopicComplete(topic)
+  const status = complete ? 'Completed' : reached === 0 ? 'Not started' : `${reached} of ${total} Steps`
 
   return (
     <article className="topic-card card" aria-labelledby={titleId}>
@@ -76,8 +67,8 @@ function TopicCard({ place }: { place: TopicPlace }) {
           <Icon name="layers" />
           {total} Steps
         </span>
-        <span className="topic-card__status" data-complete={reached === total}>
-          {reached === total && <Icon name="circle-check" />}
+        <span className="topic-card__status" data-complete={complete}>
+          {complete && <Icon name="circle-check" />}
           {status}
         </span>
       </div>

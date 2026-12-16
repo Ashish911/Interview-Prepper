@@ -45,16 +45,18 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
     list.scrollTo?.({ left: stop.offsetLeft - (list.clientWidth - stop.clientWidth) / 2, behavior: 'smooth' })
   }, [index])
 
+  // Bound once; always sees the current Step.
+  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
+    if (isTyping(event.target)) return
+    if (event.key === 'ArrowRight' && index < steps.length - 1) goTo(index + 1)
+    if (event.key === 'ArrowLeft' && index > 0) goTo(index - 1)
+  })
   useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
-      if (isTyping(event.target)) return
-      if (event.key === 'ArrowRight' && index < steps.length - 1) navigate(stepPath(place, index + 2))
-      if (event.key === 'ArrowLeft' && index > 0) navigate(stepPath(place, index))
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [place, index, steps.length])
+    const listener = (event: KeyboardEvent) => onKeyDown(event)
+    window.addEventListener('keydown', listener)
+    return () => window.removeEventListener('keydown', listener)
+  }, [])
 
   return (
     <article className="player">
