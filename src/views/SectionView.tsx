@@ -52,28 +52,38 @@ function TopicCard({ place }: { place: TopicPlace }) {
   const reached = progress.furthestStepIndex(topic) + 1
   const total = topic.steps.length
   const complete = progress.isTopicComplete(topic)
+  const started = reached > 0 && !complete
   const status = complete ? 'Completed' : reached === 0 ? 'Not started' : `${reached} of ${total} Steps`
+  // An unfinished Topic picks up where the learner left off.
+  const opensAt = started ? reached : 1
+  const action = complete ? 'Review' : started ? 'Continue' : 'Start'
 
   return (
-    <article className="topic-card card" aria-labelledby={titleId}>
+    <article className="topic-card" data-complete={complete} aria-labelledby={titleId}>
       <h3 id={titleId} className="topic-card__title">
-        <Link className="topic-card__link" to={stepPath(place, 1)}>
+        <Link className="topic-card__link" to={stepPath(place, opensAt)}>
           {topic.title}
         </Link>
       </h3>
       <p className="topic-card__summary">{topic.summary}</p>
+      <div className="topic-card__progress">
+        <span className="topic-card__status" data-complete={complete}>
+          {complete && <Icon name="circle-check" />}
+          {status}
+        </span>
+        <div className="meter" aria-hidden="true">
+          <span className="meter__fill" style={{ width: `${(reached / total) * 100}%` }} />
+        </div>
+      </div>
       <div className="topic-card__meta">
         <span className="badge">
           <Icon name="layers" />
           {total} Steps
         </span>
-        <span className="topic-card__status" data-complete={complete}>
-          {complete && <Icon name="circle-check" />}
-          {status}
+        <span className="topic-card__action">
+          {action}
+          <Icon name="arrow-right" />
         </span>
-      </div>
-      <div className="meter" aria-hidden="true">
-        <span className="meter__fill" style={{ width: `${(reached / total) * 100}%` }} />
       </div>
     </article>
   )

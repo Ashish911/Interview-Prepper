@@ -9,17 +9,22 @@ export function ModuleBankLink({
   section,
   module,
   className,
+  currentBank,
 }: {
   section: TechnicalSection
   module: Module
   className: string
+  /** The path of the Question Bank being shown, if any. */
+  currentBank?: string
 }) {
   if (!hasQuestions(module)) return null
+  const to = moduleBankPath(section, module)
   return (
     <Link
       className={className}
-      to={moduleBankPath(section, module)}
+      to={to}
       aria-label={`${module.title}: Module Question Bank`}
+      aria-current={currentBank === to ? 'page' : undefined}
     >
       <Icon name="list-checks" />
       Module Question Bank

@@ -1,5 +1,6 @@
 import type { Visual, VisualProps } from '../catalogue/types'
 import { IsoBlock, IsoGrid, iso, type Tone } from './iso'
+import { useNarrow } from './useNarrow'
 
 export type LoopPhase = 'task' | 'microtasks' | 'render'
 
@@ -18,18 +19,50 @@ export interface LoopFrame {
   readonly caption: string
 }
 
-const WIDTH = 600
-const HEIGHT = 470
-const LANE_X = 300
-const LANE_W = 286
-
-const PHASES: readonly { id: LoopPhase; label: string }[] = [
-  { id: 'task', label: 'Run a task' },
-  { id: 'microtasks', label: 'Drain microtasks' },
-  { id: 'render', label: 'Render' },
+const PHASES: readonly { id: LoopPhase; label: string; short: string }[] = [
+  { id: 'task', label: 'Run a task', short: 'Task' },
+  { id: 'microtasks', label: 'Drain microtasks', short: 'Microtasks' },
+  { id: 'render', label: 'Render', short: 'Render' },
 ]
 
+/** Where everything goes: side by side when there is room, stacked when not. */
+interface Layout {
+  readonly width: number
+  readonly height: number
+  readonly phase: { readonly width: number; readonly pitch: number; readonly short: boolean }
+  readonly programTop: number
+  readonly stackTitleY: number
+  /** Origin of the call stack tower. */
+  readonly tower: { readonly x: number; readonly y: number }
+  readonly lane: { readonly x: number; readonly width: number; readonly ys: readonly number[] }
+}
+
+const WIDE: Layout = {
+  width: 600,
+  height: 470,
+  phase: { width: 170, pitch: 196, short: false },
+  programTop: 60,
+  stackTitleY: 198,
+  tower: { x: 92, y: 330 },
+  lane: { x: 300, width: 286, ys: [188, 258, 328, 398] },
+}
+
+/** Below this stage width the wide layout's text shrinks past readable. */
+const COMPACT_BELOW = 520
+
+const COMPACT: Layout = {
+  width: 380,
+  height: 700,
+  phase: { width: 100, pitch: 126, short: true },
+  programTop: 56,
+  stackTitleY: 194,
+  tower: { x: 149, y: 262 },
+  lane: { x: 14, width: 352, ys: [424, 494, 564, 634] },
+}
+
 interface LaneProps {
+  readonly x: number
+  readonly width: number
   readonly y: number
   readonly title: string
   readonly items: readonly string[]
@@ -38,17 +71,17 @@ interface LaneProps {
 }
 
 /** A labelled track of chips: a queue, the Web APIs, or the console. */
-function Lane({ y, title, items, tone, empty }: LaneProps) {
+function Lane({ x, width: laneWidth, y, title, items, tone, empty }: LaneProps) {
   const widths = items.map((item) => item.length * 7.6 + 22)
   const lefts = widths.map((_, i) => 14 + widths.slice(0, i).reduce((sum, w) => sum + w + 8, 0))
   return (
-    <g transform={`translate(${LANE_X} ${y})`}>
+    <g transform={`translate(${x} ${y})`}>
       <text className="lane__title" x={0} y={0}>
         {title}
       </text>
-      <rect className="lane__track" x={0} y={10} width={LANE_W} height={44} rx={10} />
+      <rect className="lane__track" x={0} y={10} width={laneWidth} height={44} rx={10} />
       {items.length === 0 && (
-        <text className="lane__empty" x={LANE_W / 2} y={33} textAnchor="middle" dominantBaseline="middle">
+        <text className="lane__empty" x={laneWidth / 2} y={33} textAnchor="middle" dominantBaseline="middle">
           {empty}
         </text>
       )}
@@ -91,15 +124,17 @@ function describe(frame: LoopFrame) {
  */
 export function eventLoopVisual(program: readonly string[], frames: Readonly<Record<string, LoopFrame>>): Visual {
   function EventLoopScene({ step }: VisualProps) {
+    const [figure, narrow] = useNarrow<HTMLElement>(COMPACT_BELOW)
     const frame = frames[step.id]
     if (!frame) return null
+    const layout = narrow ? COMPACT : WIDE
+    const { width: WIDTH, height: HEIGHT, phase: pill, lane } = layout
     const slab = { w: 150, d: 56, h: 26 }
-    // Origin of the tower, placed so its platform sits on the bottom-left.
-    const towerBase = { x: 92, y: 330 }
-    const programTop = 60
+    const towerBase = layout.tower
+    const { programTop } = layout
 
     return (
-      <figure className="visual" aria-label="Event loop visual">
+      <figure ref={figure} className={narrow ? 'visual visual--compact' : 'visual'} aria-label="Event loop visual">
         <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="visual__svg" role="img" aria-labelledby={`loop-desc-${step.id}`}>
           <desc id={`loop-desc-${step.id}`}>{describe(frame)}</desc>
           <IsoGrid width={WIDTH} height={HEIGHT} id="loop-grid" />
@@ -107,13 +142,18 @@ export function eventLoopVisual(program: readonly string[], frames: Readonly<Rec
           {/* The loop's three phases, current one highlighted. */}
           <g transform="translate(14 14)">
             {PHASES.map((phase, i) => (
-              <g key={phase.id} transform={`translate(${i * 196} 0)`} className="phase" data-current={phase.id === frame.phase}>
-                <rect className="phase__shadow" x={1.5} y={2.5} width={170} height={30} rx={15} />
-                <rect className="phase__body" width={170} height={30} rx={15} />
-                <text className="phase__text" x={85} y={15.5} textAnchor="middle" dominantBaseline="middle">
-                  {i + 1}. {phase.label}
+              <g key={phase.id} transform={`translate(${i * pill.pitch} 0)`} className="phase" data-current={phase.id === frame.phase}>
+                <rect className="phase__shadow" x={1.5} y={2.5} width={pill.width} height={30} rx={15} />
+                <rect className="phase__body" width={pill.width} height={30} rx={15} />
+                <text className="phase__text" x={pill.width / 2} y={15.5} textAnchor="middle" dominantBaseline="middle">
+                  {i + 1}. {pill.short ? phase.short : phase.label}
                 </text>
-                {i < PHASES.length - 1 && <path className="phase__arrow" d="M174 15 h18 m-6 -5 l6 5 l-6 5" />}
+                {i < PHASES.length - 1 && (
+                  <path
+                    className="phase__arrow"
+                    d={`M${pill.width + 4} 15 h${pill.pitch - pill.width - 8} m-6 -5 l6 5 l-6 5`}
+                  />
+                )}
               </g>
             ))}
           </g>
@@ -135,7 +175,7 @@ export function eventLoopVisual(program: readonly string[], frames: Readonly<Rec
           </g>
 
           {/* The call stack: one slab per frame, newest on top. */}
-          <text className="lane__title" x={14} y={programTop + program.length * 22 + 50}>
+          <text className="lane__title" x={14} y={layout.stackTitleY}>
             Call stack
           </text>
           <g transform={`translate(${towerBase.x} ${towerBase.y})`}>
@@ -160,10 +200,10 @@ export function eventLoopVisual(program: readonly string[], frames: Readonly<Rec
             ))}
           </g>
 
-          <Lane y={188} title="Web APIs (host)" items={frame.webApis} tone="violet" empty="nothing pending" />
-          <Lane y={258} title="Microtask queue" items={frame.microtasks} tone="green" empty="empty" />
-          <Lane y={328} title="Task queue" items={frame.tasks} tone="orange" empty="empty" />
-          <Lane y={398} title="Console" items={frame.console} tone="paper" empty="nothing logged yet" />
+          <Lane {...lane} y={lane.ys[0]} title="Web APIs (host)" items={frame.webApis} tone="violet" empty="nothing pending" />
+          <Lane {...lane} y={lane.ys[1]} title="Microtask queue" items={frame.microtasks} tone="green" empty="empty" />
+          <Lane {...lane} y={lane.ys[2]} title="Task queue" items={frame.tasks} tone="orange" empty="empty" />
+          <Lane {...lane} y={lane.ys[3]} title="Console" items={frame.console} tone="paper" empty="nothing logged yet" />
         </svg>
         <figcaption className="visual__caption">{frame.caption}</figcaption>
       </figure>

@@ -34,6 +34,35 @@ describe('Step progress', () => {
     expect(within(card).getByText('2 of 3 Steps')).toBeInTheDocument()
   })
 
+  it('offers to continue a Topic from the furthest Step reached', async () => {
+    const { user } = renderApp('/tech-stack/javascript/closures/1')
+    await user.keyboard('{ArrowRight}')
+    await user.keyboard('{ArrowLeft}')
+
+    await user.click(screen.getAllByRole('link', { name: /Tech Stack/ })[0])
+
+    const card = screen.getByRole('article', { name: 'Closures' })
+    expect(within(card).getByText('Continue')).toBeInTheDocument()
+    expect(within(card).getByRole('link', { name: 'Closures' })).toHaveAttribute(
+      'href',
+      '#/tech-stack/javascript/closures/2',
+    )
+    expect(within(screen.getByRole('article', { name: 'Promises' })).getByText('Start')).toBeInTheDocument()
+  })
+
+  it('offers to review a completed Topic from its first Step', async () => {
+    const { user } = renderApp('/tech-stack/javascript/closures/3')
+
+    await user.click(screen.getAllByRole('link', { name: /Tech Stack/ })[0])
+
+    const card = screen.getByRole('article', { name: 'Closures' })
+    expect(within(card).getByText('Review')).toBeInTheDocument()
+    expect(within(card).getByRole('link', { name: 'Closures' })).toHaveAttribute(
+      'href',
+      '#/tech-stack/javascript/closures/1',
+    )
+  })
+
   it('marks a Topic complete in the sidebar once its last Step is reached', async () => {
     const { user } = renderApp('/tech-stack/javascript/closures/2')
     expect(topicLink('Closures')).not.toHaveAccessibleName(/completed/)
@@ -50,6 +79,15 @@ describe('Step progress', () => {
     await user.click(within(screen.getByRole('navigation', { name: 'Steps' })).getByRole('link', { name: /Closures and memory/ }))
 
     expect(moduleHeading(/JavaScript/)).toHaveTextContent('1/2')
+  })
+
+  it('shows how many of the Section’s Topics are completed', async () => {
+    const { user } = renderApp('/tech-stack/javascript/closures/2')
+    expect(sidebar()).toHaveTextContent('0 of 2 Topics completed')
+
+    await user.keyboard('{ArrowRight}')
+
+    expect(sidebar()).toHaveTextContent('1 of 2 Topics completed')
   })
 
   it('still shows progress after the app is reloaded', async () => {

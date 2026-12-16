@@ -81,9 +81,14 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
           </div>
         )}
         <section className="player__panel card" aria-labelledby="step-heading">
-          <p className="step-count">
-            Step {index + 1} of {steps.length}
-          </p>
+          <div className="step-progress">
+            <p className="step-count">
+              Step {index + 1} of {steps.length}
+            </p>
+            <div className="meter" aria-hidden="true">
+              <span className="meter__fill" style={{ width: `${((index + 1) / steps.length) * 100}%` }} />
+            </div>
+          </div>
           <h2 id="step-heading" className="step-heading">
             {step.heading}
           </h2>

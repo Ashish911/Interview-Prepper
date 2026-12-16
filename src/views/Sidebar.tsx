@@ -14,15 +14,18 @@ interface SidebarProps {
   readonly section: Section
   /** The Topic the learner is on, if any. */
   readonly currentTopicId?: string
+  /** The path of the Question Bank being shown, if any. */
+  readonly currentBank?: string
 }
 
-export function Sidebar({ section, currentTopicId }: SidebarProps) {
+export function Sidebar({ section, currentTopicId, currentBank }: SidebarProps) {
   const progress = useProgress()
 
   const topicLink = (place: TopicPlace) => (
     <TopicLink
       place={place}
       isCurrent={currentTopicId === place.topic.id}
+      onItsBank={currentBank === topicBankPath(place)}
       isComplete={progress.isTopicComplete(place.topic)}
     />
   )
@@ -33,6 +36,7 @@ export function Sidebar({ section, currentTopicId }: SidebarProps) {
         className="sidebar__bank"
         to={topicBankPath(place)}
         aria-label={`${place.topic.title}: Question Bank`}
+        aria-current={currentBank === topicBankPath(place) ? 'page' : undefined}
       >
         <Icon name="list-checks" />
         Question Bank
@@ -71,7 +75,12 @@ export function Sidebar({ section, currentTopicId }: SidebarProps) {
                     </li>
                   ))}
                 </ul>
-                <ModuleBankLink section={section} module={module} className="sidebar__module-bank" />
+                <ModuleBankLink
+                  section={section}
+                  module={module}
+                  className="sidebar__module-bank"
+                  currentBank={currentBank}
+                />
               </li>
             )
           })}
@@ -83,7 +92,10 @@ export function Sidebar({ section, currentTopicId }: SidebarProps) {
           ))}
         </ul>
       )}
-      <ResetProgress />
+      <div className="sidebar__footer">
+        <SectionProgress section={section} />
+        <ResetProgress />
+      </div>
     </nav>
   )
 }
@@ -91,22 +103,41 @@ export function Sidebar({ section, currentTopicId }: SidebarProps) {
 interface TopicLinkProps {
   readonly place: TopicPlace
   readonly isCurrent: boolean
+  /** On the Topic's Question Bank, the Topic is where you are but not the page. */
+  readonly onItsBank: boolean
   readonly isComplete: boolean
 }
 
-function TopicLink({ place, isCurrent, isComplete }: TopicLinkProps) {
+function TopicLink({ place, isCurrent, onItsBank, isComplete }: TopicLinkProps) {
   const topic: Topic = place.topic
   return (
     <Link
       className="sidebar__topic"
       to={stepPath(place, 1)}
-      aria-current={isCurrent ? 'page' : undefined}
+      aria-current={isCurrent ? (onItsBank ? 'true' : 'page') : undefined}
       aria-label={isComplete ? `${topic.title} (completed)` : undefined}
       data-complete={isComplete}
     >
       <Icon name={isComplete ? 'circle-check' : 'file'} />
       <span>{topic.title}</span>
     </Link>
+  )
+}
+
+function SectionProgress({ section }: { section: Section }) {
+  const progress = useProgress()
+  const topics: readonly Topic[] =
+    section.kind === 'technical' ? section.modules.flatMap((m) => m.topics) : section.topics
+  const done = topics.filter((t) => progress.isTopicComplete(t)).length
+  return (
+    <div className="sidebar__progress">
+      <p className="sidebar__progress-text">
+        {done} of {topics.length} {topics.length === 1 ? 'Topic' : 'Topics'} completed
+      </p>
+      <div className="meter" aria-hidden="true">
+        <span className="meter__fill" style={{ width: `${(done / topics.length) * 100}%` }} />
+      </div>
+    </div>
   )
 }
 
@@ -117,16 +148,14 @@ function ResetProgress() {
 
   if (!confirming) {
     return (
-      <div className="sidebar__footer">
-        <button type="button" className="text-button" onClick={() => setConfirming(true)}>
-          <Icon name="rotate" />
-          Reset progress
-        </button>
-      </div>
+      <button type="button" className="text-button" onClick={() => setConfirming(true)}>
+        <Icon name="rotate" />
+        Reset progress
+      </button>
     )
   }
   return (
-    <div className="sidebar__footer sidebar__footer--confirm" role="group" aria-label="Reset progress">
+    <div className="sidebar__confirm" role="group" aria-label="Reset progress">
       <p>Clear every Step reached and every Question result?</p>
       <div className="button-row">
         <button

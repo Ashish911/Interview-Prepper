@@ -79,6 +79,8 @@ export function QuestionBank({ title, breadcrumb, items }: QuestionBankProps) {
         </div>
       )}
 
+      {!run.finished && run.items.length > 1 && <RunTrack run={run} />}
+
       {run.finished ? (
         <Score
           run={run}
@@ -188,6 +190,26 @@ function QuestionCard({ item, position, total, chosen, onChoose, onNext }: Quest
         </div>
       )}
     </section>
+  )
+}
+
+/** One mark per Question in the run: right, wrong, current or still to come. */
+function RunTrack({ run }: { run: Run }) {
+  return (
+    <ol className="run-track" aria-hidden="true">
+      {run.items.map((item, i) => {
+        const chosen = run.chosen[item.question.id]
+        const state =
+          chosen !== undefined
+            ? chosen === item.question.answer
+              ? 'right'
+              : 'wrong'
+            : i === run.position
+              ? 'current'
+              : 'upcoming'
+        return <li key={item.question.id} className="run-track__mark" data-state={state} />
+      })}
+    </ol>
   )
 }
 

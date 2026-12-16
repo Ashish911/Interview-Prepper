@@ -3,6 +3,7 @@ import { moduleBankItems, topicBankItems } from '../catalogue/questionBanks'
 import type { Catalogue, Story, Topic } from '../catalogue/types'
 import { visibleCatalogue } from '../catalogue/visible'
 import { ProgressProvider } from '../progress/ProgressContext'
+import { moduleBankPath, topicBankPath } from '../routing/paths'
 import { useHashPath } from '../routing/hashRoute'
 import { resolveRoute, type View } from '../routing/resolveRoute'
 import { Layout } from '../views/Layout'
@@ -35,7 +36,13 @@ export function App({ catalogue, showBehavioural }: AppProps) {
 
   return (
     <ProgressProvider>
-      <Layout section={sectionOf(view)} currentTopicId={topicIdOf(view)} path={path}>
+      <Layout
+        section={sectionOf(view)}
+        currentTopicId={topicIdOf(view)}
+        currentBank={bankPathOf(view)}
+        onPicker={view.kind === 'picker'}
+        path={path}
+      >
         <ViewContent key={key} view={view} catalogue={visible} />
       </Layout>
     </ProgressProvider>
@@ -112,4 +119,11 @@ function sectionOf(view: View) {
 
 function topicIdOf(view: View) {
   return view.kind === 'step' || view.kind === 'topic-bank' ? view.place.topic.id : undefined
+}
+
+/** The canonical path of the Question Bank being shown, if any. */
+function bankPathOf(view: View) {
+  if (view.kind === 'topic-bank') return topicBankPath(view.place)
+  if (view.kind === 'module-bank') return moduleBankPath(view.section, view.module)
+  return undefined
 }

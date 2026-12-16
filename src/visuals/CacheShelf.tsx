@@ -1,5 +1,6 @@
 import type { Visual, VisualProps } from '../catalogue/types'
 import { IsoBlock, IsoGrid, Tag, iso, type Tone } from './iso'
+import { useNarrow } from './useNarrow'
 
 /** One cache entry on the shelf. */
 export interface ShelfEntry {
@@ -33,6 +34,18 @@ const HEIGHT = 420
 // Screen offset that centres the shelf in the view box.
 const OX = 230
 const OY = 188
+// How far a tag floats above its block's top face, clear of the block's label.
+const TAG_LIFT = 26
+
+/** Below this stage width the full scene's tags shrink past readable. */
+const COMPACT_BELOW = 520
+/**
+ * In a narrow stage, show only the part of the scene the frames draw on (the
+ * incoming tag's left edge to the leaving tag's right) and grow the tags, so
+ * the scene scales down less and its text stays legible.
+ */
+const COMPACT_VIEW = { x: 90, y: 10, width: 522, height: 412 }
+const COMPACT_TAG_SCALE = 1.2
 
 function describe(frame: ShelfFrame) {
   const held = frame.slots
@@ -52,8 +65,11 @@ function describe(frame: ShelfFrame) {
  */
 export function cacheShelfVisual(frames: Readonly<Record<string, ShelfFrame>>): Visual {
   function CacheShelf({ step }: VisualProps) {
+    const [figure, narrow] = useNarrow<HTMLElement>(COMPACT_BELOW)
     const frame = frames[step.id]
     if (!frame) return null
+    const view = narrow ? COMPACT_VIEW : { x: 0, y: 0, width: WIDTH, height: HEIGHT }
+    const tagScale = narrow ? COMPACT_TAG_SCALE : 1
     const capacity = frame.slots.length
     const length = capacity * PITCH
     const blocks: { entry: ShelfEntry; at: [number, number, number]; role: string }[] = []
@@ -74,10 +90,15 @@ export function cacheShelfVisual(frames: Readonly<Record<string, ShelfFrame>>): 
     const incomingTo = iso(CUBE / 4, CUBE / 2, PLATFORM_H + CUBE + 8)
 
     return (
-      <figure className="visual" aria-label={`${frame.policy} eviction visual`}>
-        <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="visual__svg" role="img" aria-labelledby={`shelf-desc-${step.id}`}>
+      <figure ref={figure} className="visual" aria-label={`${frame.policy} eviction visual`}>
+        <svg
+          viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`}
+          className="visual__svg"
+          role="img"
+          aria-labelledby={`shelf-desc-${step.id}`}
+        >
           <desc id={`shelf-desc-${step.id}`}>{describe(frame)}</desc>
-          <IsoGrid width={WIDTH} height={HEIGHT} id="shelf-grid" />
+          <IsoGrid width={view.x + view.width} height={view.y + view.height} id="shelf-grid" />
           <g transform={`translate(${OX} ${OY})`}>
             {/* The shelf: one slot per entry the cache can hold. */}
             <IsoBlock at={[-22, -22, 0]} w={length + 4} d={CUBE + 44} h={PLATFORM_H} tone="paper" className="iso-block--platform" />
@@ -92,12 +113,15 @@ export function cacheShelfVisual(frames: Readonly<Record<string, ShelfFrame>>): 
               return (
                 <g key={entry.key} className="shelf-entry" data-role={role}>
                   <IsoBlock at={at} w={CUBE} d={CUBE} h={CUBE} tone={tone} label={entry.key} className="shelf-entry__block" />
-                  {/* A leaving entry is labelled with why it is leaving. */}
-                  {role === 'leaving' && frame.leaving ? (
-                    <Tag className="shelf-entry__tag" x={top.x} y={top.y - 22} text={frame.leaving.reason} tone="ink" />
-                  ) : (
-                    entry.meta && <Tag className="shelf-entry__tag" x={top.x} y={top.y - 22} text={entry.meta} />
-                  )}
+                  {/* A leaving entry is labelled with why it is leaving. Wrapped so the
+                      tag can bob with an incoming block without losing its position. */}
+                  <g className="shelf-entry__float">
+                    {role === 'leaving' && frame.leaving ? (
+                      <Tag className="shelf-entry__tag" x={top.x} y={top.y - TAG_LIFT} text={frame.leaving.reason} tone="ink" scale={tagScale} />
+                    ) : (
+                      entry.meta && <Tag className="shelf-entry__tag" x={top.x} y={top.y - TAG_LIFT} text={entry.meta} scale={tagScale} />
+                    )}
+                  </g>
                 </g>
               )
             })}
@@ -110,8 +134,8 @@ export function cacheShelfVisual(frames: Readonly<Record<string, ShelfFrame>>): 
             )}
             {frame.ends && (
               <>
-                <Tag x={frontOf(0).x} y={frontOf(0).y} text={`↖ ${frame.ends[0]}`} className="tag--end" />
-                <Tag x={frontOf(capacity - 1).x} y={frontOf(capacity - 1).y} text={`${frame.ends[1]} ↘`} className="tag--end" />
+                <Tag x={frontOf(0).x} y={frontOf(0).y} text={`↖ ${frame.ends[0]}`} className="tag--end" scale={tagScale} />
+                <Tag x={frontOf(capacity - 1).x} y={frontOf(capacity - 1).y} text={`${frame.ends[1]} ↘`} className="tag--end" scale={tagScale} />
               </>
             )}
           </g>
@@ -122,6 +146,7 @@ export function cacheShelfVisual(frames: Readonly<Record<string, ShelfFrame>>): 
             text={frame.policy}
             tone="violet"
             className="tag--strong"
+            scale={tagScale}
           />
         </svg>
         <figcaption className="visual__caption">{frame.caption}</figcaption>

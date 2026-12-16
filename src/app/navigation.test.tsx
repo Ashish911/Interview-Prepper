@@ -27,6 +27,25 @@ describe('Sidebar', () => {
     )
   })
 
+  it('marks a Topic’s Question Bank as the current page while it is open', () => {
+    renderApp('/tech-stack/javascript/closures/question-bank')
+
+    const nav = sidebar()
+    expect(within(nav).getByRole('link', { name: 'Closures: Question Bank' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    expect(within(nav).getByRole('link', { name: 'Closures' })).not.toHaveAttribute('aria-current', 'page')
+  })
+
+  it('marks a Module Question Bank as the current page while it is open', () => {
+    renderApp('/tech-stack/javascript/question-bank')
+
+    expect(
+      within(sidebar()).getByRole('link', { name: 'JavaScript: Module Question Bank' }),
+    ).toHaveAttribute('aria-current', 'page')
+  })
+
   it('moves to another Topic when one is chosen', async () => {
     const { user } = renderApp('/tech-stack/javascript/promises/1')
 

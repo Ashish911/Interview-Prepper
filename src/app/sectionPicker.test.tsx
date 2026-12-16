@@ -15,6 +15,12 @@ describe('Section picker', () => {
     ])
   })
 
+  it('does not offer a link to itself', () => {
+    renderApp('/')
+
+    expect(screen.queryByRole('link', { name: /All Sections/ })).not.toBeInTheDocument()
+  })
+
   it('lists a Section’s Modules and their Topics when it is chosen', async () => {
     const { user } = renderApp('/')
 

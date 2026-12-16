@@ -402,7 +402,8 @@ code {
 }
 
 .brand__accent {
-  padding: 0 3px;
+  margin-left: 1px;
+  padding: 1px 5px;
   background: var(--tone-green);
   border-radius: 4px;
 }
@@ -608,6 +609,13 @@ code {
   color: var(--ink);
 }
 
+/* On the Topic's own Question Bank: still where you are, but not the page. */
+.sidebar__topic[aria-current='true'] {
+  background: color-mix(in srgb, var(--tone-green) 45%, transparent);
+  border-color: var(--line-strong);
+  font-weight: 600;
+}
+
 .sidebar__bank,
 .sidebar__module-bank {
   display: flex;
@@ -618,7 +626,9 @@ code {
   font-size: 0.78rem;
   color: var(--muted);
   text-decoration: none;
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
+  transition: background-color var(--dur-fast), border-color var(--dur-fast);
 }
 
 .sidebar__module-bank {
@@ -635,13 +645,40 @@ code {
   background: var(--card);
 }
 
+.sidebar__bank[aria-current='page'],
+.sidebar__module-bank[aria-current='page'] {
+  color: var(--ink);
+  font-weight: 600;
+  background: var(--tone-green);
+  border: 1px solid var(--stroke);
+  box-shadow: var(--pop-shadow);
+}
+
 .sidebar__footer {
+  display: grid;
+  gap: 8px;
   margin-top: auto;
   padding: 14px 8px 0;
   border-top: 1px solid var(--line);
 }
 
-.sidebar__footer--confirm {
+.sidebar__footer .text-button {
+  justify-self: start;
+}
+
+.sidebar__progress {
+  display: grid;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.sidebar__progress-text {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.sidebar__confirm {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -651,7 +688,7 @@ code {
 /* ---------- Pages ---------- */
 
 .page {
-  max-width: 1320px;
+  max-width: 1080px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -825,16 +862,30 @@ code {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 18px;
+  gap: 12px;
+  padding: 20px;
+  background: var(--card);
+  border: 1.2px solid var(--stroke);
+  border-radius: var(--radius);
+  box-shadow: var(--pop-shadow);
   transition:
-    border-color var(--dur-fast),
-    transform var(--dur-fast) var(--ease-out);
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
 }
 
 .topic-card:hover {
-  border-color: var(--stroke);
-  transform: translateY(-2px);
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 5px 0 var(--drop);
+}
+
+/* The title link stretches over the card, so the card shows its focus. */
+.topic-card:has(.topic-card__link:focus-visible) {
+  outline: 2.5px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.topic-card__link:focus-visible {
+  outline: none;
 }
 
 .topic-card__title {
@@ -858,13 +909,45 @@ code {
   color: var(--muted);
 }
 
+.topic-card__progress {
+  display: grid;
+  gap: 6px;
+  font-size: 0.78rem;
+}
+
 .topic-card__meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
+  margin-top: auto;
   font-size: 0.8rem;
+}
+
+.topic-card__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  font-weight: 700;
+  border: 1.2px solid var(--stroke);
+  border-radius: 999px;
+  background: var(--primary);
+  box-shadow: 1px 1.5px 0 var(--drop);
+}
+
+.topic-card__action .icon {
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.topic-card:hover .topic-card__action .icon {
+  transform: translateX(3px);
+}
+
+.topic-card[data-complete='true'] .topic-card__action {
+  background: var(--card);
 }
 
 .topic-card__status {
@@ -956,6 +1039,15 @@ code {
   padding: 22px;
 }
 
+.step-progress {
+  display: grid;
+  gap: 8px;
+}
+
+.step-progress .meter {
+  height: 5px;
+}
+
 .step-heading {
   font-size: 1.35rem;
   line-height: 1.25;
@@ -1008,6 +1100,19 @@ kbd {
 @media (max-width: 899px) {
   .key-hint {
     display: none;
+  }
+
+  /* Back and Next stay in reach while a long Step is read. */
+  .player__controls {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin: 6px -22px -22px;
+    padding: 12px 22px calc(12px + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--card) 90%, transparent);
+    backdrop-filter: blur(6px);
+    border-top: 1px solid var(--line);
+    border-radius: 0 0 var(--radius) var(--radius);
   }
 }
 
@@ -1097,8 +1202,21 @@ kbd {
   max-height: 520px;
 }
 
+/* The stacked layout is tall by design; let it use the stage's full width. */
+.visual--compact .visual__svg {
+  max-height: none;
+}
+
+.visual--compact .phase__text {
+  font-size: 11.5px;
+}
+
+.visual--compact .program__code {
+  font-size: 11px;
+}
+
 .visual__caption {
-  margin: 0 18px 18px;
+  margin: 0 clamp(12px, 3vw, 18px) clamp(12px, 3vw, 18px);
   padding: 10px 14px;
   font-family: var(--font-sans);
   font-size: 0.92rem;
@@ -1293,7 +1411,8 @@ kbd {
   animation: appear var(--dur-slow) var(--ease-out) both;
 }
 
-.shelf-entry[data-role='incoming'] .shelf-entry__block .iso-block__body {
+.shelf-entry[data-role='incoming'] .shelf-entry__block .iso-block__body,
+.shelf-entry[data-role='incoming'] .shelf-entry__float {
   animation: hover 1.8s ease-in-out infinite;
 }
 
@@ -1450,7 +1569,7 @@ kbd {
 
 .step-strip__item {
   position: relative;
-  flex: 1 0 96px;
+  flex: 1 0 112px;
   scroll-snap-align: start;
 }
 
@@ -1636,6 +1755,40 @@ kbd {
   font-weight: 700;
 }
 
+.run-track {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.run-track__mark {
+  flex: 1;
+  height: 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--line-soft);
+  transition:
+    background-color var(--dur),
+    border-color var(--dur);
+}
+
+.run-track__mark[data-state='current'] {
+  background: var(--card);
+  border-color: var(--stroke);
+}
+
+.run-track__mark[data-state='right'] {
+  background: var(--tone-green-strong);
+  border-color: var(--stroke);
+}
+
+.run-track__mark[data-state='wrong'] {
+  background: var(--tone-rose);
+  border-color: var(--wrong);
+}
+
 .question {
   display: grid;
   gap: 16px;
@@ -1739,7 +1892,12 @@ kbd {
 }
 
 .option[data-state='locked'] {
-  opacity: 0.6;
+  color: var(--muted);
+  background: var(--card-2);
+}
+
+.option[data-state='locked'] .option__key {
+  border-color: var(--line-strong);
 }
 
 .feedback {
@@ -1757,6 +1915,16 @@ kbd {
   align-items: center;
   gap: 8px;
   font-weight: 700;
+}
+
+.feedback[data-right='true'] {
+  background: color-mix(in srgb, var(--tone-green) 35%, var(--card));
+  border-color: color-mix(in srgb, var(--right) 35%, var(--line));
+}
+
+.feedback[data-right='false'] {
+  background: color-mix(in srgb, var(--tone-rose) 35%, var(--card));
+  border-color: color-mix(in srgb, var(--wrong) 30%, var(--line));
 }
 
 .feedback[data-right='true'] .feedback__verdict {

@@ -113,13 +113,19 @@ interface TagProps {
   readonly text: string
   readonly tone?: Tone | 'ink'
   readonly className?: string
+  /** Grows the tag about its centre, to keep it readable in a scaled-down scene. */
+  readonly scale?: number
 }
 
 /** A pill-shaped label with an ink outline, like the reference designs' tags. */
-export function Tag({ x, y, text, tone = 'paper', className }: TagProps) {
+export function Tag({ x, y, text, tone = 'paper', className, scale = 1 }: TagProps) {
   const width = Math.max(28, text.length * 7.4 + 16)
   return (
-    <g className={className ? `tag ${className}` : 'tag'} data-tone={tone} transform={`translate(${x} ${y})`}>
+    <g
+      className={className ? `tag ${className}` : 'tag'}
+      data-tone={tone}
+      transform={`translate(${x} ${y})${scale === 1 ? '' : ` scale(${scale})`}`}
+    >
       <rect className="tag__shadow" x={-width / 2 + 1.5} y={-10 + 2.5} width={width} height={20} rx={10} />
       <rect className="tag__body" x={-width / 2} y={-10} width={width} height={20} rx={10} />
       <text className="tag__text" x={0} y={0.5} textAnchor="middle" dominantBaseline="middle">

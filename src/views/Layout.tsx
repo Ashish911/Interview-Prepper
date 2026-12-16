@@ -10,12 +10,16 @@ interface LayoutProps {
   /** The Section whose Modules and Topics the sidebar lists; none on the picker. */
   readonly section: Section | null
   readonly currentTopicId?: string
+  /** The path of the Question Bank being shown, if any. */
+  readonly currentBank?: string
+  /** The picker is the page "All Sections" leads to, so it doesn't link to itself. */
+  readonly onPicker: boolean
   /** Changes on every route, so the phone menu closes after navigating. */
   readonly path: string
   readonly children: ReactNode
 }
 
-export function Layout({ section, currentTopicId, path, children }: LayoutProps) {
+export function Layout({ section, currentTopicId, currentBank, onPicker, path, children }: LayoutProps) {
   // The phone menu is open for the page it was opened on, so navigating closes it.
   const [menuOpenOn, setMenuOpenOn] = useState<string | null>(null)
   const menuOpen = menuOpenOn === path
@@ -44,15 +48,17 @@ export function Layout({ section, currentTopicId, path, children }: LayoutProps)
             Interview-<span className="brand__accent">Prepper</span>
           </span>
         </Link>
-        <Link className="topbar__sections" to={pickerPath()}>
-          <Icon name="grid" />
-          <span>All Sections</span>
-        </Link>
+        {!onPicker && (
+          <Link className="topbar__sections" to={pickerPath()}>
+            <Icon name="grid" />
+            <span>All Sections</span>
+          </Link>
+        )}
         <ThemeToggle />
       </header>
       {section && (
         <div id="sidebar" className="shell__sidebar" data-open={menuOpen}>
-          <Sidebar section={section} currentTopicId={currentTopicId} />
+          <Sidebar section={section} currentTopicId={currentTopicId} currentBank={currentBank} />
         </div>
       )}
       <main id="main" className="shell__main" tabIndex={-1}>
