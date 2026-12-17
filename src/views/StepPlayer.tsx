@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion, type Variants } from 'motion/react'
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { Step, Story, TopicPlace } from '../catalogue/types'
 import { useProgress } from '../progress/ProgressContext'
 import { navigate } from '../routing/hashRoute'
@@ -31,6 +31,8 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
   const isLast = index === steps.length - 1
   const next = steps[index + 1]
   const storiesOnStage = stories.length > 0 && !step.illustration
+  // Stories under the player make the page longer than a screen, so only fit it without them.
+  const fits = !(stories.length > 0 && !storiesOnStage)
   const hasBank = topic.kind === 'technical' && topic.questions.length > 0
 
   const goTo = (target: number) => navigate(stepPath(place, target + 1))
@@ -47,6 +49,14 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
   const onArrive = useEffectEvent(() => recordStepReached(topic, index))
   useEffect(() => onArrive(), [topic, index])
 
+  // Each Step's text starts at its top, however far the last one was scrolled.
+  const copyArea = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    // Braces matter: newer browsers return a Promise from scrollTo, and an
+    // effect may only return a clean-up function.
+    copyArea.current?.scrollTo?.({ top: 0 })
+  }, [index])
+
   // Bound once; always sees the current Step.
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
@@ -62,7 +72,7 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
   }, [])
 
   return (
-    <article className="player">
+    <article className={fits ? 'player player--fit' : 'player'}>
       <header className="player__header">
         <p className="breadcrumb">
           {section.title}
@@ -103,33 +113,36 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
             </p>
             <Meter value={index + 1} total={steps.length} />
           </div>
-          <AnimatePresence mode="wait" initial={false} custom={direction}>
-            <motion.div
-              key={step.id}
-              className="player__copy"
-              custom={direction}
-              variants={slide}
-              initial="enter"
-              animate="center"
-              exit="exit"
-            >
-              <motion.h2 id="step-heading" className="step-heading" variants={rise}>
-                {step.heading}
-              </motion.h2>
-              <div className="prose">
-                {paragraphs(step.explanation).map((text, i) => (
-                  <motion.p key={i} variants={rise}>
-                    <RichText text={text} />
-                  </motion.p>
-                ))}
-              </div>
-              {step.callout && (
-                <motion.div variants={rise}>
-                  <Callout callout={step.callout} />
-                </motion.div>
-              )}
-            </motion.div>
-          </AnimatePresence>
+          {/* A fixed window: long text scrolls inside it rather than resizing the panel. */}
+          <div className="player__scroll" ref={copyArea} role="group" tabIndex={0} aria-label="Step text">
+            <AnimatePresence mode="wait" initial={false} custom={direction}>
+              <motion.div
+                key={step.id}
+                className="player__copy"
+                custom={direction}
+                variants={slide}
+                initial="enter"
+                animate="center"
+                exit="exit"
+              >
+                <motion.h2 id="step-heading" className="step-heading" variants={rise}>
+                  {step.heading}
+                </motion.h2>
+                <div className="prose">
+                  {paragraphs(step.explanation).map((text, i) => (
+                    <motion.p key={i} variants={rise}>
+                      <RichText text={text} />
+                    </motion.p>
+                  ))}
+                </div>
+                {step.callout && (
+                  <motion.div variants={rise}>
+                    <Callout callout={step.callout} />
+                  </motion.div>
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </div>
 
           <div className="player__controls">
             <button

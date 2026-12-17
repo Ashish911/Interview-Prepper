@@ -28,6 +28,8 @@ The site is fully static with hash routing, so deep links work on any static hos
 
 Progress (the furthest Step reached per Topic, and the latest result per Question) is kept in `localStorage` under `interview-prepper:progress`, by the progress store, the only code that touches browser storage. If storage is unavailable, the site still works and simply doesn't remember anything. The light/dark toggle follows your system setting and lasts for the visit. So do the sidebar's folds: each Module folds away, and on a wide screen the whole sidebar can be hidden.
 
+On a screen at least 1024×600, the Step player fits under the top bar without scrolling. The stage's visual scales to its box, and the Step's text sits in a fixed window that scrolls, so the panel and its Back/Next buttons stay put from Step to Step. Smaller screens stack the stage and panel, but keep the same fixed text window.
+
 A Topic's Question Bank is its last stop: the Step strip under every Step ends with it, → on the last Step opens it, and the bank page shows the same strip with the bank lit.
 
 ## Motion
