@@ -14,7 +14,7 @@ const zone = (letter: string, holds?: string, tone: FlowNode['tone'] = 'blue'): 
 const frames: Record<string, FlowFrame> = {
   'multi-az': {
     title: 'Lose any one zone',
-    nodes: [lb, zone('a'), zone('b', 'AZ down', 'muted'), zone('c'), { id: 'db', name: 'Primary', sub: 'sync standby in AZ c', tone: 'green' }],
+    nodes: [lb, zone('a'), zone('b', 'AZ down', 'muted'), zone('c'), { id: 'db', name: 'Primary', sub: 'standby: AZ c', tone: 'green' }],
     arrows: [
       { from: 'lb', to: 'aza', label: 'traffic' },
       { from: 'lb', to: 'azc', label: 'traffic' },

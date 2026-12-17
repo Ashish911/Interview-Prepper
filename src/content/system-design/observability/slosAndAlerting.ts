@@ -15,8 +15,8 @@ const frames: Record<string, FlowFrame> = {
       { id: 'svcs', name: 'Services', sub: 'OTel SDK / agent', tone: 'blue' },
       { id: 'collector', name: 'OTel Collector', sub: 'batch, redact, sample', tone: 'orange' },
       { id: 'metrics', name: 'Metrics', sub: 'Prometheus', tone: 'green' },
-      { id: 'traces', name: 'Traces', sub: 'Tempo / X-Ray', tone: 'green' },
-      { id: 'logs', name: 'Logs', sub: 'Loki / CloudWatch', tone: 'green' },
+      { id: 'traces', name: 'Traces', sub: 'Tempo', tone: 'green' },
+      { id: 'logs', name: 'Logs', sub: 'Loki', tone: 'green' },
     ],
     arrows: [
       { from: 'svcs', to: 'collector', label: 'OTLP' },

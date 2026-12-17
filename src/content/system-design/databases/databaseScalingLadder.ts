@@ -11,7 +11,7 @@ import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals
 const app: FlowNode = { id: 'app', name: 'App', sub: 'stateless', tone: 'blue' }
 const cache: FlowNode = { id: 'cache', name: 'Cache', sub: 'Redis', holds: 'hot', tone: 'violet' }
 const pooler: FlowNode = { id: 'pooler', name: 'Pooler', sub: 'PgBouncer', tone: 'paper' }
-const shard = (n: number): FlowNode => ({ id: `s${n}`, name: `Shard ${n}`, sub: 'primary + replica', tone: 'green' })
+const shard = (n: number): FlowNode => ({ id: `s${n}`, name: `Shard ${n}`, sub: 'with replica', tone: 'green' })
 
 const frames: Record<string, FlowFrame> = {
   'breaks-first': {
