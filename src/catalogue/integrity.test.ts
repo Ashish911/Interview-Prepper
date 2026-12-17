@@ -106,6 +106,20 @@ describe('Content integrity checks', () => {
     expect(problems).toContain('Step id "s1" is used more than once in Topic "c"')
   })
 
+  it('catch a Step showing a framed visual that has no frame for it', () => {
+    const visual = Object.assign(() => null, { stepIds: ['s1'] })
+    const topic = technical('a', {
+      steps: [
+        { id: 's1', heading: 'One', explanation: 'One.', illustration: { kind: 'visual', visual } },
+        { id: 's2', heading: 'Two', explanation: 'Two.', illustration: { kind: 'visual', visual } },
+      ],
+    })
+
+    expect(checkCatalogue(catalogueWith([topic]))).toEqual([
+      'Step "s2" in Topic "a" shows a visual that has no frame for it',
+    ])
+  })
+
   it('catch a Topic with no Steps', () => {
     expect(checkCatalogue(catalogueWith([technical('a', { steps: [] })]))).toContain(
       'Topic "a" has no Steps',

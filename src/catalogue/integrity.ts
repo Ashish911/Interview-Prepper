@@ -24,6 +24,12 @@ function checkTopic(topic: Topic, storyIds: ReadonlySet<string>): string[] {
   if (topic.id === QUESTION_BANK) {
     problems.push(`Topic id "${topic.id}" is reserved for Question Bank routes`)
   }
+  for (const step of topic.steps) {
+    const { illustration } = step
+    if (illustration?.kind === 'visual' && illustration.visual.stepIds?.includes(step.id) === false) {
+      problems.push(`Step "${step.id}" in Topic "${topic.id}" shows a visual that has no frame for it`)
+    }
+  }
 
   if (topic.kind === 'behavioural') {
     if ('questions' in topic) {

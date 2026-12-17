@@ -97,8 +97,11 @@ export interface VisualProps {
   readonly total: number
 }
 
-/** A self-contained, hand-built SVG component that owns its own animation. */
-export type Visual = ComponentType<VisualProps>
+/**
+ * A self-contained, hand-built SVG component that owns its own animation. One
+ * that draws from frames keyed by Step id says which Steps it has frames for.
+ */
+export type Visual = ComponentType<VisualProps> & { readonly stepIds?: readonly string[] }
 
 export interface Question {
   /** Stable id: results are remembered per Question id. */
