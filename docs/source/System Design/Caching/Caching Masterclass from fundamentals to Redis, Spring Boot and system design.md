@@ -2,7 +2,7 @@
 
 Dec 14, 2026 · @Ashish Dongol
 
-Source Document for the Caching Module (System Design → Caching). Its Topics are built from it and may never contradict it, and any fact a Topic adds is written back here (ADR-0001): sections 1, 2 and 4–10 each have a Topic of their own, in order. Eviction Policies (section 3) has its own, more detailed Source Document in `Caching/Eviction Policies.md`.
+Source Document for the Caching Module (System Design → Caching). Its Topics are built from it and may never contradict it, and any fact a Topic adds is written back here (ADR-0001): sections 1, 2 and 4–10 each have a Topic of their own, in order. Eviction Policies (section 3) has its own, more detailed Source Document beside this one, `Eviction Policies.md`.
 
 Caching means keeping a copy of expensive-to-get data somewhere faster, then deciding when that copy is too old to trust. Every term in this guide answers one of three questions: **who reads and writes the cache, what gets removed when it fills up, and how stale data is prevented.**
 

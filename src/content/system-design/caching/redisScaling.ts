@@ -2,7 +2,7 @@ import type { TechnicalTopic } from '../../../catalogue/types'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
 
 /**
- * Built from docs/source/System Design/Caching Masterclass from fundamentals to
+ * Built from docs/source/System Design/Caching/Caching Masterclass from fundamentals to
  * Redis, Spring Boot and system design.md, section 7 (ADR-0001). Nothing here
  * may contradict it; new facts go back into it.
  */

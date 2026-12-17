@@ -166,6 +166,52 @@ describe('The real catalogue', () => {
     expect(where).toContain('Tech Stack → JavaScript → Event Loop')
   })
 
+  it('has a System Design Module per masterclass, each with its Topics in study order', () => {
+    const systemDesign = realCatalogue.sections.find((section) => section.id === 'system-design')
+    const modules = systemDesign?.kind === 'technical' ? systemDesign.modules : []
+    const topicsOf = (id: string) => modules.find((m) => m.id === id)?.topics.map((t) => t.title)
+
+    expect(modules.map((m) => m.title)).toEqual([
+      'Scaling',
+      'Load Balancing',
+      'Caching',
+      'CDN',
+      'CAP Theorem',
+      'Serverless',
+    ])
+    expect(topicsOf('scaling')).toEqual([
+      'Scaling Fundamentals',
+      'Stateless Services',
+      'Scaling the Database',
+      'Caching and Async Work',
+      'Autoscaling and Capacity Planning',
+    ])
+    expect(topicsOf('load-balancing')).toEqual([
+      'What a Load Balancer Does',
+      'Layer 4 vs Layer 7',
+      'Load Balancing Algorithms',
+      'Health Checks and Deploys',
+    ])
+    expect(topicsOf('cdn')).toEqual([
+      'How a CDN Works',
+      'Cache Keys and Headers',
+      'Invalidation and Versioned Assets',
+      'Security and Edge Compute',
+    ])
+    expect(topicsOf('cap-theorem')).toEqual([
+      'The CAP Theorem',
+      'CP and AP in Real Systems',
+      'PACELC and the Consistency Spectrum',
+      'Designing with CAP',
+    ])
+    expect(topicsOf('serverless')).toEqual([
+      'What Serverless Means',
+      'How Lambda Scales',
+      'Serverless vs Containers vs VMs',
+      'Serverless Patterns and Pitfalls',
+    ])
+  })
+
   it('has the Caching Masterclass’s Topics in the Caching Module, in study order', () => {
     const systemDesign = realCatalogue.sections.find((section) => section.id === 'system-design')
     const caching = systemDesign?.kind === 'technical' ? systemDesign.modules.find((m) => m.id === 'caching') : undefined
