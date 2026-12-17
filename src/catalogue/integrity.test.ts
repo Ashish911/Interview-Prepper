@@ -174,10 +174,19 @@ describe('The real catalogue', () => {
     expect(modules.map((m) => m.title)).toEqual([
       'Scaling',
       'Load Balancing',
+      'Databases',
       'Caching',
       'CDN',
       'CAP Theorem',
+      'API Communication',
+      'Message Queues',
+      'Events and Pub/Sub',
+      'Real-Time Updates',
       'Serverless',
+      'Failover and Redundancy',
+      'Rate Limiting',
+      'Timeouts and Retries',
+      'Observability',
     ])
     expect(topicsOf('scaling')).toEqual([
       'Scaling Fundamentals',
@@ -203,6 +212,48 @@ describe('The real catalogue', () => {
       'CP and AP in Real Systems',
       'PACELC and the Consistency Spectrum',
       'Designing with CAP',
+    ])
+    expect(topicsOf('databases')).toEqual([
+      'The Database Scaling Ladder',
+      'Indexes, Queries and Connection Pools',
+      'Caching and Read Replicas',
+      'Partitioning and Sharding',
+      'Consistency and Choosing a Store',
+      'Transactions Across Services',
+    ])
+    expect(topicsOf('api-communication')).toEqual(['REST', 'RPC and gRPC', 'GraphQL', 'Choosing and Running APIs'])
+    expect(topicsOf('message-queues')).toEqual([
+      'How Message Queues Work',
+      'Delivery Guarantees and Ordering',
+      'Failures, DLQs and Choosing a Queue',
+    ])
+    expect(topicsOf('events-pub-sub')).toEqual([
+      'Events and Pub/Sub',
+      'Event-Driven Patterns',
+      'Event Design and Hard Problems',
+    ])
+    expect(topicsOf('real-time')).toEqual(['Polling, SSE and WebSockets', 'Scaling Connections', 'Fan-Out and Reliability'])
+    expect(topicsOf('failover')).toEqual([
+      'Availability and Nines',
+      'Redundancy and Failover Mechanics',
+      'Multi-AZ and Multi-Region',
+      'Failover Pitfalls and Testing',
+    ])
+    expect(topicsOf('rate-limiting')).toEqual([
+      'Rate Limiting Algorithms',
+      'Where and How to Rate Limit',
+      'Designing a Rate Limiter',
+    ])
+    expect(topicsOf('timeouts-and-retries')).toEqual([
+      'Timeouts',
+      'Retries and Idempotency',
+      'Circuit Breakers, Bulkheads and Fallbacks',
+    ])
+    expect(topicsOf('observability')).toEqual([
+      'Observability and Logs',
+      'Metrics',
+      'Distributed Tracing',
+      'SLOs, Alerting and the Pipeline',
     ])
     expect(topicsOf('serverless')).toEqual([
       'What Serverless Means',

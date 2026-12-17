@@ -45,8 +45,8 @@ const frames: Record<string, FlowFrame> = {
     title: 'Assets first, HTML last',
     nodes: [deploy, bucket('v1 + v2'), edge()],
     arrows: [
-      { from: 'deploy', to: 'bucket', label: '1 upload new assets' },
-      { from: 'deploy', to: 'bucket', label: '2 publish HTML last' },
+      { from: 'deploy', to: 'bucket', label: 'upload new assets first' },
+      { from: 'deploy', to: 'bucket', label: 'then publish HTML' },
       { from: 'edge', to: 'bucket', label: 'fetch new HTML', later: true },
     ],
     caption: 'Old assets stay for a while, so cached HTML that still points at them keeps working.',

@@ -1,0 +1,183 @@
+import type { TechnicalTopic } from '../../../catalogue/types'
+import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+
+/**
+ * Built from docs/source/System Design/Real Time/System Design Masterclass 5 —
+ * Real-time updates.md, sections "Fan-out and delivery", "Reliability: never
+ * trust the socket" and "Interview playbook and cheat sheet" (ADR-0001).
+ * Nothing here may contradict it; new facts go back into it.
+ */
+
+const client: FlowNode = { id: 'client', name: 'Sender', tone: 'violet' }
+const server: FlowNode = { id: 'server', name: 'Chat service', tone: 'blue' }
+const store = (holds: string): FlowNode => ({ id: 'store', name: 'Store', sub: 'per conversation', holds, tone: 'green' })
+const room: FlowNode = { id: 'room', name: 'Room channel', tone: 'orange' }
+
+const frames: Record<string, FlowFrame> = {
+  'persist-then-push': {
+    title: 'Persist, then push',
+    nodes: [client, server, store('#1043'), room],
+    arrows: [
+      { from: 'client', to: 'server', label: 'message, client ID' },
+      { from: 'server', to: 'store', label: 'store first' },
+      { from: 'server', to: 'client', label: 'ack: seq 1043', tone: 'green' },
+      { from: 'server', to: 'room', label: 'then publish' },
+    ],
+    caption: 'The socket is the fast path. Storage is the source of truth.',
+  },
+  'catch-up': {
+    title: 'Catch up on reconnect',
+    nodes: [{ id: 'member', name: 'Member', sub: 'back online', tone: 'violet' }, server, store('…1050')],
+    arrows: [
+      { from: 'member', to: 'server', label: 'GET since=1042' },
+      { from: 'server', to: 'store', label: 'read the gap' },
+      { from: 'server', to: 'member', label: 'messages 1043–1050', tone: 'green' },
+    ],
+    caption: 'The client sends the last sequence it has and fetches the gap over REST.',
+  },
+}
+
+const flow = cacheFlowVisual(frames)
+
+export const fanOutAndReliability: TechnicalTopic = {
+  kind: 'technical',
+  id: 'fan-out-and-reliability',
+  title: 'Fan-Out and Reliability',
+  summary: 'Fan-out shapes, push vs pull feeds, presence, and persist-then-push so no message is lost.',
+  steps: [
+    {
+      id: 'fan-out-shapes',
+      heading: 'Fan-out sets the cost',
+      explanation:
+        'The cost of a real-time system is set by **fan-out**: how many connections one update must reach. **1 → 1** (a direct message): route by user channel or registry. **1 → small group** (a chat room): a room channel that every gateway with members subscribes to. **1 → huge audience** (a live score, a celebrity post): tiered fan-out, batching and coalescing, edge streaming.',
+    },
+    {
+      id: 'push-pull-feeds',
+      heading: 'Fan-out on write or read',
+      explanation:
+        '**Push** (fan-out on write) copies a new post into each follower’s inbox: fast reads, but writes cost O(followers). **Pull** (fan-out on read) assembles the feed when a user opens it: cheap writes, slower reads.\n\nTwitter-style systems use a **hybrid**: push for normal accounts, pull for accounts with millions of followers, merged at read time.',
+    },
+    {
+      id: 'taming',
+      heading: 'Taming large fan-out',
+      explanation:
+        '**Coalesce**: send the latest state every 100–500 ms, not every tick; a price changing 50 times a second doesn’t need 50 messages. **Send deltas**, not full state. **Subscribe only to what’s on screen.** **Tier it**: publish once per region, fan out locally. **Shed politely**: drop intermediate updates for spectators rather than queueing them behind a slow socket.',
+    },
+    {
+      id: 'presence',
+      heading: 'Presence and typing',
+      explanation:
+        'Track **presence** with heartbeats and TTL keys in Redis (`presence:42` expires 60 s after the last heartbeat). Broadcasting every presence change to everyone is a classic scaling trap: limit it to friends or the current room, and batch.\n\n**Typing indicators and cursors** are ephemeral, high-frequency and droppable: never store them, throttle on the client, send fire-and-forget.',
+      callout: { kind: 'watch-out', text: 'Never broadcast every presence change to everyone.' },
+    },
+    {
+      id: 'persist-then-push',
+      heading: 'Never trust the socket',
+      explanation:
+        'A real-time connection is a fast path, not a source of truth. **Persist important messages first, push second.** 1 The client sends with a client-generated ID. 2 The server stores it (partitioned by conversation, ordered by sequence) and acks with the server sequence number. 3 It publishes to the room channel. 4 Offline members get a mobile push.',
+      illustration: { kind: 'visual', visual: flow },
+    },
+    {
+      id: 'catch-up',
+      heading: 'Catching up',
+      explanation:
+        '5 On reconnect, each client sends the last sequence it has (`since=1042`) and fetches the gap over REST.\n\nA per-conversation **sequence number** orders messages; clients **dedup on message ID**, and the client-generated ID makes resends idempotent. Delivery states flow back: sent → delivered → read.',
+      illustration: { kind: 'visual', visual: flow },
+    },
+    {
+      id: 'client-checklist',
+      heading: 'Client resilience and security',
+      explanation:
+        'Reconnect with backoff and jitter, and cap the delay. Resume from the last event ID. Queue outgoing messages offline and resend with the same IDs. Detect half-open connections with heartbeats. Fall back to SSE or long polling if upgrades are blocked.\n\nAuthenticate on connect, and **re-check authorisation on each room join**. Rate-limit inbound messages, use `wss://` only, check the `Origin` header against cross-site hijacking, and expire connections when the token does.',
+    },
+  ],
+  questions: [
+    {
+      id: 'rtf-cost',
+      prompt: 'What sets the cost of a real-time system?',
+      options: ['Fan-out: how many connections one update must reach', 'Message size', 'The programming language', 'TLS version'],
+      answer: 'Fan-out: how many connections one update must reach',
+      explanation: 'One-to-one chat is cheap; a live score to a million viewers isn’t.',
+      stepId: 'fan-out-shapes',
+    },
+    {
+      id: 'rtf-hybrid',
+      prompt: 'How do Twitter-style feeds handle accounts with millions of followers?',
+      options: [
+        'Hybrid: push for normal accounts, pull for huge ones, merged at read time',
+        'Push to every follower’s inbox',
+        'Pull for everyone',
+        'Limit followers to 10,000',
+      ],
+      answer: 'Hybrid: push for normal accounts, pull for huge ones, merged at read time',
+      explanation: 'Fan-out on write would cost O(followers) per post.',
+      stepId: 'push-pull-feeds',
+    },
+    {
+      id: 'rtf-coalesce',
+      prompt: 'A price changes 50 times a second. What should you send viewers?',
+      options: ['The latest state every 100–500 ms', 'All 50 updates', 'One update a minute', 'Nothing until it stops changing'],
+      answer: 'The latest state every 100–500 ms',
+      explanation: 'Coalescing, ideally as deltas.',
+      stepId: 'taming',
+    },
+    {
+      id: 'rtf-presence',
+      prompt: 'How do you show who’s online without broadcasting every change to everyone?',
+      options: [
+        'Heartbeats with TTL keys, sharing changes only with friends or the current room, batched',
+        'Broadcast every change globally',
+        'Store presence in Postgres',
+        'Poll every user every second',
+      ],
+      answer: 'Heartbeats with TTL keys, sharing changes only with friends or the current room, batched',
+      explanation: 'presence:42 expires 60 s after the last heartbeat.',
+      stepId: 'presence',
+    },
+    {
+      id: 'rtf-typing',
+      prompt: 'How should typing indicators be handled?',
+      options: ['Never stored, throttled on the client, sent fire-and-forget', 'Persisted with sequence numbers', 'Sent by mobile push', 'Queued for guaranteed delivery'],
+      answer: 'Never stored, throttled on the client, sent fire-and-forget',
+      explanation: 'They’re ephemeral, high-frequency and droppable.',
+      stepId: 'presence',
+    },
+    {
+      id: 'rtf-persist',
+      prompt: 'In chat, which comes first: storing the message or pushing it?',
+      options: ['Store first, then push', 'Push first, then store', 'Push only', 'Store only'],
+      answer: 'Store first, then push',
+      explanation: 'The socket is a fast path, not a source of truth.',
+      stepId: 'persist-then-push',
+    },
+    {
+      id: 'rtf-catch-up',
+      prompt: 'A client reconnects after being offline. How does it get what it missed?',
+      options: [
+        'It sends the last sequence it has (since=1042) and fetches the gap over REST',
+        'The server re-sends everything',
+        'It can’t',
+        'Mobile push carries the full history',
+      ],
+      answer: 'It sends the last sequence it has (since=1042) and fetches the gap over REST',
+      explanation: 'Sequence numbers make the gap easy to find.',
+      stepId: 'catch-up',
+    },
+    {
+      id: 'rtf-idempotent-send',
+      prompt: 'What makes a resent chat message idempotent?',
+      options: ['The client-generated message ID', 'The server timestamp', 'The room ID', 'The JWT'],
+      answer: 'The client-generated message ID',
+      explanation: 'Clients and the server dedup on it.',
+      stepId: 'catch-up',
+    },
+    {
+      id: 'rtf-origin',
+      prompt: 'How do you block cross-site WebSocket hijacking?',
+      options: ['Check the Origin header', 'Use ws:// instead of wss://', 'Turn off heartbeats', 'Use sticky sessions'],
+      answer: 'Check the Origin header',
+      explanation: 'And use wss:// only, re-checking authorisation on each room join.',
+      stepId: 'client-checklist',
+    },
+  ],
+}
