@@ -92,7 +92,7 @@ function Lane({ x, width: laneWidth, y, title, items, tone, empty }: LaneProps) 
       <text className="lane__title" x={0} y={0}>
         {title}
       </text>
-      <rect className="lane__track" x={0} y={10} width={laneWidth} height={44} rx={10} />
+      <rect className="lane__track" x={0} y={10} width={laneWidth} height={44} rx={2} />
       {items.length === 0 && (
         <text className="lane__empty" x={laneWidth / 2} y={33} textAnchor="middle" dominantBaseline="middle">
           {empty}
@@ -102,8 +102,7 @@ function Lane({ x, width: laneWidth, y, title, items, tone, empty }: LaneProps) 
         const width = widths[i]
         return (
           <g key={`${item}-${i}`} className="chip" data-tone={tone} transform={`translate(${lefts[i]} 18)`}>
-            <rect className="chip__shadow" x={1.5} y={2.5} width={width} height={28} rx={8} />
-            <rect className="chip__body" width={width} height={28} rx={8} />
+            <rect className="chip__body" width={width} height={28} rx={2} />
             <text className="chip__text" x={width / 2} y={14.5} textAnchor="middle" dominantBaseline="middle">
               {item}
             </text>
@@ -160,8 +159,7 @@ function drawScene(program: readonly string[], frame: LoopFrame, layout: SceneLa
       <g transform="translate(14 14)">
         {PHASES.map((phase, i) => (
           <g key={phase.id} transform={`translate(${i * pill.pitch} 0)`} className="phase" data-current={phase.id === frame.phase}>
-            <rect className="phase__shadow" x={1.5} y={2.5} width={pill.width} height={30} rx={15} />
-            <rect className="phase__body" width={pill.width} height={30} rx={15} />
+            <rect className="phase__body" width={pill.width} height={30} rx={2} />
             <text className="phase__text" x={pill.width / 2} y={15.5} textAnchor="middle" dominantBaseline="middle">
               {i + 1}. {pill.short ? phase.short : phase.label}
             </text>
@@ -177,10 +175,10 @@ function drawScene(program: readonly string[], frame: LoopFrame, layout: SceneLa
 
       {/* The program, with the running line marked. */}
       <g transform={`translate(14 ${programTop})`}>
-        <rect className="program__card" width={width - 28} height={program.length * LINE_H + 20} rx={10} />
+        <rect className="program__card" width={width - 28} height={program.length * LINE_H + 20} rx={2} />
         {program.map((line, i) => (
           <g key={i} transform={`translate(0 ${10 + i * LINE_H})`} data-current={frame.line === i + 1} className="program__line">
-            <rect className="program__highlight" x={4} y={0} width={width - 36} height={LINE_H} rx={5} />
+            <rect className="program__highlight" x={4} y={0} width={width - 36} height={LINE_H} rx={1} />
             <text className="program__number" x={14} y={11.5} dominantBaseline="middle">
               {i + 1}
             </text>

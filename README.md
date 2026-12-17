@@ -1,6 +1,6 @@
 # Interview-Prepper
 
-A personal, interactive revision book for technical and behavioural interviews. Each **Topic** is a short run of **Steps** with animated isometric visuals or code samples, and each technical Topic ends in a multiple-choice **Question Bank**. The design follows Dilum Sanjaya's [designed-to-scale](https://designed-to-scale.vercel.app) and [Algo Lab](https://byte-sized-algorithms.vercel.app).
+A personal, interactive revision book for technical and behavioural interviews. Each **Topic** is a short run of **Steps** with animated isometric visuals or code samples, and each technical Topic ends in a multiple-choice **Question Bank**. The design follows [Ashish's portfolio](https://ashish-dongol-portfolio2026.vercel.app): a night HUD in IBM Plex Mono, with a day mode. The isometric visuals were first inspired by Dilum Sanjaya's [designed-to-scale](https://designed-to-scale.vercel.app) and [Algo Lab](https://byte-sized-algorithms.vercel.app).
 
 The spec is [#1](https://github.com/Ashish911/Interview-Prepper/issues/1). Domain terms (Section, Module, Topic, Step, Question, Question Bank, Story, Source Document) are defined in [`GLOSSARY.md`](GLOSSARY.md), and the decisions behind them are in [`docs/adr/`](docs/adr).
 

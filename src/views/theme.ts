@@ -1,6 +1,4 @@
 export type Theme = 'light' | 'dark'
 
-/** The viewer's system preference; the toggle overrides it for this visit only. */
-export function systemTheme(): Theme {
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-}
+/** Night, as in the portfolio the design follows; the toggle switches to day for this visit only. */
+export const DEFAULT_THEME: Theme = 'dark'

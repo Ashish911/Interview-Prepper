@@ -117,7 +117,7 @@ interface TagProps {
   readonly scale?: number
 }
 
-/** A pill-shaped label with an ink outline, like the reference designs' tags. */
+/** A square HUD label: a dark plate with a hairline border. */
 export function Tag({ x, y, text, tone = 'paper', className, scale = 1 }: TagProps) {
   const width = Math.max(28, text.length * 7.4 + 16)
   return (
@@ -126,8 +126,7 @@ export function Tag({ x, y, text, tone = 'paper', className, scale = 1 }: TagPro
       data-tone={tone}
       transform={`translate(${x} ${y})${scale === 1 ? '' : ` scale(${scale})`}`}
     >
-      <rect className="tag__shadow" x={-width / 2 + 1.5} y={-10 + 2.5} width={width} height={20} rx={10} />
-      <rect className="tag__body" x={-width / 2} y={-10} width={width} height={20} rx={10} />
+      <rect className="tag__body" x={-width / 2} y={-10} width={width} height={20} rx={2} />
       <text className="tag__text" x={0} y={0.5} textAnchor="middle" dominantBaseline="middle">
         {text}
       </text>
@@ -135,7 +134,7 @@ export function Tag({ x, y, text, tone = 'paper', className, scale = 1 }: TagPro
   )
 }
 
-/** The faint isometric grid the reference designs draw their scenes on. */
+/** The faint isometric grid the scenes are drawn on. */
 export function IsoGrid({ width, height, id }: { width: number; height: number; id: string }) {
   return (
     <>
