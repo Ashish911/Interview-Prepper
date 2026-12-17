@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import type { Section } from '../catalogue/types'
+import type { OpenPage } from '../routing/openPage'
 import { pickerPath } from '../routing/paths'
 import { Link } from '../routing/Link'
 import { Sidebar } from './Sidebar'
@@ -7,19 +7,14 @@ import { Icon } from './Icon'
 import { ThemeToggle } from './ThemeToggle'
 
 interface LayoutProps {
-  /** The Section whose Modules and Topics the sidebar lists; none on the picker. */
-  readonly section: Section | null
-  readonly currentTopicId?: string
-  /** The path of the Question Bank being shown, if any. */
-  readonly currentBank?: string
-  /** The picker is the page "All Sections" leads to, so it doesn't link to itself. */
-  readonly isPicker: boolean
+  readonly openPage: OpenPage
   /** Changes on every route, so the phone menu closes after navigating. */
   readonly path: string
   readonly children: ReactNode
 }
 
-export function Layout({ section, currentTopicId, currentBank, isPicker, path, children }: LayoutProps) {
+export function Layout({ openPage, path, children }: LayoutProps) {
+  const { section } = openPage
   // The phone menu is open for the page it was opened on, so navigating closes it.
   const [menuOpenOn, setMenuOpenOn] = useState<string | null>(null)
   const menuOpen = menuOpenOn === path
@@ -48,7 +43,7 @@ export function Layout({ section, currentTopicId, currentBank, isPicker, path, c
             Interview-<span className="brand__accent">Prepper</span>
           </span>
         </Link>
-        {!isPicker && (
+        {!openPage.isPicker && (
           <Link className="topbar__sections" to={pickerPath()}>
             <Icon name="grid" />
             <span>All Sections</span>
@@ -58,7 +53,7 @@ export function Layout({ section, currentTopicId, currentBank, isPicker, path, c
       </header>
       {section && (
         <div id="sidebar" className="shell__sidebar" data-open={menuOpen}>
-          <Sidebar section={section} currentTopicId={currentTopicId} currentBank={currentBank} />
+          <Sidebar section={section} openPage={openPage} />
         </div>
       )}
       <main id="main" className="shell__main" tabIndex={-1}>

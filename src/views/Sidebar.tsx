@@ -1,12 +1,9 @@
 import { useState } from 'react'
-import { sectionPlaces } from '../catalogue/places'
-import type { Section, Topic, TopicPlace } from '../catalogue/types'
+import { modulePlaces, sectionPlaces } from '../catalogue/places'
+import type { Section, TopicPlace } from '../catalogue/types'
 import { useProgress } from '../progress/ProgressContext'
-import {
-  sectionPath,
-  stepPath,
-  topicBankPath,
-} from '../routing/paths'
+import type { OpenPage } from '../routing/openPage'
+import { sectionPath, stepPath, topicBankPath } from '../routing/paths'
 import { Link } from '../routing/Link'
 import { Icon } from './Icon'
 import { Meter } from './Meter'
@@ -14,21 +11,16 @@ import { ModuleBankLink } from './ModuleBankLink'
 
 interface SidebarProps {
   readonly section: Section
-  /** The Topic the learner is on, if any. */
-  readonly currentTopicId?: string
-  /** The path of the Question Bank being shown, if any. */
-  readonly currentBank?: string
+  readonly openPage: OpenPage
 }
 
-export function Sidebar({ section, currentTopicId, currentBank }: SidebarProps) {
+export function Sidebar({ section, openPage }: SidebarProps) {
   const progress = useProgress()
 
-  const isOpenBank = (place: TopicPlace) => currentBank === topicBankPath(place)
   const topicLink = (place: TopicPlace) => (
     <TopicLink
       place={place}
-      isCurrent={currentTopicId === place.topic.id}
-      isOnItsBank={isOpenBank(place)}
+      openAs={openPage.topic(place.topic)}
       isComplete={progress.topic(place.topic).complete}
     />
   )
@@ -39,7 +31,7 @@ export function Sidebar({ section, currentTopicId, currentBank }: SidebarProps) 
         className="sidebar__bank"
         to={topicBankPath(place)}
         aria-label={`${place.topic.title}: Question Bank`}
-        aria-current={isOpenBank(place) ? 'page' : undefined}
+        aria-current={openPage.topic(place.topic) === 'bank' ? 'page' : undefined}
       >
         <Icon name="list-checks" />
         Question Bank
@@ -71,10 +63,10 @@ export function Sidebar({ section, currentTopicId, currentBank }: SidebarProps) 
                   </span>
                 </h2>
                 <ul className="sidebar__topics">
-                  {module.topics.map((topic) => (
-                    <li key={topic.id}>
-                      {topicLink({ section, module, topic })}
-                      {bankLink({ section, module, topic })}
+                  {modulePlaces(section, module).map((place) => (
+                    <li key={place.topic.id}>
+                      {topicLink(place)}
+                      {bankLink(place)}
                     </li>
                   ))}
                 </ul>
@@ -82,7 +74,7 @@ export function Sidebar({ section, currentTopicId, currentBank }: SidebarProps) 
                   section={section}
                   module={module}
                   className="sidebar__module-bank"
-                  currentBank={currentBank}
+                  isOpen={openPage.isModuleBank(module)}
                 />
               </li>
             )
@@ -90,8 +82,8 @@ export function Sidebar({ section, currentTopicId, currentBank }: SidebarProps) 
         </ol>
       ) : (
         <ul className="sidebar__topics sidebar__topics--flat">
-          {section.topics.map((topic) => (
-            <li key={topic.id}>{topicLink({ section, module: null, topic })}</li>
+          {sectionPlaces(section).map((place) => (
+            <li key={place.topic.id}>{topicLink(place)}</li>
           ))}
         </ul>
       )}
@@ -105,19 +97,20 @@ export function Sidebar({ section, currentTopicId, currentBank }: SidebarProps) 
 
 interface TopicLinkProps {
   readonly place: TopicPlace
-  readonly isCurrent: boolean
   /** On the Topic's Question Bank, the Topic is where you are but not the page. */
-  readonly isOnItsBank: boolean
+  readonly openAs: 'steps' | 'bank' | null
   readonly isComplete: boolean
 }
 
-function TopicLink({ place, isCurrent, isOnItsBank, isComplete }: TopicLinkProps) {
-  const topic: Topic = place.topic
+const ariaCurrent = { steps: 'page', bank: 'true' } as const
+
+function TopicLink({ place, openAs, isComplete }: TopicLinkProps) {
+  const { topic } = place
   return (
     <Link
       className="sidebar__topic"
       to={stepPath(place, 1)}
-      aria-current={isCurrent ? (isOnItsBank ? 'true' : 'page') : undefined}
+      aria-current={openAs ? ariaCurrent[openAs] : undefined}
       aria-label={isComplete ? `${topic.title} (completed)` : undefined}
       data-complete={isComplete}
     >

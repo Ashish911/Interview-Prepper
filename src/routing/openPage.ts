@@ -1,0 +1,48 @@
+import type { Module, Section, Topic } from '../catalogue/types'
+import type { View } from './resolveRoute'
+
+/** What the layout and sidebar need to know about the page on screen. */
+export interface OpenPage {
+  /** The Section whose Modules and Topics the sidebar lists; null on the picker. */
+  readonly section: Section | null
+  /** The picker is the page "All Sections" leads to, so it doesn't link to itself. */
+  readonly isPicker: boolean
+  /**
+   * How a Topic relates to the open page: its Steps are the page, its Question
+   * Bank is the page, or neither.
+   */
+  topic(topic: Topic): 'steps' | 'bank' | null
+  /** Whether the open page is this Module's pooled Question Bank. */
+  isModuleBank(module: Module): boolean
+}
+
+/**
+ * Reads the open page from the resolved View. Topics compare by id, which is
+ * unique across the catalogue; Modules by id, which is unique in the Section
+ * the sidebar lists.
+ */
+export function openPageOf(view: View): OpenPage {
+  const openTopic = view.kind === 'step' || view.kind === 'topic-bank' ? view.place.topic : null
+  const openModuleBank = view.kind === 'module-bank' ? view.module : null
+  return {
+    section: sectionOf(view),
+    isPicker: view.kind === 'picker',
+    topic: (topic) => {
+      if (topic.id !== openTopic?.id) return null
+      return view.kind === 'topic-bank' ? 'bank' : 'steps'
+    },
+    isModuleBank: (module) => module.id === openModuleBank?.id,
+  }
+}
+
+function sectionOf(view: View): Section | null {
+  switch (view.kind) {
+    case 'picker':
+      return null
+    case 'step':
+    case 'topic-bank':
+      return view.place.section
+    default:
+      return view.section
+  }
+}

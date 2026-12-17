@@ -3,8 +3,8 @@ import { moduleBankItems, topicBankItems } from '../catalogue/questionBanks'
 import type { Catalogue, Story, Topic } from '../catalogue/types'
 import { visibleCatalogue } from '../catalogue/visible'
 import { ProgressProvider } from '../progress/ProgressContext'
-import { moduleBankPath, topicBankPath } from '../routing/paths'
 import { useHashPath } from '../routing/hashRoute'
+import { openPageOf } from '../routing/openPage'
 import { resolveRoute, type View } from '../routing/resolveRoute'
 import { Layout } from '../views/Layout'
 import { NotFound } from '../views/NotFound'
@@ -36,13 +36,7 @@ export function App({ catalogue, showBehavioural }: AppProps) {
 
   return (
     <ProgressProvider>
-      <Layout
-        section={sectionOf(view)}
-        currentTopicId={topicIdOf(view)}
-        currentBank={bankPathOf(view)}
-        isPicker={view.kind === 'picker'}
-        path={path}
-      >
+      <Layout openPage={openPageOf(view)} path={path}>
         <ViewContent key={key} view={view} catalogue={visible} />
       </Layout>
     </ProgressProvider>
@@ -104,26 +98,3 @@ function storiesFor(topic: Topic, catalogue: Catalogue): Story[] {
 }
 
 const crumbs = (...parts: (string | undefined)[]) => parts.filter(Boolean).join(' / ')
-
-function sectionOf(view: View) {
-  switch (view.kind) {
-    case 'picker':
-      return null
-    case 'step':
-    case 'topic-bank':
-      return view.place.section
-    default:
-      return view.section
-  }
-}
-
-function topicIdOf(view: View) {
-  return view.kind === 'step' || view.kind === 'topic-bank' ? view.place.topic.id : undefined
-}
-
-/** The canonical path of the Question Bank being shown, if any. */
-function bankPathOf(view: View) {
-  if (view.kind === 'topic-bank') return topicBankPath(view.place)
-  if (view.kind === 'module-bank') return moduleBankPath(view.section, view.module)
-  return undefined
-}
