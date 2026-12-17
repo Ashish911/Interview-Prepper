@@ -141,7 +141,7 @@ export function eventLoopVisual(program: readonly string[], frames: Readonly<Rec
   const layoutFor = (narrow: boolean) => (narrow ? compact : wide)
 
   return framedVisual(frames, {
-    name: 'loop',
+    idPrefix: 'loop',
     label: () => 'Event loop visual',
     describe,
     viewBox: (narrow) => ({ x: 0, y: 0, width: layoutFor(narrow).width, height: layoutFor(narrow).height }),

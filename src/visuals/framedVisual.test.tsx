@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Step } from '../catalogue/types'
 import { framedVisual } from './framedVisual'
@@ -14,7 +14,7 @@ const TrafficLight = framedVisual<LightFrame>(
     go: { colour: 'green', caption: 'Cross now.' },
   },
   {
-    name: 'light',
+    idPrefix: 'light',
     label: () => 'Traffic light visual',
     describe: (frame) => `The light is ${frame.colour}.`,
     viewBox: (narrow) => (narrow ? { x: 0, y: 0, width: 100, height: 300 } : { x: 0, y: 0, width: 300, height: 100 }),
@@ -46,12 +46,18 @@ describe('A framed visual', () => {
   })
 
   describe('in a stage of a measured width', () => {
+    /** Tells the observed stage it is now `width` px wide, as a resize would. */
+    let resizeTo: (width: number) => void = () => {}
+
     /** A stage `width` px wide, as the browser would measure and observe it. */
     function stageWidth(width: number) {
       vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ width } as DOMRect)
       vi.stubGlobal(
         'ResizeObserver',
         class {
+          constructor(onResize: (entries: { contentRect: { width: number } }[]) => void) {
+            resizeTo = (to) => act(() => onResize([{ contentRect: { width: to } }]))
+          }
           observe() {}
           disconnect() {}
         },
@@ -70,6 +76,17 @@ describe('A framed visual', () => {
       stageWidth(470)
       show('go')
 
+      expect(screen.getByText('green lamp, side by side')).toBeInTheDocument()
+    })
+
+    it('switches layout as its stage is resized across the narrow width', () => {
+      stageWidth(470)
+      show('go')
+
+      resizeTo(360)
+      expect(screen.getByText('green lamp, stacked')).toBeInTheDocument()
+
+      resizeTo(500)
       expect(screen.getByText('green lamp, side by side')).toBeInTheDocument()
     })
   })

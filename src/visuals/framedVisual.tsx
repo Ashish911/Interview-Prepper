@@ -3,7 +3,7 @@ import type { Visual, VisualProps } from '../catalogue/types'
 import { IsoGrid } from './iso'
 import { useNarrowStage } from './useNarrowStage'
 
-export interface ViewBox {
+interface ViewBox {
   readonly x: number
   readonly y: number
   readonly width: number
@@ -11,9 +11,9 @@ export interface ViewBox {
 }
 
 /** How one kind of framed visual names, describes and draws its frames. */
-export interface Framing<F> {
+interface Framing<F> {
   /** Prefixes the SVG's ids, e.g. "shelf". */
-  readonly name: string
+  readonly idPrefix: string
   /** Names the figure, e.g. "LRU eviction visual". */
   readonly label: (frame: F) => string
   /** Says in words what a frame shows, for assistive tech. */
@@ -34,14 +34,14 @@ export interface Framing<F> {
  */
 export function framedVisual<F extends { readonly caption: string }>(
   frames: Readonly<Record<string, F>>,
-  { name, label, describe, viewBox, draw }: Framing<F>,
+  { idPrefix, label, describe, viewBox, draw }: Framing<F>,
 ): Visual {
   function FramedVisual({ step }: VisualProps) {
     const [figure, narrow] = useNarrowStage<HTMLElement>()
     const frame = frames[step.id]
     if (!frame) return null
     const box = viewBox(narrow)
-    const descId = `${name}-desc-${step.id}`
+    const descId = `${idPrefix}-desc-${step.id}`
 
     return (
       <figure ref={figure} className={narrow ? 'visual visual--compact' : 'visual'} aria-label={label(frame)}>
@@ -52,7 +52,7 @@ export function framedVisual<F extends { readonly caption: string }>(
           aria-labelledby={descId}
         >
           <desc id={descId}>{describe(frame)}</desc>
-          <IsoGrid width={box.x + box.width} height={box.y + box.height} id={`${name}-grid`} />
+          <IsoGrid width={box.x + box.width} height={box.y + box.height} id={`${idPrefix}-grid`} />
           {draw(frame, narrow)}
         </svg>
         <figcaption className="visual__caption">{frame.caption}</figcaption>

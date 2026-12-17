@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { modulePlaces, sectionPlaces } from '../catalogue/places'
 import type { Section, TopicPlace } from '../catalogue/types'
 import { useProgress } from '../progress/ProgressContext'
-import type { OpenPage } from '../routing/openPage'
+import type { OpenPage, TopicOnPage } from '../routing/openPage'
 import { sectionPath, stepPath, topicBankPath } from '../routing/paths'
 import { Link } from '../routing/Link'
 import { Icon } from './Icon'
@@ -10,11 +10,12 @@ import { Meter } from './Meter'
 import { ModuleBankLink } from './ModuleBankLink'
 
 interface SidebarProps {
-  readonly section: Section
-  readonly openPage: OpenPage
+  /** The page on screen, inside one of a Section's pages. */
+  readonly openPage: OpenPage & { readonly section: Section }
 }
 
-export function Sidebar({ section, openPage }: SidebarProps) {
+export function Sidebar({ openPage }: SidebarProps) {
+  const { section } = openPage
   const progress = useProgress()
 
   const topicLink = (place: TopicPlace) => (
@@ -47,7 +48,7 @@ export function Sidebar({ section, openPage }: SidebarProps) {
       {section.kind === 'technical' ? (
         <ol className="sidebar__modules">
           {section.modules.map((module, i) => {
-            const done = progress.completed(module.topics)
+            const { done, total } = progress.completed(module)
             return (
               <li key={module.id} className="sidebar__module">
                 <h2 className="sidebar__module-title">
@@ -55,10 +56,10 @@ export function Sidebar({ section, openPage }: SidebarProps) {
                   <span className="sidebar__module-name">{module.title}</span>
                   <span className="sidebar__count">
                     <span aria-hidden="true">
-                      {done}/{module.topics.length}
+                      {done}/{total}
                     </span>
                     <span className="visually-hidden">
-                      {done}/{module.topics.length} Topics completed
+                      {done}/{total} Topics completed
                     </span>
                   </span>
                 </h2>
@@ -98,7 +99,7 @@ export function Sidebar({ section, openPage }: SidebarProps) {
 interface TopicLinkProps {
   readonly place: TopicPlace
   /** On the Topic's Question Bank, the Topic is where you are but not the page. */
-  readonly openAs: 'steps' | 'bank' | null
+  readonly openAs: TopicOnPage
   readonly isComplete: boolean
 }
 
@@ -121,14 +122,13 @@ function TopicLink({ place, openAs, isComplete }: TopicLinkProps) {
 }
 
 function SectionProgress({ section }: { section: Section }) {
-  const topics = sectionPlaces(section).map((place) => place.topic)
-  const done = useProgress().completed(topics)
+  const { done, total } = useProgress().completed(section)
   return (
     <div className="sidebar__progress">
       <p className="sidebar__progress-text">
-        {done} of {topics.length} {topics.length === 1 ? 'Topic' : 'Topics'} completed
+        {done} of {total} {total === 1 ? 'Topic' : 'Topics'} completed
       </p>
-      <Meter value={done} total={topics.length} />
+      <Meter value={done} total={total} />
     </div>
   )
 }

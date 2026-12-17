@@ -7,7 +7,7 @@ import {
   useQuestionBankRun,
   type CurrentQuestion,
   type MarkState,
-  type Score as RunScore,
+  type BankScore,
 } from './useQuestionBankRun'
 
 interface QuestionBankProps {
@@ -23,7 +23,7 @@ interface QuestionBankProps {
  */
 export function QuestionBank({ title, breadcrumb, items }: QuestionBankProps) {
   const run = useQuestionBankRun(items)
-  const { current, previous, missed } = run
+  const { question: current, previous, missed } = run
 
   return (
     <div className="page page--bank">
@@ -50,7 +50,7 @@ export function QuestionBank({ title, breadcrumb, items }: QuestionBankProps) {
         </div>
       )}
 
-      {current && current.total > 1 && <RunTrack track={run.track} />}
+      {current && current.total > 1 && <RunTrack marks={run.marks} />}
 
       {current ? (
         <QuestionCard key={current.key} question={current} onChoose={run.choose} onNext={run.next} />
@@ -154,10 +154,10 @@ function QuestionCard({ question: current, onChoose, onNext }: QuestionCardProps
 }
 
 /** One mark per Question in the run: right, wrong, current or still to come. */
-function RunTrack({ track }: { track: readonly MarkState[] }) {
+function RunTrack({ marks }: { marks: readonly MarkState[] }) {
   return (
     <ol className="run-track" aria-hidden="true">
-      {track.map((state, i) => (
+      {marks.map((state, i) => (
         <li key={i} className="run-track__mark" data-state={state} />
       ))}
     </ol>
@@ -165,7 +165,7 @@ function RunTrack({ track }: { track: readonly MarkState[] }) {
 }
 
 interface ScoreProps {
-  readonly score: RunScore
+  readonly score: BankScore
   /** How many of the bank's Questions have a wrong latest result. */
   readonly missedCount: number
   readonly onRetryMissed: () => void

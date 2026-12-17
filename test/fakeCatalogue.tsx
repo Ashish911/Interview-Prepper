@@ -1,7 +1,9 @@
 import type {
   BehaviouralTopic,
   Catalogue,
+  Module,
   Question,
+  TechnicalSection,
   TechnicalTopic,
   VisualProps,
 } from '../src/catalogue/types'
@@ -133,22 +135,23 @@ export const biggestFailure: BehaviouralTopic = {
   storyIds: ['outage'],
 }
 
+export const javascript: Module = { id: 'javascript', title: 'JavaScript', topics: [closures, promises] }
+
+export const techStack: TechnicalSection = {
+  kind: 'technical',
+  id: 'tech-stack',
+  title: 'Tech Stack',
+  description: 'The technologies on my CV.',
+  modules: [javascript, { id: 'rust', title: 'Rust', topics: [] }],
+}
+
 /**
  * A small, purpose-built catalogue. It includes a Module and a Section with
  * no Topics, which must never be shown.
  */
 export const fakeCatalogue: Catalogue = {
   sections: [
-    {
-      kind: 'technical',
-      id: 'tech-stack',
-      title: 'Tech Stack',
-      description: 'The technologies on my CV.',
-      modules: [
-        { id: 'javascript', title: 'JavaScript', topics: [closures, promises] },
-        { id: 'rust', title: 'Rust', topics: [] },
-      ],
-    },
+    techStack,
     {
       kind: 'technical',
       id: 'system-design',

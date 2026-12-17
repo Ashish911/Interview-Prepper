@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { closures, eviction, promises } from '../../test/fakeCatalogue'
+import { closures, javascript, promises, techStack } from '../../test/fakeCatalogue'
+import type { TechnicalTopic } from '../catalogue/types'
 import { ProgressProvider, useProgress } from './ProgressContext'
 
 /** The progress interface every view uses, over real (jsdom) storage. */
@@ -38,22 +39,24 @@ describe('Topic progress', () => {
   })
 
   it('counts a stored Step the Topic no longer has as not started', () => {
-    window.localStorage.setItem(
-      'interview-prepper:progress',
-      JSON.stringify({ version: 1, steps: { closures: 'a-removed-step' }, results: {} }),
-    )
+    const before: TechnicalTopic = {
+      ...closures,
+      steps: [...closures.steps, { id: 'since-removed', heading: 'Removed', explanation: 'Gone.' }],
+    }
     const api = progress()
+    act(() => api.current.recordStepReached(before, 3))
 
     expect(api.current.topic(closures)).toMatchObject({ reached: 0, continueAt: null })
   })
 })
 
 describe('Completed Topics', () => {
-  it('counts the complete Topics among those given', () => {
+  it('counts the complete Topics of a Module and of a whole Section', () => {
     const api = progress()
     act(() => api.current.recordStepReached(closures, 2))
     act(() => api.current.recordStepReached(promises, 0))
 
-    expect(api.current.completed([closures, promises, eviction])).toBe(1)
+    expect(api.current.completed(javascript)).toEqual({ done: 1, total: 2 })
+    expect(api.current.completed(techStack)).toEqual({ done: 1, total: 2 })
   })
 })

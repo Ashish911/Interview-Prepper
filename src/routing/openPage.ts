@@ -1,17 +1,20 @@
 import type { Module, Section, Topic } from '../catalogue/types'
 import type { View } from './resolveRoute'
 
+/**
+ * How a Topic relates to the open page: its Steps are the page, its Question
+ * Bank is the page, or neither.
+ */
+export type TopicOnPage = 'steps' | 'bank' | null
+
 /** What the layout and sidebar need to know about the page on screen. */
 export interface OpenPage {
   /** The Section whose Modules and Topics the sidebar lists; null on the picker. */
   readonly section: Section | null
   /** The picker is the page "All Sections" leads to, so it doesn't link to itself. */
   readonly isPicker: boolean
-  /**
-   * How a Topic relates to the open page: its Steps are the page, its Question
-   * Bank is the page, or neither.
-   */
-  topic(topic: Topic): 'steps' | 'bank' | null
+  /** How a Topic relates to the open page. */
+  topic(topic: Topic): TopicOnPage
   /** Whether the open page is this Module's pooled Question Bank. */
   isModuleBank(module: Module): boolean
 }

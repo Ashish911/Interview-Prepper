@@ -64,7 +64,7 @@ function describe(frame: ShelfFrame) {
  */
 export function cacheShelfVisual(frames: Readonly<Record<string, ShelfFrame>>): Visual {
   return framedVisual(frames, {
-    name: 'shelf',
+    idPrefix: 'shelf',
     label: (frame) => `${frame.policy} eviction visual`,
     describe,
     viewBox: (narrow) => (narrow ? COMPACT_VIEW : WIDE_VIEW),

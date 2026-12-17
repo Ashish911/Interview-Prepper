@@ -1,14 +1,12 @@
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { closures, fakeCatalogue } from '../../test/fakeCatalogue'
+import { closures, javascript, techStack } from '../../test/fakeCatalogue'
 import { topicBankItems } from '../catalogue/questionBanks'
-import type { TechnicalSection } from '../catalogue/types'
-import { ProgressProvider } from '../progress/ProgressContext'
+import { ProgressProvider, useProgress } from '../progress/ProgressContext'
 import { useQuestionBankRun } from './useQuestionBankRun'
 
-const techStack = fakeCatalogue.sections[0] as TechnicalSection
 /** Closures' three Questions: right answers first in each option list. */
-const items = topicBankItems({ section: techStack, module: techStack.modules[0], topic: closures })
+const items = topicBankItems({ section: techStack, module: javascript, topic: closures })
 
 function run() {
   return renderHook(() => useQuestionBankRun(items), { wrapper: ProgressProvider }).result
@@ -21,26 +19,26 @@ describe('A Question Bank run', () => {
     act(() => bank.current.choose('Its call stack'))
     act(() => bank.current.choose('Its lexical scope'))
 
-    const question = bank.current.current
+    const question = bank.current.question
     expect(question?.verdict).toBe('wrong')
     expect(question?.optionState('Its lexical scope')).toBe('right')
     expect(question?.optionState('Its call stack')).toBe('wrong')
   })
 
-  it('marks each Question on its track and scores the run once finished', () => {
+  it('marks each Question and scores the run once finished', () => {
     const bank = run()
 
     act(() => bank.current.choose('Its call stack'))
     act(() => bank.current.next())
-    expect(bank.current.track).toEqual(['wrong', 'current', 'upcoming'])
+    expect(bank.current.marks).toEqual(['wrong', 'current', 'upcoming'])
 
     act(() => bank.current.choose('No'))
     act(() => bank.current.next())
     act(() => bank.current.choose('As long as the function'))
-    expect(bank.current.current?.isLast).toBe(true)
+    expect(bank.current.question?.isLast).toBe(true)
     act(() => bank.current.next())
 
-    expect(bank.current.current).toBeNull()
+    expect(bank.current.question).toBeNull()
     expect(bank.current.score).toEqual({ right: 2, total: 3 })
   })
 
@@ -55,18 +53,20 @@ describe('A Question Bank run', () => {
     expect(bank.current.missed.map((i) => i.question.id)).toEqual(['closures-q1', 'closures-q3'])
 
     act(() => bank.current.retryMissed())
-    expect(bank.current.current?.item.question.id).toBe('closures-q1')
-    expect(bank.current.current?.total).toBe(2)
+    expect(bank.current.question?.item.question.id).toBe('closures-q1')
+    expect(bank.current.question?.total).toBe(2)
     act(() => bank.current.choose('Its lexical scope'))
 
     expect(bank.current.missed.map((i) => i.question.id)).toEqual(['closures-q3'])
   })
 
   it('keeps the previous score from arrival for the whole run', () => {
-    window.localStorage.setItem(
-      'interview-prepper:progress',
-      JSON.stringify({ version: 1, steps: {}, results: { 'closures-q1': true, 'closures-q2': false } }),
-    )
+    // Answered on an earlier visit.
+    const earlier = renderHook(() => useProgress(), { wrapper: ProgressProvider })
+    act(() => earlier.result.current.recordResult('closures-q1', true))
+    act(() => earlier.result.current.recordResult('closures-q2', false))
+    earlier.unmount()
+
     const bank = run()
     expect(bank.current.previous).toEqual({ right: 1, total: 3 })
     expect(bank.current.atStart).toBe(true)

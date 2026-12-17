@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { closures, fakeCatalogue, promises } from '../../test/fakeCatalogue'
-import type { Module, TechnicalSection } from '../catalogue/types'
+import { closures, fakeCatalogue, javascript, promises } from '../../test/fakeCatalogue'
 import { openPageOf } from './openPage'
 import { resolveRoute } from './resolveRoute'
-
-const techStack = fakeCatalogue.sections[0] as TechnicalSection
-const javascript: Module = techStack.modules[0]
 
 const openPageAt = (path: string) => openPageOf(resolveRoute(fakeCatalogue, path))
 

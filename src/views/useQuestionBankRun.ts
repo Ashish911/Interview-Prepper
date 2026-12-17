@@ -5,10 +5,10 @@ import { useProgress } from '../progress/ProgressContext'
 export type Verdict = 'right' | 'wrong'
 /** An option before answering, then the right one, the wrong pick, or one left alone. */
 export type OptionState = 'open' | 'right' | 'wrong' | 'locked'
-/** A Question's mark on the run's track. */
+/** A Question's mark in the run: answered right or wrong, on screen, or still to come. */
 export type MarkState = Verdict | 'current' | 'upcoming'
 
-export interface Score {
+export interface BankScore {
   readonly right: number
   readonly total: number
 }
@@ -22,8 +22,6 @@ export interface CurrentQuestion {
   readonly position: number
   readonly total: number
   readonly isLast: boolean
-  /** The option chosen, once answered. */
-  readonly chosen: string | undefined
   /** Null until answered. */
   readonly verdict: Verdict | null
   optionState(option: string): OptionState
@@ -33,17 +31,17 @@ export interface CurrentQuestion {
 
 export interface QuestionBankRun {
   /** The Question on screen, or null once the run is finished. */
-  readonly current: CurrentQuestion | null
-  /** One mark per Question in the run. */
-  readonly track: readonly MarkState[]
+  readonly question: CurrentQuestion | null
+  /** One mark per Question in the run, in order. */
+  readonly marks: readonly MarkState[]
   /** Right answers in this run, out of its Questions. */
-  readonly score: Score
+  readonly score: BankScore
   /**
    * Right answers among the bank's latest results, taken when the learner
    * arrived so it stays the *previous* score during a run; null if none of its
    * Questions has been answered.
    */
-  readonly previous: Score | null
+  readonly previous: BankScore | null
   /** The bank's Questions whose latest result is wrong, wherever they were answered. */
   readonly missed: readonly BankItem[]
   /** Nothing answered or moved past yet in this run. */
@@ -106,7 +104,7 @@ export function useQuestionBankRun(items: readonly BankItem[]): QuestionBankRun 
   const restart = (next: readonly BankItem[]) => setRun(startRun(next, run.attempt + 1))
 
   return {
-    current: run.finished
+    question: run.finished
       ? null
       : {
           item,
@@ -114,7 +112,6 @@ export function useQuestionBankRun(items: readonly BankItem[]): QuestionBankRun 
           position: run.position,
           total: run.items.length,
           isLast,
-          chosen,
           verdict: chosen === undefined ? null : verdictOf(item, chosen),
           optionState: (option) => {
             if (chosen === undefined) return 'open'
@@ -123,7 +120,7 @@ export function useQuestionBankRun(items: readonly BankItem[]): QuestionBankRun 
           },
           teachingStep: teachingStepOf(item),
         },
-    track: verdicts.map((verdict, i) => verdict ?? (i === run.position ? 'current' : 'upcoming')),
+    marks: verdicts.map((verdict, i) => verdict ?? (i === run.position ? 'current' : 'upcoming')),
     score: { right: verdicts.filter((v) => v === 'right').length, total: run.items.length },
     previous,
     missed,
@@ -142,7 +139,7 @@ export function useQuestionBankRun(items: readonly BankItem[]): QuestionBankRun 
 function previousScore(
   items: readonly BankItem[],
   resultOf: (questionId: string) => boolean | undefined,
-): Score | null {
+): BankScore | null {
   const results = items.map((item) => resultOf(item.question.id))
   if (results.every((r) => r === undefined)) return null
   return { right: results.filter((r) => r === true).length, total: items.length }

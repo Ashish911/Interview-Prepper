@@ -53,7 +53,7 @@ export function Layout({ openPage, path, children }: LayoutProps) {
       </header>
       {section && (
         <div id="sidebar" className="shell__sidebar" data-open={menuOpen}>
-          <Sidebar section={section} openPage={openPage} />
+          <Sidebar openPage={{ ...openPage, section }} />
         </div>
       )}
       <main id="main" className="shell__main" tabIndex={-1}>

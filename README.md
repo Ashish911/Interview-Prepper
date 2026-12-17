@@ -9,7 +9,7 @@ The spec is [#1](https://github.com/Ashish911/Interview-Prepper/issues/1). Domai
 ```sh
 npm install
 npm run dev          # local dev server, including the local-only Behavioural Section
-npm test             # Seam 1 (the app at a route) and Seam 2 (content integrity)
+npm test             # Seam 1 (the app at a route), Seam 2 (content integrity), and the deep modules' own interfaces
 npm run test:build   # Seam 3: production build contains no Behavioural content
 npm run typecheck
 npm run build        # static site in dist/
