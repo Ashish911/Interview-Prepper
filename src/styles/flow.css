@@ -1,0 +1,63 @@
+/* Cache-flow visual (src/visuals/CacheFlow.tsx). Kept apart from index.css and
+   built only on tokens every theme defines; the -edge accents fall back to ink. */
+
+.flow-node__name {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  fill: var(--ink);
+}
+
+.flow-node__sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--muted);
+}
+
+.visual--compact .flow-node__name {
+  font-size: 15px;
+}
+
+.visual--compact .flow-node__sub {
+  font-size: 13px;
+}
+
+.flow[data-crowded='true'] .flow-node__name {
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.flow[data-crowded='true'] .flow-node__sub {
+  font-size: 10px;
+}
+
+.flow-node__block .iso-label {
+  font-size: 15px;
+}
+
+.flow-arrow {
+  --flow-stroke: var(--ink-2);
+  animation: appear var(--dur-slow) var(--ease-out) both;
+}
+
+.flow-arrow[data-tone='blue'] { --flow-stroke: var(--tone-blue-edge, var(--ink-2)); }
+.flow-arrow[data-tone='green'] { --flow-stroke: var(--tone-green-edge, var(--ink-2)); }
+.flow-arrow[data-tone='orange'] { --flow-stroke: var(--tone-orange-edge, var(--ink-2)); }
+.flow-arrow[data-tone='rose'] { --flow-stroke: var(--tone-rose-edge, var(--ink-2)); }
+.flow-arrow[data-tone='violet'] { --flow-stroke: var(--tone-violet-edge, var(--ink-2)); }
+
+.flow-arrow__line,
+.flow-arrow__head {
+  fill: none;
+  stroke: var(--flow-stroke);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Dashed: happens outside the request, or later. */
+.flow-arrow[data-later='true'] .flow-arrow__line {
+  stroke-dasharray: 6 5;
+  animation: dash 900ms linear infinite;
+}

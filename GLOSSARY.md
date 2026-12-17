@@ -23,7 +23,7 @@ _Avoid_: Slide, part
 ## Content
 
 **Source Document**:
-The reference material for one **Topic**, gathered from the internet with AI assistants and checked by the learner against its cited sources. The **Topic's** content is built from it; any fact the **Topic** adds is written back into it, so it never knows less than the **Topic** does.
+The reference material for one **Topic**, or for several **Topics** of one **Module**, gathered from the internet with AI assistants and checked by the learner against its cited sources. A **Topic's** content is built from it; any fact a **Topic** adds is written back into it, so it never knows less than its **Topics** do.
 _Avoid_: Notes, content file, article
 
 **Story**:

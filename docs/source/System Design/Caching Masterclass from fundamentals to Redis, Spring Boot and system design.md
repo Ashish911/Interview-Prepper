@@ -2,6 +2,8 @@
 
 Dec 14, 2026 · @Ashish Dongol
 
+Source Document for the Caching Module (System Design → Caching). Its Topics are built from it and may never contradict it, and any fact a Topic adds is written back here (ADR-0001): sections 1, 2 and 4–10 each have a Topic of their own, in order. Eviction Policies (section 3) has its own, more detailed Source Document in `Caching/Eviction Policies.md`.
+
 Caching means keeping a copy of expensive-to-get data somewhere faster, then deciding when that copy is too old to trust. Every term in this guide answers one of three questions: **who reads and writes the cache, what gets removed when it fills up, and how stale data is prevented.**
 
 This guide covers the 9-lesson ChatGPT course, rearranged for revision. It also adds the topics that course skipped: refresh-ahead, `@Cacheable(sync = true)`, the Spring proxy self-invocation trap, Redis Cluster hash tags, HTTP validation (ETag / 304), TanStack Query and the AWS services. Examples use Java, Spring Boot, Redis and PostgreSQL.
@@ -104,7 +106,7 @@ Eviction decides **what to remove** when the cache is full. TTL decides **when a
 | Random | Any entry | Nothing | Cheap approximation | Ignores usage completely |
 | TTL (expiry, not eviction) | Entry past its lifetime | Expiry time | Freshness limits | Old data is still served until it expires |
 
-**Worked example.** The cache holds 3 items: A (used 1 min ago, 100 hits), B (5 min ago, 50 hits) and C (20 min ago, 1 hit). New item D arrives. LRU evicts C because it's the least recent. LFU also evicts C because it has the fewest hits. Now suppose C was used *just now* but has only 1 hit: LRU evicts A instead, while LFU still evicts C.
+**Worked example.** The cache holds 3 items: A (used 1 min ago, 100 hits), B (5 min ago, 50 hits) and C (20 min ago, 1 hit). New item D arrives. LRU evicts C because it's the least recent. LFU also evicts C because it has the fewest hits. Now suppose C was used *just now* but has only 1 hit: LRU evicts B instead (it is now the least recent, at 5 min), while LFU still evicts C.
 
 ### Redis `maxmemory-policy`
 
@@ -173,7 +175,7 @@ This is the subtle bug interviewers love. Two requests interleave like this:
 
 *Diagram: A slow reader can write old data back after the writer's delete (Stale repopulation race · 5 steps across reader, writer, DB and cache)*
 
-The writer did everything right. The bug is that step 2 read v1 *before* step 3, but step 5 wrote it *after* step 4.
+The writer did everything right. The bug is that the reader read v1 (step 1) *before* the update (step 2), but wrote it back (step 4) *after* the delete (step 3).
 
 The cache is stale again, possibly until the TTL expires. Mitigations: short TTLs, versioned entries (reject a write if its version is older), **delayed double delete** (delete, then delete again a few hundred ms later), per-key locks, or invalidation driven by change data capture (Debezium reading the database log). No option removes the race for free.
 
@@ -268,11 +270,20 @@ For a pure cache, losing Redis means slow responses, not lost data. Once Redis h
 
 You can run both: RDB for backups and AOF for durability.
 
+```conf
+# RDB: snapshot if at least 1 change in 900 s
+save 900 1
+
+# AOF: log every write, fsync once a second
+appendonly yes
+appendfsync everysec
+```
+
 ### Replication, Sentinel and Cluster
 
 - **Replication:** one primary, many replicas. Replication is **asynchronous**, so a write acknowledged by the primary can be lost if the primary dies before replicas copy it. Replicas give you read scaling and failover candidates.
 - **Sentinel:** watches the primary. When enough Sentinels (a **quorum**) agree it's down, they promote a replica and tell clients the new address. **Sentinel gives high availability but no sharding**, so all your data still has to fit on one node.
-- **Cluster:** splits data across several primaries, each with its own replicas. Every key maps to one of **16,384 hash slots**: `slot = CRC16(key) mod 16384`. Each primary owns a range of slots. Use it when the data or write load is bigger than one node can handle.
+- **Cluster:** splits data across several primaries, each with its own replicas. Every key maps to one of **16,384 hash slots**: `slot = CRC16(key) mod 16384`. Each primary owns a range of slots: with three primaries, for example, 0–5460, 5461–10922 and 10923–16383. Use it when the data or write load is bigger than one node can handle.
 
 *Diagram: Sentinel adds failover; Cluster adds failover and sharding (Sentinel vs Cluster · failover only vs failover plus sharding)*
 
@@ -313,7 +324,7 @@ Spring offers two levels of control. The **cache abstraction** (`@EnableCaching`
 | `@CacheEvict` | Always | Removes one key, or `allEntries = true` | Updates and deletes |
 
 ```java
-@Cacheable(value = "courses", key = "#id", unless = "#result == null", sync = true)
+@Cacheable(value = "courses", key = "#id", sync = true)
 public Course getCourse(Long id) { return repo.findById(id).orElseThrow(); }
 
 @CachePut(value = "courses", key = "#id")

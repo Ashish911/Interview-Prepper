@@ -23,7 +23,7 @@ type TokenKind = 'comment' | 'string' | 'number' | 'keyword' | 'annotation' | 'p
 
 function tokenize(source: string, language: string) {
   const tokens: { kind: TokenKind; text: string }[] = []
-  const hashComments = language === 'conf' || language === 'shell' || language === 'bash'
+  const hashComments = language === 'conf' || language === 'shell' || language === 'bash' || language === 'http'
   let last = 0
   for (const match of source.matchAll(TOKEN)) {
     const [text, comment, string, number, word] = match

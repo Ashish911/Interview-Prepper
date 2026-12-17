@@ -165,4 +165,22 @@ describe('The real catalogue', () => {
     expect(where).toContain('System Design → Caching → Eviction Policies')
     expect(where).toContain('Tech Stack → JavaScript → Event Loop')
   })
+
+  it('has the Caching Masterclass’s Topics in the Caching Module, in study order', () => {
+    const systemDesign = realCatalogue.sections.find((section) => section.id === 'system-design')
+    const caching = systemDesign?.kind === 'technical' ? systemDesign.modules.find((m) => m.id === 'caching') : undefined
+
+    expect(caching?.topics.map((t) => t.title)).toEqual([
+      'Caching Fundamentals',
+      'Caching Strategies',
+      'Eviction Policies',
+      'Invalidation and Consistency',
+      'Cache Failure Modes',
+      'Redis Fundamentals',
+      'Redis Persistence and Scaling',
+      'Caching in Spring Boot',
+      'HTTP, CDN and Frontend Caching',
+      'Caching in System Design',
+    ])
+  })
 })
