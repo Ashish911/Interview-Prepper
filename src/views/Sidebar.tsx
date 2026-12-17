@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { sectionPlaces } from '../catalogue/places'
 import type { Section, Topic, TopicPlace } from '../catalogue/types'
 import { useProgress } from '../progress/ProgressContext'
 import {
@@ -28,7 +29,7 @@ export function Sidebar({ section, currentTopicId, currentBank }: SidebarProps) 
       place={place}
       isCurrent={currentTopicId === place.topic.id}
       isOnItsBank={isOpenBank(place)}
-      isComplete={progress.isTopicComplete(place.topic)}
+      isComplete={progress.topic(place.topic).complete}
     />
   )
   const bankLink = (place: TopicPlace) =>
@@ -54,7 +55,7 @@ export function Sidebar({ section, currentTopicId, currentBank }: SidebarProps) 
       {section.kind === 'technical' ? (
         <ol className="sidebar__modules">
           {section.modules.map((module, i) => {
-            const done = module.topics.filter((t) => progress.isTopicComplete(t)).length
+            const done = progress.completed(module.topics)
             return (
               <li key={module.id} className="sidebar__module">
                 <h2 className="sidebar__module-title">
@@ -127,10 +128,8 @@ function TopicLink({ place, isCurrent, isOnItsBank, isComplete }: TopicLinkProps
 }
 
 function SectionProgress({ section }: { section: Section }) {
-  const progress = useProgress()
-  const topics: readonly Topic[] =
-    section.kind === 'technical' ? section.modules.flatMap((m) => m.topics) : section.topics
-  const done = topics.filter((t) => progress.isTopicComplete(t)).length
+  const topics = sectionPlaces(section).map((place) => place.topic)
+  const done = useProgress().completed(topics)
   return (
     <div className="sidebar__progress">
       <p className="sidebar__progress-text">

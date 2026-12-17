@@ -66,14 +66,30 @@ export function saveProgress(progress: Progress) {
  * The 0-based index of the furthest Step reached in a Topic, or -1 if none.
  * A stored Step id that is no longer in the Topic counts as nothing reached.
  */
-export function furthestStepIndex(progress: Progress, topic: Topic): number {
+function furthestStepIndex(progress: Progress, topic: Topic): number {
   const stepId = progress.steps[topic.id]
   return stepId === undefined ? -1 : topic.steps.findIndex((step) => step.id === stepId)
 }
 
-/** A Topic is complete once its last Step has been reached. */
-export function isTopicComplete(progress: Progress, topic: Topic): boolean {
-  return furthestStepIndex(progress, topic) === topic.steps.length - 1
+/** How far the learner is through one Topic. */
+export interface TopicProgress {
+  /** How many Steps have been reached, counting from the first; 0 when not started. */
+  readonly reached: number
+  readonly total: number
+  /** A Topic is complete once its last Step has been reached. */
+  readonly complete: boolean
+  /**
+   * The 1-based Step to continue at, or null when there is nowhere to go back
+   * to but the first Step: not started, only the first Step seen, or complete.
+   */
+  readonly continueAt: number | null
+}
+
+export function topicProgress(progress: Progress, topic: Topic): TopicProgress {
+  const reached = furthestStepIndex(progress, topic) + 1
+  const total = topic.steps.length
+  const complete = reached === total
+  return { reached, total, complete, continueAt: reached > 1 && !complete ? reached : null }
 }
 
 export function withStepReached(progress: Progress, topic: Topic, index: number): Progress {

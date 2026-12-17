@@ -1,4 +1,5 @@
 import { QUESTION_BANK } from '../routing/paths'
+import { sectionPlaces } from './places'
 import type { Catalogue, Topic } from './types'
 
 const MIN_QUESTIONS = 5
@@ -64,7 +65,7 @@ function checkTopic(topic: Topic, storyIds: ReadonlySet<string>): string[] {
 export function checkCatalogue(catalogue: Catalogue): string[] {
   const problems: string[] = []
   const storyIds = new Set(catalogue.stories.map((story) => story.id))
-  const topics: Topic[] = []
+  const topics = catalogue.sections.flatMap(sectionPlaces).map((place) => place.topic)
 
   for (const id of repeated(catalogue.sections.map((s) => s.id))) {
     problems.push(`Section id "${id}" is used more than once`)
@@ -74,10 +75,7 @@ export function checkCatalogue(catalogue: Catalogue): string[] {
   }
 
   for (const section of catalogue.sections) {
-    if (section.kind === 'behavioural') {
-      topics.push(...section.topics)
-      continue
-    }
+    if (section.kind === 'behavioural') continue
     for (const id of repeated(section.modules.map((m) => m.id))) {
       problems.push(`Module id "${id}" is used more than once in Section "${section.id}"`)
     }
@@ -85,7 +83,6 @@ export function checkCatalogue(catalogue: Catalogue): string[] {
       if (module.id === QUESTION_BANK) {
         problems.push(`Module id "${module.id}" is reserved for Question Bank routes`)
       }
-      topics.push(...module.topics)
     }
   }
 

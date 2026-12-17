@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { modulePlaces, sectionPlaces } from '../catalogue/places'
 import type { Section, TopicPlace } from '../catalogue/types'
 import { useProgress } from '../progress/ProgressContext'
 import { stepPath } from '../routing/paths'
@@ -29,16 +30,16 @@ export function SectionView({ section }: { section: Section }) {
               <ModuleBankLink section={section} module={module} className="pop-button pop-button--small" />
             </div>
             <div className="topic-grid">
-              {module.topics.map((topic) => (
-                <TopicCard key={topic.id} place={{ section, module, topic }} />
+              {modulePlaces(section, module).map((place) => (
+                <TopicCard key={place.topic.id} place={place} />
               ))}
             </div>
           </section>
         ))
       ) : (
         <div className="topic-grid">
-          {section.topics.map((topic) => (
-            <TopicCard key={topic.id} place={{ section, module: null, topic }} />
+          {sectionPlaces(section).map((place) => (
+            <TopicCard key={place.topic.id} place={place} />
           ))}
         </div>
       )}
@@ -48,13 +49,9 @@ export function SectionView({ section }: { section: Section }) {
 
 function TopicCard({ place }: { place: TopicPlace }) {
   const { topic } = place
-  const progress = useProgress()
+  const { reached, total, complete, continueAt } = useProgress().topic(topic)
   const titleId = useId()
   const actionId = useId()
-  const reached = progress.furthestStepIndex(topic) + 1
-  const total = topic.steps.length
-  const complete = progress.isTopicComplete(topic)
-  const started = reached > 0 && !complete
   const status = complete ? 'Completed' : reached === 0 ? 'Not started' : `${reached} of ${total} Steps`
 
   return (
@@ -64,7 +61,7 @@ function TopicCard({ place }: { place: TopicPlace }) {
         <Link
           className="topic-card__link"
           to={stepPath(place, 1)}
-          aria-describedby={started ? undefined : actionId}
+          aria-describedby={continueAt ? undefined : actionId}
         >
           {topic.title}
         </Link>
@@ -82,11 +79,11 @@ function TopicCard({ place }: { place: TopicPlace }) {
           <Icon name="layers" />
           {total} Steps
         </span>
-        {started ? (
+        {continueAt ? (
           <Link
             className="topic-card__action topic-card__continue"
-            to={stepPath(place, reached)}
-            aria-label={`Continue ${topic.title} at Step ${reached}`}
+            to={stepPath(place, continueAt)}
+            aria-label={`Continue ${topic.title} at Step ${continueAt}`}
           >
             Continue
             <Icon name="arrow-right" />

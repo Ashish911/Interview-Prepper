@@ -55,6 +55,17 @@ describe('Step progress', () => {
     expect(unstarted).toHaveAccessibleDescription(/Start/)
   })
 
+  it('offers to start, not continue, a Topic only seen at its first Step', async () => {
+    const { user } = renderApp('/tech-stack/javascript/closures/1')
+
+    await user.click(screen.getAllByRole('link', { name: /Tech Stack/ })[0])
+
+    const card = screen.getByRole('article', { name: 'Closures' })
+    expect(within(card).getByText('1 of 3 Steps')).toBeInTheDocument()
+    expect(within(card).queryByRole('link', { name: /Continue/ })).not.toBeInTheDocument()
+    expect(within(card).getByRole('link', { name: 'Closures' })).toHaveAccessibleDescription(/Start/)
+  })
+
   it('offers to review a completed Topic from its first Step', async () => {
     const { user } = renderApp('/tech-stack/javascript/closures/3')
 

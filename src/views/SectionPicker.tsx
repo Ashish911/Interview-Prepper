@@ -1,3 +1,4 @@
+import { sectionPlaces } from '../catalogue/places'
 import type { Catalogue, Section } from '../catalogue/types'
 import { Link } from '../routing/Link'
 import { sectionPath } from '../routing/paths'
@@ -30,9 +31,8 @@ function SectionArt({ index }: { index: number }) {
 
 function counts(section: Section) {
   const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
-  if (section.kind === 'behavioural') return [plural(section.topics.length, 'Topic')]
-  const topics = section.modules.reduce((sum, m) => sum + m.topics.length, 0)
-  return [plural(section.modules.length, 'Module'), plural(topics, 'Topic')]
+  const topics = plural(sectionPlaces(section).length, 'Topic')
+  return section.kind === 'technical' ? [plural(section.modules.length, 'Module'), topics] : [topics]
 }
 
 export function SectionPicker({ catalogue }: { catalogue: Catalogue }) {
