@@ -293,7 +293,8 @@ code {
   transition:
     color var(--dur-fast) var(--ease-out),
     background-color var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out);
+    border-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
 }
 
 .pop-button:hover:not(:disabled) {
@@ -304,6 +305,7 @@ code {
 
 .pop-button:active:not(:disabled) {
   background: color-mix(in srgb, var(--accent) 22%, transparent);
+  transform: scale(0.97);
 }
 
 .pop-button:disabled {
@@ -529,6 +531,41 @@ code {
   padding: 0;
 }
 
+/* Folds the sidebar away on a wide screen. Phones use the menu button instead. */
+.topbar__collapse {
+  display: none;
+  width: 44px;
+  padding: 0;
+}
+
+@media (min-width: 900px) {
+  .topbar__collapse {
+    display: inline-flex;
+  }
+
+  .shell--with-sidebar {
+    transition: grid-template-columns var(--dur-slow) var(--ease-out);
+  }
+
+  .shell--with-sidebar .shell__sidebar {
+    transition:
+      opacity var(--dur) var(--ease-out),
+      transform var(--dur) var(--ease-out),
+      visibility var(--dur);
+  }
+
+  .shell--sidebar-hidden {
+    grid-template-columns: 0 minmax(0, 1fr);
+  }
+
+  .shell--sidebar-hidden .shell__sidebar {
+    opacity: 0;
+    transform: translateX(-24px);
+    visibility: hidden;
+    border-right-color: transparent;
+  }
+}
+
 .shell__main {
   grid-area: main;
   min-width: 0;
@@ -642,14 +679,55 @@ code {
 
 /* `RING 01 / FRONTEND` in the portfolio: an index over a capitalised name. */
 .sidebar__module-title {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  padding: 6px 8px;
+  margin: 0;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+}
+
+/* The whole title row folds the Module's Topics away and back. */
+.sidebar__module-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 8px;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color var(--dur-fast);
+}
+
+.sidebar__module-toggle:hover {
+  background: var(--accent-soft);
+}
+
+.sidebar__chevron {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--muted);
+  transition: transform var(--dur) var(--ease-out);
+}
+
+.sidebar__module-toggle[aria-expanded='false'] .sidebar__chevron {
+  transform: rotate(-90deg);
+}
+
+/* Clips the Topics while their height animates. */
+.sidebar__module-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
 }
 
 .sidebar__index {
@@ -743,7 +821,6 @@ code {
   border-color: var(--line-strong);
 }
 
-.sidebar__bank,
 .sidebar__module-bank {
   display: flex;
   align-items: center;
@@ -771,13 +848,11 @@ code {
   border: 1px dashed var(--line-strong);
 }
 
-.sidebar__bank:hover,
 .sidebar__module-bank:hover {
   color: var(--accent-ink);
   background: var(--panel);
 }
 
-.sidebar__bank[aria-current='page'],
 .sidebar__module-bank[aria-current='page'] {
   color: var(--accent-ink);
   background: var(--accent-soft);
@@ -1172,7 +1247,7 @@ code {
   height: 100%;
   background: var(--accent);
   box-shadow: 0 0 8px var(--accent);
-  transition: width var(--dur-slow) var(--ease-out);
+  transform-origin: left center;
 }
 
 [data-complete='true'] .meter__fill {
@@ -1262,6 +1337,18 @@ code {
   flex-direction: column;
   gap: 16px;
   padding: 22px;
+}
+
+/* The part of the panel that slides when the Step changes. */
+.player__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* The stage's crossfading layer fills the stage. */
+.player__stage-inner {
+  height: 100%;
 }
 
 .step-progress {
@@ -1465,6 +1552,11 @@ kbd {
   border: 1px solid var(--line);
   border-left: 2px solid var(--accent);
   background: color-mix(in srgb, var(--panel) 85%, transparent);
+}
+
+/* Block-level, so it can rise into place when the caption changes. */
+.visual__caption-text {
+  display: block;
 }
 
 .code-sample {
@@ -1781,12 +1873,22 @@ kbd {
 
 /* ---------- Step strip ---------- */
 
+/* Every stop of a Topic across the full width, its Question Bank last. */
 .step-strip {
-  padding: 16px 18px 12px;
+  padding: 16px 18px 14px;
+  container-type: inline-size;
+}
+
+.step-strip__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
 }
 
 .step-strip__label {
-  margin-bottom: 14px;
+  margin: 0;
   font-size: 0.7rem;
   font-weight: 500;
   letter-spacing: var(--ls-label);
@@ -1794,51 +1896,70 @@ kbd {
   color: var(--muted);
 }
 
+/* The current stop's title, spelled out when the stops are numbers only. */
+.step-strip__where {
+  display: none;
+  min-width: 0;
+  margin: 0;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--ink);
+}
+
+.step-strip__where-number {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 4px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--bg);
+  background: var(--accent);
+}
+
+.step-strip__where-number svg {
+  width: 12px;
+  height: 12px;
+}
+
+.step-strip__rail {
+  position: relative;
+}
+
 .step-strip__list {
   position: relative;
-  display: flex;
-  gap: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--stops), minmax(0, 1fr));
   margin: 0;
-  padding: 0 0 6px;
+  padding: 0;
   list-style: none;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-strong) transparent;
 }
 
-.step-strip__item {
-  position: relative;
-  flex: 1 0 112px;
-  scroll-snap-align: start;
-}
-
-/* The line joining the numbered stops. */
-.step-strip__item::before {
-  content: '';
+/* The line through the stops' centres, lit up to the current one. */
+.step-strip__track {
   position: absolute;
   top: 18px;
-  left: 0;
-  right: 0;
+  left: calc(50% / var(--stops));
+  right: calc(50% / var(--stops));
   height: 1px;
   background: var(--line-strong);
 }
 
-.step-strip__item:first-child::before {
-  left: 50%;
-}
-
-.step-strip__item:last-child::before {
-  right: 50%;
-}
-
-.step-strip__item[data-state='before']::before,
-.step-strip__item[data-state='current']::before {
+.step-strip__lit {
+  position: absolute;
+  inset: 0;
   background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  transform-origin: left center;
+}
+
+.step-strip__item {
+  min-width: 0;
 }
 
 .step-strip__item a {
-  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1850,6 +1971,7 @@ kbd {
 }
 
 .step-strip__number {
+  position: relative;
   display: grid;
   place-items: center;
   width: 28px;
@@ -1864,7 +1986,28 @@ kbd {
     color var(--dur-fast),
     border-color var(--dur-fast),
     background-color var(--dur-fast),
-    box-shadow var(--dur-fast);
+    transform var(--dur-fast) var(--ease-out);
+}
+
+/* Slides from stop to stop as the learner moves. */
+.step-strip__marker {
+  position: absolute;
+  inset: -1px;
+  background: var(--accent);
+  box-shadow:
+    0 0 0 4px var(--accent-soft),
+    0 0 14px -2px var(--accent);
+}
+
+.step-strip__glyph {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.step-strip__glyph svg {
+  width: 14px;
+  height: 14px;
 }
 
 /* Solid fills: the line joining the stops runs behind them. */
@@ -1878,23 +2021,45 @@ kbd {
   color: var(--bg);
   font-weight: 700;
   border-color: var(--accent);
-  background: var(--accent);
-  box-shadow: 0 0 0 4px var(--accent-soft), 0 0 14px -2px var(--accent);
+}
+
+/* The Question Bank stop: the finish line. */
+.step-strip__item[data-bank='true'] .step-strip__number {
+  border-style: dashed;
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.step-strip__item[data-bank='true'][data-state='current'] .step-strip__number {
+  border-style: solid;
+  color: var(--bg);
+}
+
+.step-strip__item[data-bank='true'] .step-strip__title {
+  color: var(--accent-ink);
 }
 
 .step-strip__item a:hover .step-strip__number {
   border-color: var(--accent);
   color: var(--accent-ink);
+  transform: translateY(-2px);
 }
 
 .step-strip__item[data-state='current'] a:hover .step-strip__number {
   color: var(--bg);
 }
 
+.step-strip__item a:active .step-strip__number {
+  transform: scale(0.94);
+}
+
 .step-strip__title {
   font-size: 0.7rem;
   line-height: 1.35;
   color: var(--muted);
+  /* Long words hyphenate rather than snap mid-word in a narrow column. */
+  hyphens: auto;
+  overflow-wrap: break-word;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -1904,6 +2069,48 @@ kbd {
 .step-strip__item[data-state='current'] .step-strip__title {
   color: var(--ink);
   font-weight: 500;
+}
+
+/* Too narrow for a title under every stop: numbers only, wrapping onto more
+   rows rather than scrolling, the line becomes a meter along the bottom, and
+   the current title is spelled out in the header. */
+@container (max-width: 720px) {
+  .step-strip__head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .step-strip__where {
+    display: flex;
+  }
+
+  .step-strip__list {
+    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+    row-gap: 4px;
+    padding-bottom: 12px;
+  }
+
+  .step-strip__track {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+  }
+
+  .step-strip__item a {
+    padding: 4px 0;
+  }
+
+  .step-strip__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 /* ---------- Stories ---------- */

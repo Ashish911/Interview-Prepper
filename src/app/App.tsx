@@ -1,3 +1,4 @@
+import { MotionConfig, motion } from 'motion/react'
 import { useEffect, useMemo } from 'react'
 import { moduleBankItems, topicBankItems } from '../catalogue/questionBanks'
 import type { Catalogue, Story, Topic } from '../catalogue/types'
@@ -7,11 +8,13 @@ import { useHashPath } from '../routing/hashRoute'
 import { openPageOf } from '../routing/openPage'
 import { resolveRoute, type View } from '../routing/resolveRoute'
 import { Layout } from '../views/Layout'
+import { enter } from '../views/motion'
 import { NotFound } from '../views/NotFound'
 import { QuestionBank } from '../views/QuestionBank'
 import { SectionPicker } from '../views/SectionPicker'
 import { SectionView } from '../views/SectionView'
 import { StepPlayer } from '../views/StepPlayer'
+import { TopicStrip } from '../views/TopicStrip'
 
 export interface AppProps {
   /** All content. Components never import content directly. */
@@ -35,11 +38,17 @@ export function App({ catalogue, showBehavioural }: AppProps) {
   }, [key])
 
   return (
-    <ProgressProvider>
-      <Layout openPage={openPageOf(view)} path={path}>
-        <ViewContent key={key} view={view} catalogue={visible} />
-      </Layout>
-    </ProgressProvider>
+    // Motion follows the system's reduced-motion setting everywhere.
+    <MotionConfig reducedMotion="user">
+      <ProgressProvider>
+        <Layout openPage={openPageOf(view)} path={path}>
+          {/* Each new page rises in; Steps of one Topic share the page and animate within it. */}
+          <motion.div key={key} className="view" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={enter}>
+            <ViewContent view={view} catalogue={visible} />
+          </motion.div>
+        </Layout>
+      </ProgressProvider>
+    </MotionConfig>
   )
 }
 
@@ -65,6 +74,7 @@ function ViewContent({ view, catalogue }: { view: View; catalogue: Catalogue }) 
           title={place.topic.title}
           breadcrumb={crumbs(place.section.title, place.module?.title)}
           items={topicBankItems({ ...place, topic: place.topic })}
+          footer={<TopicStrip place={place} current="bank" />}
         />
       )
     }

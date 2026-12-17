@@ -42,16 +42,27 @@ describe('Step player navigation', () => {
     expect(stepHeading('A counter factory')).toBeInTheDocument()
   })
 
-  it('goes nowhere with the arrow keys past either end', async () => {
+  it('goes nowhere with the left arrow before the first Step', async () => {
     const { user } = renderApp('/tech-stack/javascript/closures/1')
 
     await user.keyboard('{ArrowLeft}')
     expect(window.location.hash).toBe('#/tech-stack/javascript/closures/1')
+  })
 
-    window.location.hash = '/tech-stack/javascript/closures/3'
-    await screen.findByRole('heading', { level: 2, name: 'Closures and memory' })
+  it('goes on from the last Step into the Topic’s Question Bank with the right arrow', async () => {
+    const { user } = renderApp('/tech-stack/javascript/closures/3')
+
     await user.keyboard('{ArrowRight}')
-    expect(window.location.hash).toBe('#/tech-stack/javascript/closures/3')
+
+    expect(window.location.hash).toBe('#/tech-stack/javascript/closures/question-bank')
+    expect(screen.getByRole('heading', { level: 1, name: 'Closures: Question Bank' })).toBeInTheDocument()
+  })
+
+  it('goes nowhere with the right arrow past the last Step of a Topic with no Question Bank', async () => {
+    const { user } = renderApp('/behavioural/tell-me-about-yourself/2', { mode: 'development' })
+
+    await user.keyboard('{ArrowRight}')
+    expect(window.location.hash).toBe('#/behavioural/tell-me-about-yourself/2')
   })
 
   it('shows “Step N of M” and keeps it up to date', async () => {
@@ -66,10 +77,12 @@ describe('Step player navigation', () => {
     const { user } = renderApp('/tech-stack/javascript/closures/1')
     const stepList = screen.getByRole('navigation', { name: 'Steps' })
 
+    // The Topic's Question Bank is its last stop.
     expect(within(stepList).getAllByRole('link').map((link) => link.textContent)).toEqual([
       '1What a closure is',
       '2A counter factory',
       '3Closures and memory',
+      'Question Bank',
     ])
     await user.click(within(stepList).getByRole('link', { name: /Closures and memory/ }))
 

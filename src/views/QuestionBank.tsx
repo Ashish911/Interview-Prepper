@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import type { BankItem } from '../catalogue/questionBanks'
 import { stepPath } from '../routing/paths'
 import { Link } from '../routing/Link'
@@ -15,13 +15,15 @@ interface QuestionBankProps {
   readonly title: string
   readonly breadcrumb: string
   readonly items: readonly BankItem[]
+  /** Shown under the bank: a Topic's Step strip, with the bank as its last stop. */
+  readonly footer?: ReactNode
 }
 
 /**
  * A Question Bank page. The run decides everything; this shows it: answering
  * locks the Question, reveals whether it was right, why, and where it is taught.
  */
-export function QuestionBank({ title, breadcrumb, items }: QuestionBankProps) {
+export function QuestionBank({ title, breadcrumb, items, footer }: QuestionBankProps) {
   const run = useQuestionBankRun(items)
   const { question: current, previous, missed } = run
 
@@ -62,6 +64,7 @@ export function QuestionBank({ title, breadcrumb, items }: QuestionBankProps) {
           onRetakeAll={run.retakeAll}
         />
       )}
+      {footer}
     </div>
   )
 }

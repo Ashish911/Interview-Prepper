@@ -1,5 +1,7 @@
+import { AnimatePresence, motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import type { Visual, VisualProps } from '../catalogue/types'
+import { enter, leave } from '../views/motion'
 import { IsoGrid } from './iso'
 import { useNarrowStage } from './useNarrowStage'
 
@@ -55,7 +57,20 @@ export function framedVisual<F extends { readonly caption: string }>(
           <IsoGrid width={box.x + box.width} height={box.y + box.height} id={`${idPrefix}-grid`} />
           {draw(frame, narrow)}
         </svg>
-        <figcaption className="visual__caption">{frame.caption}</figcaption>
+        <figcaption className="visual__caption">
+          {/* The new caption replaces the old one in place. */}
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={frame.caption}
+              className="visual__caption-text"
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0, transition: enter }}
+              exit={{ opacity: 0, transition: leave }}
+            >
+              {frame.caption}
+            </motion.span>
+          </AnimatePresence>
+        </figcaption>
       </figure>
     )
   }

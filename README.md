@@ -26,7 +26,15 @@ The site is fully static with hash routing, so deep links work on any static hos
 | `#/<section>/<module>/question-bank` | A Module's pooled Question Bank |
 | `#/behavioural/<topic>/<step>` | A Behavioural Topic (local only) |
 
-Progress (the furthest Step reached per Topic, and the latest result per Question) is kept in `localStorage` under `interview-prepper:progress`, by the progress store, the only code that touches browser storage. If storage is unavailable, the site still works and simply doesn't remember anything. The light/dark toggle follows your system setting and lasts for the visit.
+Progress (the furthest Step reached per Topic, and the latest result per Question) is kept in `localStorage` under `interview-prepper:progress`, by the progress store, the only code that touches browser storage. If storage is unavailable, the site still works and simply doesn't remember anything. The light/dark toggle follows your system setting and lasts for the visit. So do the sidebar's folds: each Module folds away, and on a wide screen the whole sidebar can be hidden.
+
+A Topic's Question Bank is its last stop: the Step strip under every Step ends with it, → on the last Step opens it, and the bank page shows the same strip with the bank lit.
+
+## Motion
+
+Animation uses [Motion](https://motion.dev) (`motion/react`), with the shared timings in `src/views/motion.ts`: ease-out arrivals, exits about 60% as long, and one spring for things that slide into place. The Step copy slides in the direction you moved. The strip's marker slides between stops. A visual shared by several Steps stays mounted and animates between its frames: in `cacheFlowVisual`, arrows draw in numbered order, packets travel along in-request arrows, and a block pulses when what it holds changes. `MotionConfig reducedMotion="user"` honours the system setting, and packets and sideways slides are dropped under it. Tests set `MotionGlobalConfig.skipAnimations`, so leaving elements never linger.
+
+Don't put `initial={false}` on an `AnimatePresence` that wraps a visual. Motion passes it down, and arrows drawn into the visual later would appear without drawing.
 
 ## Behavioural is local-only (ADR-0002)
 

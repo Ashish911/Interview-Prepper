@@ -1,5 +1,6 @@
-import { useEffect, useEffectEvent, useRef } from 'react'
-import type { Story, TopicPlace } from '../catalogue/types'
+import { AnimatePresence, motion, useReducedMotion, type Variants } from 'motion/react'
+import { useEffect, useEffectEvent, useState } from 'react'
+import type { Step, Story, TopicPlace } from '../catalogue/types'
 import { useProgress } from '../progress/ProgressContext'
 import { navigate } from '../routing/hashRoute'
 import { sectionPath, stepPath, topicBankPath } from '../routing/paths'
@@ -7,9 +8,11 @@ import { Link } from '../routing/Link'
 import { Callout } from './Callout'
 import { Icon } from './Icon'
 import { Meter } from './Meter'
+import { enter, leave } from './motion'
 import { RichText } from './RichText'
 import { Stage } from './Stage'
 import { StoryList } from './StoryList'
+import { TopicStrip } from './TopicStrip'
 
 interface StepPlayerProps {
   readonly place: TopicPlace
@@ -28,29 +31,28 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
   const isLast = index === steps.length - 1
   const next = steps[index + 1]
   const storiesOnStage = stories.length > 0 && !step.illustration
+  const hasBank = topic.kind === 'technical' && topic.questions.length > 0
 
   const goTo = (target: number) => navigate(stepPath(place, target + 1))
+
+  // Which way the learner last moved, so the new Step slides in from that side.
+  const [moved, setMoved] = useState({ index, direction: 1 })
+  if (moved.index !== index) setMoved({ index, direction: index > moved.index ? 1 : -1 })
+  // With reduced motion the copy only crossfades, never shifting sideways.
+  const reduced = useReducedMotion()
+  const direction = reduced ? 0 : moved.direction
 
   // Record a Step only when the learner arrives on it, not on every progress change.
   const { recordStepReached } = useProgress()
   const onArrive = useEffectEvent(() => recordStepReached(topic, index))
   useEffect(() => onArrive(), [topic, index])
 
-  // Keep the current Step centred in the Step strip, scrolling only the strip
-  // (never the page, which scrollIntoView would also do).
-  const strip = useRef<HTMLOListElement>(null)
-  useEffect(() => {
-    const list = strip.current
-    const stop = list?.querySelector<HTMLElement>('[aria-current="step"]')?.parentElement
-    if (!list || !stop) return
-    list.scrollTo?.({ left: stop.offsetLeft - (list.clientWidth - stop.clientWidth) / 2, behavior: 'smooth' })
-  }, [index])
-
   // Bound once; always sees the current Step.
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
     if (isTyping(event.target)) return
     if (event.key === 'ArrowRight' && index < steps.length - 1) goTo(index + 1)
+    else if (event.key === 'ArrowRight' && hasBank) navigate(topicBankPath(place))
     if (event.key === 'ArrowLeft' && index > 0) goTo(index - 1)
   })
   useEffect(() => {
@@ -78,7 +80,20 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
           </div>
         ) : (
           <div className="player__stage card">
-            <Stage step={step} index={index} total={steps.length} />
+            {/* A visual shared by several Steps stays put and animates itself;
+                anything else crossfades. Not initial={false}: Motion would pass it
+                down, and arrows drawn into a visual later would skip drawing. */}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={illustrationKey(step)}
+                className="player__stage-inner"
+                initial={{ opacity: 0, scale: 0.985 }}
+                animate={{ opacity: 1, scale: 1, transition: enter }}
+                exit={{ opacity: 0, transition: leave }}
+              >
+                <Stage step={step} index={index} total={steps.length} />
+              </motion.div>
+            </AnimatePresence>
           </div>
         )}
         <section className="player__panel card" aria-labelledby="step-heading">
@@ -88,17 +103,33 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
             </p>
             <Meter value={index + 1} total={steps.length} />
           </div>
-          <h2 id="step-heading" className="step-heading">
-            {step.heading}
-          </h2>
-          <div className="prose">
-            {paragraphs(step.explanation).map((text, i) => (
-              <p key={i}>
-                <RichText text={text} />
-              </p>
-            ))}
-          </div>
-          {step.callout && <Callout callout={step.callout} />}
+          <AnimatePresence mode="wait" initial={false} custom={direction}>
+            <motion.div
+              key={step.id}
+              className="player__copy"
+              custom={direction}
+              variants={slide}
+              initial="enter"
+              animate="center"
+              exit="exit"
+            >
+              <motion.h2 id="step-heading" className="step-heading" variants={rise}>
+                {step.heading}
+              </motion.h2>
+              <div className="prose">
+                {paragraphs(step.explanation).map((text, i) => (
+                  <motion.p key={i} variants={rise}>
+                    <RichText text={text} />
+                  </motion.p>
+                ))}
+              </div>
+              {step.callout && (
+                <motion.div variants={rise}>
+                  <Callout callout={step.callout} />
+                </motion.div>
+              )}
+            </motion.div>
+          </AnimatePresence>
 
           <div className="player__controls">
             <button
@@ -141,26 +172,36 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
 
       {stories.length > 0 && !storiesOnStage && <StoryList stories={stories} />}
 
-      <nav className="step-strip card" aria-label="Steps">
-        <p className="step-strip__label">In this Topic</p>
-        <ol className="step-strip__list" ref={strip}>
-          {steps.map((s, i) => (
-            <li key={s.id} className="step-strip__item" data-state={stepState(i, index)}>
-              <Link to={stepPath(place, i + 1)} aria-current={i === index ? 'step' : undefined}>
-                <span className="step-strip__number">{i + 1}</span>
-                <span className="step-strip__title">{s.heading}</span>
-              </Link>
-            </li>
-          ))}
-        </ol>
-      </nav>
+      <TopicStrip place={place} current={index} />
     </article>
   )
 }
 
-function stepState(i: number, current: number) {
-  if (i === current) return 'current'
-  return i < current ? 'before' : 'after'
+/** Forward slides in from the right and leaves left; back does the opposite. */
+const slide: Variants = {
+  enter: (direction: number) => ({ opacity: 0, x: 28 * direction }),
+  center: { opacity: 1, x: 0, transition: { ...enter, staggerChildren: 0.04 } },
+  exit: (direction: number) => ({ opacity: 0, x: -18 * direction, transition: leave }),
+}
+
+/** The heading, paragraphs and callout settle in one after another. */
+const rise: Variants = {
+  enter: { opacity: 0, y: 6 },
+  center: { opacity: 1, y: 0, transition: enter },
+}
+
+const visualIds = new WeakMap<object, number>()
+let nextVisualId = 1
+
+/**
+ * What the stage shows, as a key: the same for every Step that shares a
+ * visual, so it stays mounted and animates between its frames.
+ */
+function illustrationKey(step: Step) {
+  const { illustration } = step
+  if (illustration?.kind !== 'visual') return `step:${step.id}`
+  if (!visualIds.has(illustration.visual)) visualIds.set(illustration.visual, nextVisualId++)
+  return `visual:${visualIds.get(illustration.visual)}`
 }
 
 /** Explanations separate paragraphs with a blank line. */

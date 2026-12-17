@@ -38,7 +38,24 @@
 
 .flow-arrow {
   --flow-stroke: var(--ink-2);
-  animation: appear var(--dur-slow) var(--ease-out) both;
+}
+
+/* Moves with its block when the row re-flows. */
+.flow-node__plate {
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+
+.flow-node__pulse {
+  fill: none;
+  stroke: var(--accent, var(--ink-2));
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+
+/* A packet on its way along an arrow, glowing in the arrow's colour. */
+.flow-packet {
+  fill: var(--flow-stroke);
+  filter: drop-shadow(0 0 4px var(--flow-stroke));
 }
 
 .flow-arrow[data-tone='blue'] { --flow-stroke: var(--tone-blue-edge, var(--ink-2)); }

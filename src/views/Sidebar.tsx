@@ -1,13 +1,15 @@
+import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 import { modulePlaces, sectionPlaces } from '../catalogue/places'
 import type { Section, TopicPlace } from '../catalogue/types'
 import { useProgress } from '../progress/ProgressContext'
 import type { OpenPage, TopicOnPage } from '../routing/openPage'
-import { sectionPath, stepPath, topicBankPath } from '../routing/paths'
+import { sectionPath, stepPath } from '../routing/paths'
 import { Link } from '../routing/Link'
 import { Icon } from './Icon'
 import { Meter } from './Meter'
 import { ModuleBankLink } from './ModuleBankLink'
+import { enter, leave } from './motion'
 
 interface SidebarProps {
   /** The page on screen, inside one of a Section's pages. */
@@ -17,6 +19,14 @@ interface SidebarProps {
 export function Sidebar({ openPage }: SidebarProps) {
   const { section } = openPage
   const progress = useProgress()
+  // Modules the learner has folded away, for this visit.
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(() => new Set())
+  const toggle = (id: string) =>
+    setCollapsed((was) => {
+      const now = new Set(was)
+      if (!now.delete(id)) now.add(id)
+      return now
+    })
 
   const topicLink = (place: TopicPlace) => (
     <TopicLink
@@ -25,19 +35,6 @@ export function Sidebar({ openPage }: SidebarProps) {
       isComplete={progress.topic(place.topic).complete}
     />
   )
-  const bankLink = (place: TopicPlace) =>
-    place.topic.kind === 'technical' &&
-    place.topic.questions.length > 0 && (
-      <Link
-        className="sidebar__bank"
-        to={topicBankPath(place)}
-        aria-label={`${place.topic.title}: Question Bank`}
-        aria-current={openPage.topic(place.topic) === 'bank' ? 'page' : undefined}
-      >
-        <Icon name="list-checks" />
-        Question Bank
-      </Link>
-    )
 
   return (
     <nav className="sidebar" aria-label="Topics">
@@ -49,34 +46,54 @@ export function Sidebar({ openPage }: SidebarProps) {
         <ol className="sidebar__modules">
           {section.modules.map((module, i) => {
             const { done, total } = progress.completed(module)
+            const open = !collapsed.has(module.id)
+            const bodyId = `sidebar-module-${module.id}`
             return (
               <li key={module.id} className="sidebar__module">
                 <h2 className="sidebar__module-title">
-                  <span className="sidebar__index" aria-hidden="true">{String(i + 1).padStart(2, '0')}.</span>
-                  <span className="sidebar__module-name">{module.title}</span>
-                  <span className="sidebar__count">
-                    <span aria-hidden="true">
-                      {done}/{total}
+                  <button
+                    type="button"
+                    className="sidebar__module-toggle"
+                    aria-expanded={open}
+                    aria-controls={bodyId}
+                    onClick={() => toggle(module.id)}
+                  >
+                    <span className="sidebar__index" aria-hidden="true">{String(i + 1).padStart(2, '0')}.</span>
+                    <span className="sidebar__module-name">{module.title}</span>
+                    <span className="sidebar__count">
+                      <span aria-hidden="true">
+                        {done}/{total}
+                      </span>
+                      <span className="visually-hidden">
+                        {done}/{total} Topics completed
+                      </span>
                     </span>
-                    <span className="visually-hidden">
-                      {done}/{total} Topics completed
-                    </span>
-                  </span>
+                    <Icon name="chevron-down" className="sidebar__chevron" />
+                  </button>
                 </h2>
-                <ul className="sidebar__topics">
-                  {modulePlaces(section, module).map((place) => (
-                    <li key={place.topic.id}>
-                      {topicLink(place)}
-                      {bankLink(place)}
-                    </li>
-                  ))}
-                </ul>
-                <ModuleBankLink
-                  section={section}
-                  module={module}
-                  className="sidebar__module-bank"
-                  isOpen={openPage.isModuleBank(module)}
-                />
+                <AnimatePresence initial={false}>
+                  {open && (
+                    <motion.div
+                      id={bodyId}
+                      className="sidebar__module-body"
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1, transition: enter }}
+                      exit={{ height: 0, opacity: 0, transition: leave }}
+                    >
+                      <ul className="sidebar__topics">
+                        {modulePlaces(section, module).map((place) => (
+                          <li key={place.topic.id}>{topicLink(place)}</li>
+                        ))}
+                      </ul>
+                      <ModuleBankLink
+                        section={section}
+                        module={module}
+                        className="sidebar__module-bank"
+                        isOpen={openPage.isModuleBank(module)}
+                      />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </li>
             )
           })}
@@ -98,7 +115,7 @@ export function Sidebar({ openPage }: SidebarProps) {
 
 interface TopicLinkProps {
   readonly place: TopicPlace
-  /** On the Topic's Question Bank, the Topic is where you are but not the page. */
+  /** A Topic's Question Bank is its last stop, so the Topic stays marked there. */
   readonly openAs: TopicOnPage
   readonly isComplete: boolean
 }

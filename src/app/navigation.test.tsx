@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { renderApp } from '../../test/renderApp'
 
@@ -27,15 +27,12 @@ describe('Sidebar', () => {
     )
   })
 
-  it('marks a Topic’s Question Bank as the current page while it is open', () => {
+  it('keeps a Topic marked while its Question Bank, its last stop, is open', () => {
     renderApp('/tech-stack/javascript/closures/question-bank')
 
-    const nav = sidebar()
-    expect(within(nav).getByRole('link', { name: 'Closures: Question Bank' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    )
-    expect(within(nav).getByRole('link', { name: 'Closures' })).not.toHaveAttribute('aria-current', 'page')
+    const topic = within(sidebar()).getByRole('link', { name: 'Closures' })
+    expect(topic).toHaveAttribute('aria-current', 'true')
+    expect(topic).not.toHaveAttribute('aria-current', 'page')
   })
 
   it('marks a Module Question Bank as the current page while it is open', () => {
@@ -65,6 +62,35 @@ describe('Sidebar', () => {
     renderApp('/system-design')
 
     expect(within(sidebar()).getByRole('link', { name: 'Eviction' })).toBeInTheDocument()
+  })
+})
+
+describe('Folding the sidebar', () => {
+  it('folds a Module’s Topics away and back', async () => {
+    const { user } = renderApp('/tech-stack/javascript/closures/1')
+    const toggle = within(sidebar()).getByRole('button', { name: /JavaScript/ })
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+
+    await user.click(toggle)
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await waitFor(() => expect(within(sidebar()).queryByRole('link', { name: 'Promises' })).not.toBeInTheDocument())
+
+    await user.click(toggle)
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(within(sidebar()).getByRole('link', { name: 'Promises' })).toBeInTheDocument()
+  })
+
+  it('hides the whole sidebar and shows it again', async () => {
+    const { user } = renderApp('/tech-stack/javascript/closures/1')
+
+    await user.click(screen.getByRole('button', { name: 'Hide Topics' }))
+
+    const show = screen.getByRole('button', { name: 'Show Topics' })
+    expect(show).toHaveAttribute('aria-expanded', 'false')
+    await user.click(show)
+    expect(screen.getByRole('button', { name: 'Hide Topics' })).toHaveAttribute('aria-expanded', 'true')
   })
 })
 

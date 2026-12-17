@@ -23,13 +23,17 @@ describe('Getting to a Topic’s Question Bank', () => {
     expect(within(panel).queryByRole('link', { name: /Question Bank/ })).not.toBeInTheDocument()
   })
 
-  it('is offered in the sidebar for each technical Topic', async () => {
-    const { user } = renderApp('/system-design')
-    const sidebar = screen.getByRole('navigation', { name: 'Topics' })
+  it('is the last stop in the Step list of each technical Topic', async () => {
+    const { user } = renderApp('/system-design/caching/invalidation/1')
+    const stepList = screen.getByRole('navigation', { name: 'Steps' })
 
-    await user.click(within(sidebar).getByRole('link', { name: 'Invalidation: Question Bank' }))
+    await user.click(within(stepList).getByRole('link', { name: 'Question Bank' }))
 
     expect(currentPrompt()).toBe('When do you evict on write?')
+    expect(within(screen.getByRole('navigation', { name: 'Steps' })).getByRole('link', { name: 'Question Bank' })).toHaveAttribute(
+      'aria-current',
+      'step',
+    )
   })
 })
 

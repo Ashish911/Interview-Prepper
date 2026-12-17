@@ -1,4 +1,6 @@
+import { motion, useReducedMotion } from 'motion/react'
 import type { Visual } from '../catalogue/types'
+import { EASE_OUT, enter, spring } from '../views/motion'
 import { framedVisual } from './framedVisual'
 import { IsoBlock, Tag, type Point, type Tone } from './iso'
 import '../styles/flow.css'
@@ -120,7 +122,7 @@ function drawFlow(frame: FlowFrame, layout: FlowLayout) {
         const x = centreX.get(node.id)!
         const [wx, wy] = ground(x, baseY)
         return (
-          <g key={node.id} className="flow-node">
+          <motion.g key={node.id} className="flow-node" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={enter}>
             <IsoBlock
               at={[wx - cube / 2, wy - cube / 2, 0]}
               w={cube}
@@ -130,35 +132,71 @@ function drawFlow(frame: FlowFrame, layout: FlowLayout) {
               label={node.holds}
               className="flow-node__block"
             />
-            <text className="flow-node__name" x={x} y={baseY + cube / 2 + 20} textAnchor="middle">
-              {node.name}
-            </text>
-            {node.sub && (
-              <text className="flow-node__sub" x={x} y={baseY + cube / 2 + 36} textAnchor="middle">
-                {node.sub}
-              </text>
+            {/* What the node holds just changed: a ring pulses off its top face. */}
+            {node.holds && (
+              <motion.ellipse
+                key={node.holds}
+                className="flow-node__pulse"
+                cx={x}
+                cy={baseY - blockH}
+                rx={cube * 0.95}
+                ry={cube * 0.5}
+                initial={{ opacity: 0.9, scale: 0.55 }}
+                animate={{ opacity: 0, scale: 1.3 }}
+                transition={{ duration: 0.9, ease: EASE_OUT }}
+              />
             )}
-          </g>
+            {/* Moved as one, so the name glides with its block when the row re-flows. */}
+            <g className="flow-node__plate" style={{ transform: `translate(${x}px, ${baseY + cube / 2}px)` }}>
+              <text className="flow-node__name" y={20} textAnchor="middle">
+                {node.name}
+              </text>
+              {node.sub && (
+                <text className="flow-node__sub" y={36} textAnchor="middle">
+                  {node.sub}
+                </text>
+              )}
+            </g>
+          </motion.g>
         )
       })}
 
-      {/* Every line first, then every label, so no line crosses a label. */}
-      {arrows.map(({ arrow, key, i, line, head }) => (
-        <g
+      {/* Every line first, then every label, so no line crosses a label. Each
+          arrow draws itself in turn, numbered order, and in-request arrows
+          keep carrying a packet along. */}
+      {arrows.map(({ arrow, key, i, line, head }) => {
+        const delay = i * STAGGER
+        return (
+          <g key={key} className="flow-arrow" data-tone={arrow.tone} data-later={arrow.later ? 'true' : undefined}>
+            <motion.path
+              className="flow-arrow__line"
+              d={line}
+              // A dashed line keeps its dashes: it fades in rather than drawing.
+              initial={arrow.later ? { opacity: 0 } : { pathLength: 0, opacity: 0 }}
+              animate={arrow.later ? { opacity: 1 } : { pathLength: 1, opacity: 1 }}
+              transition={{ duration: DRAW, ease: EASE_OUT, delay }}
+            />
+            <motion.path
+              className="flow-arrow__head"
+              d={head}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.18, delay: delay + DRAW * 0.8 }}
+            />
+            {!arrow.later && <Packet path={line} delay={delay + DRAW} />}
+          </g>
+        )
+      })}
+      {arrows.map(({ arrow, key, i, text, labelX, apexY }) => (
+        <motion.g
           key={key}
           className="flow-arrow"
-          data-tone={arrow.tone}
-          data-later={arrow.later ? 'true' : undefined}
-          style={{ animationDelay: `${i * 220}ms` }}
+          initial={{ opacity: 0, scale: 0.85 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ ...spring, delay: i * STAGGER + DRAW * 0.5 }}
         >
-          <path className="flow-arrow__line" d={line} />
-          <path className="flow-arrow__head" d={head} />
-        </g>
-      ))}
-      {arrows.map(({ arrow, key, i, text, labelX, apexY }) => (
-        <g key={key} className="flow-arrow" style={{ animationDelay: `${i * 220}ms` }}>
           <Tag x={labelX} y={apexY} text={text} className="flow-arrow__label" tone={arrow.tone} scale={tagScale} />
-        </g>
+        </motion.g>
       ))}
 
       <Tag
@@ -170,6 +208,23 @@ function drawFlow(frame: FlowFrame, layout: FlowLayout) {
         scale={tagScale}
       />
     </g>
+  )
+}
+
+/** Each arrow starts this long after the one before, and takes DRAW to draw. */
+const STAGGER = 0.22
+const DRAW = 0.45
+
+/** A dot travelling along an arrow, over and over. None under reduced motion. */
+function Packet({ path, delay }: { path: string; delay: number }) {
+  const reduced = useReducedMotion()
+  if (reduced) return null
+  return (
+    <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay }}>
+      <circle className="flow-packet" r={3.2}>
+        <animateMotion dur="2.2s" repeatCount="indefinite" path={path} />
+      </circle>
+    </motion.g>
   )
 }
 
