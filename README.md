@@ -36,8 +36,8 @@ Behavioural Topics and Stories are real experiences, so they must never be deplo
 
 1. Write its **Source Document** in `docs/source/<Section>/<Module>/<Topic>.md`, using the outline What it is → Why it matters → How it works → Trade-offs → Common interview angles → Sources. Check it against its sources (ADR-0001).
 2. Build the Topic as typed data in `src/content/...` (`TechnicalTopic` or `BehaviouralTopic` from `src/catalogue/types.ts`) and add it to a Module in `src/content/index.ts`. Don't contradict the Source Document, and write any new fact back into it.
-3. Visuals are SVG components in `src/visuals/`. `cacheShelfVisual` and `eventLoopVisual` take one frame per Step id, and Steps that share a visual animate from frame to frame.
-4. `npm test` runs the integrity checks: 5–10 Questions per technical Topic, exactly one correct option each, every "revise this" link pointing at a real Step, Story references that exist, and unique ids.
+3. Visuals are SVG components in `src/visuals/`. `cacheShelfVisual` and `eventLoopVisual` take one frame per Step id, and Steps that share a visual animate from frame to frame. Both are built on `framedVisual`, which owns the frame lookup, the narrow-stage layout switch, the described SVG and the caption; a new visual of this kind supplies only its frames, a description and its drawing.
+4. `npm test` runs the integrity checks: 5–10 Questions per technical Topic, exactly one correct option each, every "revise this" link pointing at a real Step, a frame for every Step that shows a framed visual, Story references that exist, and unique ids.
 
 ## Layout
 
