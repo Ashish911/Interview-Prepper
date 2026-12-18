@@ -42,6 +42,18 @@ import { databaseScalingLadder } from './system-design/databases/databaseScaling
 import { indexesAndPools } from './system-design/databases/indexesAndPools'
 import { partitioningAndSharding } from './system-design/databases/partitioningAndSharding'
 import { transactionsAcrossServices } from './system-design/databases/transactionsAcrossServices'
+import { chatMessaging } from './system-design/design-interviews/chatMessaging'
+import { notifications } from './system-design/design-interviews/notifications'
+import { pastebin } from './system-design/design-interviews/pastebin'
+import { rateLimiter } from './system-design/design-interviews/rateLimiter'
+import { rideSharing } from './system-design/design-interviews/rideSharing'
+import { searchAutocomplete } from './system-design/design-interviews/searchAutocomplete'
+import { socialNewsFeed } from './system-design/design-interviews/socialNewsFeed'
+import { ticketFlashSale } from './system-design/design-interviews/ticketFlashSale'
+import { uniqueIds } from './system-design/design-interviews/uniqueIds'
+import { urlShortener } from './system-design/design-interviews/urlShortener'
+import { urlShortenerLaunchDay } from './system-design/design-interviews/urlShortenerLaunchDay'
+import { videoStreaming } from './system-design/design-interviews/videoStreaming'
 import { encryptionAtRest } from './system-design/encryption-and-secrets/encryptionAtRest'
 import { encryptionInTransit } from './system-design/encryption-and-secrets/encryptionInTransit'
 import { secretsManagement } from './system-design/encryption-and-secrets/secretsManagement'
@@ -242,6 +254,26 @@ const systemDesign: Section = {
       id: 'ci-cd',
       title: 'CI/CD and Deployments',
       topics: [pipelineAndCi, deploymentStrategies, flagsAndMigrations, iacAndGitops],
+    },
+    {
+      id: 'design-interviews',
+      title: 'Design Interviews',
+      // One Topic per worked interview, each with its own Source Document, in
+      // the order of the docs' numbers.
+      topics: [
+        urlShortener,
+        rateLimiter,
+        pastebin,
+        urlShortenerLaunchDay,
+        socialNewsFeed,
+        chatMessaging,
+        notifications,
+        ticketFlashSale,
+        searchAutocomplete,
+        uniqueIds,
+        videoStreaming,
+        rideSharing,
+      ],
     },
   ],
 }

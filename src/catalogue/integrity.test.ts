@@ -195,6 +195,7 @@ describe('The real catalogue', () => {
       'Encryption and Secrets',
       'Testing',
       'CI/CD and Deployments',
+      'Design Interviews',
     ])
     expect(topicsOf('scaling')).toEqual([
       'Scaling Fundamentals',
@@ -308,6 +309,20 @@ describe('The real catalogue', () => {
       'Deployment Strategies',
       'Feature Flags, Migrations and Rollback',
       'Infrastructure as Code and GitOps',
+    ])
+    expect(topicsOf('design-interviews')).toEqual([
+      'URL Shortener',
+      'Rate Limiter',
+      'Pastebin',
+      'URL Shortener Launch Day',
+      'Social News Feed',
+      'Chat Messaging',
+      'Notifications',
+      'Ticket Flash Sale',
+      'Search Autocomplete',
+      'Unique IDs',
+      'Video Streaming',
+      'Ride Sharing',
     ])
     expect(topicsOf('serverless')).toEqual([
       'What Serverless Means',
