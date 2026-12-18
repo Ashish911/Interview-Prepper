@@ -2,6 +2,8 @@
 
 Dec 18, 2026 · @Ashish Dongol
 
+Source Document for the Famous Outages Topic (System Design → Design Interviews → Famous Outages). Its Topic is built from it and may never contradict it, and any fact the Topic adds is written back here (ADR-0001).
+
 ## Why outage stories matter in interviews
 
 Real outages are the best evidence for why system design principles exist. Citing one briefly (“this is why I’d stage config rollouts; Cloudflare’s 2025 outage came from a config file pushed everywhere at once”) shows you design from experience rather than from diagrams. Some interviews ask directly: “Tell me about a famous outage and what you’d learn from it.”

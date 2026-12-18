@@ -2,6 +2,8 @@
 
 Dec 18, 2026 · @Ashish Dongol
 
+Source Document for the Holiday Checkout Topic (System Design → Design Interviews → Holiday Checkout). Its Topic is built from it and may never contradict it, and any fact the Topic adds is written back here (ADR-0001).
+
 ## Requirements and estimates
 
 Design the cart and checkout for a large retailer that must survive Black Friday, Cyber Monday and Boxing Day, with traffic at 10–20× normal for days, not minutes. Unlike a ticket flash sale (tiny inventory, one instant), this is sustained high volume across millions of products. The goal: every customer who wants to pay can pay, without overselling stock or double-charging.

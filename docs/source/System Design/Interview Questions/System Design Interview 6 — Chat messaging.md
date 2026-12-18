@@ -2,6 +2,8 @@
 
 Dec 17, 2026 · @Ashish Dongol
 
+Source Document for the Chat Messaging Topic (System Design → Design Interviews → Chat Messaging). Its Topic is built from it and may never contradict it, and any fact the Topic adds is written back here (ADR-0001).
+
 ## Requirements and estimates
 
 Design a chat system like WhatsApp, Messenger or Slack DMs: one-to-one and group messages delivered in real time, stored durably, and synced across a user’s devices. The hard parts are holding millions of live connections, delivering in order exactly once from the user’s point of view, and handling offline users.

@@ -2,6 +2,8 @@
 
 Dec 18, 2026 · @Ashish Dongol
 
+Source Document for the Video Streaming Topic (System Design → Design Interviews → Video Streaming). Its Topic is built from it and may never contradict it, and any fact the Topic adds is written back here (ADR-0001).
+
 ## Requirements and estimates
 
 Design a video platform like YouTube or Netflix: creators upload videos, the system processes them into streamable formats, and viewers watch smoothly on any device and network. Bandwidth, not compute, dominates the cost, so the design revolves around a CDN.

@@ -2,6 +2,8 @@
 
 Dec 18, 2026 · @Ashish Dongol
 
+Source Document for the Hotel Booking Topic (System Design → Design Interviews → Hotel Booking). Its Topic is built from it and may never contradict it, and any fact the Topic adds is written back here (ADR-0001).
+
 ## Requirements and estimates
 
 Design a hotel booking platform like Booking.com, Expedia or Airbnb: users search for available rooms by location and dates, see prices, and book. The two hard parts are fast availability search across many hotels and date ranges, and never double-booking a room, even though inventory is also sold through other channels.

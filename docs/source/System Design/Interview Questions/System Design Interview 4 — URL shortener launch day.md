@@ -2,6 +2,8 @@
 
 Dec 17, 2026 · @Ashish Dongol
 
+Source Document for the URL Shortener Launch Day Topic (System Design → Design Interviews → URL Shortener Launch Day). Its Topic is built from it and may never contradict it, and any fact the Topic adds is written back here (ADR-0001).
+
 ## The scenario
 
 This variant tests operational judgement, not just architecture. You’ve built the URL shortener from Interview 1, and it launches publicly tomorrow: a Super Bowl ad, a press embargo lifting, or a feature on the front page of a major site. Traffic could be 50× normal for a few hours, with no warm-up. How do you make sure it survives?

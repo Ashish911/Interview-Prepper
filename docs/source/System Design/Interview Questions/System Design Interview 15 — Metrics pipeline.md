@@ -2,6 +2,8 @@
 
 Dec 18, 2026 · @Ashish Dongol
 
+Source Document for the Metrics Pipeline Topic (System Design → Design Interviews → Metrics Pipeline). Its Topic is built from it and may never contradict it, and any fact the Topic adds is written back here (ADR-0001).
+
 ## Requirements and estimates
 
 Design a metrics monitoring system like Datadog, Prometheus at scale or CloudWatch: collect numeric time-series from thousands of services and hosts, store them efficiently, power dashboards and queries, and fire alerts. It’s a write-heavy, time-ordered, append-only workload where recent data is queried far more than old data.

@@ -2,6 +2,8 @@
 
 Dec 18, 2026 · @Ashish Dongol
 
+Source Document for the Design Review Topic (System Design → Design Interviews → Design Review). Its Topic is built from it and may never contradict it, and any fact the Topic adds is written back here (ADR-0001).
+
 ## What a design review interview tests
 
 In a design review interview, you’re handed an existing design (a diagram, a short doc, or a description of a system “we built last year”) and asked: “What would you change?” or “What concerns do you have?” It tests judgement more than invention: can you spot risks, prioritise them, and suggest proportionate fixes without rewriting everything?

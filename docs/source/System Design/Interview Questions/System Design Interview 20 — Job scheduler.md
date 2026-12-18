@@ -2,6 +2,8 @@
 
 Dec 18, 2026 · @Ashish Dongol
 
+Source Document for the Job Scheduler Topic (System Design → Design Interviews → Job Scheduler). Its Topic is built from it and may never contradict it, and any fact the Topic adds is written back here (ADR-0001).
+
 ## Requirements and estimates
 
 Design a distributed job scheduler: teams register jobs that run once at a given time, on a cron schedule, or after a delay (“send a reminder 24 hours after sign-up”). The system must fire each job on time, exactly once in effect, even when machines fail, and scale to millions of scheduled jobs.

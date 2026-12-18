@@ -2,6 +2,8 @@
 
 Dec 18, 2026 · @Ashish Dongol
 
+Source Document for the Game Leaderboard Topic (System Design → Design Interviews → Game Leaderboard). Its Topic is built from it and may never contradict it, and any fact the Topic adds is written back here (ADR-0001).
+
 ## Requirements and estimates
 
 Design a real-time leaderboard for a mobile game with tens of millions of players: show the global top 100, a player’s own rank, and the players around them, updating as scores change. The core data structure is a sorted set; the scaling challenge is computing exact ranks across hundreds of millions of entries.

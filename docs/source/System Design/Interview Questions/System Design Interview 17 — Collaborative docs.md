@@ -2,6 +2,8 @@
 
 Dec 18, 2026 · @Ashish Dongol
 
+Source Document for the Collaborative Docs Topic (System Design → Design Interviews → Collaborative Docs). Its Topic is built from it and may never contradict it, and any fact the Topic adds is written back here (ADR-0001).
+
 ## Requirements and estimates
 
 Design a real-time collaborative editor like Google Docs, Notion or Figma: many people edit the same document at once, see each other’s changes and cursors instantly, and everyone ends up with the same document. The core problem is merging concurrent edits so that all copies converge without losing anyone’s work.

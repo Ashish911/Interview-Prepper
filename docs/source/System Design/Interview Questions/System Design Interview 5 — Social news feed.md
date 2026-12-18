@@ -2,6 +2,8 @@
 
 Dec 17, 2026 · @Ashish Dongol
 
+Source Document for the Social News Feed Topic (System Design → Design Interviews → Social News Feed). Its Topic is built from it and may never contradict it, and any fact the Topic adds is written back here (ADR-0001).
+
 ## Requirements and estimates
 
 A news feed (Twitter/X home timeline, Facebook, Instagram, LinkedIn) shows each user recent posts from accounts they follow, usually ranked. The central problem is fan-out: one post must appear in many followers’ feeds, and some accounts have tens of millions of followers.

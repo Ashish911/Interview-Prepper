@@ -2,6 +2,8 @@
 
 Dec 17, 2026 · @Ashish Dongol
 
+Source Document for the URL Shortener Topic (System Design → Design Interviews → URL Shortener). Its Topic is built from it and may never contradict it, and any fact the Topic adds is written back here (ADR-0001).
+
 ## Requirements and estimates
 
 A URL shortener (like bit.ly) maps a long URL to a short code and redirects anyone who visits the code. It’s a read-heavy key–value problem. The interesting parts are generating unique short codes and serving redirects at very low latency.

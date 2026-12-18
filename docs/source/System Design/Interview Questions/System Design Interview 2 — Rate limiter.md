@@ -2,6 +2,8 @@
 
 Dec 17, 2026 · @Ashish Dongol
 
+Source Document for the Rate Limiter Topic (System Design → Design Interviews → Rate Limiter). Its Topic is built from it and may never contradict it, and any fact the Topic adds is written back here (ADR-0001).
+
 ## Requirements and estimates
 
 The task: design a rate limiter that protects a public API used by many clients, enforcing limits like “1,000 requests per minute per API key” across a fleet of servers. Clarify scope before anything else, because “rate limiter” can mean a library, a gateway feature or a standalone service.

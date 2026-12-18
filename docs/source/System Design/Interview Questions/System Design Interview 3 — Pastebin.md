@@ -2,6 +2,8 @@
 
 Dec 17, 2026 · @Ashish Dongol
 
+Source Document for the Pastebin Topic (System Design → Design Interviews → Pastebin). Its Topic is built from it and may never contradict it, and any fact the Topic adds is written back here (ADR-0001).
+
 ## Requirements and estimates
 
 Pastebin lets users upload a block of text and share it via a short URL. It looks like a URL shortener, but the payload is large text, not a URL. That changes the storage design: metadata goes in a database and content goes in object storage.

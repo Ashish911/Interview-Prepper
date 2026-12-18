@@ -51,7 +51,7 @@ export const sharding: TechnicalTopic = {
   kind: 'technical',
   id: 'sharding',
   title: 'Sharding',
-  summary: 'Shard a Postgres at its limits: prove the need, pick the key, logical shards, routing, and a zero-downtime migration.',
+  summary: 'Shard a Postgres at its limits: prove the need, pick the key, logical shards, routing, and migrating with zero downtime.',
   steps: [
     {
       id: 'scenario',
@@ -97,7 +97,7 @@ export const sharding: TechnicalTopic = {
       id: 'tips',
       heading: 'Interview tips',
       explanation:
-        'Show you’d avoid sharding until necessary, then make four decisions aloud: **the key**, **logical vs physical shards**, **where routing lives**, and **the zero-downtime migration**. The migration is where most candidates are vague.\n\n**Common mistakes**: `hash(key) mod N` straight to physical nodes (adding one reshuffles everything); a key most queries can’t use; forgetting global tables and analytics; describing the end state without the migration.',
+        'Show you’d avoid sharding until necessary, then make four decisions aloud: **the key**, **logical vs physical shards**, **where routing lives**, and **how to migrate with zero downtime**. The migration is where most candidates are vague.\n\n**Common mistakes**: `hash(key) mod N` straight to physical nodes (adding one reshuffles everything); a key most queries can’t use; forgetting global tables and analytics; describing the end state without the migration.',
     },
   ],
   questions: [

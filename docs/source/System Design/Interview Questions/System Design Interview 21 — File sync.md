@@ -2,6 +2,8 @@
 
 Dec 18, 2026 · @Ashish Dongol
 
+Source Document for the File Sync Topic (System Design → Design Interviews → File Sync). Its Topic is built from it and may never contradict it, and any fact the Topic adds is written back here (ADR-0001).
+
 ## Requirements and estimates
 
 Design a file sync service like Dropbox, Google Drive or OneDrive: a desktop client watches a folder, uploads changes, and keeps every device’s copy in sync. The key ideas are splitting files into content-addressed blocks (so only changed parts move), a metadata service that tracks versions, and a change feed that tells devices what to download.

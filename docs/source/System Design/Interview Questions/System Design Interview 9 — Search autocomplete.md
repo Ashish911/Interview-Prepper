@@ -2,6 +2,8 @@
 
 Dec 17, 2026 · @Ashish Dongol
 
+Source Document for the Search Autocomplete Topic (System Design → Design Interviews → Search Autocomplete). Its Topic is built from it and may never contradict it, and any fact the Topic adds is written back here (ADR-0001).
+
 ## Requirements and estimates
 
 As a user types in a search box, show the top 5–10 suggestions for the prefix, ranked by popularity. It must feel instant: suggestions have to arrive before the next keystroke, so the serving path is precomputed lookups, never searching at query time.

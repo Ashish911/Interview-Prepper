@@ -44,20 +44,26 @@ import { partitioningAndSharding } from './system-design/databases/partitioningA
 import { transactionsAcrossServices } from './system-design/databases/transactionsAcrossServices'
 import { chatMessaging } from './system-design/design-interviews/chatMessaging'
 import { collaborativeDocs } from './system-design/design-interviews/collaborativeDocs'
+import { designReview } from './system-design/design-interviews/designReview'
 import { famousOutages } from './system-design/design-interviews/famousOutages'
 import { fileSync } from './system-design/design-interviews/fileSync'
 import { gameLeaderboard } from './system-design/design-interviews/gameLeaderboard'
 import { holidayCheckout } from './system-design/design-interviews/holidayCheckout'
+import { hotelBooking } from './system-design/design-interviews/hotelBooking'
 import { jobScheduler } from './system-design/design-interviews/jobScheduler'
+import { liveStreamChat } from './system-design/design-interviews/liveStreamChat'
 import { metricsPipeline } from './system-design/design-interviews/metricsPipeline'
 import { multiRegion } from './system-design/design-interviews/multiRegion'
+import { newYearsCountdown } from './system-design/design-interviews/newYearsCountdown'
 import { notifications } from './system-design/design-interviews/notifications'
+import { orderMatching } from './system-design/design-interviews/orderMatching'
 import { packageTracking } from './system-design/design-interviews/packageTracking'
 import { pastebin } from './system-design/design-interviews/pastebin'
 import { payments } from './system-design/design-interviews/payments'
 import { rateLimiter } from './system-design/design-interviews/rateLimiter'
 import { rideSharing } from './system-design/design-interviews/rideSharing'
 import { searchAutocomplete } from './system-design/design-interviews/searchAutocomplete'
+import { servingAnAiApp } from './system-design/design-interviews/servingAnAiApp'
 import { sharding } from './system-design/design-interviews/sharding'
 import { socialNewsFeed } from './system-design/design-interviews/socialNewsFeed'
 import { ticketFlashSale } from './system-design/design-interviews/ticketFlashSale'
@@ -136,9 +142,9 @@ const systemDesign: Section = {
   // In study order: scale and spread the load, then the data tier, caching and
   // the edge, distributed-data trade-offs, how to split services and find
   // them, how they talk, batch and stream data, serverless, keeping it all up
-  // and visible, securing it, and finally testing and shipping it. Each
-  // Module's Topics follow the order of its masterclass, the Module's Source
-  // Document.
+  // and visible, securing it, testing and shipping it, and finally the worked
+  // Design Interviews that draw on all of them. Each concern Module's Topics
+  // follow the order of its masterclass, the Module's Source Document.
   modules: [
     {
       id: 'scaling',
@@ -297,6 +303,12 @@ const systemDesign: Section = {
         holidayCheckout,
         packageTracking,
         famousOutages,
+        hotelBooking,
+        liveStreamChat,
+        servingAnAiApp,
+        orderMatching,
+        designReview,
+        newYearsCountdown,
       ],
     },
   ],

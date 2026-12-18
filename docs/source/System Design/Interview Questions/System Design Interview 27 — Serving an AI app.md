@@ -2,6 +2,8 @@
 
 Dec 18, 2026 · @Ashish Dongol
 
+Source Document for the Serving an AI App Topic (System Design → Design Interviews → Serving an AI App). Its Topic is built from it and may never contradict it, and any fact the Topic adds is written back here (ADR-0001). The closing personal-experience prompt stays out of the site.
+
 ## Requirements and estimates
 
 Design the backend for an AI assistant product: users chat with a large language model (LLM) that answers questions about their company’s documents (retrieval-augmented generation, RAG), streams responses, and can call tools. The new constraints compared with a normal web app: each request is slow (seconds) and expensive (GPU time or per-token API fees), outputs are non-deterministic, and quality must be measured, not assumed.

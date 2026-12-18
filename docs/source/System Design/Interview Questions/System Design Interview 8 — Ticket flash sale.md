@@ -2,6 +2,8 @@
 
 Dec 17, 2026 · @Ashish Dongol
 
+Source Document for the Ticket Flash Sale Topic (System Design → Design Interviews → Ticket Flash Sale). Its Topic is built from it and may never contradict it, and any fact the Topic adds is written back here (ADR-0001).
+
 ## Requirements and estimates
 
 Design ticket sales for a huge concert (Ticketmaster-style): 50,000 seats, 5 million fans arriving the second sales open. Demand is 100× supply, so the system must stay up, never oversell a seat, and treat fans fairly.

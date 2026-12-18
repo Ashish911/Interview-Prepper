@@ -2,6 +2,8 @@
 
 Dec 18, 2026 · @Ashish Dongol
 
+Source Document for the Ride Sharing Topic (System Design → Design Interviews → Ride Sharing). Its Topic is built from it and may never contradict it, and any fact the Topic adds is written back here (ADR-0001).
+
 ## Requirements and estimates
 
 Design a ride-hailing service like Uber or DiDi: riders request a ride, the system finds a nearby available driver, both see each other’s live location, and the trip is priced and paid. The core technical problems are a firehose of location updates, fast geospatial nearest-driver search, and a reliable trip state machine.

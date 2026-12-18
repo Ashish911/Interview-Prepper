@@ -2,6 +2,8 @@
 
 Dec 18, 2026 · @Ashish Dongol
 
+Source Document for the Multi-Region Topic (System Design → Design Interviews → Multi-Region). Its Topic is built from it and may never contradict it, and any fact the Topic adds is written back here (ADR-0001).
+
 ## The scenario and requirements
 
 Typical prompt: “Our SaaS runs in one AWS region (ap-southeast-2). We’re expanding to Europe and the US, and a recent regional outage cost us a day of revenue. Design a multi-region architecture.” There are really three different goals hiding in that prompt, and they lead to different designs.

@@ -2,6 +2,8 @@
 
 Dec 18, 2026 · @Ashish Dongol
 
+Source Document for the Payments Topic (System Design → Design Interviews → Payments). Its Topic is built from it and may never contradict it, and any fact the Topic adds is written back here (ADR-0001).
+
 ## Requirements and estimates
 
 Design the payment system for an e-commerce or marketplace platform: accept card and wallet payments through external payment service providers (PSPs) such as Stripe or Adyen, record every money movement accurately, pay out sellers, and handle refunds. Unlike most designs, correctness beats latency here: never charge twice, never lose a payment, and always be able to explain every cent.

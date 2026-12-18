@@ -2,6 +2,8 @@
 
 Dec 18, 2026 · @Ashish Dongol
 
+Source Document for the Sharding Topic (System Design → Design Interviews → Sharding). Its Topic is built from it and may never contradict it, and any fact the Topic adds is written back here (ADR-0001).
+
 ## The scenario and requirements
 
 This question is usually framed as: “Your single Postgres database is at its limits. Design how you’d shard it, and migrate without downtime.” Treat it as a real migration: prove sharding is needed, pick the key, design routing, then move the data safely.

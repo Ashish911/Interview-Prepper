@@ -2,6 +2,8 @@
 
 Dec 18, 2026 · @Ashish Dongol
 
+Source Document for the New Year’s Countdown Topic (System Design → Design Interviews → New Year’s Countdown). Its Topic is built from it and may never contradict it, and any fact the Topic adds is written back here (ADR-0001).
+
 ## The scenario and requirements
 
 You run a large messaging and social app. On New Year’s Eve, at midnight in each time zone, tens of millions of people send “Happy New Year” messages, photos and videos within the same minute, and the app also shows a live countdown with a fireworks animation. Design for this predictable, synchronised, extreme spike, which rolls around the planet one time zone at a time.

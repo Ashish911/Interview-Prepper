@@ -2,6 +2,8 @@
 
 Dec 17, 2026 · @Ashish Dongol
 
+Source Document for the Notifications Topic (System Design → Design Interviews → Notifications). Its Topic is built from it and may never contradict it, and any fact the Topic adds is written back here (ADR-0001).
+
 ## Requirements and estimates
 
 Design a notification platform that many internal services use to reach users by push, SMS, email and in-app messages. The challenges are reliability without duplicates, respecting user preferences, and surviving huge bursts such as a marketing campaign or a breaking-news alert to 50M users.

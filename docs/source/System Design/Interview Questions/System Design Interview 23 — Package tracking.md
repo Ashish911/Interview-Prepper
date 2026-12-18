@@ -2,6 +2,8 @@
 
 Dec 18, 2026 · @Ashish Dongol
 
+Source Document for the Package Tracking Topic (System Design → Design Interviews → Package Tracking). Its Topic is built from it and may never contradict it, and any fact the Topic adds is written back here (ADR-0001).
+
 ## Requirements and estimates
 
 Design package tracking for a parcel carrier (like Australia Post, FedEx or an Amazon-style logistics network): every scan at depots, on trucks and at the doorstep becomes an event, and customers see the parcel’s journey, status and estimated delivery. It’s an event-sourcing problem at heart, with messy real-world data: scans arrive late, out of order or duplicated.

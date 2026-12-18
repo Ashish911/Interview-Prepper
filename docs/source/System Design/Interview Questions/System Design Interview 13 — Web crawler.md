@@ -2,6 +2,8 @@
 
 Dec 18, 2026 · @Ashish Dongol
 
+Source Document for the Web Crawler Topic (System Design → Design Interviews → Web Crawler). Its Topic is built from it and may never contradict it, and any fact the Topic adds is written back here (ADR-0001).
+
 ## Requirements and estimates
 
 Design a crawler that fetches billions of web pages for a search engine (or price monitoring, archiving, AI training data). It starts from seed URLs, downloads pages, extracts links, and keeps going, politely, without fetching duplicates, and while revisiting pages that change.

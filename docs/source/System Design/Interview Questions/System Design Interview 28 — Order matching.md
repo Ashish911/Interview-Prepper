@@ -2,6 +2,8 @@
 
 Dec 18, 2026 · @Ashish Dongol
 
+Source Document for the Order Matching Topic (System Design → Design Interviews → Order Matching). Its Topic is built from it and may never contradict it, and any fact the Topic adds is written back here (ADR-0001).
+
 ## Requirements and estimates
 
 Design the matching engine for a stock or crypto exchange: traders submit buy and sell orders, the engine matches them by price-time priority, and trades and market data are published. It’s the opposite of most web designs: correctness, determinism and microsecond-level latency matter more than horizontal scale, so the core is a single-threaded, in-memory engine per instrument.

@@ -9,7 +9,7 @@ One of the three top-level areas chosen on entry: Tech Stack, System Design, or 
 _Avoid_: Category, track, area
 
 **Module**:
-A group of related **Topics** within the Tech Stack or System Design **Section** — one technology (Java, React) or one system design concern (Caching, Replication).
+A group of related **Topics** within the Tech Stack or System Design **Section** — one technology (Java, React) or one system design concern (Caching, Replication). One System Design **Module**, Design Interviews, instead groups worked interview walkthroughs (URL Shortener, Payments), one per **Topic**.
 _Avoid_: Chapter, course, subject
 
 **Topic**:

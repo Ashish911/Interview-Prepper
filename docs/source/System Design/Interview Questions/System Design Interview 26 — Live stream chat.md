@@ -2,6 +2,8 @@
 
 Dec 18, 2026 · @Ashish Dongol
 
+Source Document for the Live Stream Chat Topic (System Design → Design Interviews → Live Stream Chat). Its Topic is built from it and may never contradict it, and any fact the Topic adds is written back here (ADR-0001).
+
 ## Requirements and estimates
 
 Design the chat beside a live stream (Twitch, YouTube Live, a sports broadcast): hundreds of thousands of viewers in one room, thousands of messages per second during big moments, shown in near real time. Unlike WhatsApp, chat here is ephemeral and best-effort; the challenge is massive fan-out to one room, plus moderation.

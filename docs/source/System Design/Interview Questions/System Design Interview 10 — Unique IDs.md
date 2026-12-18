@@ -2,6 +2,8 @@
 
 Dec 17, 2026 · @Ashish Dongol
 
+Source Document for the Unique IDs Topic (System Design → Design Interviews → Unique IDs). Its Topic is built from it and may never contradict it, and any fact the Topic adds is written back here (ADR-0001).
+
 ## Requirements and estimates
 
 Design a service (or library) that generates unique IDs for a distributed system: orders, messages, posts, events. Once you shard, the database’s auto-increment can no longer do this, and IDs often need properties beyond uniqueness.
