@@ -178,15 +178,23 @@ describe('The real catalogue', () => {
       'Caching',
       'CDN',
       'CAP Theorem',
+      'Monolith vs Microservices',
+      'Service Discovery',
       'API Communication',
       'Message Queues',
       'Events and Pub/Sub',
+      'Batch and Stream Processing',
       'Real-Time Updates',
       'Serverless',
       'Failover and Redundancy',
       'Rate Limiting',
       'Timeouts and Retries',
       'Observability',
+      'Authentication',
+      'Authorization',
+      'Encryption and Secrets',
+      'Testing',
+      'CI/CD and Deployments',
     ])
     expect(topicsOf('scaling')).toEqual([
       'Scaling Fundamentals',
@@ -254,6 +262,52 @@ describe('The real catalogue', () => {
       'Metrics',
       'Distributed Tracing',
       'SLOs, Alerting and the Pipeline',
+    ])
+    expect(topicsOf('monolith-vs-microservices')).toEqual([
+      'The Architecture Spectrum',
+      'Microservices: Benefits and Costs',
+      'Drawing Service Boundaries',
+      'Migrating with the Strangler Fig',
+    ])
+    expect(topicsOf('service-discovery')).toEqual([
+      'How Service Discovery Works',
+      'Registries and Health Checks',
+      'Load Balancing and Service Mesh',
+      'Discovery Failure Modes',
+    ])
+    expect(topicsOf('batch-and-stream')).toEqual([
+      'Batch Processing',
+      'Stream Processing',
+      'Architectures, Guarantees and Tools',
+    ])
+    expect(topicsOf('authentication')).toEqual([
+      'Identity, Passwords and MFA',
+      'Sessions vs Tokens',
+      'OAuth 2.0, OIDC and SSO',
+      'Service-to-Service Authentication',
+    ])
+    expect(topicsOf('authorization')).toEqual([
+      'Authorization Models',
+      'Enforcement Architecture',
+      'Multi-Tenancy and Access Bugs',
+    ])
+    expect(topicsOf('encryption-and-secrets')).toEqual([
+      'Crypto Basics and TLS',
+      'Encryption at Rest and KMS',
+      'Secrets Management',
+      'Hashing, Signing and Key Rotation',
+    ])
+    expect(topicsOf('testing')).toEqual([
+      'Test Strategy',
+      'Unit and Integration Tests',
+      'Contract and End-to-End Tests',
+      'Load, Chaos and Production Testing',
+    ])
+    expect(topicsOf('ci-cd')).toEqual([
+      'The Pipeline and CI',
+      'Deployment Strategies',
+      'Feature Flags, Migrations and Rollback',
+      'Infrastructure as Code and GitOps',
     ])
     expect(topicsOf('serverless')).toEqual([
       'What Serverless Means',

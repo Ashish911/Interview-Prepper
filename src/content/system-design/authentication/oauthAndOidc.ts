@@ -1,0 +1,159 @@
+import type { TechnicalTopic } from '../../../catalogue/types'
+import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+
+/**
+ * Built from docs/source/System Design/Authentication/System Design
+ * Masterclass 13 — Authentication.md, section "OAuth 2.0, OpenID Connect and
+ * SSO" (ADR-0001). Nothing here may contradict it; new facts go back into it.
+ */
+
+const user: FlowNode = { id: 'user', name: 'Browser', tone: 'violet' }
+const app = (holds?: string): FlowNode => ({ id: 'app', name: 'App', sub: 'client', holds, tone: 'blue' })
+const idp: FlowNode = { id: 'idp', name: 'Auth server', sub: 'Cognito, Okta', tone: 'orange' }
+const api: FlowNode = { id: 'api', name: 'API', sub: 'resource server', tone: 'green' }
+
+const frames: Record<string, FlowFrame> = {
+  'code-flow': {
+    title: 'Code + PKCE: get the code',
+    nodes: [user, app('verif'), idp, api],
+    arrows: [
+      { from: 'app', to: 'user', label: 'redirect + code_challenge' },
+      { from: 'user', to: 'idp', label: 'log in, approve scopes' },
+      { from: 'idp', to: 'user', label: 'one-time code' },
+      { from: 'user', to: 'app', label: 'code' },
+    ],
+    caption: 'The user logs in at the auth server, never at the app; the app gets a one-time code.',
+  },
+  exchange: {
+    title: 'Code + PKCE: use the token',
+    nodes: [user, app('tokens'), idp, api],
+    arrows: [
+      { from: 'app', to: 'idp', label: 'code + code_verifier' },
+      { from: 'idp', to: 'app', label: 'access, refresh, ID token', tone: 'green' },
+      { from: 'app', to: 'api', label: 'Bearer access token' },
+      { from: 'api', to: 'api', label: 'verify sig, exp, aud, scope' },
+    ],
+    caption: 'Only the app that made the challenge holds the verifier, so a stolen code is useless.',
+  },
+}
+
+const flow = cacheFlowVisual(frames)
+
+export const oauthAndOidc: TechnicalTopic = {
+  kind: 'technical',
+  id: 'oauth-and-oidc',
+  title: 'OAuth 2.0, OIDC and SSO',
+  summary: 'Delegation vs identity, the authorization code flow with PKCE, grant and token types, and enterprise SSO.',
+  steps: [
+    {
+      id: 'roles',
+      heading: 'OAuth vs OpenID Connect',
+      explanation:
+        '**OAuth 2.0** is for *authorization delegation*: letting an app act on a user’s behalf without seeing their password. **OpenID Connect** (OIDC) is a thin identity layer on top that adds *authentication*: an ID token saying who the user is. **SSO** lets one login at an identity provider serve many apps.\n\nThe roles: **resource owner** (the user), **client** (the app), **authorization server** (Cognito, Auth0, Okta, Keycloak) and **resource server** (your API).',
+    },
+    {
+      id: 'code-flow',
+      heading: 'Authorization code + PKCE',
+      explanation:
+        'The default for web, mobile and SPAs. The app redirects the user to the auth server with a `code_challenge`; the user logs in and approves scopes; the auth server redirects back with a **one-time code**.',
+      illustration: { kind: 'visual', visual: flow },
+    },
+    {
+      id: 'exchange',
+      heading: 'Exchanging the code',
+      explanation:
+        'The app exchanges the code plus its `code_verifier` for an access token, a refresh token and an ID token, then calls the API with the access token. The API verifies signature, `exp`, `aud` and `scope`.\n\n**PKCE** exists so that an intercepted code can’t be redeemed: only the app that created the challenge has the verifier.',
+      illustration: { kind: 'visual', visual: flow },
+    },
+    {
+      id: 'grants',
+      heading: 'Grant types',
+      explanation:
+        '**Authorization code + PKCE**: users in web, SPA and mobile apps. **Client credentials**: service-to-service, no user. **Device code**: TVs and CLIs without a browser. **Refresh token**: new access tokens silently. **Implicit** and **resource owner password**: deprecated; don’t use.',
+    },
+    {
+      id: 'tokens',
+      heading: 'Token types',
+      explanation:
+        'The **access token** is for APIs. The **ID token** (always a JWT) is for the client to learn who logged in; never send it to APIs as an access token. The **refresh token** is long-lived and only goes to the authorization server.\n\nIn Spring Boot, `spring-boot-starter-oauth2-resource-server` validates JWTs from an issuer URI in a few lines of config; `oauth2-client` handles the login flow.',
+      callout: { kind: 'watch-out', text: 'Never send the ID token to an API in place of an access token.' },
+    },
+    {
+      id: 'sso',
+      heading: 'Enterprise SSO',
+      explanation:
+        '**SAML** is older, XML-based and still common for enterprise web SSO. **OIDC** is JSON/JWT-based and suits APIs and mobile. Many SaaS products support both. Add **SCIM** for automatic user provisioning and deprovisioning from the customer’s directory.',
+    },
+  ],
+  questions: [
+    {
+      id: 'oauth-vs-oidc',
+      prompt: 'What does OpenID Connect add on top of OAuth 2.0?',
+      options: ['Authentication: an ID token saying who the user is', 'Encryption of API traffic', 'Rate limiting', 'Password storage'],
+      answer: 'Authentication: an ID token saying who the user is',
+      explanation: 'OAuth alone is about delegating access, not identifying the user.',
+      stepId: 'roles',
+    },
+    {
+      id: 'oauth-resource',
+      prompt: 'In OAuth terms, what is your API?',
+      options: ['The resource server', 'The client', 'The authorization server', 'The resource owner'],
+      answer: 'The resource server',
+      explanation: 'The client is the app; the authorization server issues tokens; the resource owner is the user.',
+      stepId: 'roles',
+    },
+    {
+      id: 'oauth-pkce',
+      prompt: 'Why does PKCE exist?',
+      options: [
+        'So an intercepted authorization code can’t be redeemed by someone else',
+        'To encrypt the access token',
+        'To replace refresh tokens',
+        'To let the app see the user’s password',
+      ],
+      answer: 'So an intercepted authorization code can’t be redeemed by someone else',
+      explanation: 'Only the app that created the challenge holds the code_verifier.',
+      stepId: 'exchange',
+    },
+    {
+      id: 'oauth-service',
+      prompt: 'Which grant suits service-to-service calls with no user?',
+      options: ['Client credentials', 'Authorization code + PKCE', 'Device code', 'Implicit'],
+      answer: 'Client credentials',
+      explanation: 'The service gets a short-lived token for itself.',
+      stepId: 'grants',
+    },
+    {
+      id: 'oauth-tv',
+      prompt: 'Which grant suits a smart TV app with no browser?',
+      options: ['Device code', 'Client credentials', 'Resource owner password', 'Implicit'],
+      answer: 'Device code',
+      explanation: 'The user approves on another device.',
+      stepId: 'grants',
+    },
+    {
+      id: 'oauth-deprecated',
+      prompt: 'Which grant is deprecated?',
+      options: ['Implicit', 'Authorization code + PKCE', 'Client credentials', 'Refresh token'],
+      answer: 'Implicit',
+      explanation: 'Implicit and resource owner password should not be used.',
+      stepId: 'grants',
+    },
+    {
+      id: 'oauth-id-token',
+      prompt: 'Who is the ID token meant for?',
+      options: ['The client app, to learn who logged in', 'Your APIs, as a bearer token', 'The database', 'Other users'],
+      answer: 'The client app, to learn who logged in',
+      explanation: 'APIs take access tokens, never ID tokens.',
+      stepId: 'tokens',
+    },
+    {
+      id: 'oauth-scim',
+      prompt: 'An enterprise customer wants users created and removed automatically from their directory. What do you add?',
+      options: ['SCIM', 'PKCE', 'JWKS', 'HSTS'],
+      answer: 'SCIM',
+      explanation: 'SCIM handles provisioning and deprovisioning alongside SAML or OIDC SSO.',
+      stepId: 'sso',
+    },
+  ],
+}

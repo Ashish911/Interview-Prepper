@@ -1,0 +1,138 @@
+import type { TechnicalTopic } from '../../../catalogue/types'
+import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+
+/**
+ * Built from docs/source/System Design/Testing/System Design Masterclass 16 —
+ * Testing.md, sections "Performance, load and chaos testing", "Testing in
+ * production" and "Interview playbook and cheat sheet" (ADR-0001). Nothing
+ * here may contradict it; new facts go back into it.
+ */
+
+const users: FlowNode = { id: 'users', name: 'Real traffic', tone: 'violet' }
+const router: FlowNode = { id: 'router', name: 'Router', tone: 'orange' }
+const old: FlowNode = { id: 'old', name: 'Old version', holds: 'live', tone: 'blue' }
+const next = (holds: string): FlowNode => ({ id: 'next', name: 'New version', sub: 'stubbed effects', holds, tone: 'green' })
+
+const frames: Record<string, FlowFrame> = {
+  shadow: {
+    title: 'Shadow traffic',
+    nodes: [users, router, old, next('shadow')],
+    arrows: [
+      { from: 'users', to: 'router', label: 'request' },
+      { from: 'router', to: 'old', label: 'serve', tone: 'green' },
+      { from: 'router', to: 'next', label: 'copy, discard reply' },
+      { from: 'next', to: 'old', label: 'compare responses', later: true },
+    ],
+    caption: 'The new version sees real requests, but users only ever get the old version’s answer.',
+  },
+}
+
+const flow = cacheFlowVisual(frames)
+
+export const loadChaosAndProduction: TechnicalTopic = {
+  kind: 'technical',
+  id: 'load-chaos-and-production',
+  title: 'Load, Chaos and Production Testing',
+  summary: 'Load, stress, spike and soak tests done well, chaos engineering, testing safely in production, and the interview answer.',
+  steps: [
+    {
+      id: 'kinds',
+      heading: 'Kinds of performance test',
+      explanation:
+        'They need a clear target, like “p99 under 300 ms at 2,000 requests per second”, or results can’t be judged.\n\n**Load**: ramp to expected peak and hold; do we meet SLOs? **Stress**: keep increasing; where and how do we break? **Spike**: jump from 10% to 500%. **Soak**: moderate load for 8–24 h; leaks in memory or connections? **Capacity**: fixed resources; requests per instance?\n\nTools: **k6**, **Gatling**, JMeter, Locust, Distributed Load Testing on AWS.',
+    },
+    {
+      id: 'doing-well',
+      heading: 'Doing it well',
+      explanation:
+        'Realistic traffic mixes and data volumes: a test against an empty database is meaningless. Generate load from outside the system and watch the generator’s own CPU. Measure **percentiles and error rates**, not averages, with server-side metrics to find the bottleneck (DB CPU, pool, GC, a downstream limit). Automate a small performance check in CI.',
+      callout: {
+        kind: 'watch-out',
+        text: 'Coordinated omission: tools that wait for slow replies under-report latency. Use open-model executors.',
+      },
+    },
+    {
+      id: 'chaos',
+      heading: 'Chaos engineering',
+      explanation:
+        'Form a hypothesis (“if one AZ’s replica fails, checkout p99 stays under 1 s”), inject the fault in a controlled way, observe, and **limit the blast radius**. Start in staging, graduate to production game days. Tools: AWS Fault Injection Service, Chaos Mesh, LitmusChaos, Gremlin, Toxiproxy for network faults in tests.',
+    },
+    {
+      id: 'shadow',
+      heading: 'Testing in production',
+      explanation:
+        'Staging never exactly matches production, so mature teams add controlled, observable, reversible exposure **on top of** pre-production tests. **Canary**: 1–5% of traffic, auto-compared, rolled back on regression. **Feature flags**: dark, internal, 1%, everyone. **Shadow traffic**: copy real requests to the new version, discard its responses, compare; side effects must be stubbed. **Synthetic monitoring**: scripted journeys every minute from several regions. **A/B tests**: business effect.',
+      illustration: { kind: 'visual', visual: flow },
+    },
+    {
+      id: 'guardrails',
+      heading: 'Guardrails and the interview answer',
+      explanation:
+        'Tag test traffic and accounts so analytics and billing exclude them. Never touch real customers’ money or data. Automatic rollback tied to SLO metrics. Observability good enough to tell canary from baseline.\n\nIn interviews, answer in layers: **unit and integration in CI**, **contract tests** between services, a **load test** against the stated scale, then **canary and monitoring** in production.',
+      callout: { kind: 'key-idea', text: 'Unit + integration, contracts, load at the stated scale, then canary and monitoring.' },
+    },
+  ],
+  questions: [
+    {
+      id: 'perf-soak',
+      prompt: 'Which test finds a memory or connection leak?',
+      options: ['Soak test: moderate load for 8–24 hours', 'Spike test', 'Unit test', 'Capacity test'],
+      answer: 'Soak test: moderate load for 8–24 hours',
+      explanation: 'Leaks only show up over time.',
+      stepId: 'kinds',
+    },
+    {
+      id: 'perf-target',
+      prompt: 'What must a performance test have before it starts?',
+      options: ['A clear target such as p99 under 300 ms at 2,000 rps', 'An empty database', 'A production outage', 'Average latency only'],
+      answer: 'A clear target such as p99 under 300 ms at 2,000 rps',
+      explanation: 'Without one, results can’t be judged.',
+      stepId: 'kinds',
+    },
+    {
+      id: 'perf-avg',
+      prompt: 'What should a load test report?',
+      options: ['Percentiles and error rates, alongside server-side metrics', 'Average latency only', 'Requests sent only', 'CPU of the load generator only'],
+      answer: 'Percentiles and error rates, alongside server-side metrics',
+      explanation: 'Server metrics locate the bottleneck.',
+      stepId: 'doing-well',
+    },
+    {
+      id: 'perf-co',
+      prompt: 'What is coordinated omission?',
+      options: [
+        'A tool waiting for slow responses before sending more, so it under-reports latency',
+        'Two tests sharing data',
+        'Skipping tests in CI',
+        'Dropping errors from reports',
+      ],
+      answer: 'A tool waiting for slow responses before sending more, so it under-reports latency',
+      explanation: 'k6 and Gatling have open-model executors that avoid it.',
+      stepId: 'doing-well',
+    },
+    {
+      id: 'perf-chaos',
+      prompt: 'What does a chaos experiment start with?',
+      options: ['A hypothesis about how the system behaves under a fault', 'Turning off production', 'A load test', 'A rollback'],
+      answer: 'A hypothesis about how the system behaves under a fault',
+      explanation: 'Then inject the fault, observe, and limit the blast radius.',
+      stepId: 'chaos',
+    },
+    {
+      id: 'perf-shadow',
+      prompt: 'Shadow traffic is used to test a rewritten payments service. What must be stubbed?',
+      options: ['Side effects like charging cards or sending emails', 'The load balancer', 'Read queries', 'Logging'],
+      answer: 'Side effects like charging cards or sending emails',
+      explanation: 'Otherwise every shadow request would charge the customer twice.',
+      stepId: 'shadow',
+    },
+    {
+      id: 'perf-tag',
+      prompt: 'Why tag test traffic and test accounts in production?',
+      options: ['So analytics and billing exclude them', 'To make them faster', 'So they skip authentication', 'To bypass rate limits'],
+      answer: 'So analytics and billing exclude them',
+      explanation: 'And never let tests touch real customers’ money or data.',
+      stepId: 'guardrails',
+    },
+  ],
+}

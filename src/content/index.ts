@@ -4,6 +4,16 @@ import { choosingAndRunningApis } from './system-design/api-communication/choosi
 import { graphql } from './system-design/api-communication/graphql'
 import { grpc } from './system-design/api-communication/grpc'
 import { restApis } from './system-design/api-communication/restApis'
+import { oauthAndOidc } from './system-design/authentication/oauthAndOidc'
+import { passwordsAndMfa } from './system-design/authentication/passwordsAndMfa'
+import { serviceToServiceAuth } from './system-design/authentication/serviceToServiceAuth'
+import { sessionsAndTokens } from './system-design/authentication/sessionsAndTokens'
+import { authorizationModels } from './system-design/authorization/authorizationModels'
+import { enforcementArchitecture } from './system-design/authorization/enforcementArchitecture'
+import { multiTenancyAndBugs } from './system-design/authorization/multiTenancyAndBugs'
+import { batchProcessing } from './system-design/batch-and-stream/batchProcessing'
+import { pipelineArchitectures } from './system-design/batch-and-stream/pipelineArchitectures'
+import { streamProcessing } from './system-design/batch-and-stream/streamProcessing'
 import { cacheFailureModes } from './system-design/caching/cacheFailureModes'
 import { cacheInvalidation } from './system-design/caching/cacheInvalidation'
 import { cachingFundamentals } from './system-design/caching/cachingFundamentals'
@@ -22,12 +32,20 @@ import { cacheKeysAndHeaders } from './system-design/cdn/cacheKeysAndHeaders'
 import { cdnInvalidation } from './system-design/cdn/cdnInvalidation'
 import { cdnSecurityAndEdge } from './system-design/cdn/cdnSecurityAndEdge'
 import { howACdnWorks } from './system-design/cdn/howACdnWorks'
+import { deploymentStrategies } from './system-design/ci-cd/deploymentStrategies'
+import { flagsAndMigrations } from './system-design/ci-cd/flagsAndMigrations'
+import { iacAndGitops } from './system-design/ci-cd/iacAndGitops'
+import { pipelineAndCi } from './system-design/ci-cd/pipelineAndCi'
 import { cachingAndReplication } from './system-design/databases/cachingAndReplication'
 import { consistencyAndChoosingAStore } from './system-design/databases/consistencyAndChoosingAStore'
 import { databaseScalingLadder } from './system-design/databases/databaseScalingLadder'
 import { indexesAndPools } from './system-design/databases/indexesAndPools'
 import { partitioningAndSharding } from './system-design/databases/partitioningAndSharding'
 import { transactionsAcrossServices } from './system-design/databases/transactionsAcrossServices'
+import { encryptionAtRest } from './system-design/encryption-and-secrets/encryptionAtRest'
+import { encryptionInTransit } from './system-design/encryption-and-secrets/encryptionInTransit'
+import { secretsManagement } from './system-design/encryption-and-secrets/secretsManagement'
+import { signingAndRotation } from './system-design/encryption-and-secrets/signingAndRotation'
 import { eventDesignAndHardProblems } from './system-design/events-pub-sub/eventDesignAndHardProblems'
 import { eventDrivenPatterns } from './system-design/events-pub-sub/eventDrivenPatterns'
 import { eventsAndPubSub } from './system-design/events-pub-sub/eventsAndPubSub'
@@ -42,6 +60,10 @@ import { loadBalancingAlgorithms } from './system-design/load-balancing/loadBala
 import { deliveryAndOrdering } from './system-design/message-queues/deliveryAndOrdering'
 import { failuresAndChoosingAQueue } from './system-design/message-queues/failuresAndChoosingAQueue'
 import { howQueuesWork } from './system-design/message-queues/howQueuesWork'
+import { architectureSpectrum } from './system-design/monolith-vs-microservices/architectureSpectrum'
+import { microservicesTradeOffs } from './system-design/monolith-vs-microservices/microservicesTradeOffs'
+import { serviceBoundaries } from './system-design/monolith-vs-microservices/serviceBoundaries'
+import { stranglerFig } from './system-design/monolith-vs-microservices/stranglerFig'
 import { distributedTracing } from './system-design/observability/distributedTracing'
 import { metrics } from './system-design/observability/metrics'
 import { observabilityAndLogs } from './system-design/observability/observabilityAndLogs'
@@ -61,6 +83,14 @@ import { howLambdaScales } from './system-design/serverless/howLambdaScales'
 import { serverlessPatternsAndPitfalls } from './system-design/serverless/serverlessPatternsAndPitfalls'
 import { serverlessVsContainers } from './system-design/serverless/serverlessVsContainers'
 import { whatServerlessMeans } from './system-design/serverless/whatServerlessMeans'
+import { balancingAndMesh } from './system-design/service-discovery/balancingAndMesh'
+import { discoveryFailureModes } from './system-design/service-discovery/discoveryFailureModes'
+import { howDiscoveryWorks } from './system-design/service-discovery/howDiscoveryWorks'
+import { registriesAndHealthChecks } from './system-design/service-discovery/registriesAndHealthChecks'
+import { contractAndE2eTests } from './system-design/testing/contractAndE2eTests'
+import { loadChaosAndProduction } from './system-design/testing/loadChaosAndProduction'
+import { testStrategy } from './system-design/testing/testStrategy'
+import { unitAndIntegrationTests } from './system-design/testing/unitAndIntegrationTests'
 import { circuitBreakers } from './system-design/timeouts-and-retries/circuitBreakers'
 import { retriesAndIdempotency } from './system-design/timeouts-and-retries/retriesAndIdempotency'
 import { timeouts } from './system-design/timeouts-and-retries/timeouts'
@@ -80,9 +110,11 @@ const systemDesign: Section = {
   title: 'System Design',
   description: 'The concerns behind systems that scale, one Module each.',
   // In study order: scale and spread the load, then the data tier, caching and
-  // the edge, distributed-data trade-offs, how services talk, serverless, and
-  // finally keeping it all up and visible. Each Module's
-  // Topics follow the order of its masterclass, the Module's Source Document.
+  // the edge, distributed-data trade-offs, how to split services and find
+  // them, how they talk, batch and stream data, serverless, keeping it all up
+  // and visible, securing it, and finally testing and shipping it. Each
+  // Module's Topics follow the order of its masterclass, the Module's Source
+  // Document.
   modules: [
     {
       id: 'scaling',
@@ -127,6 +159,16 @@ const systemDesign: Section = {
       topics: [capTheorem, cpAndApInRealSystems, pacelc, designingWithCap],
     },
     {
+      id: 'monolith-vs-microservices',
+      title: 'Monolith vs Microservices',
+      topics: [architectureSpectrum, microservicesTradeOffs, serviceBoundaries, stranglerFig],
+    },
+    {
+      id: 'service-discovery',
+      title: 'Service Discovery',
+      topics: [howDiscoveryWorks, registriesAndHealthChecks, balancingAndMesh, discoveryFailureModes],
+    },
+    {
       id: 'api-communication',
       title: 'API Communication',
       topics: [restApis, grpc, graphql, choosingAndRunningApis],
@@ -140,6 +182,11 @@ const systemDesign: Section = {
       id: 'events-pub-sub',
       title: 'Events and Pub/Sub',
       topics: [eventsAndPubSub, eventDrivenPatterns, eventDesignAndHardProblems],
+    },
+    {
+      id: 'batch-and-stream',
+      title: 'Batch and Stream Processing',
+      topics: [batchProcessing, streamProcessing, pipelineArchitectures],
     },
     {
       id: 'real-time',
@@ -170,6 +217,31 @@ const systemDesign: Section = {
       id: 'observability',
       title: 'Observability',
       topics: [observabilityAndLogs, metrics, distributedTracing, slosAndAlerting],
+    },
+    {
+      id: 'authentication',
+      title: 'Authentication',
+      topics: [passwordsAndMfa, sessionsAndTokens, oauthAndOidc, serviceToServiceAuth],
+    },
+    {
+      id: 'authorization',
+      title: 'Authorization',
+      topics: [authorizationModels, enforcementArchitecture, multiTenancyAndBugs],
+    },
+    {
+      id: 'encryption-and-secrets',
+      title: 'Encryption and Secrets',
+      topics: [encryptionInTransit, encryptionAtRest, secretsManagement, signingAndRotation],
+    },
+    {
+      id: 'testing',
+      title: 'Testing',
+      topics: [testStrategy, unitAndIntegrationTests, contractAndE2eTests, loadChaosAndProduction],
+    },
+    {
+      id: 'ci-cd',
+      title: 'CI/CD and Deployments',
+      topics: [pipelineAndCi, deploymentStrategies, flagsAndMigrations, iacAndGitops],
     },
   ],
 }
