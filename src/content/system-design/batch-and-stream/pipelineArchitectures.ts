@@ -8,11 +8,11 @@ import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals
  * (ADR-0001). Nothing here may contradict it; new facts go back into it.
  */
 
-const sources: FlowNode = { id: 'sources', name: 'Apps, CDC', tone: 'violet' }
-const kafka: FlowNode = { id: 'kafka', name: 'Kafka', sub: 'long retention', tone: 'orange' }
+const sources: FlowNode = { id: 'sources', name: 'Apps', tone: 'violet' }
+const kafka: FlowNode = { id: 'kafka', name: 'Kafka', sub: 'retention', tone: 'orange' }
 const flink: FlowNode = { id: 'flink', name: 'Flink', sub: 'stream job', tone: 'blue' }
-const lake: FlowNode = { id: 'lake', name: 'Data lake', sub: 'S3 / Iceberg', tone: 'green' }
-const realtime: FlowNode = { id: 'rt', name: 'Real-time', sub: 'Druid, Redis', tone: 'green' }
+const lake: FlowNode = { id: 'lake', name: 'Lake', sub: 'Iceberg', tone: 'green' }
+const realtime: FlowNode = { id: 'rt', name: 'Live', sub: 'Druid', tone: 'green' }
 
 const frames: Record<string, FlowFrame> = {
   kappa: {

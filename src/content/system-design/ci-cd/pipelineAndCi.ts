@@ -8,11 +8,11 @@ import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals
  * into it.
  */
 
-const pr: FlowNode = { id: 'pr', name: 'Pull request', sub: 'tests, scans', tone: 'violet' }
-const artefact: FlowNode = { id: 'artefact', name: 'Image', sub: 'signed, git SHA', holds: 'sha:9f', tone: 'orange' }
-const staging: FlowNode = { id: 'staging', name: 'Staging', sub: 'E2E, smoke', holds: 'sha:9f', tone: 'blue' }
+const pr: FlowNode = { id: 'pr', name: 'PR', sub: 'checks', tone: 'violet' }
+const artefact: FlowNode = { id: 'artefact', name: 'Image', sub: 'signed', holds: 'sha:9f', tone: 'orange' }
+const staging: FlowNode = { id: 'staging', name: 'Staging', holds: 'sha:9f', tone: 'blue' }
 const canary: FlowNode = { id: 'canary', name: 'Canary', holds: 'sha:9f', tone: 'blue' }
-const prod: FlowNode = { id: 'prod', name: 'Production', holds: 'sha:9f', tone: 'green' }
+const prod: FlowNode = { id: 'prod', name: 'Prod', holds: 'sha:9f', tone: 'green' }
 
 const frames: Record<string, FlowFrame> = {
   pipeline: {

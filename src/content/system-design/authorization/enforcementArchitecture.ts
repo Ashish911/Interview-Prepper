@@ -9,10 +9,10 @@ import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals
  */
 
 const client: FlowNode = { id: 'client', name: 'Client', sub: 'JWT', tone: 'violet' }
-const gateway: FlowNode = { id: 'gateway', name: 'Gateway', sub: 'PEP: scopes', tone: 'orange' }
-const service: FlowNode = { id: 'service', name: 'Orders', sub: 'PEP: object', tone: 'blue' }
+const gateway: FlowNode = { id: 'gateway', name: 'Gateway', sub: 'coarse', tone: 'orange' }
+const service: FlowNode = { id: 'service', name: 'Orders', sub: 'per object', tone: 'blue' }
 const pdp: FlowNode = { id: 'pdp', name: 'PDP', sub: 'OPA, Cedar', tone: 'green' }
-const audit: FlowNode = { id: 'audit', name: 'Audit log', tone: 'paper' }
+const audit: FlowNode = { id: 'audit', name: 'Audit', tone: 'paper' }
 
 const frames: Record<string, FlowFrame> = {
   'pdp-pep': {

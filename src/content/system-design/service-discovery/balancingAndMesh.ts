@@ -7,9 +7,9 @@ import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals
  * mesh" (ADR-0001). Nothing here may contradict it; new facts go back into it.
  */
 
-const client: FlowNode = { id: 'client', name: 'gRPC client', tone: 'violet' }
-const l4: FlowNode = { id: 'lb', name: 'L4 balancer', sub: 'sees TCP', tone: 'orange' }
-const l7: FlowNode = { id: 'lb', name: 'L7 proxy', sub: 'sees requests', tone: 'orange' }
+const client: FlowNode = { id: 'client', name: 'Client', tone: 'violet' }
+const l4: FlowNode = { id: 'lb', name: 'L4', sub: 'sees TCP', tone: 'orange' }
+const l7: FlowNode = { id: 'lb', name: 'L7', sub: 'per request', tone: 'orange' }
 const pod = (n: number, holds?: string, tone: FlowNode['tone'] = 'blue'): FlowNode => ({ id: `p${n}`, name: `Pod ${n}`, holds, tone })
 
 const frames: Record<string, FlowFrame> = {
@@ -40,7 +40,7 @@ const frames: Record<string, FlowFrame> = {
       { id: 'sidecar', name: 'Sidecar', sub: 'Envoy', tone: 'orange' },
       { id: 'peer', name: 'Sidecar', sub: 'Envoy', tone: 'orange' },
       { id: 'payments', name: 'Payments', tone: 'blue' },
-      { id: 'cp', name: 'Control plane', sub: 'Istio', tone: 'paper' },
+      { id: 'cp', name: 'Control', sub: 'Istio', tone: 'paper' },
     ],
     arrows: [
       { from: 'orders', to: 'sidecar', label: 'plain call' },

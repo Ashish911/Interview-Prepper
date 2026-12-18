@@ -9,8 +9,8 @@ import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals
  */
 
 const clients: FlowNode = { id: 'clients', name: 'Clients', tone: 'violet' }
-const lb: FlowNode = { id: 'lb', name: 'Load balancer', tone: 'orange' }
-const copy = (n: number): FlowNode => ({ id: `app${n}`, name: `Monolith ${n}`, sub: 'identical copy', tone: 'blue' })
+const lb: FlowNode = { id: 'lb', name: 'Balancer', tone: 'orange' }
+const copy = (n: number): FlowNode => ({ id: `app${n}`, name: `Copy ${n}`, sub: 'monolith', tone: 'blue' })
 const db: FlowNode = { id: 'db', name: 'Database', sub: 'one schema', tone: 'green' }
 const mod = (id: string, name: string, holds: string): FlowNode => ({ id, name, sub: 'same process', holds, tone: 'blue' })
 

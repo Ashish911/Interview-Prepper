@@ -10,8 +10,8 @@ import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals
 
 const user: FlowNode = { id: 'user', name: 'User', tone: 'violet' }
 const idp: FlowNode = { id: 'idp', name: 'Cognito', sub: 'OIDC', tone: 'orange' }
-const gateway: FlowNode = { id: 'gateway', name: 'Gateway', sub: 'validates JWT', tone: 'orange' }
-const orders: FlowNode = { id: 'orders', name: 'Orders', sub: 'checks scopes', tone: 'blue' }
+const gateway: FlowNode = { id: 'gateway', name: 'Gateway', sub: 'checks JWT', tone: 'orange' }
+const orders: FlowNode = { id: 'orders', name: 'Orders', sub: 'scopes', tone: 'blue' }
 const payments: FlowNode = { id: 'payments', name: 'Payments', tone: 'blue' }
 
 const frames: Record<string, FlowFrame> = {

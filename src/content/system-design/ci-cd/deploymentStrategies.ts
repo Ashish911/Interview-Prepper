@@ -8,7 +8,7 @@ import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals
  */
 
 const users: FlowNode = { id: 'users', name: 'Users', tone: 'violet' }
-const lb: FlowNode = { id: 'lb', name: 'Load balancer', sub: 'weighted', tone: 'orange' }
+const lb: FlowNode = { id: 'lb', name: 'Balancer', sub: 'weighted', tone: 'orange' }
 const blue = (holds: string, tone: FlowNode['tone'] = 'blue'): FlowNode => ({ id: 'blue', name: 'Blue', sub: 'v1', holds, tone })
 const green = (holds: string, tone: FlowNode['tone'] = 'green'): FlowNode => ({ id: 'green', name: 'Green', sub: 'v2', holds, tone })
 const analysis: FlowNode = { id: 'analysis', name: 'Analysis', sub: 'errors, p99', tone: 'paper' }

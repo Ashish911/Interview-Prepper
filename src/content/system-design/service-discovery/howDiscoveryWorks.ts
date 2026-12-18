@@ -11,7 +11,7 @@ import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals
 const orders: FlowNode = { id: 'orders', name: 'Orders', sub: 'caller', tone: 'violet' }
 const registry: FlowNode = { id: 'registry', name: 'Registry', holds: '#1 #2', tone: 'orange' }
 const balancer: FlowNode = { id: 'lb', name: 'Balancer', sub: 'or proxy', tone: 'orange' }
-const payments = (n: number): FlowNode => ({ id: `p${n}`, name: `payments #${n}`, tone: 'blue' })
+const payments = (n: number): FlowNode => ({ id: `p${n}`, name: 'Payments', sub: `#${n}`, tone: 'blue' })
 
 const frames: Record<string, FlowFrame> = {
   'client-side': {
