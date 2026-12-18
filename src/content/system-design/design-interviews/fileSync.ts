@@ -1,5 +1,8 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { barsVisual } from '../../../visuals/Bars'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
 
 /**
  * Built from docs/source/System Design/Interview Questions/System Design
@@ -40,6 +43,56 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const bars = barsVisual({
+  requirements: {
+    title: 'File sync at scale',
+    scale: 'log',
+    bars: [
+      { id: 'changes', name: 'Changes', value: 4600, label: '4,600/s', tone: 'blue' },
+      { id: 'meta', name: 'Version metadata', value: 30, label: '10s of TB', tone: 'violet' },
+      { id: 'raw', name: 'Raw storage', value: 5_000_000, label: '5 EB', tone: 'orange' },
+    ],
+    caption: 'Different units, one shape: blocks to object storage, metadata to a strongly consistent DB.',
+  },
+})
+
+const compare = compareVisual({
+  chunking: {
+    title: 'Insert one byte',
+    sides: [{ name: 'Fixed 4 MB', holds: 'fixed', tone: 'rose' }, { name: 'Content-defined', holds: 'CDC', tone: 'green' }],
+    rows: [
+      { id: 'boundaries', label: 'Boundaries', values: ['Every one shifts', 'Most stay put'], win: 1 },
+      { id: 'reupload', label: 'Re-uploaded', values: ['Every block', 'A block or two'], win: 1 },
+      { id: 'cpu', label: 'Client CPU', values: ['Low', 'Rolling hash: more'], win: 0 },
+    ],
+    caption: 'Rabin fingerprints or FastCDC: more client CPU for much less bandwidth.',
+  },
+})
+
+const board = boardVisual({
+  'dedup-gc': {
+    title: 'Dedup, GC, first sync',
+    items: [
+      { id: 'dedup', name: 'Dedup', detail: 'Free with content addressing', tone: 'green' },
+      { id: 'privacy', name: 'Cross-user dedup', detail: 'Leaks whether a file exists', mark: 'PER USER', tone: 'orange', markTone: 'orange' },
+      { id: 'gc', name: 'Garbage collection', detail: 'Grace period + mark-and-sweep', tone: 'violet' },
+      { id: 'inuse', name: 'Delete an in-use block', detail: 'Corrupts files', mark: 'NEVER', tone: 'rose', markTone: 'rose' },
+      { id: 'first', name: '500,000-file first sync', detail: 'Snapshot, then journal; recent first', tone: 'blue' },
+    ],
+    caption: 'Content addressing makes dedup free and garbage collection dangerous.',
+  },
+  'trade-offs': {
+    title: 'Scaling and trade-offs',
+    items: [
+      { id: 'blocks', name: 'Blocks in S3', detail: 'Dropbox built Magic Pocket at EB scale', tone: 'blue' },
+      { id: 'shared', name: 'Folder shared by 10,000', detail: 'Notify lazily; devices pull', tone: 'violet' },
+      { id: 'verify', name: 'Verify hashes', detail: 'Keep the old file until the new is whole', tone: 'green' },
+      { id: 'size', name: 'Smaller blocks', detail: 'Better dedup, more metadata', tone: 'orange' },
+    ],
+    caption: 'Mistakes: whole-file uploads, LWW without conflicts, constant polling, bytes in the metadata DB.',
+  },
+})
+
 export const fileSync: TechnicalTopic = {
   kind: 'technical',
   id: 'file-sync',
@@ -52,6 +105,7 @@ export const fileSync: TechnicalTopic = {
       explanation:
         'Upload, update and delete files and folders, synced across devices; offline work; version history and recovery; sharing; conflicts when one file changes on two devices. **Never lose or corrupt data**; efficient bandwidth (big files, small edits); changes reach other devices within seconds to a minute.\n\n100M users × ~50 GB ≈ **5 EB** raw before dedup. 20M DAU × 20 changes ≈ 4,600 changes/s. ~1 KB of metadata per version: tens of TB.',
       callout: { kind: 'key-idea', text: 'Blocks to object storage; metadata to a strongly consistent database, the source of truth.' },
+      illustration: { kind: 'visual', visual: bars },
     },
     {
       id: 'model',
@@ -81,6 +135,7 @@ GET  /api/v1/changes?cursor=abc   (long poll)`,
       heading: 'Deep dive: chunking',
       explanation:
         '**Fixed 4 MB blocks** are simple, but inserting one byte at the start shifts every boundary, so every hash changes. **Content-defined chunking** (boundaries from a rolling hash: Rabin fingerprints, FastCDC) keeps most boundaries stable after insertions. More client CPU, much less bandwidth.',
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'conflict',
@@ -94,12 +149,14 @@ GET  /api/v1/changes?cursor=abc   (long poll)`,
       heading: 'Dedup, garbage collection, first sync',
       explanation:
         '**Dedup** comes free with content addressing. Cross-user dedup saves huge storage but **leaks privacy**: an attacker can test whether a known file exists by seeing if its upload is skipped. Many services dedup only per user or account.\n\n**GC**: deleted versions can leave unreferenced blocks. Track references; delete only after a grace period and a mark-and-sweep pass. Deleting a block still in use **corrupts files**.\n\n**New device with 500,000 files**: start from a namespace snapshot, then follow the journal; download recently used files first.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'trade-offs',
       heading: 'Scaling and trade-offs',
       explanation:
         'S3 for blocks (Dropbox moved to its own Magic Pocket at exabyte scale). Hot shared folders → cache and rate-limit. Interrupted uploads → re-check missing hashes. Folder shared by 10,000 → notify lazily, coalesce, let devices pull. Verify hashes on upload and download; keep the old file until the new one is complete. LAN sync between devices.\n\nSmaller blocks: better dedup and deltas, more metadata. Strong consistency for metadata, eventual for notifications. Conflict copies are crude but safe.\n\n**Common mistakes**: whole-file uploads; LWW without conflicts; constant polling; file bytes in the metadata DB.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

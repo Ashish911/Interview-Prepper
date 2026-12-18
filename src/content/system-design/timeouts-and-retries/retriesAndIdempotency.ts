@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { timelineVisual } from '../../../visuals/Timeline'
 
 /**
  * Built from docs/source/System Design/Retries & Timeouts/System Design
@@ -35,6 +37,56 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const board = boardVisual({
+  rules: {
+    title: 'The rules',
+    items: [
+      { id: 'transient', name: 'Transient failures only', holds: '1', tone: 'blue' },
+      { id: 'idempotent', name: 'Idempotent operations only', holds: '2', tone: 'blue' },
+      { id: 'few', name: 'A few times', holds: '3', tone: 'green' },
+      { id: 'backoff', name: 'Backoff + jitter', holds: '4', tone: 'green' },
+      { id: 'one-layer', name: 'At one layer', holds: '5', tone: 'violet' },
+    ],
+    caption: 'Break any one and retries turn a blip into an outage.',
+  },
+  'what-to-retry': {
+    title: 'What to retry',
+    items: [
+      { id: 'conn', name: 'Refused or reset', detail: 'Or a connect timeout', mark: 'RETRY', tone: 'green', markTone: 'green' },
+      { id: '5xx', name: '502, 503, 504, UNAVAILABLE', mark: 'RETRY', tone: 'green', markTone: 'green' },
+      { id: '429', name: '429', detail: 'After Retry-After', mark: 'RETRY', tone: 'green', markTone: 'green' },
+      { id: '4xx', name: '400–404, 409, 422', detail: 'The request is wrong', mark: 'DON’T', tone: 'rose', markTone: 'rose' },
+      { id: 'other', name: 'Bug 500s, past deadline', detail: 'Or the breaker is open', mark: 'DON’T', tone: 'rose', markTone: 'rose' },
+    ],
+    caption: 'AWS SDKs already retry throttling themselves, so don’t add another layer.',
+  },
+  idempotency: {
+    title: 'Idempotent or not',
+    items: [
+      { id: 'get', name: 'GET, PUT, DELETE', mark: 'SAFE', tone: 'green', markTone: 'green' },
+      { id: 'status', name: 'Set status = SHIPPED', mark: 'SAFE', tone: 'green', markTone: 'green' },
+      { id: 'upsert', name: 'Upsert by natural ID', mark: 'SAFE', tone: 'green', markTone: 'green' },
+      { id: 'post', name: 'POST create, add $10', mark: 'NOT', tone: 'rose', markTone: 'rose' },
+      { id: 'email', name: 'Send email, increment', mark: 'NOT', tone: 'rose', markTone: 'rose' },
+    ],
+    caption: 'Without idempotency a timeout forces a choice: maybe charge twice, or maybe never charge.',
+  },
+})
+
+const timeline = timelineVisual({
+  hedging: {
+    title: 'Hedged request',
+    events: [
+      { id: 'first', at: 0.05, label: 'ask replica A', tone: 'blue' },
+      { id: 'hedge', at: 0.45, label: 'ask replica B', detail: 'A passed its p95', tone: 'orange' },
+      { id: 'win', at: 0.7, label: 'B answers', detail: 'use it', tone: 'green' },
+      { id: 'late', at: 0.95, label: 'A answers', detail: 'ignored', tone: 'paper' },
+    ],
+    ranges: [{ id: 'p95', from: 0.05, to: 0.45, label: 'wait to p95', tone: 'blue' }],
+    caption: 'Cuts tail latency for little extra load. Idempotent reads only.',
+  },
+})
+
 export const retriesAndIdempotency: TechnicalTopic = {
   kind: 'technical',
   id: 'retries-and-idempotency',
@@ -47,12 +99,14 @@ export const retriesAndIdempotency: TechnicalTopic = {
       explanation:
         'Retry only **transient** failures, only **idempotent** operations, only **a few times**, with **exponential backoff and jitter**, and only at **one layer** of the stack. Break any of these and retries turn a blip into an outage.',
       callout: { kind: 'key-idea', text: 'Transient, idempotent, few, backoff + jitter, one layer.' },
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'what-to-retry',
       heading: 'What to retry',
       explanation:
         '**Retry**: connection refused or reset, connect timeout, 502, 503, 504, 429 after `Retry-After`, gRPC `UNAVAILABLE`.\n\n**Don’t**: 400, 401, 403, 404, 409, 422 (the request is wrong); a 500 from a bug that will repeat; non-idempotent calls without an idempotency key; after the overall deadline has passed; while the circuit breaker is open. AWS SDKs already retry throttling themselves.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'jitter',
@@ -82,12 +136,14 @@ base 100 ms, cap 5 s:
       heading: 'Hedged requests',
       explanation:
         'For latency-critical reads, send a second copy to another replica if the first hasn’t answered by the **p95** latency, and use whichever answers first. It cuts tail latency for little extra load. **Idempotent reads only.**\n\nRetries in async systems are safer, because nobody is waiting: queues redeliver with growing delays, then dead-letter.',
+      illustration: { kind: 'visual', visual: timeline },
     },
     {
       id: 'idempotency',
       heading: 'Idempotency makes retries safe',
       explanation:
         'Without idempotency, a timeout leaves two bad options: retry and risk charging twice, or give up and risk never charging.\n\n**Naturally idempotent**: GET, PUT, DELETE, “set status to SHIPPED”, upserts by natural ID. **Not**: POST to create, “add $10”, “send an email”, “increment a counter”.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'idempotency-key',

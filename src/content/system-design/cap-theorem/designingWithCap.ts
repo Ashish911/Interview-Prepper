@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
 
 /**
  * Built from docs/source/System Design/Cap Theorem/CAP theorem masterclass.md,
@@ -54,9 +56,78 @@ const frames: Record<string, FlowFrame> = {
     ],
     caption: 'Showing “3 left” when it’s really 2 is fine. Overselling the last seat isn’t.',
   },
+  'carts-feeds': {
+    title: 'Merge on reconnect',
+    nodes: [
+      { id: 'a', name: 'Replica A', holds: '+book', tone: 'blue' },
+      { id: 'b', name: 'Replica B', holds: '+pen', tone: 'blue' },
+      { id: 'cart', name: 'Cart', holds: 'both', tone: 'green' },
+    ],
+    arrows: [
+      { from: 'a', to: 'cart', label: 'union', tone: 'green' },
+      { from: 'b', to: 'cart', label: 'union', tone: 'green' },
+    ],
+    caption: 'Both sides kept taking “add to cart”; a union (or an OR-set CRDT) loses no sale. Feeds are AP too.',
+  },
 }
 
 const flow = cacheFlowVisual(frames)
+
+const board = boardVisual({
+  'per-data': {
+    title: 'Worst case if they differ?',
+    items: [
+      { id: 'balance', name: 'Bank balance', detail: 'A double-spend can’t be undone', mark: 'CP', tone: 'blue', markTone: 'blue' },
+      { id: 'username', name: 'Username', detail: 'Two users, one handle', mark: 'CP', tone: 'blue', markTone: 'blue' },
+      { id: 'cart', name: 'Shopping cart', detail: 'A lost add loses a sale', mark: 'AP', tone: 'green', markTone: 'green' },
+      { id: 'feed', name: 'Social feed', detail: 'Two seconds late: nobody notices', mark: 'AP', tone: 'green', markTone: 'green' },
+    ],
+    caption: 'Decide per piece of data: what’s the worst that happens if two replicas disagree for a few seconds?',
+  },
+  'money-identity': {
+    title: 'Money and identity: CP',
+    items: [
+      { id: 'leader', name: 'Single leader / consensus', tone: 'blue' },
+      { id: 'conditional', name: 'Conditional writes', detail: 'balance >= amount', tone: 'blue' },
+      { id: 'idempotency', name: 'Idempotency keys', tone: 'green' },
+      { id: 'minority', name: 'Minority side', detail: '503 with retry', tone: 'orange' },
+      { id: 'unique', name: 'Unique handles', detail: 'Unique constraint, attribute_not_exists', tone: 'violet' },
+    ],
+    caption: 'Refusing is safer than a double-spend or a duplicate username.',
+  },
+  'ap-not-free': {
+    title: 'AP isn’t free',
+    items: [
+      { id: 'lww', name: 'Last-writer-wins', detail: 'Simple, but silently drops writes', mark: 'LOSSY', tone: 'rose', markTone: 'rose' },
+      { id: 'vv', name: 'Version vectors', detail: 'Hand siblings to the app to merge', mark: 'APP MERGES', tone: 'orange', markTone: 'orange' },
+      { id: 'crdt', name: 'CRDTs', detail: 'Merge automatically, can’t conflict', mark: 'AUTO', tone: 'green', markTone: 'green' },
+    ],
+    caption: 'Choosing availability means choosing a conflict resolution, on purpose.',
+  },
+  'interview-script': {
+    title: 'A four-step script',
+    items: [
+      { id: 'data', name: 'Name the data', detail: 'Balances, catalogue, view counts', holds: '1', tone: 'blue' },
+      { id: 'partition', name: 'Say what a split means', detail: 'us-east loses ap-southeast-2', holds: '2', tone: 'rose' },
+      { id: 'choose', name: 'Choose per data, why', detail: 'Balances CP; catalogue AP', holds: '3', tone: 'violet' },
+      { id: 'healthy', name: 'Cover the healthy case', detail: 'PACELC: local replicas vs the leader', holds: '4', tone: 'green' },
+    ],
+    caption: 'Re-check the price at checkout, so an AP catalogue never charges a stale price.',
+  },
+})
+
+const compare = compareVisual({
+  'model-answer': {
+    title: 'The 30-second answer',
+    sides: [{ name: 'CP', holds: 'C', tone: 'blue' }, { name: 'AP', holds: 'A', tone: 'green' }],
+    rows: [
+      { id: 'for', label: 'For', values: ['Money, uniqueness', 'Feeds, counters'] },
+      { id: 'partition', label: 'In a partition', values: ['Refuses some requests', 'Answers, maybe stale'] },
+      { id: 'healthy', label: 'Healthy network', values: ['Pays latency for C', 'Stays fast'] },
+    ],
+    caption: 'Be ready for split brain, fencing tokens, R + W > N, Raft elections and partition testing.',
+  },
+})
 
 export const designingWithCap: TechnicalTopic = {
   kind: 'technical',
@@ -69,18 +140,21 @@ export const designingWithCap: TechnicalTopic = {
       heading: 'Decide per piece of data',
       explanation:
         'The skill is deciding **per piece of data**, not per system. For each piece, ask: **“if two replicas disagree for a few seconds, what’s the worst thing that happens to a user or to the business?”**',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'money-identity',
       heading: 'Money and identity: CP',
       explanation:
         '**Bank balance or payment debit**: a double-spend can’t be undone, so refusing is safer. Use a single-leader or consensus store, conditional writes (`balance >= amount`), idempotency keys, and a **503 with retry** on the minority side.\n\n**Username uniqueness**: two users with one handle breaks invariants everywhere. Use a unique constraint on a single leader, or a conditional put (`attribute_not_exists`).',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'carts-feeds',
       heading: 'Carts and feeds: AP',
       explanation:
         '**Shopping cart**: losing an “add to cart” loses a sale, and a duplicate is cheap to fix at checkout. Accept writes everywhere and **merge on reconnect**: a union of items, or a CRDT such as an OR-set. This is the case the Amazon Dynamo paper was built around.\n\n**Social feed**: a post two seconds late is invisible to users. Fan out on write to per-user timelines, with read-your-writes for the author.',
+      illustration: { kind: 'visual', visual: flow },
     },
     {
       id: 'hot-counter',
@@ -109,18 +183,21 @@ export const designingWithCap: TechnicalTopic = {
       explanation:
         'When you choose availability, you inherit **conflict resolution**. **Last-writer-wins** is simple but silently drops writes. **Version vectors** hand siblings to the app to merge. **CRDTs** merge automatically and can’t conflict.\n\nPick one on purpose.',
       callout: { kind: 'watch-out', text: 'Choosing AP without saying how conflicts get resolved costs points.' },
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'interview-script',
       heading: 'A four-step script',
       explanation:
         '1 **Name the data that matters**: balances, catalogue, view counts. 2 **Say what a partition means here**: us-east loses ap-southeast-2, and both sides still get traffic. 3 **Choose per kind of data, with the reason**: balances CP with 503 and retry; catalogue AP, re-checking price at checkout. 4 **Cover the healthy case (PACELC)**: catalogue reads from local replicas, balance reads from the leader.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'model-answer',
       heading: 'The 30-second answer',
       explanation:
         '“The network can partition, so partition tolerance isn’t optional. During a partition, each operation chooses between consistency, where some requests get refused, and availability, where every node answers but some answers may be stale. Without a partition you can have both, but you still trade latency for consistency: that’s PACELC. I choose per kind of data: CP for money and uniqueness, AP for feeds and counters.”\n\nBe ready for split brain and fencing tokens, R + W > N, Raft elections, and partition testing (AWS Fault Injection Service, Toxiproxy, Jepsen).',
+      illustration: { kind: 'visual', visual: compare },
     },
   ],
   questions: [

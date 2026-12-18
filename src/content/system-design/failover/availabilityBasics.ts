@@ -1,5 +1,8 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { barsVisual } from '../../../visuals/Bars'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { timelineVisual } from '../../../visuals/Timeline'
 
 /**
  * Built from docs/source/System Design/Failover/System Design Masterclass 6 —
@@ -29,9 +32,65 @@ const frames: Record<string, FlowFrame> = {
     ],
     caption: 'Two independent 99% copies: 1 − 0.01² = 99.99%, as long as they fail independently.',
   },
+  'redundancy-failover': {
+    title: 'Redundancy + failover',
+    nodes: [
+      { id: 'users', name: 'Users', tone: 'violet' },
+      { id: 'primary', name: 'Primary', holds: 'failed', tone: 'rose' },
+      { id: 'spare', name: 'Spare', holds: 'serving', tone: 'green' },
+    ],
+    arrows: [
+      { from: 'users', to: 'primary', label: 'was here', later: true, tone: 'rose' },
+      { from: 'users', to: 'spare', label: 'switched over', tone: 'green' },
+    ],
+    caption: 'Spare copies of everything that can fail, plus switching to them, turn failures into non-events.',
+  },
 }
 
 const flow = cacheFlowVisual(frames)
+
+const bars = barsVisual({
+  nines: {
+    title: 'Downtime a year',
+    scale: 'log',
+    bars: [
+      { id: '99', name: '99%', value: 5256, label: '3.65 days', tone: 'rose' },
+      { id: '999', name: '99.9%', value: 528, label: '8.8 h', tone: 'orange' },
+      { id: '9995', name: '99.95%', value: 264, label: '4.4 h', tone: 'blue' },
+      { id: '9999', name: '99.99%', value: 53, label: '53 min', tone: 'green' },
+      { id: '99999', name: '99.999%', value: 5.3, label: '5.3 min', tone: 'violet' },
+    ],
+    caption: 'Each extra nine costs about ten times more effort. Pick what the business needs.',
+  },
+})
+
+const board = boardVisual({
+  mttr: {
+    title: 'MTBF / (MTBF + MTTR)',
+    items: [
+      { id: 'spof', name: 'Find the SPOFs', detail: 'Any part whose failure stops it all', holds: '1', tone: 'rose' },
+      { id: 'mtbf', name: 'Raise MTBF', detail: 'Fail less often: usually costly', tone: 'orange' },
+      { id: 'mttr', name: 'Cut MTTR', detail: 'Fast detection, automatic failover', mark: 'CHEAPER', tone: 'green', markTone: 'green' },
+    ],
+    caption: 'Availability is time between failures over that plus time to recover.',
+  },
+})
+
+const timeline = timelineVisual({
+  'rpo-rto': {
+    title: 'RPO and RTO',
+    events: [
+      { id: 'backup', at: 0.1, label: 'last safe copy', tone: 'blue' },
+      { id: 'disaster', at: 0.45, label: 'failure', tone: 'rose' },
+      { id: 'recovered', at: 0.9, label: 'back up', tone: 'green' },
+    ],
+    ranges: [
+      { id: 'rpo', from: 0.1, to: 0.45, label: 'RPO: data lost', tone: 'orange' },
+      { id: 'rto', from: 0.45, to: 0.9, label: 'RTO: time down', tone: 'rose' },
+    ],
+    caption: 'HA handles small, frequent failures automatically; DR handles rare, large ones, maybe with a human.',
+  },
+})
 
 export const availabilityBasics: TechnicalTopic = {
   kind: 'technical',
@@ -44,6 +103,7 @@ export const availabilityBasics: TechnicalTopic = {
       heading: 'Redundancy and failover',
       explanation:
         '**Redundancy** means having spare copies of everything that can fail. **Failover** is switching to a spare when the primary fails. Together they turn component failures, which are guaranteed, into non-events for users.',
+      illustration: { kind: 'visual', visual: flow },
     },
     {
       id: 'nines',
@@ -51,6 +111,7 @@ export const availabilityBasics: TechnicalTopic = {
       explanation:
         '**99%**: about 3.65 days down a year (internal tools). **99.9%**: about 8.8 hours a year, 43.8 minutes a month (many SaaS products). **99.95%**: about 4.4 hours a year. **99.99%**: about 53 minutes a year, 4.4 minutes a month (payments, core platforms). **99.999%**: about 5.3 minutes a year.\n\nEach extra nine costs roughly an **order of magnitude** more effort. Choose the target the business needs.',
       callout: { kind: 'key-idea', text: 'Every extra nine costs about ten times more. Pick what the business needs.' },
+      illustration: { kind: 'visual', visual: bars },
     },
     {
       id: 'series',
@@ -71,12 +132,14 @@ export const availabilityBasics: TechnicalTopic = {
       heading: 'SPOF, MTBF and MTTR',
       explanation:
         'A **SPOF** (single point of failure) is any component whose failure takes down the system; finding them is step one.\n\nAvailability ≈ **MTBF / (MTBF + MTTR)**: mean time between failures over that plus mean time to recovery. Cutting MTTR, with fast detection and automatic failover, is usually cheaper than raising MTBF.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'rpo-rto',
       heading: 'RPO and RTO',
       explanation:
         '**RPO** (Recovery Point Objective): how much data you can lose, measured in time. RPO 0 means no committed write may be lost. **RTO** (Recovery Time Objective): how long recovery may take.\n\nA **fault domain** is a set of things that fail together: a host, rack, AZ, region, cloud provider, or deployment. **High availability** handles small, frequent failures automatically within a region; **disaster recovery** handles rare, large ones and may involve a human decision.',
+      illustration: { kind: 'visual', visual: timeline },
     },
   ],
   questions: [

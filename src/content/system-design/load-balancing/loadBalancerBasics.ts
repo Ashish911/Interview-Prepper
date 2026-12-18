@@ -1,5 +1,6 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { stackVisual } from '../../../visuals/Stack'
 
 /**
  * Built from docs/source/System Design/Load Balancing/Load balancing
@@ -65,9 +66,38 @@ const frames: Record<string, FlowFrame> = {
     ],
     caption: 'The load balancer runs a node in each AZ, so a lost zone costs capacity, not the entry point.',
   },
+  'offload-route': {
+    title: 'Offload and route',
+    nodes: [
+      { id: 'client', name: 'Client', tone: 'violet' },
+      { id: 'alb', name: 'ALB', sub: 'WAF, OIDC', holds: 'TLS', tone: 'orange' },
+      { id: 'api', name: 'API', tone: 'blue' },
+      { id: 'images', name: 'Images', tone: 'green' },
+    ],
+    arrows: [
+      { from: 'client', to: 'alb', label: 'HTTPS' },
+      { from: 'alb', to: 'api', label: '/api' },
+      { from: 'alb', to: 'images', label: '/images', tone: 'green' },
+    ],
+    caption: 'It ends TLS, compresses and speaks HTTP/2 for the app, then routes each path to its own service.',
+  },
 }
 
 const flow = cacheFlowVisual(frames)
+
+const stack = stackVisual({
+  'where-they-appear': {
+    title: 'Balancers everywhere',
+    layers: [
+      { id: 'client', name: 'Client-side', note: 'DB drivers, gRPC clients', tone: 'paper' },
+      { id: 'mesh', name: 'Mesh / internal LB', note: 'Between microservices', tone: 'green' },
+      { id: 'public', name: 'Public LB', note: 'Between instances', tone: 'blue' },
+      { id: 'edge', name: 'Edge / CDN', note: 'Between points of presence', tone: 'violet' },
+      { id: 'dns', name: 'DNS', note: 'Between Regions', tone: 'orange' },
+    ],
+    caption: 'A request can be balanced five times on its way in, each layer choosing among the one below.',
+  },
+})
 
 export const loadBalancerBasics: TechnicalTopic = {
   kind: 'technical',
@@ -94,12 +124,14 @@ export const loadBalancerBasics: TechnicalTopic = {
       heading: 'Offloading and routing',
       explanation:
         '**Offloading work**: it terminates TLS, compresses responses, and handles HTTP/2 or gRPC so the app doesn’t have to.\n\n**Routing and security**: it sends `/api` to one service and `/images` to another, can authenticate users (OIDC, Cognito), and works with a WAF to block bad traffic.',
+      illustration: { kind: 'visual', visual: flow },
     },
     {
       id: 'where-they-appear',
       heading: 'Balancers at every layer',
       explanation:
         'Load balancing happens at several layers of a typical system: **DNS** between Regions, the **edge or CDN** between points of presence, the **public load balancer** between instances, the **service mesh or internal load balancer** between microservices, and **client-side** balancing in database drivers and gRPC clients.',
+      illustration: { kind: 'visual', visual: stack },
     },
     {
       id: 'request-path',

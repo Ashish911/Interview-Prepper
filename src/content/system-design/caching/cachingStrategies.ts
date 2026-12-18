@@ -1,4 +1,5 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
 
 /**
@@ -74,6 +75,29 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const board = boardVisual({
+  'three-answers': {
+    title: 'Three answers',
+    items: [
+      { id: 'miss', name: 'Who loads on a miss?', detail: 'The app, or the cache itself', holds: '1', tone: 'blue' },
+      { id: 'write', name: 'Where does a write go?', detail: 'The cache, the database, or both', holds: '2', tone: 'orange' },
+      { id: 'when', name: 'When is the DB updated?', detail: 'In the request, or later', holds: '3', tone: 'violet' },
+    ],
+    caption: 'Answer these three and you’ve named the strategy. Different data in one app can answer differently.',
+  },
+  'in-practice': {
+    title: 'What apps actually do',
+    items: [
+      { id: 'aside', name: 'Cache-aside', detail: 'Catalogues, profiles, most CRUD reads', mark: 'MOST', tone: 'green', markTone: 'green' },
+      { id: 'read', name: 'Read-through', detail: 'Centralises the loading logic', tone: 'green' },
+      { id: 'write-through', name: 'Write-through', detail: 'Read-after-write freshness', tone: 'blue' },
+      { id: 'around', name: 'Write-around', detail: 'Write-heavy, rarely read data', tone: 'blue' },
+      { id: 'back', name: 'Write-back', detail: 'Metrics, counters, analytics', mark: 'SPECIALIST', tone: 'rose', markTone: 'rose' },
+    ],
+    caption: 'Most Spring apps: cache-aside or read-through for reads, plus evict-on-write.',
+  },
+})
+
 export const cachingStrategies: TechnicalTopic = {
   kind: 'technical',
   id: 'caching-strategies',
@@ -89,6 +113,7 @@ export const cachingStrategies: TechnicalTopic = {
         kind: 'key-idea',
         text: 'In the visuals that follow, solid arrows happen in the request and dashed ones happen separately or later.',
       },
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'cache-aside',
@@ -175,6 +200,7 @@ export const cachingStrategies: TechnicalTopic = {
         kind: 'key-idea',
         text: 'Write-back is a specialist tool. Reach for it only when write speed matters more than losing recent writes.',
       },
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

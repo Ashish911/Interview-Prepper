@@ -1,5 +1,8 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
+import { stackVisual } from '../../../visuals/Stack'
 
 /**
  * Built from docs/source/System Design/Database/System Design Masterclass 1 —
@@ -49,6 +52,61 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const board = boardVisual({
+  'four-limits': {
+    title: 'Four limits',
+    items: [
+      { id: 'cpu', name: 'CPU', detail: 'Slow queries, high load', mark: 'INDEXES', tone: 'orange', markTone: 'green' },
+      { id: 'memory', name: 'Memory', detail: 'The working set no longer fits in RAM', mark: 'CACHE', tone: 'orange', markTone: 'green' },
+      { id: 'disk', name: 'Disk I/O', detail: 'High IOPS, climbing write latency', mark: 'BATCH', tone: 'orange', markTone: 'green' },
+      { id: 'connections', name: 'Connections', detail: '“Too many connections”', mark: 'POOLING', tone: 'orange', markTone: 'green' },
+    ],
+    caption: 'Name which limit you hit before picking a fix: each has its own.',
+  },
+})
+
+const stack = stackVisual({
+  ladder: {
+    title: 'Climb in order',
+    layers: [
+      { id: 'queries', name: '1 Queries + indexes', tone: 'green' },
+      { id: 'pooling', name: '2 Connection pooling', tone: 'green' },
+      { id: 'vertical', name: '3 Scale vertically', tone: 'green' },
+      { id: 'cache', name: '4 Cache hot reads', tone: 'blue' },
+      { id: 'replicas', name: '5 Read replicas', tone: 'blue' },
+      { id: 'partition', name: '6 Partition tables', tone: 'orange' },
+      { id: 'domain', name: '7 Split by domain', tone: 'orange' },
+      { id: 'shard', name: '8 Shard horizontally', tone: 'rose' },
+    ],
+    caption: 'Each rung costs more complexity than the last. Never jump ahead without a number.',
+  },
+})
+
+const compare = compareVisual({
+  'read-vs-write': {
+    title: 'Ask this first',
+    sides: [{ name: 'Read-heavy', holds: 'R', tone: 'green' }, { name: 'Write-heavy', holds: 'W', tone: 'orange' }],
+    rows: [
+      { id: 'examples', label: 'Typical systems', values: ['Most consumer apps', 'Logging, IoT, ledgers'] },
+      { id: 'ratio', label: 'The ratio', values: ['10–100 reads per write', 'Writes dominate'] },
+      { id: 'cache', label: 'Do caches help?', values: ['A lot: cache + replicas', 'Can’t hide behind a cache'], win: 0 },
+      { id: 'next', label: 'Pushes you toward', values: ['Caching, replicas', 'Partitioning, sharding'] },
+    ],
+    caption: 'One tuned Postgres node handles thousands to low tens of thousands of simple queries per second.',
+  },
+  'vertical-first': {
+    title: 'Vertical first',
+    sides: [{ name: 'Vertical', holds: '1 big', tone: 'blue' }, { name: 'Horizontal', holds: 'N', tone: 'violet' }],
+    rows: [
+      { id: 'code', label: 'Code changes', values: ['None', 'Distributed design'], win: 0 },
+      { id: 'ceiling', label: 'Ceiling', values: ['The largest instance', 'Add machines'], win: 1 },
+      { id: 'failure', label: 'A machine dies', values: ['Outage, unless a standby', 'The rest carry on'], win: 1 },
+      { id: 'hard', label: 'The hard part', values: ['Cost at the top end', 'Keeping copies agreeing'] },
+    ],
+    caption: 'Go horizontal when one machine can’t keep up or you need fault tolerance; then consistency gets hard.',
+  },
+})
+
 export const databaseScalingLadder: TechnicalTopic = {
   kind: 'technical',
   id: 'database-scaling-ladder',
@@ -67,6 +125,7 @@ export const databaseScalingLadder: TechnicalTopic = {
       heading: 'Four limits',
       explanation:
         '**CPU**: slow queries, high load. Fix with indexes, tuning, caching. **Memory**: the working set no longer fits in RAM. Fix with a bigger instance or a cache. **Disk I/O**: high IOPS, climbing write latency. Fix with faster storage, batching, partitioning. **Connections**: “too many connections”. Fix with pooling (PgBouncer, RDS Proxy).',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'ladder',
@@ -74,18 +133,21 @@ export const databaseScalingLadder: TechnicalTopic = {
       explanation:
         '1 fix queries and indexes · 2 connection pooling · 3 scale vertically · 4 cache hot reads · 5 read replicas · 6 partition large tables · 7 split by domain · 8 shard horizontally.\n\nEach step costs more complexity than the last, so never jump ahead without evidence.',
       callout: { kind: 'key-idea', text: 'Justify every rung with a number. Interviewers grade the reasoning.' },
+      illustration: { kind: 'visual', visual: stack },
     },
     {
       id: 'read-vs-write',
       heading: 'Read-heavy or write-heavy?',
       explanation:
         'Ask this first. Most consumer apps read **10 to 100 times more** than they write, so caching and replicas solve a lot. Write-heavy systems (logging, IoT, payments ledgers) can’t hide behind a cache, and push you toward partitioning, sharding or write-optimised stores sooner.\n\nRough numbers: one tuned Postgres or MySQL node handles thousands to low tens of thousands of simple queries per second; RAM ~100 ns, SSD ~100 µs, cross-region 50–150 ms.',
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'vertical-first',
       heading: 'Vertical first',
       explanation:
         'Scale vertically first: it changes no code, and one big node avoids every distributed-systems problem. Its ceiling is the largest instance, it’s a single point of failure without a standby, and it gets expensive fast at the top end.\n\nGo horizontal when one machine can’t keep up, or when you need fault tolerance across machines. Then consistency gets hard: copies must agree.',
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'replication',

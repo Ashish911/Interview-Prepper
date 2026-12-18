@@ -1,5 +1,8 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { barsVisual } from '../../../visuals/Bars'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { stackVisual } from '../../../visuals/Stack'
 
 /**
  * Built from docs/source/System Design/Interview Questions/System Design
@@ -42,6 +45,55 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const bars = barsVisual({
+  requirements: {
+    title: '100M players',
+    scale: 'log',
+    bars: [
+      { id: 'writes', name: 'Submissions', value: 1200, label: '1,200/s', tone: 'green' },
+      { id: 'reads', name: 'Reads', value: 50000, label: '≤ 50k/s', tone: 'blue' },
+      { id: 'memory', name: 'Redis memory', value: 10000, label: '10 GB', tone: 'violet' },
+    ],
+    caption: 'Different units, one point: a Redis sorted set gives O(log N) ranks, and it all fits in memory.',
+  },
+})
+
+const stack = stackVisual({
+  'scaling-out': {
+    title: 'Score-range buckets',
+    layers: [
+      { id: 'low', name: 'Bucket: 0–1k', note: 'Long tail: “top 12%”', tone: 'paper' },
+      { id: 'mid', name: 'Bucket: 1k–5k', note: 'Rank = own + higher counts', tone: 'blue' },
+      { id: 'high', name: 'Bucket: 5k–10k', tone: 'violet' },
+      { id: 'top', name: 'Bucket: 10k+', note: 'Top 100 read from here', tone: 'green', focus: true },
+    ],
+    caption: 'Past one node: partition by score range. Exact ranks only matter near the top.',
+  },
+})
+
+const board = boardVisual({
+  'ties-windows': {
+    title: 'Ties, windows, cheats',
+    items: [
+      { id: 'ties', name: 'Ties', detail: 'score × 10¹⁰ + (MAX_TS − ts)', tone: 'blue' },
+      { id: 'windows', name: 'Windows', detail: 'One key each; freeze, reward, expire', tone: 'violet' },
+      { id: 'friends', name: 'Friends', detail: 'ZMSCORE a small list, sort in app', tone: 'green' },
+      { id: 'cheating', name: 'Client scores', detail: 'Server-authoritative only', mark: 'NEVER', tone: 'rose', markTone: 'rose' },
+    ],
+    caption: 'Earlier achievers rank higher on ties. Don’t merge dailies into weeklies at read time.',
+  },
+  'trade-offs': {
+    title: 'Failures',
+    items: [
+      { id: 'reads', name: 'Read spikes at event end', detail: 'Cached top 100, replicas', tone: 'blue' },
+      { id: 'writes', name: 'Write spikes', detail: 'Kafka, pipelined ZADDs', tone: 'orange' },
+      { id: 'lost', name: 'Redis loses data', detail: 'Rebuild from the history DB', tone: 'rose' },
+      { id: 'seasons', name: 'Seasons', detail: 'New keys; never reset in place', tone: 'violet' },
+    ],
+    caption: 'Redis is a rebuildable view, never the only copy.',
+  },
+})
+
 export const gameLeaderboard: TechnicalTopic = {
   kind: 'technical',
   id: 'game-leaderboard',
@@ -54,6 +106,7 @@ export const gameLeaderboard: TechnicalTopic = {
       explanation:
         'Submit a score at match end; global top 100; my rank with the 10 above and below; friends and regional boards; daily, weekly and all-time; seasons that reset. Reads under ~100 ms; updates within seconds; trustworthy scores.\n\n100M players, 10M DAU × 10 matches ≈ 1,200 submissions/s (10k peak). 5,000–50,000 reads/s. ~100 bytes an entry × 100M ≈ **10 GB** in Redis.',
       callout: { kind: 'key-idea', text: 'A Redis sorted set gives O(log N) updates and ranks, and fits in memory.' },
+      illustration: { kind: 'visual', visual: bars },
     },
     {
       id: 'api',
@@ -88,18 +141,21 @@ ZREVRANGE lb:... (rank-10) (rank+10) WITHSCORES # around me`,
       heading: 'Deep dive: beyond one node',
       explanation:
         'A sorted set lives on one shard; 100M entries fits one large node with read replicas. Beyond that: **score-range partitioning** (rank = rank within my bucket + counts of all higher buckets; top 100 from the highest buckets), **approximate ranks for the long tail** (“top 12%” from a score histogram; exact rank only matters near the top), and per-region boards as separate keys.',
+      illustration: { kind: 'visual', visual: stack },
     },
     {
       id: 'ties-windows',
       heading: 'Ties, windows, friends, cheating',
       explanation:
         '**Ties**: earlier achiever ranks higher: `composite = score × 10^10 + (MAX_TS − timestamp)`, within double precision.\n\n**Windows**: one key per window; updaters write all active ones. At the end, freeze: snapshot, distribute rewards, let the key expire. Don’t merge dailies into weeklies at read time.\n\n**Friends**: lists are small, so `ZMSCORE` their scores and sort in the app; no sorted set per user.\n\n**Cheating**: never accept client scores; server-authoritative logic or replay validation, plausibility checks, anomaly detection, and `ZREM` plus rebuild.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'trade-offs',
       heading: 'Failures and trade-offs',
       explanation:
         'Read spikes at event end → cached top 100, replicas, per-client refresh limits. Write spikes → Kafka, pipelined `ZADD`s. **Redis loses data → rebuild from the history DB.** Memory → TTL on old windows, IDs only. Seasons → new keys, old ones frozen, never reset in place.\n\nExact ranks for the top, approximate for the tail; a few seconds of lag; Redis as a rebuildable view.\n\n**Common mistakes**: client-submitted scores; SQL ranks per request; forgetting ties and windows; Redis as the only copy.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

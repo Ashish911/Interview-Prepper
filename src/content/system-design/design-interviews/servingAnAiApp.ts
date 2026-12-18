@@ -1,5 +1,9 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { barsVisual } from '../../../visuals/Bars'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
+import { stackVisual } from '../../../visuals/Stack'
 
 /**
  * Built from docs/source/System Design/Interview Questions/System Design
@@ -41,6 +45,61 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const bars = barsVisual({
+  requirements: {
+    title: 'Few calls, many tokens',
+    scale: 'log',
+    bars: [
+      { id: 'rps', name: 'Peak requests', value: 300, label: '300/s', tone: 'green' },
+      { id: 'streams', name: 'Live streams', value: 2400, label: '2,400', tone: 'blue' },
+      { id: 'tokens', name: 'Tokens/day', value: 18_000_000_000, label: '18B', tone: 'rose' },
+    ],
+    caption: 'Slow, expensive and non-deterministic per request: design for concurrency and cost.',
+  },
+})
+
+const stack = stackVisual({
+  data: {
+    title: 'Ingestion pipeline',
+    layers: [
+      { id: 'upload', name: 'Upload', note: 'S3 with per-document ACLs', tone: 'paper' },
+      { id: 'extract', name: 'Extract text', tone: 'blue' },
+      { id: 'chunk', name: 'Chunk', note: 'A few hundred tokens, overlapping', tone: 'blue' },
+      { id: 'embed', name: 'Embed', tone: 'violet' },
+      { id: 'index', name: 'Index', note: 'Vector store + tenant, ACL tags', tone: 'green', focus: true },
+    ],
+    caption: 'Answers stream over SSE as token, citation and done events. Re-index on update and delete.',
+  },
+})
+
+const compare = compareVisual({
+  hosting: {
+    title: 'Hosted vs self-hosted',
+    sides: [{ name: 'Hosted API', holds: 'API', tone: 'violet' }, { name: 'Self-hosted', holds: 'GPU', tone: 'green' }],
+    rows: [
+      { id: 'models', label: 'Models', values: ['Usually the strongest', 'Open-weight'] },
+      { id: 'ops', label: 'Ops', values: ['None', 'GPUs, vLLM, TGI'], win: 0 },
+      { id: 'cost', label: 'Cost', values: ['Linear per token', 'Fixed: cheap when busy'] },
+      { id: 'data', label: 'Data', values: ['Provider’s terms', 'Stays with you'], win: 1 },
+    ],
+    caption: 'Many use both. Inference is memory-bound: continuous batching and paged KV caches multiply throughput.',
+  },
+})
+
+const board = boardVisual({
+  'latency-cost': {
+    title: 'Latency, cost, quality',
+    items: [
+      { id: 'ttft', name: 'Time to first token', detail: 'Stream; stable prompt first: caching', tone: 'blue' },
+      { id: 'route', name: 'Route by difficulty', detail: 'Cheapest model that passes evals', tone: 'green' },
+      { id: 'budget', name: 'Budgets per tenant', detail: 'Cached answers, capped context', tone: 'orange' },
+      { id: 'evals', name: 'Evaluation set', detail: 'Run on every prompt or model change', tone: 'violet' },
+      { id: 'injection', name: 'Untrusted inputs', detail: 'Docs and tool output: prompt injection', tone: 'rose' },
+    ],
+    caption: 'Never let the model call tools with more permission than the user.',
+  },
+})
+
 export const servingAnAiApp: TechnicalTopic = {
   kind: 'technical',
   id: 'serving-an-ai-app',
@@ -53,12 +112,14 @@ export const servingAnAiApp: TechnicalTopic = {
       explanation:
         'An assistant that answers from a company’s documents (**RAG**), streams responses and can call tools. Each request is **slow** (seconds), **expensive** (GPU time or per-token fees) and **non-deterministic**, so quality must be measured, not assumed. Time to first token under ~1 s; predictable cost; tenant isolation; guardrails; graceful degradation when the provider is slow or rate-limited.\n\n200k DAU × 20 requests ≈ 50/s (300 peak), but ~4,000 input + ~500 output tokens each ≈ **18B tokens a day**, and ~8 s responses mean **~2,400 concurrent streams** at peak.',
       callout: { kind: 'key-idea', text: 'Modest request counts, but long-lived, token-heavy and costly: design for concurrency and cost.' },
+      illustration: { kind: 'visual', visual: bars },
     },
     {
       id: 'data',
       heading: 'Streaming API and data',
       explanation:
         'Stream tokens with **Server-Sent Events**: `token`, `citation` and `done` (with usage) events. Conversations and messages in a DB, trimmed or summarised for context. Documents in S3 with per-document ACLs. **Chunks + embeddings** in a vector store (pgvector, OpenSearch k-NN, Pinecone) tagged with tenant and ACLs. A usage ledger for limits and billing. Versioned prompt templates. A response cache.\n\n**Ingestion**: upload → extract text → chunk (a few hundred tokens with overlap) → embed → index with tenant and permission metadata; re-index on update and delete.',
+      illustration: { kind: 'visual', visual: stack },
     },
     {
       id: 'flow',
@@ -72,12 +133,14 @@ export const servingAnAiApp: TechnicalTopic = {
       heading: 'Hosted API vs self-hosted',
       explanation:
         '**Hosted API**: usually the strongest models, no ops, per-token cost scaling linearly, provider rate limits, the provider’s data terms. **Self-hosted** open-weight models: you run GPUs and the serving stack; a fixed cost that’s cheaper at high, steady utilisation; data fully in your environment. Many products use both: hosted for hard tasks, small or self-hosted models for classification, routing and embeddings.\n\nInference is **memory-bandwidth-bound**. vLLM and TGI use **continuous batching** and a **paged KV cache**, raising throughput many times over. Autoscale on queue depth and GPU utilisation, not CPU.',
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'latency-cost',
       heading: 'Latency, cost, quality, safety',
       explanation:
         '**Latency**: stream, so time to first token is what users feel; trim and summarise history; put a stable system prompt first to benefit from prompt caching; route simple queries to faster models. **Cost**: tokens per tenant, budgets, cached repeat answers, capped context, the cheapest model that passes evals.\n\n**Quality**: an **evaluation set** of real questions run on every prompt or model change, like a test suite; citations from retrieved sources. **Safety**: treat retrieved documents and tool outputs as **untrusted** (prompt injection), and never let the model call tools with more permission than the user.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'fallback',

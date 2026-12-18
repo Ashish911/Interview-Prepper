@@ -1,5 +1,8 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { stackVisual } from '../../../visuals/Stack'
+import { timelineVisual } from '../../../visuals/Timeline'
 
 /**
  * Built from docs/source/System Design/Testing/System Design Masterclass 16 —
@@ -29,6 +32,58 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const timeline = timelineVisual({
+  kinds: {
+    title: 'Load shapes',
+    ends: ['start', 'hours later'],
+    events: [
+      { id: 'load', at: 0.12, label: 'load', detail: 'ramp to peak, hold', tone: 'blue' },
+      { id: 'stress', at: 0.32, label: 'stress', detail: 'until it breaks', tone: 'rose' },
+      { id: 'spike', at: 0.52, label: 'spike', detail: '10% → 500%', tone: 'orange' },
+      { id: 'capacity', at: 0.7, label: 'capacity', detail: 'req per instance', tone: 'violet' },
+      { id: 'soak', at: 0.92, label: 'soak', detail: '8–24 h: leaks', tone: 'green' },
+    ],
+    caption: 'Every test needs a target, like “p99 under 300 ms at 2,000 RPS”. Tools: k6, Gatling, JMeter, Locust.',
+  },
+})
+
+const board = boardVisual({
+  'doing-well': {
+    title: 'Load testing well',
+    items: [
+      { id: 'realistic', name: 'Realistic mix and data', detail: 'An empty DB proves nothing', tone: 'green' },
+      { id: 'outside', name: 'Load from outside', detail: 'Watch the generator’s CPU too', tone: 'blue' },
+      { id: 'percentiles', name: 'Percentiles + errors', detail: 'Plus server metrics for the bottleneck', tone: 'violet' },
+      { id: 'ci', name: 'A small check in CI', tone: 'orange' },
+      { id: 'omission', name: 'Coordinated omission', detail: 'Use open-model executors', mark: 'TRAP', tone: 'rose', markTone: 'rose' },
+    ],
+    caption: 'Tools that wait for slow replies under-report latency.',
+  },
+  chaos: {
+    title: 'Chaos engineering',
+    items: [
+      { id: 'hypothesis', name: 'Form a hypothesis', detail: 'Lose an AZ replica: p99 < 1 s', holds: '1', tone: 'blue' },
+      { id: 'inject', name: 'Inject the fault', detail: 'FIS, Chaos Mesh, Toxiproxy', holds: '2', tone: 'orange' },
+      { id: 'observe', name: 'Observe', holds: '3', tone: 'violet' },
+      { id: 'radius', name: 'Limit the blast radius', detail: 'Staging first, then game days', holds: '4', tone: 'green' },
+    ],
+    caption: 'Controlled failure, on purpose, so the real one isn’t the first.',
+  },
+})
+
+const stack = stackVisual({
+  guardrails: {
+    title: 'Answer in layers',
+    layers: [
+      { id: 'ci', name: 'Unit + integration', note: 'In CI', tone: 'green' },
+      { id: 'contracts', name: 'Contract tests', note: 'Between services', tone: 'blue' },
+      { id: 'load', name: 'Load test', note: 'At the stated scale', tone: 'violet' },
+      { id: 'prod', name: 'Canary + monitoring', note: 'Auto-rollback on SLOs', tone: 'orange' },
+    ],
+    caption: 'Tag test traffic, never touch real money, and roll back automatically on SLO breaches.',
+  },
+})
+
 export const loadChaosAndProduction: TechnicalTopic = {
   kind: 'technical',
   id: 'load-chaos-and-production',
@@ -40,6 +95,7 @@ export const loadChaosAndProduction: TechnicalTopic = {
       heading: 'Kinds of performance test',
       explanation:
         'They need a clear target, like “p99 under 300 ms at 2,000 requests per second”, or results can’t be judged.\n\n**Load**: ramp to expected peak and hold; do we meet SLOs? **Stress**: keep increasing; where and how do we break? **Spike**: jump from 10% to 500%. **Soak**: moderate load for 8–24 h; leaks in memory or connections? **Capacity**: fixed resources; requests per instance?\n\nTools: **k6**, **Gatling**, JMeter, Locust, Distributed Load Testing on AWS.',
+      illustration: { kind: 'visual', visual: timeline },
     },
     {
       id: 'doing-well',
@@ -50,12 +106,14 @@ export const loadChaosAndProduction: TechnicalTopic = {
         kind: 'watch-out',
         text: 'Coordinated omission: tools that wait for slow replies under-report latency. Use open-model executors.',
       },
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'chaos',
       heading: 'Chaos engineering',
       explanation:
         'Form a hypothesis (“if one AZ’s replica fails, checkout p99 stays under 1 s”), inject the fault in a controlled way, observe, and **limit the blast radius**. Start in staging, graduate to production game days. Tools: AWS Fault Injection Service, Chaos Mesh, LitmusChaos, Gremlin, Toxiproxy for network faults in tests.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'shadow',
@@ -70,6 +128,7 @@ export const loadChaosAndProduction: TechnicalTopic = {
       explanation:
         'Tag test traffic and accounts so analytics and billing exclude them. Never touch real customers’ money or data. Automatic rollback tied to SLO metrics. Observability good enough to tell canary from baseline.\n\nIn interviews, answer in layers: **unit and integration in CI**, **contract tests** between services, a **load test** against the stated scale, then **canary and monitoring** in production.',
       callout: { kind: 'key-idea', text: 'Unit + integration, contracts, load at the stated scale, then canary and monitoring.' },
+      illustration: { kind: 'visual', visual: stack },
     },
   ],
   questions: [

@@ -1,4 +1,5 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
 
 /**
@@ -47,6 +48,52 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const board = boardVisual({
+  scenario: {
+    title: 'Cheaper options first',
+    items: [
+      { id: 'tune', name: 'Queries, indexes, pools', mark: 'DONE', tone: 'green', markTone: 'green' },
+      { id: 'cache', name: 'Caching, replicas', mark: 'DONE', tone: 'green', markTone: 'green' },
+      { id: 'archive', name: 'Archive, partition tables', mark: 'DONE', tone: 'green', markTone: 'green' },
+      { id: 'split', name: 'Warehouse, domain splits', mark: 'DONE', tone: 'green', markTone: 'green' },
+      { id: 'still', name: '25k writes/s, 8 TB +300/mo', detail: 'Still beyond one node', mark: 'SHARD', tone: 'rose', markTone: 'rose' },
+    ],
+    caption: 'Prove the cheap rungs are exhausted. Then: one shard per request, zero downtime, whales contained.',
+  },
+  key: {
+    title: 'Choosing the key',
+    items: [
+      { id: 'tenant', name: 'tenant_id', detail: 'Queries stay on one shard; whales uneven', mark: 'BEST', tone: 'green', markTone: 'green' },
+      { id: 'project', name: 'project_id', detail: 'Tenant-wide views fan out', tone: 'orange' },
+      { id: 'user', name: 'user_id', detail: 'Shared data belongs to many', tone: 'orange' },
+      { id: 'hash', name: 'Hash of row ID', detail: 'Every relationship crosses shards', tone: 'rose' },
+      { id: 'time', name: 'created_at range', detail: 'All writes hit the newest shard', tone: 'rose' },
+    ],
+    caption: 'Denormalise the key into every sharded table, so any row routes without a lookup.',
+  },
+  'hot-spots': {
+    title: 'Hot spots, global needs',
+    items: [
+      { id: 'whales', name: 'Whales', detail: 'Dedicated clusters; sub-shard by project', tone: 'violet' },
+      { id: 'uneven', name: 'Uneven shards', detail: 'Move logical shards', tone: 'blue' },
+      { id: 'search', name: 'Admin search, reports', detail: 'OpenSearch / warehouse via CDC', tone: 'green' },
+      { id: 'email', name: 'Unique email', detail: 'A global table or service', tone: 'orange' },
+      { id: 'tx', name: 'Cross-shard transactions', detail: 'Avoid; saga if you must', tone: 'rose' },
+    ],
+    caption: 'Hot rows aren’t fixed by sharding. Migrations run on every cluster, expand-and-contract.',
+  },
+  tips: {
+    title: 'Four decisions aloud',
+    items: [
+      { id: 'key', name: 'The key', holds: '1', tone: 'blue' },
+      { id: 'logical', name: 'Logical vs physical', holds: '2', tone: 'violet' },
+      { id: 'routing', name: 'Where routing lives', holds: '3', tone: 'orange' },
+      { id: 'migrate', name: 'Migrating with no downtime', detail: 'Where most candidates are vague', holds: '4', tone: 'green' },
+    ],
+    caption: 'Mistake: hash mod N straight to nodes, so adding one reshuffles everything.',
+  },
+})
+
 export const sharding: TechnicalTopic = {
   kind: 'technical',
   id: 'sharding',
@@ -58,6 +105,7 @@ export const sharding: TechnicalTopic = {
       heading: 'The scenario, and cheaper options first',
       explanation:
         'A multi-tenant project-management SaaS on one Postgres primary: **8 TB**, growing 300 GB a month, **25k writes/s** at peak with CPU above 80%, replicas already absorbing reads, a few huge enterprise tenants.\n\nFirst prove you’ve exhausted the cheaper options: query and index tuning, pooling, caching, replicas, archiving, partitioning big tables, analytics to a warehouse, and splitting off whole domains. Only if writes or storage still exceed one node do you shard.\n\nGoals: most requests hit one shard; capacity without another big migration; zero downtime; whales can’t swamp small tenants; cross-tenant queries still possible, if slower.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'key',
@@ -65,6 +113,7 @@ export const sharding: TechnicalTopic = {
       explanation:
         '**`tenant_id`**: nearly every app query is scoped to one tenant, so it stays on one shard with full SQL, joins and transactions. Uneven (whales), but best. **`project_id`**: tenant-wide views fan out. **`user_id`**: shared data belongs to many users. **Hash of row ID**: perfect spread, but every relationship crosses shards. **`created_at` range**: all writes hit the newest shard.\n\n**Denormalise the key everywhere**: every sharded table carries `tenant_id` in its primary key and indexes, so any row routes without a lookup.',
       callout: { kind: 'key-idea', text: 'The shard key decides everything that follows.' },
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'routing',
@@ -92,12 +141,14 @@ export const sharding: TechnicalTopic = {
       heading: 'Hot spots and cross-shard needs',
       explanation:
         '**Whales**: dedicated clusters; a tenant that outgrows a cluster is sharded within by a secondary key like `project_id`. **Uneven shards**: rebalance by moving logical shards. **Hot rows**: sharding doesn’t help; split or batch counters.\n\nAdmin search → scatter–gather with limits, or OpenSearch fed by CDC. Reporting → warehouse via CDC, never fan analytics out to OLTP shards. **Globally unique email** → a global table or uniqueness service. Cross-shard transactions → avoid; saga or 2PC if unavoidable. IDs → Snowflake or UUIDv7.\n\nOne cluster failing hits only its tenants. Schema migrations run on every cluster: automated, expand-and-contract, version tracked per cluster.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'tips',
       heading: 'Interview tips',
       explanation:
         'Show you’d avoid sharding until necessary, then make four decisions aloud: **the key**, **logical vs physical shards**, **where routing lives**, and **how to migrate with zero downtime**. The migration is where most candidates are vague.\n\n**Common mistakes**: `hash(key) mod N` straight to physical nodes (adding one reshuffles everything); a key most queries can’t use; forgetting global tables and analytics; describing the end state without the migration.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

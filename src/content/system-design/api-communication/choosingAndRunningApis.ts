@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
 
 /**
  * Built from docs/source/System Design/API Communication/System Design
@@ -44,6 +46,75 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const board = boardVisual({
+  'decision-rules': {
+    title: 'Decision rules',
+    items: [
+      { id: 'external', name: 'External developers', mark: 'REST', tone: 'blue', markTone: 'blue' },
+      { id: 'internal', name: 'High-volume internal', mark: 'GRPC', tone: 'green', markTone: 'green' },
+      { id: 'screen', name: 'One screen, many services', mark: 'GRAPHQL', tone: 'violet', markTone: 'violet' },
+      { id: 'later', name: 'No answer needed now', mark: 'EVENT', tone: 'orange', markTone: 'orange' },
+      { id: 'crud', name: 'Small team, simple CRUD', mark: 'REST', tone: 'blue', markTone: 'blue' },
+    ],
+    caption: 'Don’t add GraphQL or gRPC complexity you don’t need.',
+  },
+  versioning: {
+    title: 'Versioning',
+    items: [
+      { id: 'rest-url', name: 'REST: /v1/orders', detail: 'Simplest', tone: 'blue' },
+      { id: 'rest-header', name: 'REST: Accept header', detail: 'Cleaner, harder to test', tone: 'blue' },
+      { id: 'grpc', name: 'gRPC: package', detail: 'acme.inventory.v1', tone: 'green' },
+      { id: 'graphql', name: 'GraphQL: no versions', detail: 'Add fields, @deprecated, track usage', tone: 'violet' },
+    ],
+    caption: 'Additive changes only. Breaking means a new version: run both, migrate, retire the old.',
+  },
+  'auth-gateway': {
+    title: 'Auth and the gateway',
+    items: [
+      { id: 'users', name: 'Users', detail: 'OAuth 2.0 + OIDC; short JWTs at the gateway', tone: 'blue' },
+      { id: 'services', name: 'Service to service', detail: 'mTLS via a mesh, or signed tokens', tone: 'green' },
+      { id: 'resources', name: 'Every resource', detail: 'Check authorization, not only the edge', tone: 'rose' },
+      { id: 'gateway', name: 'API gateway', detail: 'Routing, TLS, auth, limits, translation', tone: 'orange' },
+    ],
+    caption: 'The gateway handles the cross-cutting work; authorization still happens per resource.',
+  },
+  'payloads-contracts': {
+    title: 'Payloads and contracts',
+    items: [
+      { id: 'compress', name: 'Compress, bound lists', tone: 'green' },
+      { id: 'time', name: 'Timestamps', detail: 'ISO 8601, UTC', tone: 'blue' },
+      { id: 'money', name: 'Money', detail: 'String + currency, or minor units', mark: 'NO FLOATS', tone: 'rose', markTone: 'rose' },
+      { id: 'contract', name: 'Publish the contract', detail: 'OpenAPI, proto, SDL; generate clients', tone: 'violet' },
+      { id: 'pact', name: 'Consumer-driven tests', detail: 'Pact, Spring Cloud Contract', tone: 'violet' },
+    ],
+    caption: 'Contract tests stop a provider breaking its consumers silently.',
+  },
+  'api-playbook': {
+    title: 'Explain every arrow',
+    items: [
+      { id: 'caller', name: 'Name the caller', detail: 'Browser, mobile, partner, service', holds: '1', tone: 'blue' },
+      { id: 'sync', name: 'Sync or async?', holds: '2', tone: 'orange' },
+      { id: 'style', name: 'Pick the style', detail: 'With one reason tied to the caller', holds: '3', tone: 'violet' },
+      { id: 'failure', name: 'Cover failure', detail: 'Timeout, idempotent retry, fallback', holds: '4', tone: 'rose' },
+    ],
+    caption: 'Every arrow between two boxes gets a protocol and a reason.',
+  },
+})
+
+const compare = compareVisual({
+  pagination: {
+    title: 'Pagination',
+    sides: [{ name: 'Offset', holds: '1000', tone: 'orange' }, { name: 'Cursor', holds: 'after', tone: 'green' }],
+    rows: [
+      { id: 'shape', label: 'Request', values: ['?offset=1000&limit=50', '?after=…&limit=50'] },
+      { id: 'deep', label: 'Deep pages', values: ['Slower and slower', 'Stay fast'], win: 1 },
+      { id: 'changes', label: 'Data changes', values: ['Skips or repeats rows', 'Stays stable'], win: 1 },
+      { id: 'for', label: 'Suits', values: ['Page numbers, small data', 'Infinite scroll, big data'] },
+    ],
+    caption: 'Prefer cursors.',
+  },
+})
+
 export const choosingAndRunningApis: TechnicalTopic = {
   kind: 'technical',
   id: 'choosing-and-running-apis',
@@ -56,6 +127,7 @@ export const choosingAndRunningApis: TechnicalTopic = {
       explanation:
         'External developers → **REST** with OpenAPI. Service-to-service, high volume, latency-sensitive → **gRPC**. One screen needs many services, or web and mobile need different shapes → **GraphQL**, often as the BFF. The caller doesn’t need an answer now → none of these: **publish an event or enqueue a job**. Small team, simple CRUD → REST.',
       callout: { kind: 'key-idea', text: 'Don’t add GraphQL or gRPC complexity you don’t need.' },
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'hybrid',
@@ -69,12 +141,14 @@ export const choosingAndRunningApis: TechnicalTopic = {
       heading: 'Versioning',
       explanation:
         'REST: the URL (`/v1/orders`) is simplest; a header (`Accept: application/vnd.acme.v2+json`) is cleaner but harder to test. gRPC: version the package (`acme.inventory.v1`). GraphQL: no versions; add fields, mark old ones `@deprecated`, track usage before removing.\n\nRule for all: **additive changes only**. A breaking change means a new version: run both, migrate clients, retire the old one.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'pagination',
       heading: 'Pagination',
       explanation:
         '**Offset** (`?offset=1000&limit=50`) suits small data and page numbers, but gets slower on deep pages and can skip or repeat rows when data changes. **Cursor** (`?after=<opaque cursor>&limit=50`) suits large or changing data and infinite scroll. Prefer cursors.',
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'idempotency',
@@ -88,18 +162,21 @@ export const choosingAndRunningApis: TechnicalTopic = {
       heading: 'Auth and the gateway',
       explanation:
         '**OAuth 2.0 and OpenID Connect** for users, with short-lived JWT access tokens validated at the gateway. Between services, **mTLS** (often via a mesh) or signed service tokens. Check authorization on every resource, not only at the edge.\n\nThe **API gateway** does routing, TLS termination, auth, rate limiting, validation, response caching and protocol translation (REST to gRPC).',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'payloads-contracts',
       heading: 'Payloads and contracts',
       explanation:
         'Compress responses. Don’t return unbounded lists. ISO 8601 UTC timestamps. Money as strings with an explicit currency, or integer minor units, **never floats**.\n\nPublish OpenAPI, proto or SDL from code, generate clients, and use consumer-driven contract tests (Pact, Spring Cloud Contract) so a provider can’t break consumers silently.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'api-playbook',
       heading: 'Explain every arrow',
       explanation:
         'When you draw an arrow between two boxes, say which protocol it is and why. 1 Name the caller: browser, mobile, partner or internal service. 2 Sync or async? 3 Pick the style, with one reason tied to the caller. 4 Cover failure: timeout, retry with an idempotency key, and what the caller does if it fails.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

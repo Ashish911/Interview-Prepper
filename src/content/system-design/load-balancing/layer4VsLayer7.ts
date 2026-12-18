@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
 
 /**
  * Built from docs/source/System Design/Load Balancing/Load balancing
@@ -68,6 +70,44 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const compare = compareVisual({
+  'l4-vs-l7': {
+    title: 'Connection or request',
+    sides: [{ name: 'Layer 4', holds: 'L4', tone: 'blue' }, { name: 'Layer 7', holds: 'L7', tone: 'violet' }],
+    rows: [
+      { id: 'sees', label: 'Sees', values: ['Connections', 'HTTP requests'] },
+      { id: 'routes', label: 'Routes on', values: ['IP address and port', 'Path, host, headers'] },
+      { id: 'speed', label: 'Raw speed', values: ['Fastest', 'Reads every request'], win: 0 },
+      { id: 'use', label: 'Use it for', values: ['Non-HTTP, static IPs', 'Web apps and APIs'] },
+    ],
+    caption: 'L4 sees connections. L7 sees requests, so it can route on what they say.',
+  },
+  global: {
+    title: 'Across Regions',
+    sides: [{ name: 'Route 53', holds: 'DNS', tone: 'orange' }, { name: 'Accelerator', holds: 'IP', tone: 'green' }],
+    rows: [
+      { id: 'entry', label: 'Clients get', values: ['A Region’s address', 'Two static anycast IPs'] },
+      { id: 'picks', label: 'Picks by', values: ['Latency, geo, weight', 'Nearest edge'] },
+      { id: 'path', label: 'Then travels', values: ['The public internet', 'The AWS backbone'], win: 1 },
+      { id: 'failover', label: 'Failover', values: ['As slow as DNS TTLs', 'No wait on DNS'], win: 1 },
+    ],
+    caption: 'Clients cache DNS answers for the TTL, so DNS failover is never instant.',
+  },
+})
+
+const board = boardVisual({
+  'aws-choice': {
+    title: 'Choosing on AWS',
+    items: [
+      { id: 'alb', name: 'ALB', detail: 'HTTP(S), HTTP/2, gRPC, WebSockets', mark: 'L7', tone: 'violet', markTone: 'violet' },
+      { id: 'nlb', name: 'NLB', detail: 'TCP, UDP, TLS; PrivateLink; static IP per AZ', mark: 'L4', tone: 'blue', markTone: 'blue' },
+      { id: 'gwlb', name: 'GWLB', detail: 'Only for third-party firewalls, inspection', mark: 'L3', tone: 'orange', markTone: 'orange' },
+      { id: 'classic', name: 'Classic', detail: 'Legacy only', mark: 'LEGACY', tone: 'paper', dim: true },
+    ],
+    caption: 'Self-hosted: NGINX, HAProxy, Envoy or Traefik at L7; HAProxy, Envoy TCP mode or LVS at L4.',
+  },
+})
+
 export const layer4VsLayer7: TechnicalTopic = {
   kind: 'technical',
   id: 'layer-4-vs-layer-7',
@@ -80,6 +120,7 @@ export const layer4VsLayer7: TechnicalTopic = {
       explanation:
         'A **layer 4** load balancer routes by IP address and port, without reading the request. A **layer 7** load balancer reads the HTTP request and routes on its content.\n\nUse **L7 for web apps and APIs**, and **L4 for raw speed, non-HTTP protocols or static IPs**.',
       callout: { kind: 'key-idea', text: 'L4 sees connections. L7 sees requests.' },
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'l4',
@@ -100,6 +141,7 @@ export const layer4VsLayer7: TechnicalTopic = {
       heading: 'Choosing on AWS',
       explanation:
         '**ALB**: HTTP, HTTPS, HTTP/2, gRPC and WebSockets in front of EC2, ECS, EKS or Lambda. **NLB**: TCP, UDP and TLS at very high throughput, PrivateLink services, a static or Elastic IP per AZ. **GWLB**: only to send traffic through third-party firewalls and inspection appliances. **Classic**: legacy only.\n\nSelf-hosted: NGINX, HAProxy, Envoy or Traefik at L7; HAProxy or Envoy in TCP mode, or LVS, at L4.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'global',
@@ -107,6 +149,7 @@ export const layer4VsLayer7: TechnicalTopic = {
       explanation:
         '**Route 53 routing policies** choose a Region by latency, geography, weight or failover. Clients cache answers for the TTL, so failover is only as fast as that.\n\n**Global Accelerator** gives two **static anycast IPs**. Traffic joins the AWS backbone at the nearest edge, and failover doesn’t wait for DNS TTLs.',
       callout: { kind: 'watch-out', text: 'DNS failover isn’t instant: TTLs and client caching slow it down.' },
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'fixed-ips',

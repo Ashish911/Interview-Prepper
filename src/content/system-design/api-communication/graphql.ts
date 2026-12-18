@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { stackVisual } from '../../../visuals/Stack'
 
 /**
  * Built from docs/source/System Design/API Communication/System Design
@@ -8,7 +10,7 @@ import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals
  * back into it.
  */
 
-const resolver: FlowNode = { id: 'resolver', name: 'product resolver', sub: '50 items', tone: 'blue' }
+const resolver: FlowNode = { id: 'resolver', name: 'Resolver', sub: 'product ×50', tone: 'blue' }
 const db = (holds?: string, tone: FlowNode['tone'] = 'green'): FlowNode => ({ id: 'db', name: 'Database', holds, tone })
 
 const frames: Record<string, FlowFrame> = {
@@ -34,6 +36,50 @@ const frames: Record<string, FlowFrame> = {
 }
 
 const flow = cacheFlowVisual(frames)
+
+const stack = stackVisual({
+  'core-pieces': {
+    title: 'GraphQL’s pieces',
+    layers: [
+      { id: 'resolvers', name: 'Resolvers', note: 'One per field: DB, REST or gRPC', tone: 'green' },
+      { id: 'operations', name: 'Operations', note: 'Queries, mutations, subscriptions', tone: 'blue' },
+      { id: 'schema', name: 'Schema (SDL)', note: 'The contract; introspectable', tone: 'violet', focus: true },
+    ],
+    caption: 'Clients query the schema; resolvers fetch each field from wherever it lives.',
+  },
+  federation: {
+    title: 'Federation',
+    layers: [
+      { id: 'subgraphs', name: 'Subgraphs', note: 'One per team', tone: 'blue' },
+      { id: 'router', name: 'Router', note: 'Apollo Router, Mesh, AppSync', tone: 'orange' },
+      { id: 'supergraph', name: 'Supergraph', note: 'One graph for the product UI', tone: 'violet', focus: true },
+    ],
+    caption: 'Suits large organisations where many services feed one product UI.',
+  },
+})
+
+const board = boardVisual({
+  'caching-cost': {
+    title: 'Caching and abuse',
+    items: [
+      { id: 'post', name: 'Everything is a POST', detail: 'HTTP and CDN caching don’t just work', tone: 'rose' },
+      { id: 'persisted', name: 'Persisted queries', detail: 'Send a hash, allow GET', mark: 'FIX', tone: 'green', markTone: 'green' },
+      { id: 'clients', name: 'Client caches', detail: 'Apollo, urql, Relay', mark: 'FIX', tone: 'green', markTone: 'green' },
+      { id: 'nested', name: 'Deeply nested query', detail: 'Can take down your database', tone: 'rose' },
+      { id: 'limits', name: 'Depth + cost limits', detail: 'Plus timeouts and allow-lists', mark: 'FIX', tone: 'green', markTone: 'green' },
+    ],
+    caption: 'An unbounded query is an attack surface. Limit depth and cost.',
+  },
+  'errors-auth': {
+    title: 'Errors, auth, paging',
+    items: [
+      { id: 'errors', name: 'Errors', detail: 'HTTP 200 + an errors array: read the body', tone: 'rose' },
+      { id: 'auth', name: 'Authorization', detail: 'Per field, in resolvers or business layer', tone: 'orange' },
+      { id: 'paging', name: 'Pagination', detail: 'Relay connections: edges, node, pageInfo', tone: 'blue' },
+    ],
+    caption: 'Monitoring that only watches status codes misses GraphQL errors.',
+  },
+})
 
 export const graphql: TechnicalTopic = {
   kind: 'technical',
@@ -64,6 +110,7 @@ export const graphql: TechnicalTopic = {
       heading: 'Schema, operations, resolvers',
       explanation:
         'The **schema** (SDL) is the contract, and it can be introspected, so tools like GraphiQL autocomplete it. **Queries** read, **mutations** write, **subscriptions** push live updates (usually over WebSockets). **Resolvers** are one function per field, fetching from a database, a REST service or a gRPC service.',
+      illustration: { kind: 'visual', visual: stack },
     },
     {
       id: 'n-plus-one',
@@ -84,18 +131,21 @@ export const graphql: TechnicalTopic = {
       explanation:
         '**Caching**: everything is a POST to `/graphql`, so HTTP and CDN caching don’t work out of the box. Use **persisted queries** (send a hash, allow GET), client caches (Apollo, urql, Relay) and per-resolver server caching.\n\n**Abuse**: a client can write a deeply nested, very expensive query. Enforce **depth limits, query cost analysis, timeouts**, and for public APIs an allow-list of persisted queries.',
       callout: { kind: 'watch-out', text: 'An unbounded query can take down your database. Limit depth and cost.' },
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'errors-auth',
       heading: 'Errors, auth and paging',
       explanation:
         '**Errors** often come back as HTTP 200 with an `errors` array, so monitoring must read the body, not only the status. **Authorization per field** belongs in the business layer or resolvers, not just at the endpoint. **Pagination**: the Relay cursor connection pattern (`edges`, `node`, `pageInfo`).',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'federation',
       heading: 'Federation',
       explanation:
         'Each team owns a **subgraph**; a router (Apollo Router, GraphQL Mesh, AppSync merged APIs) combines them into one **supergraph**. It suits large organisations where many services feed one product UI.',
+      illustration: { kind: 'visual', visual: stack },
     },
   ],
   questions: [

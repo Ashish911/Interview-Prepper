@@ -1,5 +1,8 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { barsVisual } from '../../../visuals/Bars'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { timelineVisual } from '../../../visuals/Timeline'
 
 /**
  * Built from docs/source/System Design/Interview Questions/System Design
@@ -38,9 +41,76 @@ const frames: Record<string, FlowFrame> = {
     ],
     caption: 'The offer is an atomic compare-and-set on the driver’s status; only one matcher wins.',
   },
+  flow: {
+    title: 'Request and match',
+    nodes: [
+      { id: 'rider', name: 'Rider', tone: 'violet' },
+      { id: 'trip', name: 'Trip', holds: 'REQ', tone: 'blue' },
+      { id: 'match', name: 'Matching', sub: 'rank by ETA', tone: 'orange' },
+      { id: 'driver', name: 'Driver', holds: 'OFFERED', tone: 'green' },
+    ],
+    arrows: [
+      { from: 'rider', to: 'trip', label: 'POST /trips' },
+      { from: 'trip', to: 'match', label: 'find drivers' },
+      { from: 'match', to: 'driver', label: 'offer: 15 s' },
+      { from: 'driver', to: 'trip', label: 'accept: atomic', tone: 'green' },
+    ],
+    caption: 'Rank by road ETA, offer to the best; on decline or timeout, the next. Fare comes from the real route.',
+  },
 }
 
 const flow = cacheFlowVisual(frames)
+
+const bars = barsVisual({
+  requirements: {
+    title: 'Writes vs rides',
+    scale: 'log',
+    bars: [
+      { id: 'locations', name: 'Location pings', value: 500000, label: '500k/s', tone: 'orange' },
+      { id: 'rides', name: 'Ride requests', value: 230, label: '230/s', tone: 'green' },
+    ],
+    caption: 'Locations: write-heavy and ephemeral, in memory. Trips and payments: low volume, strongly consistent.',
+  },
+})
+
+const timeline = timelineVisual({
+  'trip-state': {
+    title: 'Trip state machine',
+    events: [
+      { id: 'req', at: 0.02, label: 'REQUESTED', tone: 'blue' },
+      { id: 'match', at: 0.2, label: 'MATCHING', tone: 'blue' },
+      { id: 'assigned', at: 0.4, label: 'ASSIGNED', tone: 'violet' },
+      { id: 'arrived', at: 0.58, label: 'ARRIVED', tone: 'violet' },
+      { id: 'progress', at: 0.78, label: 'IN_PROGRESS', tone: 'orange' },
+      { id: 'done', at: 0.98, label: 'COMPLETED', tone: 'green' },
+    ],
+    caption: 'Every transition is a conditional update on the current state. CANCELLED and NO_DRIVERS are exits.',
+  },
+})
+
+const board = boardVisual({
+  'geo-index': {
+    title: 'Geospatial indexes',
+    items: [
+      { id: 'geohash', name: 'Geohash', detail: 'Shared prefix ≈ nearby; check edges', tone: 'blue' },
+      { id: 'quadtree', name: 'Quadtree', detail: 'Splits dense areas', tone: 'violet' },
+      { id: 'h3', name: 'H3 hexagons', detail: 'Equal neighbour distance; surge cells', tone: 'orange' },
+      { id: 'redis', name: 'Redis GEO', detail: 'GEOSEARCH by radius: often enough', tone: 'green' },
+    ],
+    caption: 'Query the rider’s cell plus neighbours, keep AVAILABLE drivers, rank by routing ETA.',
+  },
+  surge: {
+    title: 'Surge, ETA, failures',
+    items: [
+      { id: 'surge', name: 'Surge per H3 cell', detail: 'Demand vs supply, smoothed, locked in', tone: 'orange' },
+      { id: 'eta', name: 'ETA', detail: 'Road routing + live traffic + ML', tone: 'blue' },
+      { id: 'geo', name: 'Geo node fails', detail: 'Rebuilt in seconds from pings', tone: 'green' },
+      { id: 'signal', name: 'Driver loses signal', detail: 'Trip state lives on the server', tone: 'violet' },
+      { id: 'payment', name: 'Payment fails', detail: 'Trip still done; retry async', tone: 'rose' },
+    ],
+    caption: 'Mistakes: pings in a relational DB, scanning all drivers, straight-line matching, offers without TTL.',
+  },
+})
 
 export const rideSharing: TechnicalTopic = {
   kind: 'technical',
@@ -57,12 +127,14 @@ export const rideSharing: TechnicalTopic = {
         kind: 'key-idea',
         text: 'Locations: write-heavy and ephemeral, in memory. Trips and payments: low volume, strongly consistent.',
       },
+      illustration: { kind: 'visual', visual: bars },
     },
     {
       id: 'trip-state',
       heading: 'API and the trip state machine',
       explanation:
         'Persistent connections (WebSocket or gRPC stream) for live updates; REST for requests (`POST /trips` with an idempotency key, then accept, arrived, start, complete, cancel).\n\n`REQUESTED → MATCHING → DRIVER_ASSIGNED → DRIVER_ARRIVED → IN_PROGRESS → COMPLETED → PAID`, with `CANCELLED` and `NO_DRIVERS` exits. **Every transition is a conditional update on the current state.**\n\nLive locations in an in-memory geo index (Redis GEO) with TTL; driver status in Redis; trips in a relational DB sharded by city; location history via Kafka.',
+      illustration: { kind: 'visual', visual: timeline },
     },
     {
       id: 'firehose',
@@ -76,12 +148,14 @@ export const rideSharing: TechnicalTopic = {
       heading: 'Request and match',
       explanation:
         '1 The trip service creates `REQUESTED` and calls matching. 2 Matching finds available drivers within a radius, **ranks by ETA** (road distance, not straight-line), and offers to the best, marking them `OFFERED`. 3 ~15 s to accept; on decline or timeout, the next. 4 On accept, atomically set the driver `ON_TRIP` and the trip `DRIVER_ASSIGNED`. 5 At completion, the fare comes from the actual route.',
+      illustration: { kind: 'visual', visual: flow },
     },
     {
       id: 'geo-index',
       heading: 'Deep dive: geospatial indexing',
       explanation:
         'You can’t scan 2M drivers. Divide the map into cells. **Geohash**: interleaved lat/lng bits; shared prefix ≈ nearby; rectangles; check neighbours at edges. **Quadtree**: splits dense areas; adapts to density. **H3** (Uber’s hexagons): equal distance to all neighbours; good for surge per cell. **Redis GEO**: `GEOSEARCH` by radius; good enough for many designs.\n\nQuery the rider’s cell plus neighbours (an H3 k-ring), keep `AVAILABLE` drivers, then rank by ETA from a routing engine.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'double-assign',
@@ -95,6 +169,7 @@ export const rideSharing: TechnicalTopic = {
       heading: 'Surge, ETA, failures',
       explanation:
         '**Surge**: stream demand (requests) and supply (available drivers) per H3 cell over a short window, compute a multiplier, smooth it to avoid flapping, and **lock the quoted price** into the estimate. **ETA**: road routing (OSRM, Valhalla) with live traffic and ML correction.\n\nGeo node fails → rebuilt in seconds from the next pings. Driver loses signal → trip state is on the server; app resyncs. Payment fails → trip is complete regardless; retry asynchronously.\n\n**Common mistakes**: every ping in a relational DB; scanning all drivers; straight-line matching only; no TTL on offers.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

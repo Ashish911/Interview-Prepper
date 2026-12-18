@@ -1,4 +1,6 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { barsVisual } from '../../../visuals/Bars'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
 
 /**
@@ -39,6 +41,64 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const bars = barsVisual({
+  requirements: {
+    title: 'Keystrokes add up',
+    scale: 'log',
+    bars: [
+      { id: 'searches', name: 'Searches', value: 58000, label: '58k/s', tone: 'green' },
+      { id: 'requests', name: 'Suggest calls', value: 350000, label: '350k/s', tone: 'blue' },
+      { id: 'peak', name: 'Peak', value: 1000000, label: '1M/s', tone: 'rose' },
+    ],
+    caption: 'Six requests per search after debouncing. The index is tens of GB: it fits in memory.',
+  },
+})
+
+const board = boardVisual({
+  trie: {
+    title: 'Precomputed top-K',
+    items: [
+      { id: 'ne', name: '“ne”', detail: 'new york, netflix, news…', mark: 'TOP 10', tone: 'blue', markTone: 'blue' },
+      { id: 'lookup', name: 'Lookup cost', detail: 'O(length of the prefix)', tone: 'green' },
+      { id: 'flatten', name: 'Prefix table', detail: 'A flattened trie in KV or memory', tone: 'violet' },
+      { id: 'cap', name: 'Cap and threshold', detail: 'Max prefix length; popular queries only', tone: 'orange' },
+      { id: 'api', name: 'GET /suggest?q=', detail: 'Cache-Control: public, max-age=300', tone: 'paper' },
+    ],
+    caption: 'Sorting a trie’s subtree per keystroke is too slow, so every node stores its top 10.',
+  },
+  ranking: {
+    title: 'Ranking and trends',
+    items: [
+      { id: 'decay', name: 'Frequency, decayed', detail: 'Σ count × e^(−age/τ)', tone: 'blue' },
+      { id: 'ctr', name: 'Click-through, freshness', tone: 'blue' },
+      { id: 'personal', name: 'Personalisation', detail: 'Blended in at serve time', tone: 'violet' },
+      { id: 'trending', name: 'Trending overlay', detail: 'Flink 5-min windows vs baseline', tone: 'orange' },
+    ],
+    caption: 'Batch index plus a streaming overlay: a Lambda architecture applied to search.',
+  },
+  sharding: {
+    title: 'Sharding and filtering',
+    items: [
+      { id: 'replicate', name: 'Replicate everywhere', detail: 'If it fits: simplest and fastest', mark: 'FIRST', tone: 'green', markTone: 'green' },
+      { id: 'range', name: 'By prefix range', detail: 'Uneven unless split by traffic', tone: 'orange' },
+      { id: 'hash', name: 'By prefix hash', detail: 'Even; still one shard per lookup', tone: 'blue' },
+      { id: 'deny', name: 'Deny list', detail: 'Hot-reloadable for urgent removals', tone: 'rose' },
+      { id: 'locale', name: 'Per-locale indexes', detail: 'Normalise case, accents, Unicode', tone: 'violet' },
+    ],
+    caption: 'Typos: edit distance or “did you mean” on longer prefixes.',
+  },
+  'trade-offs': {
+    title: 'Failures',
+    items: [
+      { id: 'rebuild', name: 'Rebuild fails', detail: 'Serve the previous version, alert', tone: 'orange' },
+      { id: 'offensive', name: 'Offensive suggestion', detail: 'Roll back the snapshot + deny list', tone: 'rose' },
+      { id: 'regions', name: 'Regions', detail: 'Serve independently from snapshots', tone: 'blue' },
+      { id: 'personal', name: 'Personal results', detail: 'Uncacheable: merge client-side', tone: 'violet' },
+    ],
+    caption: 'Mistakes: LIKE ‘prefix%’ per keystroke, no debouncing, rebuilding in place, no filtering.',
+  },
+})
+
 export const searchAutocomplete: TechnicalTopic = {
   kind: 'technical',
   id: 'search-autocomplete',
@@ -51,12 +111,14 @@ export const searchAutocomplete: TechnicalTopic = {
       explanation:
         'Top 5–10 completions for a prefix, ranked by popularity, updated as trends change (hours, not weeks), offensive terms filtered. p99 under ~50–100 ms end to end; very high availability; suggestions may be minutes to hours stale.\n\n5B searches a day ≈ 58k/s; ~6 requests per search after debouncing ≈ **350k requests/s, ~1M peak**. Top 100M queries, prefixes up to 20 characters: an index of **tens of GB**, which fits in memory across a cluster.',
       callout: { kind: 'key-idea', text: 'Precompute offline, serve from memory, cache at every layer. Never search at query time.' },
+      illustration: { kind: 'visual', visual: bars },
     },
     {
       id: 'trie',
       heading: 'Trie with top-K at every node',
       explanation:
         'A trie maps each prefix to a node, but collecting and sorting everything under a node on each keystroke is too slow. Store the **precomputed top 10 at every node**, so a lookup is O(length of prefix).\n\nMore practically, flatten it into a **prefix table** (`ne` → new york, netflix, news…) in a KV or in-memory store, which is easier to shard and cache. Cap prefix length and only index queries above a popularity threshold. The API is one cacheable `GET /suggest?q=…` with `Cache-Control: public, max-age=300`.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'serving',
@@ -77,18 +139,21 @@ export const searchAutocomplete: TechnicalTopic = {
       heading: 'Deep dive: ranking and trends',
       explanation:
         'Score by frequency with time decay (`score = Σ count × e^(−age/τ)`), click-through on the suggestion and freshness. **Personalisation** (your recent searches, location) is blended in at serve time from a small per-user store, since it can’t be precomputed per user and prefix.\n\n**Trending**: a daily batch misses breaking news. Flink counts queries in 5-minute windows, detects spikes against the baseline, and writes a small **trending overlay** merged with the batch index: a Lambda architecture applied to search.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'sharding',
       heading: 'Sharding, filtering, typos',
       explanation:
         '**Replicate the whole index on every node** if it fits: simplest and fastest. **By prefix range**: uneven unless split by measured traffic. **By hash of the prefix**: even, and a lookup still hits exactly one shard, because the full prefix is the key.\n\nBlock lists at build time, plus a **hot-reloadable deny list** at serve time for urgent removals. Typos: edit-distance lookups or “did you mean” on longer prefixes. Separate indexes per locale; normalise case, accents and Unicode.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'trade-offs',
       heading: 'Failures and trade-offs',
       explanation:
         'Rebuild fails → keep serving the previous version and alert. Offensive suggestion → **instant rollback** to the previous snapshot plus the deny list. Regions serve independently from replicated snapshots. Freshness vs cost: hourly batch plus streaming overlay rather than constant rebuilds. Personalised results can’t be CDN-cached: merge a small personal list client-side or at the service.\n\n**Common mistakes**: `LIKE \'prefix%\'` per keystroke; no debouncing; rebuilding the index in place; no content filtering.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

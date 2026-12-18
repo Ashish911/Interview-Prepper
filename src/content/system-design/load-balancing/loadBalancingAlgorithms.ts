@@ -1,4 +1,6 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { barsVisual } from '../../../visuals/Bars'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
 
 /**
@@ -56,9 +58,64 @@ const frames: Record<string, FlowFrame> = {
     arrows: [{ from: 'app', to: 'n5', label: '~1/N of keys move', tone: 'green' }],
     caption: 'On a ring, the new node takes only the keys next to it. The rest stay where they were.',
   },
+  'two-choices': {
+    title: 'Two random choices',
+    nodes: [
+      { id: 'lb', name: 'Balancer', tone: 'orange' },
+      { id: 't1', name: 'Target 1', holds: '3', tone: 'green' },
+      { id: 't2', name: 'Target 2', holds: '9', tone: 'rose' },
+      { id: 't3', name: 'Target 3', holds: '5' },
+    ],
+    arrows: [
+      { from: 'lb', to: 't1', label: 'sample', later: true },
+      { from: 'lb', to: 't2', label: 'sample', later: true },
+      { from: 'lb', to: 't1', label: 'less loaded', tone: 'green' },
+    ],
+    caption: 'Pick two at random, send to the lighter. IP hash is simpler stickiness, but a whole NAT lands on one target.',
+  },
+  'latency-geo': {
+    title: 'Nearest Region',
+    nodes: [
+      { id: 'user', name: 'User', sub: 'Melbourne', tone: 'violet' },
+      { id: 'dns', name: 'Route 53', sub: 'latency', tone: 'orange' },
+      { id: 'syd', name: 'Sydney', holds: 'near', tone: 'green' },
+      { id: 'use1', name: 'US East', holds: 'far', tone: 'paper' },
+    ],
+    arrows: [
+      { from: 'user', to: 'dns', label: 'resolve' },
+      { from: 'user', to: 'syd', label: 'connect', tone: 'green' },
+    ],
+    caption: 'Each client goes to its fastest endpoint, but only as quickly as DNS TTLs and caches allow.',
+  },
 }
 
 const flow = cacheFlowVisual(frames)
+
+const board = boardVisual({
+  'which-target': {
+    title: 'Pick an algorithm',
+    items: [
+      { id: 'rr', name: 'Round robin', detail: 'Requests cost about the same', mark: 'DEFAULT', tone: 'green', markTone: 'green' },
+      { id: 'lor', name: 'Least outstanding', detail: 'Request costs vary', tone: 'blue' },
+      { id: 'two', name: 'Two random choices', detail: 'Large fleets, distributed balancers', tone: 'blue' },
+      { id: 'hash', name: 'Hashing', detail: 'Affinity: the same key, the same target', tone: 'violet' },
+      { id: 'geo', name: 'Latency or geo', detail: 'Across Regions', tone: 'orange' },
+    ],
+    caption: 'Whatever the algorithm, it only ever chooses among healthy targets.',
+  },
+})
+
+const bars = barsVisual({
+  'mixed-requests': {
+    title: 'Mixed request costs',
+    scale: 'log',
+    bars: [
+      { id: 'lookup', name: 'Lookup', value: 5, label: '5 ms', tone: 'green' },
+      { id: 'export', name: 'Report export', value: 3000, label: '3 s', tone: 'rose' },
+    ],
+    caption: 'Round robin queues lookups behind exports. Use least outstanding requests, or move exports to async jobs.',
+  },
+})
 
 export const loadBalancingAlgorithms: TechnicalTopic = {
   kind: 'technical',
@@ -71,6 +128,7 @@ export const loadBalancingAlgorithms: TechnicalTopic = {
       heading: 'Which target next?',
       explanation:
         'The algorithm decides which **healthy** target gets the next request.\n\nRound robin is fine when requests cost about the same. Choose something smarter when they don’t.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'round-robin',
@@ -91,12 +149,14 @@ export const loadBalancingAlgorithms: TechnicalTopic = {
       heading: 'Mixed request costs',
       explanation:
         'Your API mixes 5 ms lookups with 3-second report exports, and round robin gives some instances long queues.\n\nSwitch to **least outstanding requests**. Better still, move exports to an **async job** (queue plus worker, then poll or notify), or give them their own target group with path-based routing.',
+      illustration: { kind: 'visual', visual: bars },
     },
     {
       id: 'two-choices',
       heading: 'Two choices and IP hash',
       explanation:
         '**Random with two choices** picks two targets at random and sends to the less loaded. It suits large fleets and distributed balancers, but needs load information.\n\n**IP hash** (`hash(client IP) % N`) gives simple stickiness without cookies. But clients behind one NAT all land on one target, and the spread is uneven.',
+      illustration: { kind: 'visual', visual: flow },
     },
     {
       id: 'mod-n',
@@ -117,6 +177,7 @@ export const loadBalancingAlgorithms: TechnicalTopic = {
       heading: 'Latency and geography',
       explanation:
         '**Latency or geo-based** routing sends each client to the fastest or nearest endpoint: multi-Region routing, such as Route 53 latency records.\n\nIt depends on DNS TTLs and caching.',
+      illustration: { kind: 'visual', visual: flow },
     },
   ],
   questions: [

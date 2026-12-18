@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
 
 /**
  * Built from docs/source/System Design/Database/System Design Masterclass 1 —
@@ -32,9 +34,64 @@ const frames: Record<string, FlowFrame> = {
     ],
     caption: 'For a few seconds after a write, that user’s reads go to the primary.',
   },
+  'cache-in-front': {
+    title: 'A cache in front',
+    nodes: [
+      { id: 'app', name: 'App', tone: 'blue' },
+      { id: 'redis', name: 'Redis', holds: '90%', tone: 'green' },
+      { id: 'db', name: 'Database', holds: '10%', tone: 'paper' },
+    ],
+    arrows: [
+      { from: 'app', to: 'redis', label: 'read: 9 in 10 hit', tone: 'green' },
+      { from: 'app', to: 'db', label: 'miss: 1 in 10' },
+    ],
+    caption: 'The database sees a tenth of the reads. Write-around lets the cache fill only with data someone reads.',
+  },
+  'quorums': {
+    title: 'N=3, W=2, R=2',
+    nodes: [
+      { id: 'client', name: 'Client', tone: 'violet' },
+      { id: 'n1', name: 'Node 1', holds: 'v2', tone: 'green' },
+      { id: 'n2', name: 'Node 2', holds: 'v2', tone: 'green' },
+      { id: 'n3', name: 'Node 3', holds: 'v1', tone: 'orange' },
+    ],
+    arrows: [
+      { from: 'client', to: 'n1', label: 'write v2: ack' },
+      { from: 'client', to: 'n2', label: 'write v2: ack' },
+      { from: 'client', to: 'n2', label: 'read: v2', tone: 'green' },
+      { from: 'client', to: 'n3', label: 'read: v1', tone: 'orange' },
+    ],
+    caption: 'W + R = 4 > N = 3, so every read reaches at least one node with the latest write.',
+  },
 }
 
 const flow = cacheFlowVisual(frames)
+
+const board = boardVisual({
+  topologies: {
+    title: 'Replication topologies',
+    items: [
+      { id: 'single', name: 'Single leader', detail: 'All writes to one primary: Postgres, RDS, Aurora', mark: 'FAILOVER', tone: 'blue', markTone: 'orange' },
+      { id: 'multi', name: 'Multi-leader', detail: 'Several nodes take writes: multi-region, offline', mark: 'CONFLICTS', tone: 'violet', markTone: 'rose' },
+      { id: 'leaderless', name: 'Leaderless', detail: 'Cassandra, DynamoDB-style: quorums decide', mark: 'QUORUMS', tone: 'green', markTone: 'green' },
+    ],
+    caption: 'Replication buys read throughput and survival. It never adds write capacity.',
+  },
+})
+
+const compare = compareVisual({
+  'sync-async': {
+    title: 'When to confirm',
+    sides: [{ name: 'Synchronous', holds: 'wait', tone: 'blue' }, { name: 'Asynchronous', holds: 'now', tone: 'orange' }],
+    rows: [
+      { id: 'latency', label: 'Write latency', values: ['Higher: waits for replica', 'Low: confirms at once'], win: 1 },
+      { id: 'failover', label: 'On failover', values: ['No data lost', 'Last few writes can go'], win: 0 },
+      { id: 'slow', label: 'A slow replica', values: ['Writes stall', 'Replica lags'] },
+      { id: 'rds', label: 'On RDS', values: ['Multi-AZ standby', 'Read replicas'] },
+    ],
+    caption: 'Semi-synchronous sits between: wait for at least one replica.',
+  },
+})
 
 export const cachingAndReplication: TechnicalTopic = {
   kind: 'technical',
@@ -48,6 +105,7 @@ export const cachingAndReplication: TechnicalTopic = {
       explanation:
         'If 90% of reads hit Redis, the database sees one tenth of the read load. Caching is the highest-leverage move for read-heavy systems, and the easiest place to introduce stale-data bugs.\n\nPatterns: **cache-aside** (the most common), read-through, write-through, write-behind (risk of loss), and **write-around**: write only to the DB, and let the cache fill on read, so nobody caches data nobody reads.',
       callout: { kind: 'key-idea', text: 'The Caching Module walks through each pattern and failure mode in depth.' },
+      illustration: { kind: 'visual', visual: flow },
     },
     {
       id: 'invalidation',
@@ -70,12 +128,14 @@ public Product update(Product p) { return repo.save(p); }`,
       heading: 'Replication topologies',
       explanation:
         'Replication buys read throughput and survival when a node dies. It does **not** increase write capacity.\n\n**Single leader** (Postgres, MySQL, RDS, Aurora): all writes to one primary; it’s a bottleneck and needs failover. **Multi-leader** (multi-region, offline-first): several nodes accept writes, so conflicts need resolving. **Leaderless** (Cassandra, DynamoDB-style): quorums decide.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'sync-async',
       heading: 'Synchronous or asynchronous',
       explanation:
         '**Synchronous**: the primary waits for a replica. No data loss on failover, but higher write latency, and writes stall if the replica is slow. **Asynchronous**: confirms immediately; fast, but replicas lag and failover can lose the last few writes. **Semi-synchronous**: wait for at least one replica.\n\nOn RDS, the Multi-AZ standby is synchronous; read replicas are asynchronous.',
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'lag',
@@ -96,6 +156,7 @@ public Product update(Product p) { return repo.save(p); }`,
       heading: 'Quorums',
       explanation:
         'With N replicas, a write waits for W acknowledgements and a read queries R nodes. If **W + R > N**, every read overlaps at least one node with the latest write. **N=3, W=2, R=2** is the classic setting.',
+      illustration: { kind: 'visual', visual: flow },
     },
   ],
   questions: [

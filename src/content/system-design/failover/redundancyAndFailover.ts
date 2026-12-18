@@ -1,5 +1,8 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { barsVisual } from '../../../visuals/Bars'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { timelineVisual } from '../../../visuals/Timeline'
 
 /**
  * Built from docs/source/System Design/Failover/System Design Masterclass 6 —
@@ -44,6 +47,47 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const board = boardVisual({
+  patterns: {
+    title: 'Active or waiting',
+    items: [
+      { id: 'aa', name: 'Active–active', detail: 'All serve; needs headroom, shared state', mark: 'SECONDS', tone: 'green', markTone: 'green' },
+      { id: 'hot', name: 'Hot standby', detail: 'In sync; you pay for an idle copy', mark: '< 1 MIN', tone: 'blue', markTone: 'blue' },
+      { id: 'warm', name: 'Warm standby', detail: 'Scaled down, scaled up on failover', mark: 'MINUTES', tone: 'orange', markTone: 'orange' },
+      { id: 'cold', name: 'Cold / restore', detail: 'Built when needed: cheapest', mark: 'HOURS', tone: 'rose', markTone: 'rose' },
+    ],
+    caption: 'Faster recovery costs more idle capacity.',
+  },
+})
+
+const bars = barsVisual({
+  'n-plus-one': {
+    title: 'Three AZs, lose one',
+    bars: [
+      { id: 'a', name: 'AZ a', value: 67, label: '≤ 67%', tone: 'blue' },
+      { id: 'b', name: 'AZ b', value: 67, label: '≤ 67%', tone: 'blue' },
+      { id: 'c', name: 'AZ c', value: 0, label: 'lost', tone: 'rose' },
+    ],
+    caption: 'Run at about two-thirds so the survivors can absorb a lost zone. Need N? Run N+1, or N+2 for deploys.',
+  },
+})
+
+const timeline = timelineVisual({
+  detect: {
+    title: 'Declared dead',
+    ends: ['healthy', 'failed over'],
+    events: [
+      { id: 'ok', at: 0.05, label: 'check ok', tone: 'green' },
+      { id: 'miss1', at: 0.3, label: 'missed', tone: 'orange' },
+      { id: 'miss2', at: 0.5, label: 'missed', tone: 'orange' },
+      { id: 'miss3', at: 0.7, label: 'missed', tone: 'rose' },
+      { id: 'dead', at: 0.92, label: 'marked dead', tone: 'rose' },
+    ],
+    ranges: [{ id: 'window', from: 0.3, to: 0.92, label: '10–30 s', tone: 'orange' }],
+    caption: 'Aggressive timeouts fail over fast but false-alarm on a GC pause; conservative ones are slow.',
+  },
+})
+
 export const redundancyAndFailover: TechnicalTopic = {
   kind: 'technical',
   id: 'redundancy-and-failover',
@@ -55,18 +99,21 @@ export const redundancyAndFailover: TechnicalTopic = {
       heading: 'Active or waiting',
       explanation:
         '**Active–active**: every copy serves, and the load balancer drops a failed one in seconds; needs spare headroom and shared or replicated state. **Hot standby**: kept in sync and ready in seconds to a minute; you pay for an idle copy. **Warm standby**: a scaled-down copy scaled up on failover, in minutes. **Cold standby / backup and restore**: built when needed, in hours; cheapest, with a long RTO.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'n-plus-one',
       heading: 'N+1 and spreading zones',
       explanation:
         'If you need N instances for peak load, run **N+1** so losing one is harmless, or **N+2** so you can lose one during a deploy. Across three AZs, size each to survive losing another: run at about **67%** of total capacity or less.\n\nRules: independent failure domains (spread across AZs at minimum); stateless where possible; redundant data, not just compute; no single config service, DNS provider, NAT gateway or secrets store hiding behind it all.',
+      illustration: { kind: 'visual', visual: bars },
     },
     {
       id: 'detect',
       heading: 'Detect',
       explanation:
         '**Liveness**: is the process alive? Restart it if not. **Readiness**: can it serve now? Stop routing to it if not; keep it cheap. **Heartbeats**: missing N marks a node dead.\n\nThe trade-off: aggressive timeouts fail over fast but false-alarm on a GC pause; conservative ones are stable but slow. Typical: several missed checks over **10–30 s**.',
+      illustration: { kind: 'visual', visual: timeline },
     },
     {
       id: 'detect-decide-redirect',

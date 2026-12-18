@@ -1,4 +1,6 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { barsVisual } from '../../../visuals/Bars'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
 
 /**
@@ -39,6 +41,65 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const bars = barsVisual({
+  requirements: {
+    title: '5B pages a month',
+    scale: 'log',
+    bars: [
+      { id: 'pages', name: 'Pages', value: 2000, label: '2,000/s', tone: 'blue' },
+      { id: 'hosts', name: 'Hosts', value: 30_000_000, label: '10s of M', tone: 'violet' },
+      { id: 'urls', name: 'Known URLs', value: 30_000_000_000, label: '10s of B', tone: 'orange' },
+    ],
+    caption: '~500 TB of HTML a month. Politeness and network latency set the pace, not CPU.',
+  },
+})
+
+const board = boardVisual({
+  data: {
+    title: 'Contracts and storage',
+    items: [
+      { id: 'frontier', name: 'Frontier', detail: 'Per-host queues on disk, heads in memory', tone: 'blue' },
+      { id: 'seen', name: 'Seen URLs', detail: 'Bloom filter + KV of URL hashes', tone: 'green' },
+      { id: 'content', name: 'Content', detail: 'Compressed WARC files on S3', tone: 'orange' },
+      { id: 'hosts', name: 'Host metadata', detail: 'robots.txt (~24 h), delay, DNS, errors', tone: 'violet' },
+      { id: 'results', name: 'Crawl results', detail: 'To Kafka for the indexers', tone: 'paper' },
+    ],
+    caption: 'Stages exchange a URL task and a crawl result; each scales on its own.',
+  },
+  dedup: {
+    title: 'Dedup at billions',
+    items: [
+      { id: 'normalise', name: 'Normalise URLs first', detail: 'Or crawl ?utm_source= forever', holds: '1', tone: 'blue' },
+      { id: 'bloom', name: 'Bloom filter', detail: 'New, or probably seen: tiny misses ok', holds: '2', tone: 'green' },
+      { id: 'exact', name: 'SHA-256 of content', detail: 'Exact duplicates', holds: '3', tone: 'violet' },
+      { id: 'near', name: 'SimHash, MinHash', detail: 'Same article, different ads', holds: '4', tone: 'orange' },
+    ],
+    caption: 'A few unvisited URLs skipped by false positives is an acceptable price.',
+  },
+  traps: {
+    title: 'Traps and freshness',
+    items: [
+      { id: 'calendar', name: 'Infinite calendars', mark: 'TRAP', tone: 'rose', markTone: 'rose' },
+      { id: 'session', name: 'Session IDs in URLs', mark: 'TRAP', tone: 'rose', markTone: 'rose' },
+      { id: 'limits', name: 'Caps', detail: 'Depth, pages per host, URL length, size', tone: 'green' },
+      { id: 'fresh', name: 'Recrawl by change rate', detail: 'News: minutes; static: monthly', tone: 'blue' },
+      { id: 'conditional', name: 'Conditional requests', detail: 'If-Modified-Since, ETag, sitemaps', tone: 'violet' },
+    ],
+    caption: 'Detect repeating path segments, and set timeouts on hostile servers.',
+  },
+  scaling: {
+    title: 'Scaling',
+    items: [
+      { id: 'partition', name: 'Partition by host hash', detail: 'Politeness stays local', tone: 'blue' },
+      { id: 'async', name: 'Async I/O', detail: 'Thousands of connections per fetcher', tone: 'green' },
+      { id: 'dns', name: 'DNS', detail: 'A surprise bottleneck: cache locally', tone: 'orange' },
+      { id: 'js', name: 'JS-heavy sites', detail: 'A separate headless tier, sparingly', tone: 'violet' },
+      { id: 'polite', name: 'Back off on 429/503', detail: 'Identify the bot in User-Agent', tone: 'rose' },
+    ],
+    caption: 'Scale by crawling more hosts in parallel, never by hitting one host harder.',
+  },
+})
+
 export const webCrawler: TechnicalTopic = {
   kind: 'technical',
   id: 'web-crawler',
@@ -51,12 +112,14 @@ export const webCrawler: TechnicalTopic = {
       explanation:
         'Crawl from seeds, extract and follow links, store content for indexing, respect `robots.txt` and per-site limits, detect duplicate URLs and content, and recrawl by change rate. Scalable, **polite** (never overload a site), robust against traps and hostile servers.\n\n5B pages a month ≈ **2,000 pages/s**; ~100 KB of HTML each ≈ 500 TB a month. Tens of billions of discovered URLs (so the frontier lives on disk) across tens of millions of hosts.',
       callout: { kind: 'key-idea', text: 'Throughput is limited by politeness and network latency, not CPU.' },
+      illustration: { kind: 'visual', visual: bars },
     },
     {
       id: 'data',
       heading: 'Contracts and storage',
       explanation:
         'Stages exchange a **URL task** (url, host, priority, depth, last crawled) and a **crawl result** (status, content hash, SimHash, S3 key, out-links) sent to Kafka for indexers.\n\nFrontier: per-host queues on disk-backed storage with in-memory heads. Seen URLs: **Bloom filter** plus a KV store of normalised URL hashes. Content: compressed **WARC** files on S3. URL metadata in a wide-column store. Host metadata: `robots.txt` cached ~24 h, crawl delay, DNS cache, error rates.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'loop',
@@ -77,18 +140,21 @@ export const webCrawler: TechnicalTopic = {
       heading: 'Deep dive: dedup at billions',
       explanation:
         '**URLs**: a Bloom filter says “definitely new” or “probably seen” in memory, with a small false-positive rate (a few unvisited URLs skipped, which is acceptable), backed by a persistent store of URL hashes. **Normalise first**, or you’ll crawl `?utm_source=` variants forever.\n\n**Content**: SHA-256 of normalised content for exact duplicates; **SimHash or MinHash** for near duplicates (same article, different ads or dates), where similar pages differ in few bits.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'traps',
       heading: 'Traps and freshness',
       explanation:
         '**Traps**: infinite calendars, session IDs in URLs, endlessly generated pages. Cap depth and pages per host, limit URL length, detect repeating path segments, and set timeouts and size caps.\n\n**Freshness**: track how often each page changes; recrawl news homepages every few minutes and static pages monthly. Conditional requests (`If-Modified-Since`, `ETag`) save bandwidth; sitemaps reveal changes.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'scaling',
       heading: 'Scaling and trade-offs',
       explanation:
         '**Partition the frontier by hash of host**, so one worker group owns each host and politeness stays local. Async I/O, thousands of connections per fetcher. **DNS** is often a surprising bottleneck: local caching resolvers. Crash → durable frontier re-issues unacked URLs. JavaScript-heavy sites → a separate, expensive headless-browser tier only where needed. Identify the bot in the User-Agent with a contact URL; back off on 429/503.\n\nYou scale by crawling **more hosts in parallel**, never by hitting one host harder.\n\n**Common mistakes**: one global FIFO queue; every seen URL in an in-memory hash set; ignoring `robots.txt`; no depth or size limits.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

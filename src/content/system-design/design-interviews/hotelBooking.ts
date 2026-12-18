@@ -1,5 +1,8 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { barsVisual } from '../../../visuals/Bars'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
 
 /**
  * Built from docs/source/System Design/Interview Questions/System Design
@@ -42,6 +45,46 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const bars = barsVisual({
+  requirements: {
+    title: 'Look to book',
+    scale: 'log',
+    bars: [
+      { id: 'bookings', name: 'Bookings/day', value: 1_000_000, label: '1M', tone: 'green' },
+      { id: 'searches', name: 'Searches/day', value: 50_000_000, label: '50M', tone: 'blue' },
+      { id: 'rows', name: 'Inventory rows', value: 3_600_000_000, label: '3.6B', tone: 'violet' },
+    ],
+    caption: 'Searches outnumber real bookings by a huge margin: serve search from a cached index; keep booking strict.',
+  },
+})
+
+const board = boardVisual({
+  'search-detail': {
+    title: 'The tricky parts',
+    items: [
+      { id: 'nights', name: 'Multi-night search', detail: 'Available every night: min over range', tone: 'blue' },
+      { id: 'overbook', name: 'Overbooking', detail: 'Deliberate: a revenue rule', tone: 'violet' },
+      { id: 'channels', name: 'Many channels', detail: 'Fast sync, buffer, confirm the last rooms', tone: 'orange' },
+      { id: 'price', name: 'Price changed', detail: 'Re-quote and tell the user', tone: 'rose' },
+    ],
+    caption: 'The same rooms sell on many sites, synced with delays.',
+  },
+})
+
+const compare = compareVisual({
+  'trade-offs': {
+    title: 'Hotel vs flash sale',
+    sides: [{ name: 'Hotel', holds: 'many', tone: 'blue' }, { name: 'Flash sale', holds: 'few', tone: 'rose' }],
+    rows: [
+      { id: 'inventory', label: 'Inventory', values: ['Vast, spread over dates', 'Tiny'] },
+      { id: 'demand', label: 'Demand', values: ['Steady', 'One instant, extreme'] },
+      { id: 'hard', label: 'Hard part', values: ['Multi-night atomicity', 'Contention'] },
+      { id: 'tool', label: 'Key tool', values: ['Re-check on booking', 'A waiting room'] },
+    ],
+    caption: 'Expired holds never block sales: an expiry worker plus expiry-aware updates.',
+  },
+})
+
 export const hotelBooking: TechnicalTopic = {
   kind: 'technical',
   id: 'hotel-booking',
@@ -54,6 +97,7 @@ export const hotelBooking: TechnicalTopic = {
       explanation:
         'Search by city, dates and guests with filters; availability and price per room type for the requested nights; hold, pay, confirm; cancel within policy; hotels manage inventory and rates, often via channel managers. Search under ~500 ms and may be stale; booking strongly consistent.\n\n1M hotels × ~5 room types × 730 nights ≈ **3.6B inventory rows**. 50M searches a day (5,000/s peak) against 1M bookings: a **look-to-book ratio of ~1,000:1**.',
       callout: { kind: 'key-idea', text: 'Serve search from a denormalised, cached index; keep booking small and strictly correct.' },
+      illustration: { kind: 'visual', visual: bars },
     },
     {
       id: 'model',
@@ -90,12 +134,14 @@ WHERE hotel_id = :h AND room_type_id = :rt
       heading: 'Multi-night search, overbooking, channels',
       explanation:
         '“Available 10–13 January” means available on **every** night: store per-date availability and price in the index and take the minimum across the range at query time; cache popular destinations and dates.\n\n**Overbooking** is deliberate: hotels accept a few extra bookings for cancellations and no-shows, via `overbook_allowance` set by revenue management. A business rule, not a bug.\n\n**Multi-channel**: the same rooms sell on many sites, synced with delays. Fast two-way sync, a small **buffer** per channel, and confirmation with the hotel for the last few rooms.\n\n**Price changes** between search and checkout: re-quote and tell the user.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'trade-offs',
       heading: 'Scaling and trade-offs',
       explanation:
         'The booking DB sees only real attempts. Stale search → the booking path re-checks; show “just sold out” gracefully. Expired holds never block sales: an expiry worker plus expiry-aware updates. Payment fails → release holds. Channel manager outage → queue updates, shrink buffers, alert the hotel.\n\nVersus a **ticket flash sale**: far more inventory spread across dates, steady demand and multi-night atomicity, against tiny inventory, one instant of extreme contention and a waiting room.',
+      illustration: { kind: 'visual', visual: compare },
     },
   ],
   questions: [

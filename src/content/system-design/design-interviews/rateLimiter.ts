@@ -1,4 +1,5 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
 
 /**
@@ -42,9 +43,50 @@ const frames: Record<string, FlowFrame> = {
     ],
     caption: 'One round trip buys 50 decisions, trading slight inaccuracy for far fewer calls.',
   },
+  architecture: {
+    title: 'Limiter at the gateway',
+    nodes: [
+      { id: 'client', name: 'Client', tone: 'violet' },
+      { id: 'gw', name: 'Gateway', holds: 'rules', tone: 'orange' },
+      { id: 'redis', name: 'Redis', sub: 'Cluster', holds: 'buckets', tone: 'rose' },
+      { id: 'api', name: 'API', tone: 'green' },
+    ],
+    arrows: [
+      { from: 'client', to: 'gw', label: 'request + key' },
+      { from: 'gw', to: 'redis', label: 'atomic Lua check' },
+      { from: 'gw', to: 'api', label: 'allowed', tone: 'green' },
+      { from: 'gw', to: 'client', label: '429 + headers', tone: 'rose' },
+    ],
+    caption: 'Rules cached on each node, refreshed every 30 s. Excess is rejected before it uses backend capacity.',
+  },
 }
 
 const flow = cacheFlowVisual(frames)
+
+const board = boardVisual({
+  requirements: {
+    title: 'Clarify, then estimate',
+    items: [
+      { id: 'key', name: 'Per API key', detail: 'Stricter per-endpoint rules, per region', tone: 'blue' },
+      { id: 'accuracy', name: 'Within a few percent', tone: 'blue' },
+      { id: 'latency', name: '< 5 ms p99', detail: '50k checks/s at peak', tone: 'green' },
+      { id: 'safe', name: 'Never takes the API down', mark: 'FAIL OPEN', tone: 'orange', markTone: 'orange' },
+      { id: 'size', name: '5M keys × 50 bytes', detail: '≈ 250 MB: one Redis node, clustered', tone: 'violet' },
+    ],
+    caption: '“Rate limiter” can mean a library, a gateway feature or a service. Clarify first.',
+  },
+  failures: {
+    title: 'Failures',
+    items: [
+      { id: 'redis', name: 'Redis slow or down', detail: 'After 5–10 ms, local limit ÷ nodes', mark: 'FAIL OPEN', tone: 'orange', markTone: 'orange' },
+      { id: 'login', name: 'Login, OTP', mark: 'CLOSED', tone: 'rose', markTone: 'rose' },
+      { id: 'node', name: 'Node failure', detail: 'AZ replicas; a few seconds lost is fine', tone: 'blue' },
+      { id: 'region', name: 'Multi-region', detail: 'Per-region limits or async sync', tone: 'violet' },
+      { id: 'bots', name: 'Botnets', detail: 'Edge WAF: they have no keys', tone: 'rose' },
+    ],
+    caption: 'A 429 spike for one big customer is usually a bug in their integration: tell support.',
+  },
+})
 
 export const rateLimiter: TechnicalTopic = {
   kind: 'technical',
@@ -57,6 +99,7 @@ export const rateLimiter: TechnicalTopic = {
       heading: 'Clarify, then estimate',
       explanation:
         '“Rate limiter” can mean a library, a gateway feature or a service, so clarify: server-side, limit by **API key** with stricter per-endpoint rules, per region, within a few percent, and **it must not take the API down** when it fails.\n\nConfigurable rules per plan and endpoint, 429 with helpful headers, rules change without redeploying; under ~5 ms p99.\n\n50k requests/s peak = 50k checks/s. 5M active keys × ~50 bytes ≈ **250 MB**: fits one Redis node; cluster it for throughput and HA.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'api',
@@ -77,6 +120,7 @@ RateLimit: limit=1000, remaining=0, reset=23`,
       heading: 'Architecture',
       explanation:
         'Edge/WAF for coarse per-IP limits → API gateway nodes running limiter middleware with a local rule cache → Redis Cluster for bucket state. Rules are pushed or polled every 30 s.\n\n1 Authenticate, extract key and plan. 2 Match rules in memory. 3 One atomic Lua script per check, 5–10 ms timeout. 4 Allowed: forward with headers; rejected: 429. 5 Redis unavailable: fail open with a local fallback, and alert.\n\nThe gateway, not each service, so excess is rejected before using backend capacity and limits stay consistent.',
+      illustration: { kind: 'visual', visual: flow },
     },
     {
       id: 'race',
@@ -105,6 +149,7 @@ RateLimit: limit=1000, remaining=0, reset=23`,
       explanation:
         '**Redis slow or down**: fail open after 5–10 ms, local fallback of limit ÷ nodes, page on-call. **Login/OTP**: fail closed. **Node failure**: replicas across AZs; losing a few seconds of counts is fine. **Multi-region**: per-region limits or async sync; exact global limits put cross-region latency on every request. **Botnets**: edge WAF and bot detection, since per-key limits can’t stop attackers without keys.\n\nTrack allowed vs rejected per rule and key, limiter p99 and fail-open events. A 429 spike for one big customer usually means a bug in their integration: alert support.',
       callout: { kind: 'key-idea', text: 'Name the algorithm, show the atomic operation, state fail open, give the 429 format.' },
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

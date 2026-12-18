@@ -1,5 +1,8 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { barsVisual } from '../../../visuals/Bars'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
 
 /**
  * Built from docs/source/System Design/Interview Questions/System Design
@@ -50,6 +53,58 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const bars = barsVisual({
+  requirements: {
+    title: 'Black Friday peak',
+    scale: 'log',
+    bars: [
+      { id: 'orders', name: 'Orders', value: 1000, label: '1,000/s', tone: 'green' },
+      { id: 'cart', name: 'Add to cart', value: 8000, label: '8,000/s', tone: 'blue' },
+      { id: 'browse', name: 'Browsing', value: 300000, label: '300k/s', tone: 'orange' },
+    ],
+    caption: '10–20× normal for days. Caches absorb browsing; protect, isolate and prioritise checkout.',
+  },
+})
+
+const compare = compareVisual({
+  model: {
+    title: 'Cart vs order',
+    sides: [{ name: 'Cart', holds: 'churn', tone: 'blue' }, { name: 'Order', holds: 'truth', tone: 'green' }],
+    rows: [
+      { id: 'nature', label: 'Nature', values: ['High churn, user-scoped', 'Durable'] },
+      { id: 'consistency', label: 'Consistency', values: ['Eventual', 'Strong'] },
+      { id: 'store', label: 'Store', values: ['DynamoDB or Redis + TTL', 'Relational'] },
+      { id: 'prices', label: 'Prices', values: ['Display only', 'Recalculated, snapshotted'] },
+    ],
+    caption: 'Never trust client prices. Inventory changes by conditional update; reservations expire.',
+  },
+})
+
+const board = boardVisual({
+  'hot-skus': {
+    title: '500 half-price TVs',
+    items: [
+      { id: 'conditional', name: 'Most SKUs', detail: 'One conditional UPDATE is enough', tone: 'green' },
+      { id: 'split', name: 'Hot SKU', detail: 'N sub-counters picked at random', tone: 'orange' },
+      { id: 'redis', name: 'Or Redis decrement', detail: 'Atomic, then reconcile', tone: 'orange' },
+      { id: 'reserve', name: 'Reserve at checkout', detail: 'Not at add-to-cart', mark: 'KEY', tone: 'blue', markTone: 'blue' },
+      { id: 'oversell', name: 'Small oversell', detail: 'Low-risk items only; never limited', tone: 'rose' },
+    ],
+    caption: 'Thousands of checkouts on one row is the danger. “Only 3 left” is just a hint.',
+  },
+  peak: {
+    title: 'Payments, isolation, prep',
+    items: [
+      { id: 'psp', name: 'PSPs slow industry-wide', detail: 'Two PSPs; authorise now, capture later', tone: 'orange' },
+      { id: 'isolate', name: 'Isolate checkout', detail: 'Own pools, scaling, gateway priority', tone: 'blue' },
+      { id: 'promo', name: 'Limited promo codes', detail: 'Redeem atomically', tone: 'violet' },
+      { id: 'test', name: 'Load test 2–3× last peak', detail: 'With tax, fraud, PSP sandboxes', tone: 'green' },
+      { id: 'war', name: 'Freeze, flags, war room', detail: 'Orders-per-minute dashboards', tone: 'paper' },
+    ],
+    caption: 'Recommendations and suggestions are shed first; checkout last.',
+  },
+})
+
 export const holidayCheckout: TechnicalTopic = {
   kind: 'technical',
   id: 'holiday-checkout',
@@ -62,12 +117,14 @@ export const holidayCheckout: TechnicalTopic = {
       explanation:
         'Cart and checkout for a large retailer through Black Friday and Boxing Day: **10–20× normal for days**, across millions of products. Every customer who wants to pay can pay, without overselling or double-charging. Checkout availability first; p99 under ~2 s.\n\nBrowsing 20k → **300k/s**; add-to-cart 500 → 8,000/s; orders 50 → **1,000/s** with doorbuster bursts; payment calls limited by PSP quotas.',
       callout: { kind: 'key-idea', text: 'Browsing is most of the load and caches absorb it. Protect, isolate and prioritise checkout.' },
+      illustration: { kind: 'visual', visual: bars },
     },
     {
       id: 'model',
       heading: 'Carts, orders, prices',
       explanation:
         'The **cart** is high-churn, user-scoped and eventually consistent (DynamoDB or Redis, TTL for abandoned carts). The **order** is durable and strongly consistent. **Inventory** per SKU and warehouse with `available` and `reserved`, changed by conditional updates. Reservations expire. Gift cards need atomic decrements.\n\n**Never trust client prices**: recalculate totals, tax and discounts on the server and snapshot exact prices into the order.',
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'saga',
@@ -95,12 +152,14 @@ export const holidayCheckout: TechnicalTopic = {
       heading: 'Deep dive: doorbusters and reservations',
       explanation:
         'Most SKUs have plenty of stock, so a conditional update is enough: `UPDATE inventory SET available = available - :q WHERE sku = :s AND available >= :q`. The danger is **500 half-price TVs** with thousands of checkouts on one row: split stock into N sub-counters picked at random, or decrement atomically in Redis and reconcile. A small controlled oversell may be fine for low-risk items, never for limited editions.\n\n**Reserve at checkout, not at add-to-cart**: otherwise millions of abandoned carts lock stock. “Only 3 left” is just a hint.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'peak',
       heading: 'Payments, isolation, preparation',
       explanation:
         '**PSPs** slow under industry-wide load: pre-arrange limits, spread across two PSPs or merchant accounts, authorise now and capture later, circuit breakers with failover; if all struggle, accept “payment pending” for trusted customers. **Isolation**: separate services, autoscaling groups, connection pools and gateway priority, so recommendations and suggestions are shed first. **Promotions**: limited-use codes are a race too; redeem atomically.\n\nWeeks before: load test checkout at 2–3× last peak (PSP sandboxes, tax and fraud services), pre-scale and raise quotas, code freeze, kill switches, game days, a war room with orders-per-minute dashboards.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

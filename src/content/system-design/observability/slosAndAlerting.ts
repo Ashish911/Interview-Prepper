@@ -1,5 +1,9 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { barsVisual } from '../../../visuals/Bars'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
+import { stackVisual } from '../../../visuals/Stack'
 
 /**
  * Built from docs/source/System Design/Observability/System Design Masterclass
@@ -12,8 +16,8 @@ const frames: Record<string, FlowFrame> = {
   pipeline: {
     title: 'One collector pipeline',
     nodes: [
-      { id: 'svcs', name: 'Services', sub: 'OTel SDK / agent', tone: 'blue' },
-      { id: 'collector', name: 'OTel Collector', sub: 'batch, redact, sample', tone: 'orange' },
+      { id: 'svcs', name: 'Services', sub: 'OTel SDK', tone: 'blue' },
+      { id: 'collector', name: 'Collector', sub: 'OTel', tone: 'orange' },
       { id: 'metrics', name: 'Metrics', sub: 'Prometheus', tone: 'green' },
       { id: 'traces', name: 'Traces', sub: 'Tempo', tone: 'green' },
       { id: 'logs', name: 'Logs', sub: 'Loki', tone: 'green' },
@@ -30,6 +34,76 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const stack = stackVisual({
+  definitions: {
+    title: 'SLI, SLO, SLA',
+    layers: [
+      { id: 'sli', name: 'SLI', note: 'Measured: % of checkouts ok in < 1 s', tone: 'blue' },
+      { id: 'slo', name: 'SLO', note: 'Target: 99.9% over 28 days', tone: 'green', focus: true },
+      { id: 'sla', name: 'SLA', note: 'Contract with penalties: looser', tone: 'orange' },
+    ],
+    caption: 'Pick SLIs per system: availability and latency for APIs, freshness for queues, durability for storage.',
+  },
+})
+
+const bars = barsVisual({
+  'error-budget': {
+    title: '30-day error budget',
+    bars: [
+      { id: '99', name: '99%', value: 432, label: '7.2 h', tone: 'green' },
+      { id: '999', name: '99.9%', value: 43.2, label: '43 min', tone: 'blue' },
+      { id: '9999', name: '99.99%', value: 4.3, label: '4.3 min', tone: 'rose' },
+    ],
+    caption: 'Budget left: ship features. Budget burned: reliability work comes first.',
+  },
+})
+
+const compare = compareVisual({
+  symptoms: {
+    title: 'Page on symptoms',
+    sides: [{ name: 'Symptom', holds: 'page', tone: 'rose' }, { name: 'Cause', holds: 'ticket', tone: 'paper' }],
+    rows: [
+      { id: 'example', label: 'Example', values: ['Checkout errors > SLO', 'CPU at 85%'] },
+      { id: 'users', label: 'Users hurting?', values: ['Yes', 'Maybe not'] },
+      { id: 'goes', label: 'Goes to', values: ['A page + runbook', 'Dashboard or ticket'] },
+    ],
+    caption: 'Every page must be actionable. Kill noisy alerts before fatigue hides the one that matters.',
+  },
+})
+
+const board = boardVisual({
+  'burn-rate': {
+    title: 'Burn-rate alerts',
+    items: [
+      { id: 'page', name: '2% of budget in 1 h', detail: '14.4× burn, confirmed over 5 min', mark: 'PAGE', tone: 'rose', markTone: 'rose' },
+      { id: 'ticket', name: '10% of budget in 3 days', detail: 'A slow leak', mark: 'TICKET', tone: 'orange', markTone: 'orange' },
+      { id: 'synthetic', name: 'Synthetic checks', detail: 'DNS, certs, CDN from outside', mark: 'PROBE', tone: 'violet', markTone: 'violet' },
+    ],
+    caption: 'Alert on how fast the budget is being spent, not on a single bad minute.',
+  },
+  postmortem: {
+    title: 'Blameless postmortem',
+    items: [
+      { id: 'timeline', name: 'Timeline and impact', holds: '1', tone: 'blue' },
+      { id: 'causes', name: 'Root + contributing', holds: '2', tone: 'orange' },
+      { id: 'well', name: 'What went well', holds: '3', tone: 'green' },
+      { id: 'actions', name: 'Actions with owners', holds: '4', tone: 'violet' },
+    ],
+    caption: 'Each one should improve detection (a missing alert) or diagnosis (a missing span or field).',
+  },
+  'dashboards-cost': {
+    title: 'One dashboard, top down',
+    items: [
+      { id: 'slo', name: 'SLO status', holds: '1', tone: 'green' },
+      { id: 'red', name: 'RED', holds: '2', tone: 'blue' },
+      { id: 'deps', name: 'Dependencies', holds: '3', tone: 'violet' },
+      { id: 'use', name: 'Resources (USE)', holds: '4', tone: 'orange' },
+      { id: 'deploys', name: 'Deploy annotations', detail: '“What changed?” on every graph', tone: 'rose' },
+    ],
+    caption: 'End every design answer with SLOs, RED per service, trace propagation and what pages someone.',
+  },
+})
+
 export const slosAndAlerting: TechnicalTopic = {
   kind: 'technical',
   id: 'slos-and-alerting',
@@ -41,6 +115,7 @@ export const slosAndAlerting: TechnicalTopic = {
       heading: 'SLI, SLO, SLA',
       explanation:
         '**SLI**: a measured ratio of good events, like the share of checkout requests that succeed in under 1 s. **SLO**: the target for it over a window, like 99.9% over 28 days. **SLA**: a contract with penalties; set it looser than the internal SLO.\n\nGood SLIs: availability and latency for APIs; **freshness** (age of the oldest item) for queues and pipelines; durability for storage; end-to-end delivery latency for real-time.',
+      illustration: { kind: 'visual', visual: stack },
     },
     {
       id: 'error-budget',
@@ -48,24 +123,28 @@ export const slosAndAlerting: TechnicalTopic = {
       explanation:
         'The **error budget** is 100% − SLO. At 99.9% over 30 days you may “spend” about **43 minutes** of bad service. Budget remaining → ship features. Budget burned → prioritise reliability work.',
       callout: { kind: 'key-idea', text: 'The error budget turns reliability into a shared, numeric decision.' },
+      illustration: { kind: 'visual', visual: bars },
     },
     {
       id: 'symptoms',
       heading: 'Page on symptoms',
       explanation:
         '**Page on symptoms, not causes.** “Checkout error rate breaching the SLO” pages someone. “CPU at 85%” goes on a dashboard or into a ticket, because high CPU with happy users isn’t an emergency.\n\nEvery page must be **actionable**, linking a runbook and a dashboard. Kill noisy alerts: alert fatigue makes people ignore the one that matters.',
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'burn-rate',
       heading: 'Burn-rate alerts',
       explanation:
         'Alert when the budget is being spent too fast. A common multi-window setup: **page** if you’d burn 2% of the monthly budget in 1 hour (a **14.4× burn rate**) *and* the last 5 minutes confirm it; **open a ticket** if you’d burn 10% in 3 days.\n\n**Synthetic checks** probe key journeys from outside, catching DNS, certificate and CDN failures internal metrics never see.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'postmortem',
       heading: 'Blameless postmortems',
       explanation:
         'After an incident: timeline, impact, root and contributing causes, what went well, and action items with owners. Each postmortem should improve **detection** (a missing alert) or **diagnosis** (a missing span or log field).',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'pipeline',
@@ -79,6 +158,7 @@ export const slosAndAlerting: TechnicalTopic = {
       heading: 'Dashboards and cost',
       explanation:
         'One overview dashboard per service, top down: SLO status, then RED, then dependencies, then resources (USE). **Annotate deploys** on every graph: “what changed?” is the first question in most incidents.\n\nControl cost with tail sampling, log filtering at the Collector, capped cardinality and retention tiers. For async and serverless, propagate trace context through message attributes and emit queue lag and DLQ depth.\n\nEnd every design answer with this: SLOs, RED per service, trace propagation, and what pages someone.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

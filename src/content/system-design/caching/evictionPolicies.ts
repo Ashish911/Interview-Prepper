@@ -1,4 +1,5 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheShelfVisual, type ShelfFrame } from '../../../visuals/CacheShelf'
 
 /**
@@ -118,6 +119,19 @@ const frames: Record<string, ShelfFrame> = {
 }
 
 const shelf = cacheShelfVisual(frames)
+
+const board = boardVisual({
+  choosing: {
+    title: 'Choosing a policy',
+    items: [
+      { id: 'unknown', name: 'Unknown workload', detail: 'allkeys-lru: Redis’s suggested default', mark: 'LRU', tone: 'blue', markTone: 'blue' },
+      { id: 'scans', name: 'Popular keys + scans', detail: 'allkeys-lfu keeps the stable favourites', mark: 'LFU', tone: 'green', markTone: 'green' },
+      { id: 'jvm', name: 'In-process JVM cache', detail: 'Caffeine gives you W-TinyLFU', mark: 'CAFFEINE', tone: 'violet', markTone: 'violet' },
+      { id: 'mixed', name: 'Cache + must-keep keys', detail: 'TTL the cache keys, use volatile-*', mark: 'VOLATILE', tone: 'orange', markTone: 'orange' },
+    ],
+    caption: 'With no TTLs set, volatile-* acts like noeviction. Name the policy, what it tracks, and where it breaks.',
+  },
+})
 
 export const evictionPolicies: TechnicalTopic = {
   kind: 'technical',
@@ -277,6 +291,7 @@ maxmemory-samples 5`,
         kind: 'key-idea',
         text: 'In the interview, name the policy, say what it tracks, and give the workload where it breaks.',
       },
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

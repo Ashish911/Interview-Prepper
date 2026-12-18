@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
+import { stackVisual } from '../../../visuals/Stack'
 
 /**
  * Built from docs/source/System Design/Scaling/Scaling masterclass.md, sections
@@ -53,9 +55,62 @@ const frames: Record<string, FlowFrame> = {
     ],
     caption: 'One viral post overloads a single shard while the others sit idle.',
   },
+  'pool-connections': {
+    title: 'Pool connections',
+    nodes: [
+      { id: 'apps', name: 'App tier', sub: '10 × 50', tone: 'blue' },
+      { id: 'proxy', name: 'RDS Proxy', sub: 'or PgBouncer', tone: 'orange' },
+      { id: 'pg', name: 'Postgres', holds: 'calm', tone: 'green' },
+    ],
+    arrows: [
+      { from: 'apps', to: 'proxy', label: '500 connections' },
+      { from: 'proxy', to: 'pg', label: 'a few, reused', tone: 'green' },
+    ],
+    caption: 'Connections are expensive. Size HikariCP sensibly and put a pooler in front of the database.',
+  },
 }
 
 const flow = cacheFlowVisual(frames)
+
+const stack = stackVisual({
+  'scaling-ladder': {
+    title: 'The scaling ladder',
+    layers: [
+      { id: 'base', name: 'Stateless + managed DB', note: 'From day one, even at 50 req/s', focus: true },
+      { id: 'queries', name: 'Fix the queries', note: 'When measurements say so', dim: true },
+      { id: 'cache', name: 'Cache reads', dim: true },
+      { id: 'replicas', name: 'Read replicas', dim: true },
+      { id: 'shard', name: 'Shard', note: 'Last: only when forced', dim: true, tone: 'rose' },
+    ],
+    caption: 'Take each rung only when the current one’s bottleneck shows up in measurements.',
+  },
+  'cheapest-first': {
+    title: 'Cheapest first',
+    layers: [
+      { id: 'queries', name: '1 Fix the queries', tone: 'green' },
+      { id: 'pool', name: '2 Pool connections', tone: 'green' },
+      { id: 'cache', name: '3 Cache reads', tone: 'green' },
+      { id: 'replicas', name: '4 Read replicas', tone: 'blue' },
+      { id: 'scale-up', name: '5 Scale up primary', tone: 'blue' },
+      { id: 'functional', name: '6 Split by function', tone: 'orange' },
+      { id: 'shard', name: '7 Shard', tone: 'rose' },
+    ],
+    caption: 'The database holds state, so it’s the hardest tier. Use the cheapest step that removes the bottleneck.',
+  },
+})
+
+const compare = compareVisual({
+  'directory-geo': {
+    title: 'Two shard keys',
+    sides: [{ name: 'Directory', holds: 'map' }, { name: 'Geographic', holds: 'geo', tone: 'green' }],
+    rows: [
+      { id: 'how', label: 'How it routes', values: ['A table maps key → shard', 'By region: EU, AU…'] },
+      { id: 'good', label: 'Good for', values: ['Flexible moves, isolated tenants', 'Data residency, latency'], win: 0 },
+      { id: 'watch', label: 'Watch out for', values: ['The lookup is a dependency', 'Users who move or travel'] },
+    ],
+    caption: 'A directory buys flexibility with a dependency; geography buys residency and latency.',
+  },
+})
 
 export const scalingTheDatabase: TechnicalTopic = {
   kind: 'technical',
@@ -69,12 +124,14 @@ export const scalingTheDatabase: TechnicalTopic = {
       explanation:
         'Most systems grow through the same steps. Take each step only when measurements show the current step’s bottleneck.\n\nSkipping steps is the classic over-engineering mistake. A product at 50 requests per second doesn’t need sharding, but it does need **stateless instances and a managed database** from day one.',
       callout: { kind: 'watch-out', text: 'Sharding on day one is a trap. Climb only when a bottleneck forces it.' },
+      illustration: { kind: 'visual', visual: stack },
     },
     {
       id: 'cheapest-first',
       heading: 'The hardest tier',
       explanation:
         'The database is almost always the hardest tier to scale, because it holds state. Use the cheapest technique that removes the bottleneck, in this order:\n\n1 fix the queries · 2 pool connections · 3 cache reads · 4 add read replicas · 5 scale up the primary · 6 partition functionally · 7 shard horizontally.',
+      illustration: { kind: 'visual', visual: stack },
     },
     {
       id: 'fix-queries',
@@ -96,6 +153,7 @@ SELECT * FROM orders WHERE id > :lastId ORDER BY id LIMIT 20;`,
       heading: 'Pool connections',
       explanation:
         'Postgres connections are expensive. Ten app instances with 50 connections each will exhaust a mid-sized RDS instance.\n\nUse **HikariCP** sized sensibly, plus **RDS Proxy** or **PgBouncer** in front of the database.',
+      illustration: { kind: 'visual', visual: flow },
     },
     {
       id: 'read-replicas',
@@ -123,6 +181,7 @@ SELECT * FROM orders WHERE id > :lastId ORDER BY id LIMIT 20;`,
       heading: 'Directory and geographic keys',
       explanation:
         '**Directory or lookup**: a table maps each key to its shard. Moves are flexible and tenants are isolated, but the lookup service becomes a dependency.\n\n**Geographic**: EU users in eu-west, AU users in ap-southeast-2. Good for data residency and latency; watch out for users who move or travel.',
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'hot-keys',

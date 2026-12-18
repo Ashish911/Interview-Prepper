@@ -1,5 +1,6 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
 
 /**
  * Built from docs/source/System Design/Caching/Caching Masterclass from fundamentals to
@@ -67,6 +68,29 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const compare = compareVisual({
+  'when-it-matters': {
+    title: 'What Redis holds',
+    sides: [{ name: 'Pure cache', holds: 'copy', tone: 'green' }, { name: 'Sessions', holds: 'only', tone: 'orange' }],
+    rows: [
+      { id: 'truth', label: 'Source of truth', values: ['The database', 'Redis itself'] },
+      { id: 'lose', label: 'Lose Redis', values: ['Slow responses', 'State is gone'], win: 0 },
+      { id: 'durable', label: 'Durability, HA', values: ['Nice to have', 'They matter now'] },
+    ],
+    caption: 'For a pure cache the database still has everything; sessions and counters change the stakes.',
+  },
+  'consistent-hashing': {
+    title: 'Not a hash ring',
+    sides: [{ name: 'Hash ring', holds: 'ring', tone: 'violet' }, { name: 'Redis slots', holds: '16384', tone: 'rose' }],
+    rows: [
+      { id: 'how', label: 'A key goes to', values: ['Next node clockwise', 'Its slot’s owner'] },
+      { id: 'add', label: 'Add a node', values: ['About 1/N keys move', 'Whole slots move'] },
+      { id: 'who', label: 'Used by', values: ['Memcached clients, Cassandra', 'Redis Cluster'] },
+    ],
+    caption: 'A classic trap: Redis Cluster uses a fixed slot table, not consistent hashing.',
+  },
+})
+
 export const redisScaling: TechnicalTopic = {
   kind: 'technical',
   id: 'redis-persistence-and-scaling',
@@ -78,6 +102,7 @@ export const redisScaling: TechnicalTopic = {
       heading: 'When durability matters',
       explanation:
         'For a pure cache, losing Redis means slow responses, not lost data: the database still has everything.\n\nOnce Redis holds sessions or counters, durability and availability start to matter.',
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'rdb-aof',
@@ -133,6 +158,7 @@ appendfsync everysec`,
         kind: 'watch-out',
         text: 'A classic interview trap: don’t describe Redis Cluster as a hash ring.',
       },
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'hash-tags',

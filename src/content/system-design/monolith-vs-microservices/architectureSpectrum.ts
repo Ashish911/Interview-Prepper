@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { stackVisual } from '../../../visuals/Stack'
 
 /**
  * Built from docs/source/System Design/Monolith Vs Microservices/System Design
@@ -47,6 +49,34 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const stack = stackVisual({
+  spectrum: {
+    title: 'The spectrum',
+    layers: [
+      { id: 'monolith', name: 'Monolith', note: 'Small team, unclear domain', tone: 'green', focus: true },
+      { id: 'modular', name: 'Modular monolith', note: 'Modules with enforced boundaries', tone: 'green' },
+      { id: 'few', name: 'A few services', note: 'Several teams, clear seams', tone: 'blue' },
+      { id: 'micro', name: 'Microservices', note: 'Many autonomous teams', tone: 'violet' },
+      { id: 'functions', name: 'Serverless functions', note: 'Spiky, event-driven glue', tone: 'orange' },
+    ],
+    caption: 'Start with a well-structured monolith; move up only where you have a concrete reason.',
+  },
+})
+
+const board = boardVisual({
+  conway: {
+    title: 'What’s hurting now?',
+    items: [
+      { id: 'builds', name: 'Slow builds', mark: 'REASON', tone: 'green', markTone: 'green' },
+      { id: 'conflicts', name: 'Merge conflicts', detail: 'Between teams', mark: 'REASON', tone: 'green', markTone: 'green' },
+      { id: 'scale', name: 'One part needs 50× scale', mark: 'REASON', tone: 'green', markTone: 'green' },
+      { id: 'deploy', name: 'One risky coupled deploy', mark: 'REASON', tone: 'green', markTone: 'green' },
+      { id: 'modern', name: '“It’s modern”', mark: 'NOT ONE', tone: 'rose', markTone: 'rose' },
+    ],
+    caption: 'Conway’s law: systems mirror the organisation. Microservices mainly scale teams, not code.',
+  },
+})
+
 export const architectureSpectrum: TechnicalTopic = {
   kind: 'technical',
   id: 'architecture-spectrum',
@@ -59,12 +89,14 @@ export const architectureSpectrum: TechnicalTopic = {
       explanation:
         'The right point depends on team size, domain clarity and operational maturity, not on what large tech companies do.\n\n**Monolith**: one deployable, one codebase, usually one database; fits small teams and unclear domains. **Modular monolith**: one deployable split into modules with enforced boundaries. **A few services** split by major domain, for several teams with clear seams. **Microservices**: many small, independently deployable services, each owning its data, for many autonomous teams and differing scaling needs. **Serverless functions** for spiky, event-driven work and glue code.',
       callout: { kind: 'key-idea', text: 'Start with a well-structured monolith and split only where you have a concrete reason.' },
+      illustration: { kind: 'visual', visual: stack },
     },
     {
       id: 'conway',
       heading: 'Conway’s law and the real question',
       explanation:
         '**Conway’s law**: systems mirror the communication structure of the organisation that builds them. Microservices are mainly an **organisational** scaling tool: they let many teams ship independently. One team of six doesn’t have that problem.\n\nAsk **“what is hurting us now?”** Slow builds, merge conflicts between teams, one component needing 50× the scale of the rest, or a risky deploy that couples everything are legitimate reasons. “It’s modern” is not.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'strengths',

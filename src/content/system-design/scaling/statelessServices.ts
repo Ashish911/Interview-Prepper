@@ -1,4 +1,5 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
 
 /**
@@ -57,9 +58,31 @@ const frames: Record<string, FlowFrame> = {
     ],
     caption: 'Affinity hides the problem: load spreads unevenly, and the session dies with App 1.',
   },
+  'jobs-and-sockets': {
+    title: 'A cron job, ×3',
+    nodes: [app(1), app(2), app(3), { id: 'inbox', name: 'Inbox', holds: '3 mails', tone: 'rose' }],
+    arrows: [
+      { from: 'app1', to: 'inbox', label: 'daily report' },
+      { from: 'app2', to: 'inbox', label: 'again', tone: 'rose' },
+      { from: 'app3', to: 'inbox', label: 'and again', tone: 'rose' },
+    ],
+    caption: 'Each instance runs its own scheduler. Use one scheduler or ShedLock; fan WebSocket messages out through pub/sub.',
+  },
 }
 
 const flow = cacheFlowVisual(frames)
+
+const board = boardVisual({
+  'hidden-state': {
+    title: 'Hidden state',
+    items: [
+      { id: 'carts', name: 'Carts, wizard progress', detail: 'Vanish between requests → DB or Redis, keyed by user ID', mark: 'REDIS', tone: 'rose', markTone: 'green' },
+      { id: 'files', name: 'Files on local disk', detail: 'Exist on one instance only → S3 with presigned URLs', mark: 'S3', tone: 'rose', markTone: 'green' },
+      { id: 'caches', name: 'In-memory caches', detail: 'A stale copy per instance → shared Redis, or short TTLs', mark: 'SHARED', tone: 'orange', markTone: 'green' },
+    ],
+    caption: 'Each kind of state shows itself the moment a second instance appears. Move it out of the instance.',
+  },
+})
 
 export const statelessServices: TechnicalTopic = {
   kind: 'technical',
@@ -93,12 +116,14 @@ export const statelessServices: TechnicalTopic = {
       heading: 'Carts, files and caches',
       explanation:
         '**Carts and wizard progress**: items disappear between requests. Move them to a database or Redis, keyed by user ID.\n\n**Uploaded files on local disk** show up on one instance only. Put them in **S3**, with presigned URLs for direct upload.\n\n**In-memory caches**: each instance has its own stale copy, and hit rates drop. Use a shared cache (Redis), or accept per-node caches with short TTLs.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'jobs-and-sockets',
       heading: 'Jobs and WebSockets',
       explanation:
         '**Scheduled jobs** (`@Scheduled`, cron) run N times, once per instance. Use a single scheduler (EventBridge Scheduler), or a distributed lock such as **ShedLock**.\n\n**WebSocket connections**: messages miss users connected to other nodes. Fan out through pub/sub (Redis pub/sub, API Gateway WebSockets).',
+      illustration: { kind: 'visual', visual: flow },
     },
     {
       id: 'sticky',

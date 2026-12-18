@@ -1,4 +1,6 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { barsVisual } from '../../../visuals/Bars'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
 
 /**
@@ -38,9 +40,60 @@ const frames: Record<string, FlowFrame> = {
     ],
     caption: 'The player measures throughput and buffer, and picks a quality for each next segment.',
   },
+  api: {
+    title: 'Upload and play',
+    nodes: [
+      { id: 'client', name: 'Client', tone: 'violet' },
+      { id: 'api', name: 'API', holds: '202', tone: 'blue' },
+      { id: 's3', name: 'S3', holds: 'source', tone: 'green' },
+      { id: 'cdn', name: 'CDN', holds: 'HLS', tone: 'orange' },
+    ],
+    arrows: [
+      { from: 'client', to: 'api', label: 'POST /videos' },
+      { from: 'client', to: 's3', label: 'multipart, pre-signed', tone: 'green' },
+      { from: 'client', to: 'cdn', label: 'manifest + segments', later: true, tone: 'orange' },
+    ],
+    caption: 'The API only coordinates. Originals are kept, so videos can be re-encoded with better codecs later.',
+  },
 }
 
 const flow = cacheFlowVisual(frames)
+
+const bars = barsVisual({
+  requirements: {
+    title: 'Where the cost is',
+    scale: 'log',
+    bars: [
+      { id: 'storage', name: 'Stored a day', value: 4.3, label: '4.3 PB', tone: 'blue' },
+      { id: 'egress', name: 'Peak egress', value: 300, label: '100s Tbps', tone: 'rose' },
+    ],
+    caption: 'Not to scale between units: the point is bandwidth dominates, so the design revolves around a CDN.',
+  },
+})
+
+const board = boardVisual({
+  cdn: {
+    title: 'CDN, uploads, cost',
+    items: [
+      { id: 'skew', name: 'Popular at the edge', detail: 'Long tail via an origin shield', tone: 'orange' },
+      { id: 'isp', name: 'Caches inside ISPs', detail: 'Pre-positioned overnight; multi-CDN', tone: 'violet' },
+      { id: 'resumable', name: 'Resumable uploads', detail: '5–100 MB parts, retry failed ones', tone: 'blue' },
+      { id: 'transcode', name: 'Cheaper transcoding', detail: 'Spot, AV1 for hits, per-title encoding', tone: 'green' },
+    ],
+    caption: 'Cartoons need far fewer bits than sport, so encode per title.',
+  },
+  'trade-offs': {
+    title: 'Scaling and trade-offs',
+    items: [
+      { id: 'backlog', name: 'Transcode backlog', detail: 'Idempotent chunk jobs, autoscaled', tone: 'blue' },
+      { id: 'viral', name: 'Viral video', detail: 'Shield, collapsing, pre-warming', tone: 'orange' },
+      { id: 'cdn', name: 'CDN outage', detail: 'Multi-CDN; players fail over', tone: 'rose' },
+      { id: 'live', name: 'Live', detail: 'RTMP/SRT → real-time → LL-HLS', tone: 'violet' },
+      { id: 'segments', name: 'Segment length', detail: 'Shorter: less latency, more requests', tone: 'paper' },
+    ],
+    caption: 'Mistakes: video through app servers, one transcoding box, ignoring egress, video in a database.',
+  },
+})
 
 export const videoStreaming: TechnicalTopic = {
   kind: 'technical',
@@ -54,12 +107,14 @@ export const videoStreaming: TechnicalTopic = {
       explanation:
         'Upload multi-GB videos (resumable), transcode into several resolutions and bitrates with thumbnails, stream with adaptive quality, seek and resume. Playback starts within ~2 s and rarely rebuffers; durable; watchable within minutes; global audience.\n\n500 hours uploaded a minute at ~1 GB/hour × ~6 renditions ≈ **4.3 PB a day**. 100M viewers × 30 min at ~3 Mbps puts peak egress in the **hundreds of Tbps**.',
       callout: { kind: 'key-idea', text: 'Bandwidth, not compute, dominates the cost, so the design revolves around a CDN.' },
+      illustration: { kind: 'visual', visual: bars },
     },
     {
       id: 'api',
       heading: 'API and data',
       explanation:
         'Uploads go straight to S3 via **pre-signed multipart URLs**; the API only coordinates (`POST /videos` returns part URLs; `/complete` returns 202). Playback fetches an **HLS manifest** (or DASH) from the CDN listing segments at every quality.\n\nMetadata (status `UPLOADING → PROCESSING → READY / FAILED`) in a sharded relational DB. **Originals kept** for re-encoding with better codecs later. Segments at `v/{id}/{rendition}/seg_00042.m4s`. Watch progress in a KV store. View counts via a stream.',
+      illustration: { kind: 'visual', visual: flow },
     },
     {
       id: 'pipeline',
@@ -80,12 +135,14 @@ export const videoStreaming: TechnicalTopic = {
       heading: 'CDN strategy, uploads, cost',
       explanation:
         'Popularity is extremely skewed: popular content is cached at the edge; the long tail is fetched from origin through an **origin shield**. At large scale, caches inside ISPs (Netflix Open Connect) pre-positioned overnight, and multi-CDN steering.\n\n**Resumable uploads**: parts of 5–100 MB, retry only failed parts, validate the final checksum.\n\n**Transcode cost**: spot instances (jobs are retry-safe), AV1 for popular videos, **per-title encoding** (cartoons need far fewer bits than sport). View counts from heartbeats, deduplicated, reconciled in batch.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'trade-offs',
       heading: 'Scaling and trade-offs',
       explanation:
         'Egress is the biggest bill. Transcode backlog → autoscaled workers, chunk-level retries; chunk jobs are **idempotent**, assembled only when all succeed. Viral video → origin shield, request collapsing, pre-warming. CDN outage → multi-CDN, players fail over. Storage → lifecycle unpopular renditions; regenerate rare ones on demand. **Live**: RTMP/SRT ingest → real-time transcoding → low-latency HLS → CDN, a few seconds behind.\n\nMore renditions: smoother playback, more storage. Shorter segments: lower latency, more requests.\n\n**Common mistakes**: streaming video through app servers; transcoding on one machine; ignoring egress; video in a database.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

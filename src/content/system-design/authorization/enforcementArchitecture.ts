@@ -1,5 +1,8 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
+import { stackVisual } from '../../../visuals/Stack'
 
 /**
  * Built from docs/source/System Design/Authorization/System Design
@@ -30,6 +33,46 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const stack = stackVisual({
+  where: {
+    title: 'Where to check what',
+    layers: [
+      { id: 'rls', name: 'Row-level security', note: 'Postgres backstop', tone: 'paper' },
+      { id: 'query', name: 'Query filters', note: 'WHERE tenant_id = :tenant', tone: 'green' },
+      { id: 'service', name: 'Service', note: 'May they act on this object?', tone: 'blue', focus: true },
+      { id: 'gateway', name: 'Gateway', note: 'Valid token? Right scope?', tone: 'orange' },
+    ],
+    caption: 'Partial evaluation turns a policy into a query filter, so you don’t fetch 10,000 rows to keep 10.',
+  },
+})
+
+const compare = compareVisual({
+  'central-embedded': {
+    title: 'Central or embedded',
+    sides: [{ name: 'Central', holds: 'svc', tone: 'orange' }, { name: 'Embedded', holds: 'lib', tone: 'green' }],
+    rows: [
+      { id: 'consistency', label: 'Consistency', values: ['One place decides', 'Policies distributed'], win: 0 },
+      { id: 'latency', label: 'Per request', values: ['A network hop', 'Microseconds'], win: 1 },
+      { id: 'examples', label: 'Examples', values: ['An authz service', 'OPA sidecar, Cedar'] },
+    ],
+    caption: 'Most teams evaluate locally with centrally managed policies. Cached decisions outlive revocations.',
+  },
+})
+
+const board = boardVisual({
+  tools: {
+    title: 'Tools',
+    items: [
+      { id: 'opa', name: 'OPA (Rego)', detail: 'General policy, K8s admission', mark: 'ATTRIBUTES', tone: 'blue', markTone: 'blue' },
+      { id: 'cedar', name: 'Cedar', detail: 'Verified Permissions: RBAC + ABAC', mark: 'ATTRIBUTES', tone: 'orange', markTone: 'orange' },
+      { id: 'fga', name: 'OpenFGA, SpiceDB', detail: 'Zanzibar-style sharing', mark: 'GRAPHS', tone: 'green', markTone: 'green' },
+      { id: 'casbin', name: 'Casbin', detail: 'Embedded ACL, RBAC, ABAC', tone: 'violet' },
+      { id: 'iam', name: 'AWS IAM', detail: 'Your infrastructure, not app users', tone: 'paper' },
+    ],
+    caption: 'Spring Security or NestJS guards are where your enforcement code lives.',
+  },
+})
+
 export const enforcementArchitecture: TechnicalTopic = {
   kind: 'technical',
   id: 'enforcement-architecture',
@@ -48,12 +91,14 @@ export const enforcementArchitecture: TechnicalTopic = {
       heading: 'Where to check what',
       explanation:
         '**Gateway**: is the token valid, does it carry the scope for this route? Cheap, rejects junk early.\n\n**Service, before acting**: load the resource, then ask “may this principal do this action on *this* object?”\n\n**Database queries**: filter lists by what the user may see (`WHERE tenant_id = :tenant`). **Partial evaluation** turns a policy into a query filter, so you don’t fetch 10,000 rows and discard 9,990.\n\n**Defence in depth**: Postgres row-level security as a backstop for tenant isolation.',
+      illustration: { kind: 'visual', visual: stack },
     },
     {
       id: 'central-embedded',
       heading: 'Central or embedded PDP',
       explanation:
         'A **central** authorization service is consistent but adds a network hop to every request. An **embedded** library or sidecar (OPA as a sidecar, Cedar as a library) evaluates locally in microseconds, with policies distributed to it. Most teams combine **local evaluation** with **centrally managed policies**.\n\n**Caching decisions**: cache briefly (seconds), keyed by principal, action and resource. A revoked permission stays in effect until the entry expires.',
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'spring',
@@ -73,6 +118,7 @@ public Order approve(long orderId) { ... }`,
       explanation:
         '**OPA** (Rego): general policy, Kubernetes admission, API authz. **AWS Cedar / Verified Permissions**: RBAC + ABAC, fast analysable policies. **OpenFGA, SpiceDB, Permify**: Zanzibar-style ReBAC for sharing, folders, orgs. **Casbin**: embedded ACL/RBAC/ABAC library. **AWS IAM**: your infrastructure, not your app’s users. **Spring Security / NestJS guards**: where your PEP code lives.',
       callout: { kind: 'key-idea', text: 'OPA or Cedar for attribute rules; OpenFGA or SpiceDB for relationship graphs.' },
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

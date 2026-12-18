@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { timelineVisual } from '../../../visuals/Timeline'
 
 /**
  * Built from docs/source/System Design/CI:CD/System Design Masterclass 17 —
@@ -37,6 +39,33 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const board = boardVisual({
+  options: {
+    title: 'Deployment strategies',
+    items: [
+      { id: 'recreate', name: 'Recreate', detail: 'Downtime; everyone affected', mark: 'RISKY', tone: 'rose', markTone: 'rose' },
+      { id: 'rolling', name: 'Rolling', detail: 'Batches; rollback takes minutes', mark: 'MINUTES', tone: 'orange', markTone: 'orange' },
+      { id: 'bluegreen', name: 'Blue/green', detail: 'Switch back instantly; 2× capacity', mark: 'INSTANT', tone: 'blue', markTone: 'blue' },
+      { id: 'canary', name: 'Canary', detail: 'A small % first, then steps', mark: 'SECONDS', tone: 'green', markTone: 'green' },
+      { id: 'shadow', name: 'Shadow', detail: 'Copied traffic, responses discarded', mark: 'NO USERS', tone: 'violet', markTone: 'violet' },
+    ],
+    caption: 'How much traffic a bad release reaches, and how fast you can undo it.',
+  },
+})
+
+const timeline = timelineVisual({
+  'mixed-versions': {
+    title: 'Deploy in waves',
+    events: [
+      { id: 'cell', at: 0.05, label: '1 AZ or cell', tone: 'green' },
+      { id: 'region', at: 0.4, label: '1 Region', tone: 'blue' },
+      { id: 'rest', at: 0.85, label: 'the rest', tone: 'violet' },
+    ],
+    ranges: [{ id: 'mixed', from: 0.05, to: 0.95, label: 'v1 and v2 live together', tone: 'orange' }],
+    caption: 'Smallest blast radius first. APIs, events and schemas must work across one version either way.',
+  },
+})
+
 export const deploymentStrategies: TechnicalTopic = {
   kind: 'technical',
   id: 'deployment-strategies',
@@ -48,6 +77,7 @@ export const deploymentStrategies: TechnicalTopic = {
       heading: 'The strategies',
       explanation:
         'The strategy decides how much traffic a bad release reaches, and how fast you can undo it.\n\n**Recreate**: stop old, start new; downtime, everyone affected. **Rolling**: replace instances in batches; mixed versions live; rollback takes minutes. **Blue/green**: a full new environment, switch the load balancer or DNS; instant switch back, double capacity during the switch, everyone at once. **Canary**: a small % to the new version, increased in steps; rollback in seconds. **Shadow**: copied traffic, responses discarded; no user exposure.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'blue-green',
@@ -69,6 +99,7 @@ export const deploymentStrategies: TechnicalTopic = {
       heading: 'Mixed versions and waves',
       explanation:
         'During rolling and canary deploys, **mixed versions are live together**. APIs, events and database schemas must be backward and forward compatible across one version: the main constraint the strategy places on your code.\n\n**Deploy in waves** across regions and cells: one AZ or cell first, then one region, then the rest. A bad change hits the smallest blast radius first.',
+      illustration: { kind: 'visual', visual: timeline },
     },
   ],
   questions: [

@@ -1,5 +1,8 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
+import { timelineVisual } from '../../../visuals/Timeline'
 
 /**
  * Built from docs/source/System Design/Observability/System Design Masterclass
@@ -24,6 +27,52 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const timeline = timelineVisual({
+  'trace-span': {
+    title: 'trace 4bf9…',
+    ends: ['0 ms', '420 ms'],
+    events: [
+      { id: 'gw', at: 0.02, label: 'gateway', tone: 'violet' },
+      { id: 'orders', at: 0.12, label: 'orders', tone: 'blue' },
+      { id: 'db', at: 0.3, label: 'DB query', tone: 'green' },
+      { id: 'pay', at: 0.55, label: 'payments', tone: 'orange' },
+    ],
+    ranges: [
+      { id: 'root', from: 0.02, to: 1, label: 'root span', tone: 'violet' },
+      { id: 'db-span', from: 0.3, to: 0.48, label: 'db span', tone: 'green' },
+      { id: 'pay-span', from: 0.55, to: 0.95, label: 'slowest hop', tone: 'rose' },
+    ],
+    caption: 'One trace ID; each span has a start, duration and status, nested into a tree. Illustrative timings.',
+  },
+})
+
+const compare = compareVisual({
+  sampling: {
+    title: 'Head or tail sampling',
+    sides: [{ name: 'Head', holds: '5%', tone: 'blue' }, { name: 'Tail', holds: 'smart', tone: 'green' }],
+    rows: [
+      { id: 'when', label: 'Decides', values: ['At the start', 'After it completes'] },
+      { id: 'cost', label: 'Cost', values: ['Cheap', 'Needs buffering'], win: 0 },
+      { id: 'keeps', label: 'Errors, slow traces', values: ['Often discarded', 'Always kept'], win: 1 },
+    ],
+    caption: 'Tail sampling in the Collector keeps the rare traces you actually need.',
+  },
+})
+
+const board = boardVisual({
+  reveals: {
+    title: 'What traces reveal',
+    items: [
+      { id: 'serial', name: 'Serial calls', detail: 'That could run in parallel', tone: 'orange' },
+      { id: 'n1', name: 'N+1 queries', detail: '100 identical DB spans', tone: 'rose' },
+      { id: 'which', name: 'Which call timed out', detail: 'Of 12 downstreams', tone: 'violet' },
+      { id: 'storms', name: 'Retry storms', detail: 'Repeats with growing gaps', tone: 'rose' },
+      { id: 'queue', name: 'Time in queues', detail: 'Between producer and consumer', tone: 'blue' },
+    ],
+    caption: 'Add attributes like order.id and tenant.id to find the trace behind a complaint.',
+  },
+})
+
 export const distributedTracing: TechnicalTopic = {
   kind: 'technical',
   id: 'distributed-tracing',
@@ -35,6 +84,7 @@ export const distributedTracing: TechnicalTopic = {
       heading: 'Traces and spans',
       explanation:
         'A **trace** follows one request through every service it touches, identified by a trace ID. A **span** is one unit of work in it (an HTTP call, a DB query, a queue publish), with a start time, duration, status and attributes. Spans nest into a tree, so you see at a glance where latency comes from and where an error started.',
+      illustration: { kind: 'visual', visual: timeline },
     },
     {
       id: 'propagation',
@@ -60,12 +110,14 @@ export const distributedTracing: TechnicalTopic = {
       explanation:
         'Tracing every request at high volume is expensive. **Head sampling** decides at the start (keep 5%): cheap, but it may discard the rare slow or failed request you needed. **Tail sampling** decides after the trace completes, in the Collector: keep all errors and slow traces plus a small share of normal ones. More useful, but it needs buffering.',
       callout: { kind: 'key-idea', text: 'Tail sampling keeps the errors and slow traces you actually need.' },
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'reveals',
       heading: 'What traces reveal',
       explanation:
         'Calls made one after another that could run in parallel. **N+1 queries** (100 identical DB spans under one request). Which of 12 downstream calls caused a timeout. **Retry storms** (the same call repeated with growing gaps). Time spent waiting in a queue between producer and consumer.\n\nAdd custom attributes (`order.id`, `tenant.id`) so you can find the trace behind a specific customer complaint.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

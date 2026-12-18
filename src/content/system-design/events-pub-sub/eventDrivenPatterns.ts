@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { stackVisual } from '../../../visuals/Stack'
+import { timelineVisual } from '../../../visuals/Timeline'
 
 /**
  * Built from docs/source/System Design/Events Pub Sub/System Design
@@ -42,9 +44,66 @@ const frames: Record<string, FlowFrame> = {
     ],
     caption: 'Each read model is shaped for its query and scales on its own, slightly behind the write side.',
   },
+  choreography: {
+    title: 'A choreographed saga',
+    nodes: [
+      { id: 'orders', name: 'Orders', tone: 'blue' },
+      { id: 'inventory', name: 'Inventory', tone: 'green' },
+      { id: 'payment', name: 'Payment', tone: 'orange' },
+      { id: 'shipping', name: 'Shipping', tone: 'violet' },
+    ],
+    arrows: [
+      { from: 'orders', to: 'inventory', label: 'OrderPlaced' },
+      { from: 'inventory', to: 'payment', label: 'StockReserved' },
+      { from: 'payment', to: 'shipping', label: 'PaymentCaptured' },
+    ],
+    caption: 'Each service reacts and emits the next event. Past four or five steps, switch to an orchestrator.',
+  },
+  cdc: {
+    title: 'Change data capture',
+    nodes: [
+      { id: 'app', name: 'App', tone: 'blue' },
+      { id: 'pg', name: 'Postgres', holds: 'WAL', tone: 'green' },
+      { id: 'debezium', name: 'Debezium', tone: 'violet' },
+      { id: 'kafka', name: 'Kafka', holds: 'events', tone: 'orange' },
+    ],
+    arrows: [
+      { from: 'app', to: 'pg', label: 'commit' },
+      { from: 'debezium', to: 'pg', label: 'read the log', later: true },
+      { from: 'debezium', to: 'kafka', label: 'publish', later: true, tone: 'orange' },
+    ],
+    caption: 'Events that exactly match committed data, with no app changes. The engine behind the outbox.',
+  },
 }
 
 const flow = cacheFlowVisual(frames)
+
+const stack = stackVisual({
+  lightest: {
+    title: 'Lightest first',
+    layers: [
+      { id: 'notification', name: 'Event notification', note: 'Lightest', tone: 'green' },
+      { id: 'state', name: 'State transfer', tone: 'blue' },
+      { id: 'cqrs', name: 'CQRS', tone: 'violet' },
+      { id: 'sourcing', name: 'Event sourcing', note: 'Heaviest', tone: 'rose' },
+    ],
+    caption: 'Know what each buys and costs, and use the lightest one that solves the problem.',
+  },
+})
+
+const timeline = timelineVisual({
+  'event-sourcing': {
+    title: 'Replay to rebuild',
+    events: [
+      { id: 'd1', at: 0.05, label: 'Deposited 100', tone: 'green' },
+      { id: 'w1', at: 0.3, label: 'Withdrawn 30', tone: 'orange' },
+      { id: 'snap', at: 0.52, label: 'snapshot: 70', tone: 'violet' },
+      { id: 'd2', at: 0.72, label: 'Deposited 50', tone: 'green' },
+      { id: 'balance', at: 0.95, label: 'balance 120', detail: 'replayed', tone: 'blue' },
+    ],
+    caption: 'The events are the truth: a full audit trail and time travel, at the cost of harder schemas and queries.',
+  },
+})
 
 export const eventDrivenPatterns: TechnicalTopic = {
   kind: 'technical',
@@ -57,6 +116,7 @@ export const eventDrivenPatterns: TechnicalTopic = {
       heading: 'Use the lightest pattern',
       explanation:
         'Four patterns cover most event-driven designs. Know what each buys and what it costs, and use the **lightest** one that solves the problem.',
+      illustration: { kind: 'visual', visual: stack },
     },
     {
       id: 'notification',
@@ -78,6 +138,7 @@ export const eventDrivenPatterns: TechnicalTopic = {
       explanation:
         'The events **are** the source of truth. Instead of a balance, store `Deposited`, `Withdrawn`… and rebuild state by replaying them, with periodic snapshots for speed. A perfect audit trail, time travel, new views from history.\n\nBut harder schema evolution, harder queries and a steep learning curve. It suits ledgers, banking, inventory and compliance-heavy domains, **not every service**.',
       callout: { kind: 'watch-out', text: 'Event sourcing is for domains that need the history, not a default.' },
+      illustration: { kind: 'visual', visual: timeline },
     },
     {
       id: 'cqrs',
@@ -91,12 +152,14 @@ export const eventDrivenPatterns: TechnicalTopic = {
       heading: 'Sagas with events',
       explanation:
         'Each service reacts to the previous event and emits its own: `OrderPlaced` → inventory reserves → `StockReserved` → payment charges → `PaymentCaptured` → shipping. On failure, compensating events undo earlier steps.\n\nPast **four or five steps**, switch to an orchestrator (Step Functions, Temporal) so the flow is visible in one place.',
+      illustration: { kind: 'visual', visual: flow },
     },
     {
       id: 'cdc',
       heading: 'Change data capture',
       explanation:
         'CDC turns database changes into events without changing application code. **Debezium** reads the Postgres WAL or MySQL binlog; DynamoDB Streams does the same for DynamoDB.\n\nIt’s the most reliable way to publish events that exactly match committed data, and the engine behind the outbox pattern.',
+      illustration: { kind: 'visual', visual: flow },
     },
   ],
   questions: [

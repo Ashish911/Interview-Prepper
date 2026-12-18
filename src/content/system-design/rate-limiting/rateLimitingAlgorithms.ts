@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
 
 /**
  * Built from docs/source/System Design/Rate Limiting/System Design Masterclass
@@ -40,9 +42,60 @@ const frames: Record<string, FlowFrame> = {
     ],
     caption: 'The counter resets at the boundary, so twice the limit gets through in two seconds.',
   },
+  'leaky-bucket': {
+    title: 'Leaky bucket',
+    nodes: [
+      { id: 'clients', name: 'Bursts', tone: 'orange' },
+      { id: 'bucket', name: 'Queue', holds: 'fixed', tone: 'blue' },
+      { id: 'downstream', name: 'Fragile', sub: 'downstream', holds: 'smooth', tone: 'green' },
+    ],
+    arrows: [
+      { from: 'clients', to: 'bucket', label: 'burst in' },
+      { from: 'bucket', to: 'downstream', label: 'constant rate', tone: 'green' },
+    ],
+    caption: 'Output is perfectly smooth; bursts wait or overflow, which adds latency.',
+  },
 }
 
 const flow = cacheFlowVisual(frames)
+
+const board = boardVisual({
+  why: {
+    title: 'Why rate limit',
+    items: [
+      { id: 'abuse', name: 'Abuse', detail: 'Credential stuffing, scraping', tone: 'rose' },
+      { id: 'overload', name: 'Accidental overload', detail: 'A script in a loop, a retry storm', tone: 'orange' },
+      { id: 'neighbours', name: 'Noisy neighbours', detail: 'Multi-tenant SaaS', tone: 'orange' },
+      { id: 'cost', name: 'Cost', detail: 'Per-request APIs: SMS, LLMs', tone: 'violet' },
+      { id: 'product', name: 'A product feature', detail: 'Free 100/min, paid 10,000', tone: 'green' },
+    ],
+    caption: 'It caps how many requests one client can make in a period.',
+  },
+  'related-controls': {
+    title: 'Related controls',
+    items: [
+      { id: 'quota', name: 'Quota', detail: 'Total over a long period: 1M a month', tone: 'blue' },
+      { id: 'concurrency', name: 'Concurrency limit', detail: 'In flight at once: 10 exports', tone: 'blue' },
+      { id: 'throttle', name: 'Throttling', detail: 'Slow down instead of reject', tone: 'violet' },
+      { id: 'shed', name: 'Load shedding', detail: 'Server overloaded, whoever sends', mark: 'TOTAL', tone: 'orange', markTone: 'orange' },
+    ],
+    caption: 'Rate limits stop one client. Load shedding stops total overload. Use both.',
+  },
+})
+
+const compare = compareVisual({
+  sliding: {
+    title: 'Sliding windows',
+    sides: [{ name: 'Log', holds: 'ts', tone: 'violet' }, { name: 'Counter', holds: '2 n', tone: 'green' }],
+    rows: [
+      { id: 'how', label: 'Keeps', values: ['A timestamp per request', 'Current + previous count'] },
+      { id: 'accuracy', label: 'Accuracy', values: ['Exact', 'Nearly'], win: 0 },
+      { id: 'memory', label: 'Memory at 10k/min', values: ['10,000 entries', 'Two numbers'], win: 1 },
+      { id: 'for', label: 'Best for', values: ['Login attempts', 'High-scale limits'] },
+    ],
+    caption: 'Counter: current + previous × overlap. Cloudflare uses it at scale.',
+  },
+})
 
 export const rateLimitingAlgorithms: TechnicalTopic = {
   kind: 'technical',
@@ -55,6 +108,7 @@ export const rateLimitingAlgorithms: TechnicalTopic = {
       heading: 'Why rate limit',
       explanation:
         'Rate limiting caps how many requests a client can make in a period. It protects against **abuse** (credential stuffing, scraping, ID enumeration), **accidental overload** (a buggy script in a tight loop, a retry storm), **noisy neighbours** in multi-tenant SaaS, and **cost** from per-request APIs (SMS, LLMs). It’s also a product feature: free tier 100 a minute, paid 10,000.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'related-controls',
@@ -62,6 +116,7 @@ export const rateLimitingAlgorithms: TechnicalTopic = {
       explanation:
         '**Quota**: total usage over a long period (1M calls a month). **Concurrency limit**: requests in flight at once (10 report exports per tenant). **Throttling**: slowing down rather than rejecting. **Load shedding**: dropping work when the *server* is overloaded, whoever sends it.\n\nRate limits protect against **clients**; load shedding protects against **total load**. A robust system uses both.',
       callout: { kind: 'key-idea', text: 'Rate limits stop one client. Load shedding stops total overload.' },
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'token-bucket',
@@ -103,6 +158,7 @@ return { allowed and 1 or 0, math.floor(tokens) }`,
       heading: '2. Leaky bucket',
       explanation:
         'Requests enter a fixed-size queue that drains at a constant rate. Output is perfectly smooth, which protects a **fragile downstream** system. Bursts wait or overflow, which adds latency.',
+      illustration: { kind: 'visual', visual: flow },
     },
     {
       id: 'fixed-window',
@@ -116,6 +172,7 @@ return { allowed and 1 or 0, math.floor(tokens) }`,
       heading: '4–5. Sliding windows',
       explanation:
         '**Sliding window log**: keep a timestamp per request (a Redis sorted set), drop the old ones, count the rest. Exact, but memory grows with the limit: 10,000 a minute means 10,000 entries per client. Best for low limits needing precision, like **login attempts**.\n\n**Sliding window counter**: `current + previous × overlap fraction`. Nearly as accurate as the log, nearly as cheap as fixed windows; Cloudflare uses it for high-scale limits.',
+      illustration: { kind: 'visual', visual: compare },
     },
   ],
   questions: [

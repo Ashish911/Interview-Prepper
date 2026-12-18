@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
 
 /**
  * Built from docs/source/System Design/Observability/System Design Masterclass
@@ -24,6 +26,52 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const compare = compareVisual({
+  'monitoring-vs': {
+    title: 'That, or why',
+    sides: [{ name: 'Monitoring', holds: 'that', tone: 'orange' }, { name: 'Observability', holds: 'why', tone: 'green' }],
+    rows: [
+      { id: 'tells', label: 'Tells you', values: ['That something’s wrong', 'Why it’s wrong'] },
+      { id: 'how', label: 'Works from', values: ['Checks chosen in advance', 'New questions of telemetry'] },
+      { id: 'unknown', label: 'Unpredicted failures', values: ['Missed', 'Investigable'], win: 1 },
+    ],
+    caption: 'Monitoring fires an alert you planned; observability lets you explain one you didn’t.',
+  },
+})
+
+const board = boardVisual({
+  pillars: {
+    title: 'Three pillars',
+    items: [
+      { id: 'metrics', name: 'Metrics', detail: 'Is it wrong, how much, since when?', mark: 'CHEAP', tone: 'green', markTone: 'green' },
+      { id: 'logs', name: 'Logs', detail: 'What exactly happened in this request?', mark: 'COSTLY', tone: 'orange', markTone: 'orange' },
+      { id: 'traces', name: 'Traces', detail: 'Where did the time go across services?', mark: 'SAMPLED', tone: 'violet', markTone: 'violet' },
+      { id: 'more', name: 'Profiles, RUM', detail: 'Increasingly the fourth and fifth', tone: 'paper', dim: true },
+    ],
+    caption: 'Each answers a different question; together they let you go from alert to cause.',
+  },
+  levels: {
+    title: 'Log levels',
+    items: [
+      { id: 'error', name: 'ERROR', detail: 'Something failed that shouldn’t have', tone: 'rose' },
+      { id: 'warn', name: 'WARN', detail: 'Unexpected but handled: a fallback ran', tone: 'orange' },
+      { id: 'info', name: 'INFO', detail: 'Significant business events only', tone: 'blue' },
+      { id: 'debug', name: 'DEBUG / TRACE', detail: 'Off in prod; on per service or request', tone: 'paper' },
+    ],
+    caption: 'Levels used well make the important lines findable.',
+  },
+  hygiene: {
+    title: 'Hygiene and cost',
+    items: [
+      { id: 'secrets', name: 'No secrets or PII', detail: 'Mask at the logger', mark: 'NEVER', tone: 'rose', markTone: 'rose' },
+      { id: 'once', name: 'Log errors once', detail: 'Where they’re handled', tone: 'blue' },
+      { id: 'trace', name: 'Trace ID on every line', detail: 'MDC, AsyncLocalStorage', tone: 'violet' },
+      { id: 'cost', name: 'Cut the bill', detail: 'Sample, tier retention, drop health checks', tone: 'green' },
+    ],
+    caption: 'Logs are usually the largest observability bill. Spring Boot 3.4+ logs JSON natively; Node uses pino.',
+  },
+})
+
 export const observabilityAndLogs: TechnicalTopic = {
   kind: 'technical',
   id: 'observability-and-logs',
@@ -35,12 +83,14 @@ export const observabilityAndLogs: TechnicalTopic = {
       heading: 'That, or why',
       explanation:
         '**Monitoring** tells you *that* something is wrong: you decided in advance what to watch, and an alert fired. **Observability** lets you work out *why*, even for failures nobody predicted, by asking new questions of the telemetry your system already emits.',
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'pillars',
       heading: 'The three pillars',
       explanation:
         '**Metrics**: numbers aggregated over time; is something wrong, how much, since when? Cheap. **Logs**: timestamped records of events; what exactly happened in this request? Expensive at volume. **Traces**: one request’s path across services with timings per hop; where did the time go? Usually sampled.\n\nProfiles and real user monitoring are increasingly treated as fourth and fifth signals.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'incident',
@@ -69,6 +119,7 @@ export const observabilityAndLogs: TechnicalTopic = {
       heading: 'Levels used well',
       explanation:
         '**ERROR**: needs attention; something failed that shouldn’t have. **WARN**: unexpected but handled (a retry succeeded, a fallback ran). **INFO**: significant business events, not every function call. **DEBUG / TRACE**: off in production by default; switch on per service or per request when investigating.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'hygiene',
@@ -76,6 +127,7 @@ export const observabilityAndLogs: TechnicalTopic = {
       explanation:
         'Never log secrets, tokens, passwords, full card numbers or unnecessary personal data; mask them at the logger. Log each error **once**, where it’s handled. Put the trace ID in the logging context (MDC in Java, AsyncLocalStorage in Node) so every line gets it.\n\nLogs are usually the **largest observability bill**: sample noisy success logs, tier retention (hot 7–30 days, then S3), drop health-check logs. Spring Boot 3.4+ logs structured JSON natively; in Node, use pino.',
       callout: { kind: 'watch-out', text: 'Log each error once, where it’s handled, not at every layer.' },
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

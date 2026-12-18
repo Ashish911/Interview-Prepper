@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { timelineVisual } from '../../../visuals/Timeline'
 
 /**
  * Built from docs/source/System Design/Caching/Caching Masterclass from fundamentals to
@@ -98,6 +100,35 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const board = boardVisual({
+  'same-ending': {
+    title: 'Same ending',
+    items: [
+      { id: 'stampede', name: 'Stampede', detail: 'One hot key expires', mark: 'DB FLOOD', tone: 'rose', markTone: 'rose' },
+      { id: 'avalanche', name: 'Avalanche', detail: 'Many keys expire at once', mark: 'DB FLOOD', tone: 'rose', markTone: 'rose' },
+      { id: 'penetration', name: 'Penetration', detail: 'Keys that don’t exist always miss', mark: 'DB FLOOD', tone: 'rose', markTone: 'rose' },
+      { id: 'hot', name: 'Hot key', detail: 'One key outgrows one node', mark: 'DB FLOOD', tone: 'rose', markTone: 'rose' },
+      { id: 'cold', name: 'Cold start', detail: 'An empty cache meets full traffic', mark: 'DB FLOOD', tone: 'rose', markTone: 'rose' },
+    ],
+    caption: 'Every one floods the database, from a different trigger. Name the trigger, then its fix.',
+  },
+})
+
+const timeline = timelineVisual({
+  'thundering-herd': {
+    title: 'Thundering herd',
+    events: [
+      { id: 'event', at: 0.04, label: 'one event', tone: 'orange' },
+      { id: 'wake', at: 0.16, label: 'all wake', detail: 'together', tone: 'rose' },
+      { id: 'a', at: 0.45, label: 'retry A', tone: 'green' },
+      { id: 'b', at: 0.66, label: 'retry B', tone: 'green' },
+      { id: 'c', at: 0.9, label: 'retry C', tone: 'green' },
+    ],
+    ranges: [{ id: 'jitter', from: 0.4, to: 0.95, label: 'jittered retries', tone: 'green' }],
+    caption: 'Many waiters wake for the same event. Coalesce them, and jitter retries so they spread out.',
+  },
+})
+
 export const cacheFailureModes: TechnicalTopic = {
   kind: 'technical',
   id: 'cache-failure-modes',
@@ -109,6 +140,7 @@ export const cacheFailureModes: TechnicalTopic = {
       heading: 'Same ending, different causes',
       explanation:
         'These are the “buzzword” failure modes. Each one ends with the **database getting flooded**, but the causes differ, and so do the fixes.\n\nIn an interview, name the trigger first, then the fix that targets it.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'stampede',
@@ -136,6 +168,7 @@ export const cacheFailureModes: TechnicalTopic = {
       heading: 'Thundering herd',
       explanation:
         'The general term: many waiting processes wake for the **same event**. A cache stampede is the caching example of it.\n\nFixes: coalescing, and jittered retries so the waiters don’t all try again together.',
+      illustration: { kind: 'visual', visual: timeline },
     },
     {
       id: 'avalanche',

@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
 
 /**
  * Built from docs/source/System Design/Batch & Stream Processing/System Design
@@ -41,6 +43,44 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const compare = compareVisual({
+  'mental-model': {
+    title: 'Batch vs stream',
+    sides: [{ name: 'Batch', holds: 'bound', tone: 'blue' }, { name: 'Stream', holds: '∞', tone: 'orange' }],
+    rows: [
+      { id: 'data', label: 'Data', values: ['Bounded, already there', 'Unbounded, arriving'] },
+      { id: 'latency', label: 'Latency', values: ['Minutes to hours', 'Milliseconds to seconds'], win: 1 },
+      { id: 'correct', label: 'Correctness', values: ['Easy', 'Late data, order, state'], win: 0 },
+      { id: 'recover', label: 'Recover by', values: ['Rerunning', 'Checkpoints'] },
+      { id: 'use', label: 'For', values: ['Reports, billing, ML', 'Fraud, dashboards, CDC'] },
+    ],
+    caption: 'A batch is a bounded stream. Micro-batch sits between: Spark processes small batches every few seconds.',
+  },
+  elt: {
+    title: 'ETL vs ELT',
+    sides: [{ name: 'ETL', holds: 'T→L', tone: 'paper' }, { name: 'ELT', holds: 'L→T', tone: 'green' }],
+    rows: [
+      { id: 'order', label: 'Transform', values: ['Before loading', 'In the warehouse'] },
+      { id: 'tools', label: 'Typical tools', values: ['Custom jobs', 'SQL with dbt'] },
+      { id: 'raw', label: 'Raw data', values: ['Gone after load', 'Kept: reprocess later'], win: 1 },
+    ],
+    caption: 'ELT is the modern default: storage is cheap. Spring Batch runs restartable chunk jobs inside Java apps.',
+  },
+})
+
+const board = boardVisual({
+  'formats-skew': {
+    title: 'Making batch work',
+    items: [
+      { id: 'columnar', name: 'Columnar formats', detail: 'Parquet, ORC: compressed, pruned', tone: 'blue' },
+      { id: 'tables', name: 'Open table formats', detail: 'Iceberg, Delta, Hudi: ACID on S3', tone: 'green' },
+      { id: 'skew', name: 'Skew', detail: 'One huge key runs for hours', mark: 'SALT IT', tone: 'rose', markTone: 'green' },
+      { id: 'orchestrate', name: 'Orchestration', detail: 'Airflow, Step Functions, Dagster', tone: 'violet' },
+    ],
+    caption: 'Orchestrators give retries, backfills, SLAs and alerting per task.',
+  },
+})
+
 export const batchProcessing: TechnicalTopic = {
   kind: 'technical',
   id: 'batch-processing',
@@ -53,6 +93,7 @@ export const batchProcessing: TechnicalTopic = {
       explanation:
         '**Batch** runs over a bounded dataset that already exists (“all of yesterday’s orders”): minutes to hours, very high throughput, easy correctness, recover by rerunning. Reports, billing runs, ML training, backfills, ETL.\n\n**Stream** runs continuously over unbounded data as it arrives: milliseconds to seconds, hard correctness (late data, ordering, state), recover from checkpoints. Fraud detection, live dashboards, alerting, CDC.\n\n**Micro-batch** sits between: Spark Structured Streaming processes small batches every few seconds.',
       callout: { kind: 'key-idea', text: 'A batch is just a bounded stream. The choice is how fresh the result must be, and what that costs.' },
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'mapreduce',
@@ -73,12 +114,14 @@ export const batchProcessing: TechnicalTopic = {
       heading: 'Formats, skew and orchestration',
       explanation:
         '**Columnar formats**: Parquet or ORC, compressed, with partition pruning. Open table formats (**Iceberg**, Delta Lake, Hudi) add ACID commits, schema evolution and time travel on S3.\n\n**Skew**: one huge key (a celebrity user) makes one task run for hours. Salt hot keys or handle them separately.\n\n**Orchestrate** with Airflow, Step Functions or Dagster: retries, backfills, SLAs and alerting per task.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'elt',
       heading: 'ETL vs ELT, and Spring Batch',
       explanation:
         '**ETL** transforms before loading into the warehouse. **ELT** loads raw data first (S3, Snowflake, BigQuery) and transforms it there with SQL, often with **dbt**. ELT is the modern default because storage is cheap and raw data can be reprocessed.\n\n**Spring Batch** runs chunk-oriented jobs inside a Java app (read → process → write in chunks, restartable): nightly billing, file imports.',
+      illustration: { kind: 'visual', visual: compare },
     },
   ],
   questions: [

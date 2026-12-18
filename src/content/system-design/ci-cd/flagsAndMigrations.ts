@@ -1,5 +1,8 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
+import { timelineVisual } from '../../../visuals/Timeline'
 
 /**
  * Built from docs/source/System Design/CI:CD/System Design Masterclass 17 —
@@ -35,6 +38,46 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const timeline = timelineVisual({
+  'deploy-vs-release': {
+    title: 'Deploy ≠ release',
+    events: [
+      { id: 'deploy', at: 0.1, label: 'deploy', detail: 'code in production', tone: 'blue' },
+      { id: 'internal', at: 0.45, label: 'flag: staff', tone: 'violet' },
+      { id: 'release', at: 0.75, label: 'release', detail: 'users see it', tone: 'green' },
+      { id: 'remove', at: 0.95, label: 'remove flag', tone: 'paper' },
+    ],
+    ranges: [{ id: 'dark', from: 0.1, to: 0.75, label: 'dark in production', tone: 'violet' }],
+    caption: 'Flags separate deploy from release for code; expand and contract does it for schemas.',
+  },
+})
+
+const board = boardVisual({
+  flags: {
+    title: 'Kinds of flag',
+    items: [
+      { id: 'release', name: 'Release', detail: 'Hide unfinished work; remove soon', tone: 'blue' },
+      { id: 'ops', name: 'Ops / kill switch', detail: 'Turn off a costly feature', tone: 'rose' },
+      { id: 'experiment', name: 'Experiment', detail: 'A/B tests', tone: 'violet' },
+      { id: 'permission', name: 'Permission', detail: 'Per customer or plan', tone: 'green' },
+    ],
+    caption: 'Give each flag an owner and an expiry. OpenFeature is the vendor-neutral API.',
+  },
+})
+
+const compare = compareVisual({
+  rollback: {
+    title: 'Back or forward',
+    sides: [{ name: 'Rollback', holds: '←', tone: 'blue' }, { name: 'Roll forward', holds: '→', tone: 'green' }],
+    rows: [
+      { id: 'how', label: 'How', values: ['Previous artefact', 'Ship a fix'] },
+      { id: 'when', label: 'When', values: ['By default', 'Small, understood fixes'] },
+      { id: 'data', label: 'Data changes', values: ['Often irreversible', 'Unaffected'] },
+    ],
+    caption: 'Practise rollbacks: a path never used is likely broken. Expand and contract keeps steps reversible.',
+  },
+})
+
 export const flagsAndMigrations: TechnicalTopic = {
   kind: 'technical',
   id: 'flags-and-migrations',
@@ -46,6 +89,7 @@ export const flagsAndMigrations: TechnicalTopic = {
       heading: 'Deploy is not release',
       explanation:
         'Separating **deploy** (code reaches production) from **release** (users see the feature) is the single biggest lever for safe delivery. Feature flags do it for code; expand and contract does it for database schemas.',
+      illustration: { kind: 'visual', visual: timeline },
     },
     {
       id: 'flags',
@@ -56,6 +100,7 @@ export const flagsAndMigrations: TechnicalTopic = {
         kind: 'watch-out',
         text: 'Give each flag an owner and an expiry date. Old flags become hidden branches nobody tests.',
       },
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'expand',
@@ -77,6 +122,7 @@ export const flagsAndMigrations: TechnicalTopic = {
       explanation:
         'Keep the previous artefact ready; code rollback should be one click or automatic. Data and schema changes are often **not reversible**, which is why expand and contract keeps every step backward compatible. If a fix is small and well understood, rolling forward can be faster, but have a rollback ready regardless.',
       callout: { kind: 'watch-out', text: 'Practise rollbacks. A rollback path that has never been used is likely broken.' },
+      illustration: { kind: 'visual', visual: compare },
     },
   ],
   questions: [

@@ -1,4 +1,5 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
 
 /**
@@ -36,6 +37,53 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const board = boardVisual({
+  properties: {
+    title: 'Which properties?',
+    items: [
+      { id: 'unique', name: 'Globally unique', mark: 'ALWAYS', tone: 'green', markTone: 'green' },
+      { id: 'ordered', name: 'Roughly time-ordered', detail: 'Index locality, cursors', tone: 'blue' },
+      { id: 'bits', name: 'Fits in 64 bits', detail: 'Smaller indexes, native BIGINT', tone: 'blue' },
+      { id: 'guess', name: 'Not guessable', detail: 'No volume leaks or enumeration', tone: 'violet' },
+      { id: 'coord', name: 'No coordination per ID', detail: '1M/s across 1,000 generators', tone: 'orange' },
+      { id: 'offline', name: 'Generated offline', detail: 'On mobile clients', tone: 'paper' },
+    ],
+    caption: 'Once you shard, auto-increment stops working. Ask which of these matter, for 50+ years.',
+  },
+  options: {
+    title: 'The options',
+    items: [
+      { id: 'auto', name: 'DB auto-increment', mark: 'NO SHARDS', tone: 'rose', markTone: 'rose' },
+      { id: 'range', name: 'Range allocation', detail: 'Once per block; gaps on crash', tone: 'orange' },
+      { id: 'v4', name: 'UUIDv4', detail: '128-bit random: fragments B-trees', tone: 'orange' },
+      { id: 'v7', name: 'UUIDv7, ULID', detail: 'Time prefix, zero coordination', mark: 'NO COORD', tone: 'green', markTone: 'green' },
+      { id: 'snowflake', name: 'Snowflake', detail: '64-bit, time-ordered; worker IDs', mark: '64-BIT', tone: 'blue', markTone: 'blue' },
+      { id: 'hash', name: 'Content hash', detail: 'Natural dedup', tone: 'violet' },
+    ],
+    caption: 'Snowflake when 64 bits matter; UUIDv7 when zero coordination matters more.',
+  },
+  ordering: {
+    title: 'Ordering and exposure',
+    items: [
+      { id: 'rough', name: 'Roughly ordered', detail: 'Per worker; across them within skew', mark: 'FEEDS OK', tone: 'blue', markTone: 'blue' },
+      { id: 'ledger', name: 'Strict order', detail: 'Needs one sequencer per scope', tone: 'violet' },
+      { id: 'leak', name: 'Reveals time + volume', detail: 'Use random public IDs', tone: 'rose' },
+      { id: 'index', name: 'Appends to the index', detail: 'vs v4’s page splits; Postgres uuid', tone: 'green' },
+    ],
+    caption: 'Hashids-style encoding is obfuscation, not security.',
+  },
+  'trade-offs': {
+    title: 'The decision',
+    items: [
+      { id: 'snowflake', name: '64-bit, sortable, fast', mark: 'SNOWFLAKE', tone: 'blue', markTone: 'blue' },
+      { id: 'v7', name: 'Zero coordination', detail: '128 bits are fine', mark: 'UUIDV7', tone: 'green', markTone: 'green' },
+      { id: 'public', name: 'Public, unguessable', detail: 'Maybe alongside an internal ID', mark: 'RANDOM', tone: 'violet', markTone: 'violet' },
+      { id: 'small', name: 'One small database', mark: 'AUTO-INC', tone: 'paper' },
+    ],
+    caption: 'Send 64-bit IDs as strings in JSON: JavaScript loses precision past 2^53.',
+  },
+})
+
 export const uniqueIds: TechnicalTopic = {
   kind: 'technical',
   id: 'unique-ids',
@@ -47,6 +95,7 @@ export const uniqueIds: TechnicalTopic = {
       heading: 'Clarify the properties',
       explanation:
         'Once you shard, auto-increment stops working. Ask which properties matter: **globally unique** (always), **roughly time-ordered** (index locality, newest-first, cursors), **fits in 64 bits** (smaller indexes, native `BIGINT`), **not guessable** (no volume leaks or enumeration), **no coordination per ID**, **generated offline** on mobile clients.\n\nPeak 1M IDs/s across up to 1,000 generators, lasting 50+ years: IDs must be generated **locally**, and timestamp bits must not overflow.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'options',
@@ -54,6 +103,7 @@ export const uniqueIds: TechnicalTopic = {
       explanation:
         '**DB auto-increment**: breaks once you shard. **Multi-master step** (1, 3, 5… / 2, 4, 6…): hard to add servers. **Ticket server / range allocation** (Flickr): once per block, gaps on crash. **UUIDv4**: 128-bit, random, fragments B-tree indexes. **UUIDv7** (RFC 9562): 128-bit, ms timestamp prefix, no coordination; standard since 2024. **ULID**: similar, sortable 26-character text. **Snowflake**: 64-bit, time-ordered, only worker IDs to coordinate. **Content hash**: natural dedup.',
       callout: { kind: 'key-idea', text: 'Snowflake when 64 bits matter; UUIDv7 when zero coordination matters more.' },
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'snowflake',
@@ -94,12 +144,14 @@ export const uniqueIds: TechnicalTopic = {
       heading: 'Ordering, exposure, databases',
       explanation:
         'Snowflake IDs are ordered per worker and only **roughly** across workers (within clock skew). Fine for feeds, not for a ledger: strict order needs a single sequencer per scope.\n\nTime-ordered IDs reveal creation time and volume. For public URLs use random IDs, a separate public ID, or encryption (Hashids-style encoding is obfuscation, not security).\n\nRandom UUIDv4 keys cause page splits and poor cache locality; time-ordered IDs append near the end of the index. In Postgres, use the native `uuid` type, not text.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'trade-offs',
       heading: 'Scaling and the decision',
       explanation:
         'Local generation scales linearly with no runtime dependency. Coordinator down → running workers keep their leases; only new instances can’t start. Multi-region → put a region ID in the worker bits. **JavaScript**: 64-bit integers exceed 2^53, so send IDs as strings in JSON.\n\n64-bit, sortable, high throughput → Snowflake. Zero coordination, 128 bits fine → UUIDv7. Public and unguessable → random, maybe alongside an internal ID. One small database → **auto-increment is fine**.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

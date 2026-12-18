@@ -1,5 +1,8 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
+import { stackVisual } from '../../../visuals/Stack'
 
 /**
  * Built from docs/source/System Design/Encryption and Secrets/System Design
@@ -35,6 +38,46 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const board = boardVisual({
+  pick: {
+    title: 'Pick the right tool',
+    items: [
+      { id: 'unchanged', name: 'File unchanged?', mark: 'SHA-256', tone: 'blue', markTone: 'blue' },
+      { id: 'webhook', name: 'Webhook from us?', detail: 'Shared secret', mark: 'HMAC', tone: 'orange', markTone: 'orange' },
+      { id: 'anyone', name: 'Anyone can verify?', detail: 'But nobody can forge', mark: 'SIGNATURE', tone: 'green', markTone: 'green' },
+      { id: 'password', name: 'Store a password?', mark: 'ARGON2ID', tone: 'violet', markTone: 'violet' },
+      { id: 'pseudo', name: 'Pseudonymise email?', detail: 'Can’t be brute-forced from a list', mark: 'KEYED HMAC', tone: 'paper' },
+    ],
+    caption: 'Each question has one right primitive.',
+  },
+})
+
+const compare = compareVisual({
+  shredding: {
+    title: 'Two forward-looking ideas',
+    sides: [{ name: 'Crypto-shred', holds: 'key', tone: 'rose' }, { name: 'Post-quantum', holds: 'PQ', tone: 'violet' }],
+    rows: [
+      { id: 'what', label: 'What', values: ['A key per user, deleted', 'ML-KEM, ML-DSA (2024)'] },
+      { id: 'why', label: 'Why', values: ['GDPR in immutable stores', 'Quantum breaks RSA, ECC'] },
+      { id: 'say', label: 'Say in interviews', values: ['Backups unreadable too', 'Crypto-agility'] },
+    ],
+    caption: 'Design so algorithms can be swapped; hybrid post-quantum key exchange is rolling out in TLS.',
+  },
+})
+
+const stack = stackVisual({
+  playbook: {
+    title: 'The interview sentence',
+    layers: [
+      { id: 'secrets', name: 'Secrets Manager', note: 'Fetched by IAM role, auto-rotated', tone: 'violet' },
+      { id: 'field', name: 'Field-level for PII', tone: 'orange' },
+      { id: 'rest', name: 'KMS at rest', tone: 'blue' },
+      { id: 'tls', name: 'TLS everywhere', note: 'mTLS inside', tone: 'green' },
+    ],
+    caption: 'Be ready to explain envelope encryption if asked.',
+  },
+})
+
 export const signingAndRotation: TechnicalTopic = {
   kind: 'technical',
   id: 'signing-and-rotation',
@@ -46,6 +89,7 @@ export const signingAndRotation: TechnicalTopic = {
       heading: 'Pick the right tool',
       explanation:
         '**Is this file unchanged?** SHA-256 checksum. **Did this webhook come from us, unmodified?** HMAC-SHA256 with a shared secret. **Can anyone verify it came from us without being able to forge it?** A digital signature (Ed25519, ECDSA): JWTs, software artefacts (Sigstore cosign), documents. **Store a password?** Argon2id or bcrypt. **Pseudonymise an email for analytics?** A keyed HMAC, so outsiders can’t brute-force it from a list of emails.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'add-key',
@@ -67,12 +111,14 @@ export const signingAndRotation: TechnicalTopic = {
       heading: 'Crypto-shredding and post-quantum',
       explanation:
         '**Crypto-shredding**: encrypt each user’s or tenant’s data with its own key. Deleting the key makes all copies, including backups and logs, unreadable: GDPR erasure in immutable stores.\n\n**Post-quantum**: large quantum computers would break RSA and elliptic-curve key exchange. NIST standardised **ML-KEM** and **ML-DSA** in 2024, and hybrid post-quantum key exchange is rolling out in TLS. In interviews, mention **crypto-agility**: design so algorithms can be swapped.',
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'playbook',
       heading: 'The interview sentence',
       explanation:
         '“**TLS everywhere** with mTLS inside, **KMS-backed encryption at rest**, **field-level encryption for PII**, secrets in **Secrets Manager fetched by IAM role** and rotated automatically.” Be ready to explain envelope encryption if asked.',
+      illustration: { kind: 'visual', visual: stack },
     },
   ],
   questions: [

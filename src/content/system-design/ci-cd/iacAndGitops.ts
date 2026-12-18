@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { stackVisual } from '../../../visuals/Stack'
 
 /**
  * Built from docs/source/System Design/CI:CD/System Design Masterclass 17 —
@@ -37,6 +39,43 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const board = boardVisual({
+  'why-iac': {
+    title: 'IaC tools',
+    items: [
+      { id: 'tf', name: 'Terraform / OpenTofu', detail: 'HCL, multi-cloud, remote state', tone: 'violet' },
+      { id: 'cdk', name: 'AWS CDK', detail: 'Real languages → CloudFormation', tone: 'orange' },
+      { id: 'cfn', name: 'CloudFormation / SAM', detail: 'Native AWS YAML', tone: 'orange' },
+      { id: 'pulumi', name: 'Pulumi', detail: 'Real languages, multi-cloud', tone: 'blue' },
+      { id: 'helm', name: 'Helm / Kustomize', detail: 'Kubernetes manifests', tone: 'green' },
+    ],
+    caption: 'Versioned, reviewed and deployed like app code: environments recreatable, drift gone.',
+  },
+  practices: {
+    title: 'IaC practices',
+    items: [
+      { id: 'modules', name: 'Small modules', detail: 'One per concern', tone: 'blue' },
+      { id: 'state', name: 'State per environment', tone: 'blue' },
+      { id: 'plan', name: 'Plan in the PR', detail: 'Reviewed before apply', tone: 'green' },
+      { id: 'policy', name: 'Policy checks in CI', detail: 'OPA, Checkov, tfsec', tone: 'violet' },
+      { id: 'console', name: 'Console changes', detail: 'In production', mark: 'NEVER', tone: 'rose', markTone: 'rose' },
+    ],
+    caption: 'Every change goes through Git, so history explains every resource.',
+  },
+})
+
+const stack = stackVisual({
+  playbook: {
+    title: '“How would you deploy?”',
+    layers: [
+      { id: 'compat', name: 'Compatibility', note: 'Expand/contract, compatible APIs', tone: 'violet' },
+      { id: 'strategy', name: 'Strategy', note: 'Canary, automatic rollback', tone: 'blue' },
+      { id: 'pipeline', name: 'Pipeline', note: 'Build once, test in layers', tone: 'green' },
+    ],
+    caption: 'Pipeline, strategy, compatibility: the three parts of the answer.',
+  },
+})
+
 export const iacAndGitops: TechnicalTopic = {
   kind: 'technical',
   id: 'iac-and-gitops',
@@ -48,12 +87,14 @@ export const iacAndGitops: TechnicalTopic = {
       heading: 'Infrastructure as code',
       explanation:
         'Infrastructure should be versioned, reviewed and deployed like application code. Every environment can be recreated, every change is in Git history, and drift between environments disappears.\n\n**Terraform / OpenTofu**: declarative HCL, multi-cloud, remote state (S3 + locking), plan before apply. **AWS CDK**: real languages generating CloudFormation. **CloudFormation / SAM**: native AWS YAML; SAM for serverless. **Pulumi**: real languages, multi-cloud. **Helm / Kustomize**: Kubernetes manifests.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'practices',
       heading: 'IaC practices',
       explanation:
         'Small modules per concern, **separate state per environment**, the `plan` output reviewed in the pull request, policy checks (OPA, Checkov, tfsec) in CI, and **no manual console changes** in production.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'gitops',
@@ -75,6 +116,7 @@ export const iacAndGitops: TechnicalTopic = {
       explanation:
         'Asked “how would you deploy this?”, answer with the **pipeline** (build once, test in layers), the **strategy** (canary with automatic rollback), and the **compatibility rules** (expand and contract, backward-compatible APIs) that make it safe.',
       callout: { kind: 'key-idea', text: 'Pipeline, strategy, compatibility: the three parts of “how would you deploy this?”' },
+      illustration: { kind: 'visual', visual: stack },
     },
   ],
   questions: [

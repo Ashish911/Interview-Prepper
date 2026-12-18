@@ -1,5 +1,6 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
 
 /**
  * Built from docs/source/System Design/CDN/CDN masterclass.md, section
@@ -55,6 +56,20 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const compare = compareVisual({
+  'versioned-swr': {
+    title: 'No purge needed',
+    sides: [{ name: 'Versioned URL', holds: '1', tone: 'green' }, { name: 'Short TTL + SWR', holds: '2', tone: 'blue' }],
+    rows: [
+      { id: 'how', label: 'How', values: ['Build hashes file names', 'Expire fast, refetch quietly'] },
+      { id: 'deploy', label: 'On deploy', values: ['New name: no purge', 'Updates within seconds'] },
+      { id: 'rollback', label: 'Rollback', values: ['Instant', 'Within the TTL'], win: 0 },
+      { id: 'for', label: 'Use for', values: ['JS, CSS, images', 'Stable URLs'] },
+    ],
+    caption: 'Vite, webpack and Next.js hash file names for you. Reach for purges last.',
+  },
+})
+
 export const cdnInvalidation: TechnicalTopic = {
   kind: 'technical',
   id: 'cdn-invalidation',
@@ -74,6 +89,7 @@ export const cdnInvalidation: TechnicalTopic = {
       explanation:
         '1 **Versioned URLs.** Vite, webpack and Next.js hash file names automatically. A deploy needs no purge, and rolling back is instant.\n\n2 **A short TTL plus `stale-while-revalidate`.** Content updates within seconds without any purge calls.',
       callout: { kind: 'key-idea', text: 'Versioned URLs: no purge on deploy, instant rollback.' },
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'purges',

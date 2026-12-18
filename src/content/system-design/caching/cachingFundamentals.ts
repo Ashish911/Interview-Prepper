@@ -1,5 +1,6 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
 
 /**
  * Built from docs/source/System Design/Caching/Caching Masterclass from fundamentals to
@@ -68,6 +69,20 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const compare = compareVisual({
+  costs: {
+    title: 'The trade',
+    sides: [{ name: 'Buys', holds: '+', tone: 'green' }, { name: 'Costs', holds: '−', tone: 'rose' }],
+    rows: [
+      { id: 'speed', label: 'Speed', values: ['Lower latency', 'Stale reads possible'] },
+      { id: 'db', label: 'The database', values: ['Less load', 'Invalidation logic'] },
+      { id: 'capacity', label: 'Capacity', values: ['More throughput', 'More infrastructure'] },
+      { id: 'money', label: 'Cost and risk', values: ['Lower infra cost', 'New failure modes'] },
+    ],
+    caption: 'Every caching decision trades between these columns. In an interview, name both sides.',
+  },
+})
+
 export const cachingFundamentals: TechnicalTopic = {
   kind: 'technical',
   id: 'caching-fundamentals',
@@ -126,6 +141,7 @@ export const cachingFundamentals: TechnicalTopic = {
         kind: 'key-idea',
         text: 'Every caching decision trades between these. In an interview, name both sides.',
       },
+      illustration: { kind: 'visual', visual: compare },
     },
   ],
   questions: [

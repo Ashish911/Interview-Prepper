@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
 
 /**
  * Built from docs/source/System Design/Real Time/System Design Masterclass 5 —
@@ -45,9 +47,62 @@ const frames: Record<string, FlowFrame> = {
     ],
     caption: 'A persistent full-duplex connection: either side sends frames at any time.',
   },
+  'speak-first': {
+    title: 'Wrong server',
+    nodes: [
+      { id: 'svc', name: 'Chat svc', tone: 'blue' },
+      { id: 'a', name: 'Server A', tone: 'orange' },
+      { id: 'b', name: 'Server B', holds: 'socket', tone: 'green' },
+      { id: 'user', name: 'User 42', tone: 'violet' },
+    ],
+    arrows: [
+      { from: 'svc', to: 'a', label: 'message for 42' },
+      { from: 'b', to: 'user', label: 'open socket', later: true, tone: 'green' },
+    ],
+    caption: 'Connections are stateful and long-lived: the message lands on A while user 42 is connected to B.',
+  },
 }
 
 const flow = cacheFlowVisual(frames)
+
+const board = boardVisual({
+  questions: {
+    title: 'Ask before choosing',
+    items: [
+      { id: 'direction', name: 'Direction', detail: 'Server → client only, or both ways?', tone: 'blue' },
+      { id: 'latency', name: 'Latency', detail: 'Sub-100 ms, a second, or tens?', tone: 'blue' },
+      { id: 'scale', name: 'Concurrent connections', detail: 'Often the real limit, not RPS', tone: 'rose' },
+      { id: 'fanout', name: 'Fan-out', detail: 'One user, a room, or a million?', tone: 'orange' },
+      { id: 'delivery', name: 'Delivery', detail: 'Droppable cursor or must-arrive chat?', tone: 'violet' },
+      { id: 'clients', name: 'Clients', detail: 'Browsers, mobile, IoT, proxies', tone: 'paper' },
+    ],
+    caption: 'Concurrent connections, not requests per second, is often the binding constraint.',
+  },
+  choose: {
+    title: 'Choosing',
+    items: [
+      { id: 'sse', name: 'Server → client stream', mark: 'SSE', tone: 'green', markTone: 'green' },
+      { id: 'ws', name: 'Two-way interaction', mark: 'WEBSOCKET', tone: 'blue', markTone: 'blue' },
+      { id: 'poll', name: 'Rare updates, any latency', mark: 'POLL', tone: 'paper' },
+      { id: 'higher', name: 'GraphQL subs, gRPC streams', detail: 'Higher-level, over WS and HTTP/2', tone: 'violet' },
+    ],
+    caption: 'Pick the simplest channel the direction and latency allow.',
+  },
+})
+
+const compare = compareVisual({
+  'webrtc-push': {
+    title: 'WebRTC and push',
+    sides: [{ name: 'WebRTC', holds: 'p2p', tone: 'violet' }, { name: 'Push', holds: 'APNs', tone: 'orange' }],
+    rows: [
+      { id: 'path', label: 'Path', values: ['Browser to browser', 'Via APNs, FCM'] },
+      { id: 'servers', label: 'Servers do', values: ['Signalling, STUN/TURN', 'Delivery, best-effort'] },
+      { id: 'reaches', label: 'Reaches', values: ['Open sessions', 'Closed apps'], win: 1 },
+      { id: 'treat', label: 'Treat it as', values: ['Audio, video, data', 'A nudge to sync'] },
+    ],
+    caption: 'Push may be delayed: it tells the app to open and sync, it isn’t the data channel.',
+  },
+})
 
 export const realTimeTechniques: TechnicalTopic = {
   kind: 'technical',
@@ -60,6 +115,7 @@ export const realTimeTechniques: TechnicalTopic = {
       heading: 'The server must speak first',
       explanation:
         'HTTP was built for the client to ask and the server to answer. Real-time features need the opposite: chat, live notifications, collaborative editing, live dashboards, ride tracking, games, progress of long jobs.\n\nThe core challenge: connections are **stateful and long-lived**, which breaks the stateless-server model. A message for user 42 may be produced on server A while user 42 is connected to server B.',
+      illustration: { kind: 'visual', visual: flow },
     },
     {
       id: 'questions',
@@ -67,6 +123,7 @@ export const realTimeTechniques: TechnicalTopic = {
       explanation:
         '**Direction**: server → client only, or both ways? **Latency**: sub-100 ms, about a second, or tens of seconds? **Scale**: how many **concurrent connections**? Often the binding constraint, not requests per second. **Fan-out**: one user, a room of 50, or a million? **Delivery**: can a missed update be dropped (a cursor), or must it arrive (a chat message)? **Clients**: browsers, mobile, IoT, behind proxies?',
       callout: { kind: 'key-idea', text: 'Concurrent connections, not requests per second, is often the real limit.' },
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'short-polling',
@@ -94,12 +151,14 @@ export const realTimeTechniques: TechnicalTopic = {
       heading: 'WebRTC and push',
       explanation:
         '**WebRTC**: peer-to-peer audio, video and data between browsers; servers only for signalling and NAT traversal (STUN/TURN), and an SFU for large rooms.\n\n**Mobile and web push** (APNs, FCM) reach apps that are closed. Delivery is best-effort and may be delayed, so treat push as a **nudge to open and sync**, not the data channel.',
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'choose',
       heading: 'Choosing',
       explanation:
         '**SSE** for server-to-client streams. **WebSockets** for two-way interaction. **Short polling** only when updates are rare and latency doesn’t matter. GraphQL subscriptions and gRPC streaming are higher-level APIs, usually over WebSockets and HTTP/2.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

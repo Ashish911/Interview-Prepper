@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { stackVisual } from '../../../visuals/Stack'
 
 /**
  * Built from docs/source/System Design/Encryption and Secrets/System Design
@@ -38,6 +40,41 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const board = boardVisual({
+  question: {
+    title: 'The real question',
+    items: [
+      { id: 'whose', name: 'Whose keys?', detail: 'AWS-managed, yours, or held outside', holds: '1', tone: 'blue' },
+      { id: 'who', name: 'Who can use them?', detail: 'Key policies and grants', holds: '2', tone: 'violet' },
+      { id: 'extra', name: 'An extra layer?', detail: 'Fields even DB admins can’t read', holds: '3', tone: 'green' },
+    ],
+    caption: 'Encrypting at rest is one checkbox. These three answers are the design.',
+  },
+  keys: {
+    title: 'Key choices',
+    items: [
+      { id: 'aws', name: 'AWS-managed keys', detail: 'Easiest', tone: 'paper' },
+      { id: 'cmk', name: 'Customer-managed KMS', detail: 'Policies, rotation, crypto-shredding', mark: 'CONTROL', tone: 'blue', markTone: 'blue' },
+      { id: 'hyok', name: 'External / your own', detail: 'Strict regulators', tone: 'violet' },
+      { id: 'blind', name: 'Blind index', detail: 'Keyed HMAC beside the ciphertext', mark: 'SEARCH', tone: 'green', markTone: 'green' },
+    ],
+    caption: 'A blind index finds exact matches without decrypting.',
+  },
+})
+
+const stack = stackVisual({
+  layers: {
+    title: 'Layers at rest',
+    layers: [
+      { id: 'storage', name: 'Storage / volume', note: 'Stolen disks, disposal', tone: 'paper' },
+      { id: 'tde', name: 'Database TDE', note: 'Files copied off the server', tone: 'blue' },
+      { id: 'field', name: 'Field-level', note: 'DB admins, SQLi dumps, backups', tone: 'violet' },
+      { id: 'token', name: 'Tokenisation', note: 'Keeps systems out of PCI scope', tone: 'green', focus: true },
+    ],
+    caption: 'Each layer up protects against a more privileged attacker.',
+  },
+})
+
 export const encryptionAtRest: TechnicalTopic = {
   kind: 'technical',
   id: 'encryption-at-rest',
@@ -49,6 +86,7 @@ export const encryptionAtRest: TechnicalTopic = {
       heading: 'The real design question',
       explanation:
         'Cloud services encrypt at rest with one checkbox. The design question is **whose keys**, **who can use them**, and whether some fields need an extra layer that even database admins can’t read.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'envelope',
@@ -70,12 +108,14 @@ export const encryptionAtRest: TechnicalTopic = {
       heading: 'Layers of at-rest encryption',
       explanation:
         '**Storage / volume** (EBS, RDS, S3 SSE-KMS, DynamoDB): stolen disks, hardware disposal. **Database TDE**: database files copied off the server. **Application / field-level** (AWS Encryption SDK for SSNs, card data): DB admins, SQL injection dumps, widely seen backups. **Tokenisation**: replace a card number with a token, the real value lives in a vault; keeps systems **out of PCI scope**.',
+      illustration: { kind: 'visual', visual: stack },
     },
     {
       id: 'keys',
       heading: 'Key choices and blind indexes',
       explanation:
         '**AWS-managed keys** are easiest. **Customer-managed KMS keys** give you control of key policies, rotation and revoking access (crypto-shredding). **External / hold-your-own keys** suit strict regulators.\n\n**Searchable encrypted fields**: store a keyed HMAC of the value (a **blind index**) next to the ciphertext, so you can look up exact matches without decrypting.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

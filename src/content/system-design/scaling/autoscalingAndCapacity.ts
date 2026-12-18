@@ -1,10 +1,80 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { barsVisual } from '../../../visuals/Bars'
+import { boardVisual } from '../../../visuals/Board'
+import { timelineVisual } from '../../../visuals/Timeline'
 
 /**
  * Built from docs/source/System Design/Scaling/Scaling masterclass.md, sections
  * "Autoscaling and capacity planning" and "Interview playbook and self-check"
  * (ADR-0001). Nothing here may contradict it; new facts go back into it.
  */
+
+const board = boardVisual({
+  'autoscaling-works': {
+    title: 'Autoscaling needs',
+    items: [
+      { id: 'stateless', name: 'Stateless instances', detail: 'Any new instance can take any request', mark: 'NEEDED', tone: 'green', markTone: 'green' },
+      { id: 'fast', name: 'Fast start-up', detail: 'Capacity arrives while the load is still there', mark: 'NEEDED', tone: 'green', markTone: 'green' },
+      { id: 'tier', name: 'Bottleneck in this tier', detail: 'More app servers can’t fix a busy database', mark: 'NEEDED', tone: 'green', markTone: 'green' },
+    ],
+    caption: 'Capacity is added when a metric crosses a target and removed when load drops, if all three hold.',
+  },
+  policies: {
+    title: 'Scaling policies',
+    items: [
+      { id: 'target', name: 'Target tracking', detail: 'Keep CPU at 50%, or 1,000 req per target', mark: 'DEFAULT', tone: 'green', markTone: 'green' },
+      { id: 'step', name: 'Step scaling', detail: 'Add N instances per threshold: spiky load', tone: 'blue' },
+      { id: 'scheduled', name: 'Scheduled', detail: 'Known times, like 8 am weekdays', tone: 'blue' },
+      { id: 'predictive', name: 'Predictive', detail: 'Forecast from history, ahead of warm-up', tone: 'violet' },
+      { id: 'queue', name: 'Queue-based', detail: 'Depth ÷ per-worker throughput', tone: 'orange' },
+    ],
+    caption: 'Target tracking is the simplest and right for most web tiers; the rest cover spikes, schedules and queues.',
+  },
+  'how-would-you-scale': {
+    title: '“How would you scale it?”',
+    items: [
+      { id: 'ask', name: 'Ask for the numbers', detail: 'DAU, RPS, read/write ratio, data size, latency', holds: '1', tone: 'blue' },
+      { id: 'estimate', name: 'Estimate out loud', holds: '2', tone: 'blue' },
+      { id: 'bottleneck', name: 'Find the bottleneck', detail: 'Usually the database', holds: '3', tone: 'orange' },
+      { id: 'climb', name: 'Climb one rung', detail: 'With the trigger for each step', holds: '4', tone: 'green' },
+      { id: 'tradeoffs', name: 'State the trade-offs', detail: 'Consistency, cost, operational load', holds: '5', tone: 'violet' },
+    ],
+    caption: 'Traps: sharding on day one, caching with no invalidation plan, averages instead of p99, connection limits.',
+  },
+})
+
+const timeline = timelineVisual({
+  'scaling-tips': {
+    title: 'Out fast, in slowly',
+    ends: ['load rises', 'later'],
+    events: [
+      { id: 'spike', at: 0.05, label: 'spike', tone: 'orange' },
+      { id: 'out', at: 0.18, label: 'scale out', detail: 'quickly', tone: 'green' },
+      { id: 'ready', at: 0.38, label: 'warm', detail: 'JIT done, pools full', tone: 'blue' },
+      { id: 'drop', at: 0.58, label: 'load drops', tone: 'orange' },
+      { id: 'in', at: 0.92, label: 'scale in', detail: 'after cooldown', tone: 'violet' },
+    ],
+    ranges: [
+      { id: 'warm', from: 0.18, to: 0.38, label: 'warm-up', tone: 'blue' },
+      { id: 'cool', from: 0.58, to: 0.92, label: 'cooldown', tone: 'violet' },
+    ],
+    caption: 'Cooldowns stop flapping. Keep a minimum across two AZs, and remember the database doesn’t scale with you.',
+  },
+})
+
+const bars = barsVisual({
+  'back-of-envelope': {
+    title: 'Latency, log scale',
+    scale: 'log',
+    bars: [
+      { id: 'memory', name: 'Memory read', value: 0.1, label: '~ns', tone: 'green' },
+      { id: 'ssd', name: 'SSD read', value: 100, label: '100 µs', tone: 'blue' },
+      { id: 'region', name: 'Same Region', value: 1000, label: '< 1 ms', tone: 'violet' },
+      { id: 'ocean', name: 'MEL → US East', value: 200000, label: '200 ms', tone: 'rose' },
+    ],
+    caption: '1 million requests a day is about 12 per second on average; peaks run 2–5x that.',
+  },
+})
 
 export const autoscalingAndCapacity: TechnicalTopic = {
   kind: 'technical',
@@ -17,12 +87,14 @@ export const autoscalingAndCapacity: TechnicalTopic = {
       heading: 'When autoscaling works',
       explanation:
         'Autoscaling adds capacity when a metric crosses a target, and removes it when load drops.\n\nIt only works if instances are **stateless**, **start fast**, and the bottleneck is **the tier being scaled**.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'policies',
       heading: 'Policy types',
       explanation:
         '**Target tracking** keeps a metric near a target (average CPU at 50%, or 1,000 requests per target); it’s the simplest, and right for most web tiers. **Step scaling** adds N instances per threshold, for spiky load. **Scheduled** scales at known times, like 8 am weekdays.\n\n**Predictive** forecasts from history, for cycles longer than warm-up. **Queue-based** scales workers on queue depth divided by per-worker throughput.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'scaling-tips',
@@ -30,6 +102,7 @@ export const autoscalingAndCapacity: TechnicalTopic = {
       explanation:
         'Scale out fast and scale in slowly, with cooldowns, to avoid **flapping**. Allow for warm-up: JVMs need JIT, and connection pools need to fill.\n\nKeep minimum capacity across at least **two availability zones**.',
       callout: { kind: 'watch-out', text: 'The database doesn’t autoscale with the app tier.' },
+      illustration: { kind: 'visual', visual: timeline },
     },
     {
       id: 'littles-law',
@@ -64,6 +137,7 @@ headroom for ~70% and losing an AZ → run 8 or 9`,
       heading: 'Numbers worth knowing',
       explanation:
         '1 million requests a day averages about **12 per second**, and peak is often 2–5x that. A day has about **86,400 seconds**.\n\nReading memory takes nanoseconds, an SSD read about **100 µs**, a round trip within one Region **under 1 ms**, and a round trip from Melbourne to US East about **200 ms**.',
+      illustration: { kind: 'visual', visual: bars },
     },
     {
       id: 'how-would-you-scale',
@@ -71,6 +145,7 @@ headroom for ~70% and losing an AZ → run 8 or 9`,
       explanation:
         '1 Ask for the numbers: daily active users, requests per second, read/write ratio, data size, latency target. 2 Estimate the load and say it out loud. 3 Find the first bottleneck, usually the database. 4 Climb the ladder one step at a time, with the trigger for each. 5 State the trade-offs: consistency, cost, operational complexity.\n\nTraps: sharding on day one, caching without an invalidation plan, autoscaling the app while the database is the bottleneck, quoting averages instead of p99, and forgetting connection limits.',
       callout: { kind: 'key-idea', text: 'Numbers first, then the bottleneck, then one step at a time.' },
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

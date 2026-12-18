@@ -1,5 +1,8 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { barsVisual } from '../../../visuals/Bars'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { timelineVisual } from '../../../visuals/Timeline'
 
 /**
  * Built from docs/source/System Design/Interview Questions/System Design
@@ -40,6 +43,56 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const bars = barsVisual({
+  requirements: {
+    title: 'Scans vs lookups',
+    bars: [
+      { id: 'scans', name: 'Scans', value: 1200, label: '1,200/s', tone: 'blue' },
+      { id: 'lookups', name: 'Lookups', value: 6000, label: '~5× scans', tone: 'orange' },
+    ],
+    caption: 'Rough: about five lookups per parcel, more in December. Log events durably; read a cached status.',
+  },
+})
+
+const timeline = timelineVisual({
+  model: {
+    title: 'Parcel status',
+    events: [
+      { id: 'label', at: 0.02, label: 'LABEL', tone: 'paper' },
+      { id: 'pickup', at: 0.2, label: 'PICKED_UP', tone: 'blue' },
+      { id: 'transit', at: 0.4, label: 'IN_TRANSIT', tone: 'blue' },
+      { id: 'depot', at: 0.6, label: 'AT_DEPOT', tone: 'violet' },
+      { id: 'out', at: 0.8, label: 'OUT_FOR_DEL', tone: 'orange' },
+      { id: 'delivered', at: 0.98, label: 'DELIVERED', tone: 'green' },
+    ],
+    caption: 'The status is a projection of scan events, partitioned by tracking number. Exceptions branch off.',
+  },
+})
+
+const board = boardVisual({
+  'dedup-eta': {
+    title: 'Dedup, ETA, partners',
+    items: [
+      { id: 'dedup', name: 'Dedup', detail: 'eventId, or a hash of the scan fields', tone: 'blue' },
+      { id: 'eta', name: 'ETA', detail: 'Rules first, then ML; show a window', tone: 'violet' },
+      { id: 'partners', name: 'Partners', detail: 'Adapters + status-code mapping', tone: 'orange' },
+      { id: 'live', name: 'Delivery day', detail: 'Driver location over SSE, near stops', tone: 'green' },
+    ],
+    caption: 'A window beats false precision, updated as scans arrive.',
+  },
+  'trade-offs': {
+    title: 'Scaling and failures',
+    items: [
+      { id: 'december', name: 'December peak', detail: 'CDN + short TTL; view replicas', tone: 'blue' },
+      { id: 'bursts', name: 'End-of-shift bursts', detail: 'Kafka absorbs; autoscale on lag', tone: 'orange' },
+      { id: 'bug', name: 'Projection bug', detail: 'Fix the rule, replay events', tone: 'violet' },
+      { id: 'lost', name: 'Lost scans', detail: 'Device buffer; ack after Kafka', tone: 'rose' },
+      { id: 'partner', name: 'Partner outage', detail: '“Last update from partner at …”', tone: 'paper' },
+    ],
+    caption: 'Mistakes: one status row with no history, arrival-time ordering, sync notifications, no dedup.',
+  },
+})
+
 export const packageTracking: TechnicalTopic = {
   kind: 'technical',
   id: 'package-tracking',
@@ -52,12 +105,14 @@ export const packageTracking: TechnicalTopic = {
       explanation:
         'Every scan at depots, on trucks and at the doorstep becomes an event; customers see the timeline, status and estimated delivery; notifications on key events; merchants query and get webhooks. Tracking always available, events reflected within a minute, **no lost scans**, correct status despite out-of-order events.\n\n10M parcels a day (2× at peak) × ~10 scans ≈ 1,200 events/s (5k peak). ~5 lookups per parcel from anxious customers, far more in December.',
       callout: { kind: 'key-idea', text: 'A durable event log, a derived current-status view, reads from a cache.' },
+      illustration: { kind: 'visual', visual: bars },
     },
     {
       id: 'model',
       heading: 'Events and projections',
       explanation:
         'Scan events (`eventId`, tracking number, type, location, `occurredAt`, device) go to Kafka and a wide-column store **partitioned by tracking number**, storing both `occurred_at` and `received_at`. The **status view** (current status, last location, ETA, version) is a projection; manifests are relational; old events archive to S3.\n\n`LABEL_CREATED → PICKED_UP → IN_TRANSIT → AT_DELIVERY_DEPOT → OUT_FOR_DELIVERY → DELIVERED`, plus `EXCEPTION`, `HELD_AT_POST_OFFICE`, `RETURNED`.',
+      illustration: { kind: 'visual', visual: timeline },
     },
     {
       id: 'ingest',
@@ -78,12 +133,14 @@ export const packageTracking: TechnicalTopic = {
       heading: 'Duplicates, ETAs, partners, live tracking',
       explanation:
         '**Dedup** on `eventId`, or a hash of tracking number + type + location + timestamp when partners send no IDs, with a unique constraint or dedup cache.\n\n**ETA**: start with rules (service level, depot cut-offs, transit tables), improve with ML (history, depot backlog, weather, season). Show a **window**, not false precision, updated as scans arrive.\n\n**Partners**: adapters and a status-code mapping table. **Delivery day**: drivers stream location as in ride sharing, the page updates via SSE, and the driver appears only a few stops away.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'trade-offs',
       heading: 'Scaling and failures',
       explanation:
         'December peak → CDN and short-TTL cache, replicas of the status view. End-of-shift upload bursts → Kafka absorbs, consumers autoscale on lag. **Projection bug** → fix the rule and **replay events** to rebuild the view. Lost scans → device-side durable buffer, ack only after the Kafka write, daily manifest-vs-scan reconciliation. Partner outage → “last update from partner at …”. Debounce notifications. Archive to S3 Parquet and query with Athena.\n\n**Common mistakes**: one status row updated in place with no history; ordering by arrival time; synchronous notifications on ingest; no dedup.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

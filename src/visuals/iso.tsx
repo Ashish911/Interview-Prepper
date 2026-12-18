@@ -16,6 +16,21 @@ export function iso(x: number, y: number, z = 0): Point {
   return { x: (x - y) * COS30, y: (x + y) * 0.5 - z }
 }
 
+/** The world point at ground level (z = 0) that lands on screen point (sx, sy). */
+export function ground(sx: number, sy: number): readonly [number, number, number] {
+  const a = sx / COS30
+  return [(a + 2 * sy) / 2, (2 * sy - a) / 2, 0]
+}
+
+/**
+ * Where to put a square block of footprint `size` so that, raised by `z`, its
+ * footprint centre lands on screen point (sx, sy - z).
+ */
+export function centredAt(sx: number, sy: number, size: number, z = 0): [number, number, number] {
+  const [x, y] = ground(sx, sy)
+  return [x - size / 2, y - size / 2, z]
+}
+
 const points = (...ps: Point[]) => ps.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')
 
 export type Tone = 'blue' | 'green' | 'rose' | 'orange' | 'violet' | 'paper' | 'muted'

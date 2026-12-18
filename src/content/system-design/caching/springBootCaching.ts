@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
+import { timelineVisual } from '../../../visuals/Timeline'
 
 /**
  * Built from docs/source/System Design/Caching/Caching Masterclass from fundamentals to
@@ -33,9 +35,49 @@ const frames: Record<string, FlowFrame> = {
     ],
     caption: 'The inner call never passes through the proxy, so the cache is never consulted.',
   },
+  'two-level': {
+    title: 'L1 + L2',
+    nodes: [
+      { id: 'app1', name: 'App 1', holds: 'L1', tone: 'blue' },
+      { id: 'redis', name: 'Redis', sub: 'L2', holds: 'shared', tone: 'green' },
+      { id: 'app2', name: 'App 2', holds: 'L1', tone: 'blue' },
+    ],
+    arrows: [
+      { from: 'app1', to: 'redis', label: 'L1 miss → L2' },
+      { from: 'redis', to: 'app2', label: 'pub/sub: evict L1', later: true, tone: 'orange' },
+    ],
+    caption: 'Caffeine as L1 with maximumSize and expireAfterWrite; Redis as L2; pub/sub evicts other L1 copies.',
+  },
 }
 
 const flow = cacheFlowVisual(frames)
+
+const timeline = timelineVisual({
+  'condition-unless': {
+    title: 'When each is checked',
+    ends: ['call', 'cached?'],
+    events: [
+      { id: 'condition', at: 0.08, label: 'condition', detail: 'before the call', tone: 'blue' },
+      { id: 'sync', at: 0.3, label: 'sync = true', detail: 'one thread per key loads', tone: 'green' },
+      { id: 'run', at: 0.55, label: 'method runs', tone: 'paper' },
+      { id: 'unless', at: 0.88, label: 'unless', detail: 'after: sees #result', tone: 'violet' },
+    ],
+    caption: 'sync = true is a stampede guard within one JVM. It can’t be combined with unless.',
+  },
+})
+
+const compare = compareVisual({
+  serialization: {
+    title: 'Serialize as JSON',
+    sides: [{ name: 'JSON', holds: '{ }', tone: 'green' }, { name: 'JDK', holds: 'bin', tone: 'rose' }],
+    rows: [
+      { id: 'cli', label: 'Readable in redis-cli', values: ['Yes', 'No'], win: 0 },
+      { id: 'langs', label: 'Other languages', values: ['Yes', 'Java only'], win: 0 },
+      { id: 'risk', label: 'Deserialization', values: ['Allow-list your types', 'Known JDK risks'], win: 0 },
+    ],
+    caption: 'Redis stores bytes. Prefer JSON, and be explicit about which types may be deserialized.',
+  },
+})
 
 export const springBootCaching: TechnicalTopic = {
   kind: 'technical',
@@ -107,6 +149,7 @@ public void deleteCourse(Long id) { repo.deleteById(id); }`,
         kind: 'watch-out',
         text: 'sync = true can’t be combined with unless, and it only protects within one instance.',
       },
+      illustration: { kind: 'visual', visual: timeline },
     },
     {
       id: 'ttl-per-cache',
@@ -139,12 +182,14 @@ RedisCacheManager cacheManager(RedisConnectionFactory cf) {
         kind: 'watch-out',
         text: 'Spring Data Redis 4.0 (Spring Boot 4) moved to Jackson 3, and the JSON serializer changed name. Check the upgrade guide for your version.',
       },
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'two-level',
       heading: 'A two-level cache',
       explanation:
         '**Caffeine** handles L1 with `spring-boot-starter-cache` and `com.github.ben-manes.caffeine`: use `maximumSize` plus `expireAfterWrite`, and `refreshAfterWrite` for refresh-ahead.\n\nCombining it with Redis as L2 needs a composite cache manager or a small library, plus Pub/Sub messages to evict L1 copies on other instances.',
+      illustration: { kind: 'visual', visual: flow },
     },
   ],
   questions: [

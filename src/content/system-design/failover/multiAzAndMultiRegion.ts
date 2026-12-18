@@ -1,5 +1,8 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
+import { stackVisual } from '../../../visuals/Stack'
 
 /**
  * Built from docs/source/System Design/Failover/System Design Masterclass 6 —
@@ -56,6 +59,47 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const stack = stackVisual({
+  'layer-by-layer': {
+    title: 'Walk the request path',
+    layers: [
+      { id: 'db', name: 'Database', note: 'RDS Multi-AZ / Aurora: 30 s–2 min', tone: 'blue' },
+      { id: 'cache', name: 'Cache', note: 'ElastiCache replicas, Multi-AZ', tone: 'green' },
+      { id: 'app', name: 'App', note: 'Across 3 AZs; NAT per AZ', tone: 'violet' },
+      { id: 'lb', name: 'Load balancer', note: 'ALB/NLB across 3 AZs', tone: 'orange' },
+      { id: 'edge', name: 'Edge', note: 'CloudFront origin groups', tone: 'paper' },
+      { id: 'dns', name: 'DNS', note: 'Route 53 failover records', tone: 'paper' },
+    ],
+    caption: 'From the user down to the disk, remove every SPOF. That walk is “make it highly available”.',
+  },
+})
+
+const board = boardVisual({
+  degrade: {
+    title: 'Graceful degradation',
+    items: [
+      { id: 'core', name: 'Checkout', detail: 'Critical: always protected', mark: 'KEEP', tone: 'green', markTone: 'green' },
+      { id: 'recs', name: 'Recommendations', detail: 'Show cached ones', mark: 'CACHED', tone: 'blue', markTone: 'blue' },
+      { id: 'reviews', name: 'Reviews widget', detail: 'Hide it', mark: 'OFF', tone: 'paper', dim: true },
+      { id: 'email', name: 'Confirmation email', detail: 'Queue it for later', mark: 'QUEUED', tone: 'orange', markTone: 'orange' },
+    ],
+    caption: 'Decide in advance what can switch off. On Kubernetes: 2+ replicas, zone spread, PDBs, readiness.',
+  },
+})
+
+const compare = compareVisual({
+  'cross-region-data': {
+    title: 'Data across Regions',
+    sides: [{ name: 'Async', holds: 'later', tone: 'green' }, { name: 'Sync', holds: 'RPO 0', tone: 'blue' }],
+    rows: [
+      { id: 'examples', label: 'Examples', values: ['Aurora Global, DDB global', 'Spanner, CockroachDB'] },
+      { id: 'latency', label: 'Write latency', values: ['Little added', '+ a cross-region trip'], win: 0 },
+      { id: 'loss', label: 'Lose a Region', values: ['Last second of writes', 'Nothing'], win: 1 },
+    ],
+    caption: 'Active–active writes need LWW, CRDTs or homing each user. Make Region failover a tested decision.',
+  },
+})
+
 export const multiAzAndMultiRegion: TechnicalTopic = {
   kind: 'technical',
   id: 'multi-az-and-multi-region',
@@ -68,6 +112,7 @@ export const multiAzAndMultiRegion: TechnicalTopic = {
       explanation:
         'Walk from the user to the disk and remove every SPOF. **DNS**: Route 53 failover records. **Edge**: CloudFront origin groups. **Load balancer**: ALB/NLB across 3 AZs. **App**: Auto Scaling or ECS/EKS across 3 AZs. **Cache**: ElastiCache replicas with Multi-AZ failover. **Database**: RDS Multi-AZ (synchronous standby) or Aurora (6 copies across 3 AZs), failing over in about 30 s to 2 min. **Networking**: one NAT gateway per AZ.',
       callout: { kind: 'key-idea', text: 'This layer-by-layer walk is the answer to “make it highly available”.' },
+      illustration: { kind: 'visual', visual: stack },
     },
     {
       id: 'multi-az',
@@ -81,6 +126,7 @@ export const multiAzAndMultiRegion: TechnicalTopic = {
       heading: 'Graceful degradation',
       explanation:
         'When a non-critical dependency fails, keep the core working: show cached recommendations, hide the reviews widget, queue the email for later. Decide in advance which features are critical and which can switch off (feature flags, fallbacks, circuit breakers).\n\nOn Kubernetes: replicas ≥ 2, topology spread across zones, PodDisruptionBudgets, readiness probes.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'dr-strategies',
@@ -94,6 +140,7 @@ export const multiAzAndMultiRegion: TechnicalTopic = {
       heading: 'Data is the hard part',
       explanation:
         '**Async cross-region** replication (Aurora Global Database, DynamoDB global tables, S3 CRR) adds little write latency, but losing a region can drop the last second or so of writes. **Sync cross-region** gives RPO 0 but adds a cross-region round trip to every write (Spanner, CockroachDB). **Active–active writes** need conflict handling: last-writer-wins, CRDTs, or **homing** each user to one write region.\n\nMake region failover a tested, ideally one-click decision. Automatic failover on a flaky health check can cause more outages than it prevents.',
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'cells',

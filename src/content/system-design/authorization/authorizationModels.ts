@@ -1,4 +1,8 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
+import { cacheFlowVisual } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
+import { stackVisual } from '../../../visuals/Stack'
 
 /**
  * Built from docs/source/System Design/Authorization/System Design
@@ -6,6 +10,74 @@ import type { TechnicalTopic } from '../../../catalogue/types'
  * RBAC, ABAC and ReBAC" (ADR-0001). Nothing here may contradict it; new facts
  * go back into it.
  */
+
+const board = boardVisual({
+  'four-parts': {
+    title: 'The four-part question',
+    items: [
+      { id: 'principal', name: 'Principal', detail: 'User, service, key: roles, tenant', holds: 'WHO', tone: 'blue' },
+      { id: 'action', name: 'Action', detail: 'Read, update, approve, export', holds: 'DO', tone: 'orange' },
+      { id: 'resource', name: 'Resource', detail: 'This order: owner, tenant, status', holds: 'ON', tone: 'green' },
+      { id: 'context', name: 'Context', detail: 'Time, IP, device, MFA, risk', holds: 'IF', tone: 'violet' },
+    ],
+    caption: 'Broken access control has topped the OWASP Top 10 since 2021.',
+  },
+  principles: {
+    title: 'Principles',
+    items: [
+      { id: 'deny', name: 'Deny by default', tone: 'rose' },
+      { id: 'least', name: 'Least privilege', detail: 'Only what’s needed, only as long', tone: 'orange' },
+      { id: 'server', name: 'Server-side, every time', detail: 'A hidden button isn’t authz', tone: 'blue' },
+      { id: 'object', name: 'This specific object', detail: 'Not just “can edit invoices”', tone: 'blue' },
+      { id: 'duties', name: 'Separation of duties', detail: 'Creator never approves', tone: 'violet' },
+      { id: 'audit', name: 'Audit', detail: 'Every action and every denial', tone: 'green' },
+    ],
+    caption: 'Coarse checks at the gateway; fine-grained ones in the service that owns the data.',
+  },
+})
+
+const compare = compareVisual({
+  'acl-rbac': {
+    title: 'ACL vs RBAC',
+    sides: [{ name: 'ACL', holds: 'list', tone: 'paper' }, { name: 'RBAC', holds: 'role', tone: 'blue' }],
+    rows: [
+      { id: 'how', label: 'Decides by', values: ['Who’s on this object', 'The user’s roles'] },
+      { id: 'example', label: 'Example', values: ['Doc 42: Priya view', 'BILLING_MANAGER refunds'] },
+      { id: 'scale', label: 'At scale', values: ['Hard to manage', 'Easy to audit'], win: 1 },
+    ],
+    caption: 'Start with RBAC. Once you’re inventing EDITOR_SYDNEY_PROJECT_X, rules depend on data: ABAC or ReBAC.',
+  },
+})
+
+const flow = cacheFlowVisual({
+  rebac: {
+    title: 'ReBAC graph walk',
+    nodes: [
+      { id: 'user', name: 'ashish', tone: 'violet' },
+      { id: 'group', name: 'Team', tone: 'blue' },
+      { id: 'folder', name: 'folder:7', tone: 'orange' },
+      { id: 'doc', name: 'doc:42', holds: 'viewer', tone: 'green' },
+    ],
+    arrows: [
+      { from: 'user', to: 'group', label: 'member' },
+      { from: 'group', to: 'folder', label: 'owner' },
+      { from: 'folder', to: 'doc', label: 'parent', tone: 'green' },
+    ],
+    caption: 'Zanzibar tuples like doc:42#parent@folder:7, walked by OpenFGA, SpiceDB or Permify.',
+  },
+})
+
+const stack = stackVisual({
+  scopes: {
+    title: 'Effective access',
+    layers: [
+      { id: 'user', name: 'User’s permissions', note: 'What the person may do', tone: 'blue', size: 1 },
+      { id: 'scopes', name: 'Token’s scopes', note: 'What the app may do for them', tone: 'orange', size: 0.75 },
+      { id: 'effective', name: 'Intersection', note: 'User ∩ scopes', tone: 'green', size: 0.5, focus: true },
+    ],
+    caption: 'Scopes like orders:read limit the client app; they never replace the user’s own permissions.',
+  },
+})
 
 export const authorizationModels: TechnicalTopic = {
   kind: 'technical',
@@ -18,12 +90,14 @@ export const authorizationModels: TechnicalTopic = {
       heading: 'The four-part question',
       explanation:
         'May this **principal** perform this **action** on this **resource**, given this **context**? Principal: a user, service or API key with attributes (roles, tenant). Action: read, update, approve, export. Resource: a specific document or order with attributes (owner, tenant, status). Context: time, IP, device, MFA freshness, risk score.\n\nBroken access control has topped the OWASP Top 10 web risks since 2021, so this is where real breaches happen.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'principles',
       heading: 'Principles',
       explanation:
         '**Deny by default.** **Least privilege**: only what’s needed, for as long as it’s needed. **Check on the server, every time**: hiding a button is not authorization. **Check the specific object**: “can edit invoices” is not “can edit *this* invoice”. **Separation of duties**: whoever creates a payment shouldn’t approve it. **Audit** who did what to which resource, and every denial.\n\nCoarse checks (“is this user an admin?”) belong at the gateway. Fine-grained checks need resource data, so they belong in the service that owns it.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'acl-rbac',
@@ -34,6 +108,7 @@ export const authorizationModels: TechnicalTopic = {
         kind: 'watch-out',
         text: 'Role explosion: once you’re creating EDITOR_SYDNEY_PROJECT_X, your rules depend on data. Use ABAC or ReBAC.',
       },
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'abac',
@@ -58,6 +133,7 @@ export const authorizationModels: TechnicalTopic = {
       heading: 'ReBAC and Zanzibar',
       explanation:
         '**ReBAC** decides by relationships in a graph: you can view a file if you can view its parent folder, or you’re in a group that owns it. Natural for sharing and hierarchies, as in Google Drive or GitHub, but needs a fast graph engine.\n\nGoogle’s **Zanzibar** stores tuples like `doc:42#viewer@user:ashish` and `doc:42#parent@folder:7` and walks the graph. Implementations: **OpenFGA**, **SpiceDB**, Permify.',
+      illustration: { kind: 'visual', visual: flow },
     },
     {
       id: 'scopes',
@@ -65,6 +141,7 @@ export const authorizationModels: TechnicalTopic = {
       explanation:
         'OAuth **scopes** (`orders:read`) limit what a client app may do on the user’s behalf. They don’t replace the user’s own permissions.\n\nEffective access = what the **user** may do ∩ what the **token’s scopes** allow.',
       callout: { kind: 'key-idea', text: 'Start with roles, add attributes when rules depend on data, relationships for sharing.' },
+      illustration: { kind: 'visual', visual: stack },
     },
   ],
   questions: [

@@ -1,5 +1,8 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { barsVisual } from '../../../visuals/Bars'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
 
 /**
  * Built from docs/source/System Design/Interview Questions/System Design
@@ -49,6 +52,46 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const bars = barsVisual({
+  requirements: {
+    title: 'Arrivals vs sales',
+    scale: 'log',
+    bars: [
+      { id: 'edge', name: 'Edge requests', value: 500000, label: '500k/s', tone: 'rose' },
+      { id: 'purchases', name: 'Purchases', value: 40, label: '40/s', tone: 'green' },
+    ],
+    caption: '5M fans in a minute, 50,000 seats sold over 20 minutes. Control admission, then make holds atomic.',
+  },
+})
+
+const board = boardVisual({
+  'ga-bots': {
+    title: 'GA and bots',
+    items: [
+      { id: 'decr', name: 'GA counter', detail: 'Redis DECR per tier; reject below 0', tone: 'blue' },
+      { id: 'shards', name: 'Inventory shards', detail: 'Split into 500s to spread contention', tone: 'blue' },
+      { id: 'captcha', name: 'CAPTCHA, proof-of-work', detail: 'At queue join', tone: 'orange' },
+      { id: 'limits', name: 'One spot per account+card', detail: 'Checked with the hold', tone: 'violet' },
+      { id: 'random', name: 'Randomised positions', detail: 'Hammering at T+0 buys nothing', tone: 'green' },
+    ],
+    caption: 'Write the order after the counter, and reconcile.',
+  },
+})
+
+const compare = compareVisual({
+  'trade-offs': {
+    title: 'Two halves',
+    sides: [{ name: 'Browse', holds: 'map', tone: 'green' }, { name: 'Buy', holds: 'hold', tone: 'rose' }],
+    rows: [
+      { id: 'what', label: 'What', values: ['Pages, seat map', 'Holds and sales'] },
+      { id: 'consistency', label: 'Consistency', values: ['Eventual', 'Strong'] },
+      { id: 'scale', label: 'Scales by', values: ['Out, freely', 'Admission control'] },
+      { id: 'fail', label: 'Waiting room fails', values: ['—', 'Fail closed: pause'] },
+    ],
+    caption: 'One event fits one Postgres primary. Mistakes: check-then-write, locks across payment, ignoring bots.',
+  },
+})
+
 export const ticketFlashSale: TechnicalTopic = {
   kind: 'technical',
   id: 'ticket-flash-sale',
@@ -61,6 +104,7 @@ export const ticketFlashSale: TechnicalTopic = {
       explanation:
         'Browse the event and seat map, hold seats for a few minutes, pay, get tickets, released holds return to sale, at most 4 tickets each. **Never sell one seat twice** (hard requirement), fair to fans, resistant to bots, and no meltdown at T+0. Payment is slow and can fail.\n\n5M fans in the first minute ≈ 80k arrivals/s, **500k+ requests/s** at the edge with refreshes. But 50,000 seats sold over ~20 minutes is only **~40 purchases/s**.',
       callout: { kind: 'key-idea', text: 'Control admission first, then make the seat reservation atomic.' },
+      illustration: { kind: 'visual', visual: bars },
     },
     {
       id: 'model',
@@ -104,12 +148,14 @@ WHERE event_id = :eventId AND seat_id = ANY(:seatIds)
       heading: 'General admission and bots',
       explanation:
         '**General admission**: a counter per tier with Redis `DECR` (reject below zero), or inventory pre-split into shards of 500 to spread contention; write the order afterwards and reconcile.\n\n**Bots**: CAPTCHA or proof-of-work at queue join, verified accounts, one position per account and card, limits checked in the same transaction as the hold, device fingerprinting. Randomised early positions remove the advantage of hammering at T+0.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'trade-offs',
       heading: 'Scaling and trade-offs',
       explanation:
         'Split a **read-heavy, eventually consistent** part (pages, seat map) that scales out freely from a **small, strongly consistent** part (holds and sales) that is protected. One event’s seats fit one Postgres primary; shard by `event_id` across events. Booking is stateless; holds live in the DB. Waiting room fails → **fail closed** (pause sales).\n\nTrade-offs: strong consistency at the cost of throughput (fine at ~40/s); a slightly stale map; fairness at the cost of 30+ minute waits.\n\n**Common mistakes**: check-then-write races; DB locks across payment; scaling the booking DB instead of controlling admission; ignoring bots.',
+      illustration: { kind: 'visual', visual: compare },
     },
   ],
   questions: [

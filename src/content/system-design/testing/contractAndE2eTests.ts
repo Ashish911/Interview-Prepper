@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
 
 /**
  * Built from docs/source/System Design/Testing/System Design Masterclass 16 —
@@ -38,6 +40,45 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const compare = compareVisual({
+  why: {
+    title: 'Why contracts',
+    sides: [{ name: 'Full E2E env', holds: 'all', tone: 'rose' }, { name: 'Contracts', holds: 'pair', tone: 'green' }],
+    rows: [
+      { id: 'speed', label: 'Speed', values: ['Slow', 'Fast'], win: 1 },
+      { id: 'flaky', label: 'Reliability', values: ['Flaky', 'Deterministic'], win: 1 },
+      { id: 'blocks', label: 'Blocks others', values: ['Everyone', 'Nobody'], win: 1 },
+      { id: 'keep', label: 'Keep for', values: ['A few key journeys', 'Every service pair'] },
+    ],
+    caption: 'Contract tests check each service against the agreed API on its own.',
+  },
+})
+
+const board = boardVisual({
+  e2e: {
+    title: 'End-to-end tests',
+    items: [
+      { id: 'tools', name: 'Playwright, Cypress', detail: 'REST Assured, k6 for API journeys', tone: 'blue' },
+      { id: 'paths', name: 'Critical paths only', detail: 'Sign-up, login, search, checkout', tone: 'green' },
+      { id: 'selectors', name: 'Stable selectors', detail: 'data-testid, accessible roles', tone: 'violet' },
+      { id: 'wait', name: 'Auto-wait', detail: 'Never sleep', tone: 'violet' },
+      { id: 'flaky', name: 'Flaky test?', detail: 'Quarantine it quickly', mark: 'ISOLATE', tone: 'rose', markTone: 'rose' },
+    ],
+    caption: 'Run them against production-like staging after deploy.',
+  },
+  other: {
+    title: 'Other useful kinds',
+    items: [
+      { id: 'snapshot', name: 'Snapshot / approval', detail: 'Large outputs, API responses', tone: 'blue' },
+      { id: 'sast', name: 'SAST', detail: 'Semgrep, CodeQL', tone: 'rose' },
+      { id: 'deps', name: 'Dependency scanning', detail: 'Dependabot, Snyk', tone: 'rose' },
+      { id: 'dast', name: 'DAST, image scans', detail: 'OWASP ZAP, Trivy', tone: 'orange' },
+      { id: 'migrations', name: 'Migration tests', detail: 'On production-shaped data', tone: 'green' },
+    ],
+    caption: 'Security and migration checks belong in CI too.',
+  },
+})
+
 export const contractAndE2eTests: TechnicalTopic = {
   kind: 'technical',
   id: 'contract-and-e2e-tests',
@@ -49,6 +90,7 @@ export const contractAndE2eTests: TechnicalTopic = {
       heading: 'Why contracts',
       explanation:
         'In a microservice system, full end-to-end environments are slow and flaky, and they block everyone. **Contract tests** give most of the same confidence by checking each service against the agreed API on its own. Keep end-to-end tests for a handful of business-critical journeys.',
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'pact',
@@ -69,12 +111,14 @@ export const contractAndE2eTests: TechnicalTopic = {
       heading: 'End-to-end tests',
       explanation:
         '**Playwright** (or Cypress) for web UIs; REST Assured, Postman/Newman or k6 for API journeys. Cover only the critical paths: sign-up, login, search, checkout, payment.\n\nMake them resilient: stable selectors (`data-testid`, accessible roles), auto-waiting rather than `sleep`, isolated test accounts and data. Run them against a production-like staging environment after deploy, and **quarantine flaky tests quickly**.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'other',
       heading: 'Other useful kinds',
       explanation:
         '**Snapshot / approval tests** for large outputs like generated documents or API responses. **Security tests** in CI: SAST (Semgrep, CodeQL), dependency scanning (Dependabot, Snyk), DAST (OWASP ZAP), container image scanning (Trivy). **Migration tests**: run database migrations against a copy of production-shaped data.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

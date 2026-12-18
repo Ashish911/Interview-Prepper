@@ -1,5 +1,8 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
+import { stackVisual } from '../../../visuals/Stack'
 
 /**
  * Built from docs/source/System Design/Caching/Caching Masterclass from fundamentals to
@@ -29,6 +32,80 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const board = boardVisual({
+  'what-to-cache': {
+    title: 'What to cache',
+    items: [
+      { id: 'often', name: 'Read often', mark: 'AND', tone: 'green' },
+      { id: 'expensive', name: 'Expensive to fetch', mark: 'AND', tone: 'green' },
+      { id: 'stale', name: 'Tolerates staleness', mark: 'CACHE IT', tone: 'green', markTone: 'green' },
+      { id: 'assets', name: 'Thumbnails, videos', detail: 'Immutable, versioned URLs', mark: 'CDN', tone: 'violet', markTone: 'violet' },
+      { id: 'catalogue', name: 'Course catalogue', detail: 'Caffeine 1–5 min + Redis 30 min', mark: 'L1 + L2', tone: 'blue', markTone: 'blue' },
+    ],
+    caption: 'A learning platform with 1M users and 10k courses: each kind of data gets the layer that fits it.',
+  },
+  'per-kind-of-data': {
+    title: 'Per kind of data',
+    items: [
+      { id: 'profile', name: 'Student profile', detail: 'Cache-aside, evicted after commit', mark: 'FRESH', tone: 'blue', markTone: 'blue' },
+      { id: 'count', name: 'Enrolment count', detail: 'Redis INCR, flushed periodically', mark: 'WRITE-BACK', tone: 'orange', markTone: 'orange' },
+      { id: 'progress', name: 'Learning progress', detail: 'Write the DB, cache reads briefly', mark: 'ACCURATE', tone: 'green', markTone: 'green' },
+      { id: 'payment', name: 'Payment status', detail: 'Always read the source of truth', mark: 'NO CACHE', tone: 'rose', markTone: 'rose' },
+    ],
+    caption: 'Saying what you won’t cache, and why, is as strong a signal as what you will.',
+  },
+  aws: {
+    title: 'Mapping to AWS',
+    items: [
+      { id: 'edge', name: 'Edge, static assets', detail: 'CloudFront with an S3 origin', tone: 'violet' },
+      { id: 'api', name: 'API responses', detail: 'API Gateway stage cache, or CloudFront', tone: 'blue' },
+      { id: 'distributed', name: 'Distributed cache', detail: 'ElastiCache, or ElastiCache Serverless', tone: 'green' },
+      { id: 'durable', name: 'Durable Redis store', detail: 'MemoryDB', tone: 'orange' },
+      { id: 'dax', name: 'DynamoDB reads', detail: 'DAX', tone: 'orange' },
+      { id: 'replicas', name: 'Relational reads', detail: 'Read replicas: not a cache, an option', tone: 'paper' },
+    ],
+    caption: 'Every layer of the caching story has a managed service on AWS.',
+  },
+  monitor: {
+    title: 'What to watch',
+    items: [
+      { id: 'hit', name: 'Hit ratio', detail: 'Per cache', tone: 'green' },
+      { id: 'latency', name: 'p95 / p99', detail: 'With and without a hit', tone: 'blue' },
+      { id: 'evictions', name: 'Eviction rate', detail: 'And memory usage', tone: 'orange' },
+      { id: 'db', name: 'Database QPS', detail: 'What the cache is saving you', tone: 'violet' },
+      { id: 'cpu', name: 'Busiest node’s CPU', detail: 'Spots hot keys', tone: 'rose' },
+    ],
+    caption: 'In Spring, Micrometer exposes cache metrics through Actuator.',
+  },
+})
+
+const compare = compareVisual({
+  'l1-l2': {
+    title: 'L1 and L2',
+    sides: [{ name: 'L1 Caffeine', holds: 'heap', tone: 'blue' }, { name: 'L2 Redis', holds: 'net', tone: 'green' }],
+    rows: [
+      { id: 'speed', label: 'Read cost', values: ['Nanoseconds, no hop', '~0.5–1 ms round trip'], win: 0 },
+      { id: 'shared', label: 'Shared', values: ['No: a copy each, drifts', 'Across all instances'], win: 1 },
+      { id: 'restart', label: 'App restart', values: ['Lost', 'Survives'], win: 1 },
+      { id: 'limit', label: 'Limited by', values: ['Heap size', 'One more thing to run'] },
+    ],
+    caption: 'Keep L1 TTLs short, so drift between instances stays small.',
+  },
+})
+
+const stack = stackVisual({
+  'interview-answer': {
+    title: 'Cache in layers',
+    layers: [
+      { id: 'db', name: 'Database', note: 'Payments, enrolments: always read it', tone: 'paper' },
+      { id: 'redis', name: 'Redis L2', note: 'ElastiCache; TTL + jitter', tone: 'green' },
+      { id: 'caffeine', name: 'Caffeine L1', note: 'Short TTL; sync = true for hot keys', tone: 'blue' },
+      { id: 'cdn', name: 'CloudFront', note: 'Static assets, versioned URLs', tone: 'violet' },
+    ],
+    caption: 'Evict after commit, cache negatives, fall back behind a circuit breaker, and tune by hit ratio.',
+  },
+})
+
 export const cachingInSystemDesign: TechnicalTopic = {
   kind: 'technical',
   id: 'caching-in-system-design',
@@ -47,6 +124,7 @@ export const cachingInSystemDesign: TechnicalTopic = {
       heading: 'What to cache',
       explanation:
         'Cache data that is **read often**, **expensive to fetch**, and **tolerant of some staleness**.\n\nTake a learning platform with 1M users and 10k courses. Course thumbnails and videos are read very often and rarely change: serve them from a **CDN** with `immutable`, versioned URLs. The catalogue is read a lot and minutes of staleness is fine: **Caffeine L1 (1–5 min) plus Redis L2 (30 min)**, evicted on update.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'per-kind-of-data',
@@ -57,30 +135,35 @@ export const cachingInSystemDesign: TechnicalTopic = {
         kind: 'key-idea',
         text: 'Saying what you won’t cache, and why, is as strong a signal as what you will.',
       },
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'l1-l2',
       heading: 'L1 and L2',
       explanation:
         '**L1 (local, e.g. Caffeine):** nanosecond reads with no network hop. But each instance holds its own copy, which can drift, and it’s limited by heap size. Keep its TTLs short.\n\n**L2 (distributed, e.g. Redis):** shared across instances and survives app restarts. It costs a network round trip (about 0.5–1 ms) and is one more thing to run.',
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'aws',
       heading: 'Mapping to AWS',
       explanation:
         '**Edge and static assets:** CloudFront, with an S3 origin. **API responses:** an API Gateway stage cache, or CloudFront in front of the API. **Distributed cache:** ElastiCache (Valkey, Redis OSS or Memcached), or ElastiCache Serverless.\n\n**Durable Redis-compatible primary store:** MemoryDB. **DynamoDB read cache:** DAX. **Relational read scaling:** RDS or Aurora read replicas, which aren’t a cache, but are often the alternative.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'monitor',
       heading: 'What to monitor',
       explanation:
         'Track the **hit ratio** per cache, p95/p99 latency with and without a hit, the **eviction rate**, memory usage, database queries per second, and Redis CPU on the busiest node, to spot hot keys.\n\nIn Spring, Micrometer exposes cache metrics through Actuator.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'interview-answer',
       heading: 'The answer, out loud',
       explanation:
         '“How would you add caching to a high-traffic learning platform?”\n\n“I’d cache in layers, depending on how fresh each kind of data needs to be. Static assets go through CloudFront with long-lived versioned URLs. For catalogue and course data, I’d use cache-aside with a short Caffeine L1 and Redis L2 on ElastiCache. Each cache gets a TTL with jitter as a safety net, plus eviction after the transaction commits so updates show quickly. For hot keys I’d use `sync = true` or a distributed lock to stop stampedes, and negative caching against penetration. Redis failures fall back to the database behind a circuit breaker. Payments and enrolment confirmations always read the database. I’d watch the hit ratio, eviction rate and database load to tune the TTLs.”',
+      illustration: { kind: 'visual', visual: stack },
     },
   ],
   questions: [

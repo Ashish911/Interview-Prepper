@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { timelineVisual } from '../../../visuals/Timeline'
 
 /**
  * Built from docs/source/System Design/Monolith Vs Microservices/System Design
@@ -36,9 +38,52 @@ const frames: Record<string, FlowFrame> = {
     ],
     caption: 'Shadow, then 1%, 10%, 100% of /orders, comparing results, with instant rollback.',
   },
+  'acl-and-back': {
+    title: 'Anti-corruption layer',
+    nodes: [
+      { id: 'new', name: 'New svc', holds: 'clean', tone: 'green' },
+      { id: 'acl', name: 'ACL', sub: 'translates', tone: 'violet' },
+      { id: 'monolith', name: 'Monolith', holds: 'legacy', tone: 'orange' },
+    ],
+    arrows: [
+      { from: 'new', to: 'acl', label: 'new model' },
+      { from: 'acl', to: 'monolith', label: 'legacy model', tone: 'orange' },
+    ],
+    caption: 'The legacy model stops at the layer. And going back is allowed: architecture follows the current pain.',
+  },
 }
 
 const flow = cacheFlowVisual(frames)
+
+const timeline = timelineVisual({
+  idea: {
+    title: 'Strangler fig',
+    ends: ['monolith', 'retired'],
+    events: [
+      { id: 'proxy', at: 0.05, label: 'add a router', tone: 'blue' },
+      { id: 'one', at: 0.28, label: 'capability 1', detail: 'routed to new', tone: 'green' },
+      { id: 'two', at: 0.5, label: 'capability 2', tone: 'green' },
+      { id: 'three', at: 0.72, label: 'capability 3', tone: 'green' },
+      { id: 'remove', at: 0.95, label: 'remove old', tone: 'violet' },
+    ],
+    ranges: [{ id: 'shrink', from: 0.05, to: 0.95, label: 'monolith shrinks', tone: 'orange' }],
+    caption: 'Never a big-bang rewrite: move one capability at a time until the old code can go.',
+  },
+})
+
+const board = boardVisual({
+  playbook: {
+    title: 'Name the trigger',
+    items: [
+      { id: 'small', name: 'Small team, new product', mark: 'MODULAR', tone: 'green', markTone: 'green' },
+      { id: 'blocked', name: 'Teams blocked on 1 deploy', mark: 'SPLIT BC', tone: 'blue', markTone: 'blue' },
+      { id: 'scale', name: 'One part needs 50×', mark: 'EXTRACT', tone: 'violet', markTone: 'violet' },
+      { id: 'tx', name: 'Cross-service transaction', mark: 'SAGA', tone: 'orange', markTone: 'orange' },
+      { id: 'chains', name: 'Long sync chains', mark: 'ASYNC', tone: 'rose', markTone: 'rose' },
+    ],
+    caption: 'Don’t draw 15 services. Propose the simplest fit, and the trigger that would change it.',
+  },
+})
 
 export const stranglerFig: TechnicalTopic = {
   kind: 'technical',
@@ -51,6 +96,7 @@ export const stranglerFig: TechnicalTopic = {
       heading: 'Never big-bang rewrite',
       explanation:
         'Never rewrite a working monolith from scratch in one go. Grow new services around it, route traffic to them **one capability at a time**, and let the old code shrink until it can be removed, the way a strangler fig grows around a tree.',
+      illustration: { kind: 'visual', visual: timeline },
     },
     {
       id: 'routing',
@@ -71,6 +117,7 @@ export const stranglerFig: TechnicalTopic = {
       heading: 'Anti-corruption layer, and going back',
       explanation:
         'When the new service must talk to the monolith, put an **anti-corruption layer** between them so the monolith’s legacy model doesn’t leak into the new design.\n\n**Going back is allowed.** Amazon Prime Video’s monitoring team publicly described moving a distributed pipeline into a single process and cutting cost substantially. Architecture should follow the current pain.',
+      illustration: { kind: 'visual', visual: flow },
     },
     {
       id: 'playbook',
@@ -78,6 +125,7 @@ export const stranglerFig: TechnicalTopic = {
       explanation:
         'Don’t default to drawing 15 microservices. Say the team size and scale, propose the simplest structure that fits, and **name the trigger** that would make you split further.\n\nSmall team, new product → modular monolith. Many teams blocked on one deploy → split by bounded context. One component needs 50× scale → extract it. Cross-service transaction → saga + outbox. Shared DB → give each service its own data. Long sync chains → async events, or merge the services.',
       callout: { kind: 'key-idea', text: 'Judgement is what’s being tested: the simplest fit, plus the trigger to change it.' },
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

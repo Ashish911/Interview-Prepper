@@ -1,5 +1,8 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
+import { timelineVisual } from '../../../visuals/Timeline'
 
 /**
  * Built from docs/source/System Design/Caching/Caching Masterclass from fundamentals to
@@ -25,6 +28,58 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const board = boardVisual({
+  'what-redis-is': {
+    title: 'One store, many jobs',
+    items: [
+      { id: 'cache', name: 'Caching', detail: 'Reads and writes well under a millisecond', mark: 'IN RAM', tone: 'green', markTone: 'green' },
+      { id: 'sessions', name: 'Sessions', tone: 'blue' },
+      { id: 'counters', name: 'Counters, rate limits', tone: 'blue' },
+      { id: 'leaderboards', name: 'Leaderboards', tone: 'violet' },
+      { id: 'queues', name: 'Queues, pub/sub', tone: 'orange' },
+    ],
+    caption: 'The whole dataset lives in RAM, which is where the speed comes from.',
+  },
+  'key-naming': {
+    title: 'v2:user:123:profile',
+    items: [
+      { id: 'version', name: 'v2', detail: 'Version: a format change won’t read old data', holds: '1', tone: 'violet' },
+      { id: 'entity', name: 'user', detail: 'The entity', holds: '2', tone: 'blue' },
+      { id: 'id', name: '123', detail: 'Its id', holds: '3', tone: 'blue' },
+      { id: 'field', name: 'profile', detail: 'The field', holds: '4', tone: 'green' },
+    ],
+    caption: 'entity:id:field. The colons are a convention, not a hierarchy.',
+  },
+})
+
+const compare = compareVisual({
+  'redis-vs-memcached': {
+    title: 'Redis vs Memcached',
+    sides: [{ name: 'Memcached', holds: 'blob', tone: 'paper' }, { name: 'Redis', holds: 'types', tone: 'rose' }],
+    rows: [
+      { id: 'data', label: 'Data', values: ['Key → blob', 'Rich data structures'], win: 1 },
+      { id: 'persist', label: 'Persistence', values: ['None', 'RDB / AOF, optional'], win: 1 },
+      { id: 'scale', label: 'Scaling', values: ['Client-side sharding', 'Replication, Cluster'], win: 1 },
+      { id: 'threads', label: 'Execution', values: ['Multi-threaded', 'Mostly single-threaded'] },
+    ],
+    caption: 'Memcached is a plain, multi-threaded blob cache; Redis is a data-structure store.',
+  },
+})
+
+const timeline = timelineVisual({
+  valkey: {
+    title: 'Redis and Valkey',
+    events: [
+      { id: 'bsd', at: 0.04, label: 'Redis: BSD', tone: 'paper' },
+      { id: 'change', at: 0.3, label: '2024 licence', detail: 'Redis leaves BSD', tone: 'orange' },
+      { id: 'fork', at: 0.5, label: 'Valkey fork', detail: 'Linux Foundation, BSD', tone: 'green' },
+      { id: 'agpl', at: 0.72, label: 'Redis 8', detail: 'adds an AGPL option', tone: 'rose' },
+      { id: 'aws', at: 0.95, label: 'ElastiCache', detail: 'and MemoryDB offer Valkey', tone: 'blue' },
+    ],
+    caption: 'Same data model, persistence and clustering, API-compatible: your Spring code doesn’t change.',
+  },
+})
+
 export const redisFundamentals: TechnicalTopic = {
   kind: 'technical',
   id: 'redis-fundamentals',
@@ -36,6 +91,7 @@ export const redisFundamentals: TechnicalTopic = {
       heading: 'An in-memory data store',
       explanation:
         'Redis keeps its dataset in **RAM**, so reads and writes take well under a millisecond.\n\nBesides caching, it’s used for sessions, counters, rate limiting, leaderboards, queues and pub/sub.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'why-fast',
@@ -87,12 +143,14 @@ ZADD leaderboard 250 John`,
       heading: 'Naming keys',
       explanation:
         'Use `entity:id:field`, for example `user:123:profile`. The colons are only a convention, not a hierarchy.\n\nPrefix keys with a version, such as `v2:course:101`, so a serialization change doesn’t read old-format data.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'redis-vs-memcached',
       heading: 'Redis vs Memcached',
       explanation:
         '**Memcached** stores plain key → blob, has no persistence, shards on the client side, is multi-threaded and BSD-licensed.\n\n**Redis** has rich data structures, optional persistence (RDB / AOF), built-in replication and clustering, and mostly single-threaded execution.',
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'valkey',
@@ -103,6 +161,7 @@ ZADD leaderboard 250 John`,
         kind: 'key-idea',
         text: 'In AWS-flavoured interviews, “Redis” and “ElastiCache for Valkey” are often used interchangeably.',
       },
+      illustration: { kind: 'visual', visual: timeline },
     },
   ],
   questions: [

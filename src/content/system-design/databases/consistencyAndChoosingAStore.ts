@@ -1,4 +1,8 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
+import { cacheFlowVisual } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
+import { stackVisual } from '../../../visuals/Stack'
 
 /**
  * Built from docs/source/System Design/Database/System Design Masterclass 1 —
@@ -6,6 +10,90 @@ import type { TechnicalTopic } from '../../../catalogue/types'
  * "Choosing a database: SQL vs NoSQL" (ADR-0001). Nothing here may contradict
  * it; new facts go back into it. The CAP Theorem Module goes deeper on CAP.
  */
+
+const compare = compareVisual({
+  'per-data': {
+    title: 'During a partition',
+    sides: [{ name: 'CP', holds: 'C', tone: 'blue' }, { name: 'AP', holds: 'A', tone: 'green' }],
+    rows: [
+      { id: 'does', label: 'What it does', values: ['Refuses some requests', 'Answers, maybe stale'] },
+      { id: 'examples', label: 'Examples', values: ['etcd, ZooKeeper, Spanner', 'Cassandra, Couchbase'] },
+      { id: 'more', label: 'Also', values: ['HBase, Mongo majority', 'DynamoDB default reads'] },
+    ],
+    caption: 'Decide how stale a read may be for each kind of data, not once for the whole system.',
+  },
+  'acid-base': {
+    title: 'ACID and BASE',
+    sides: [{ name: 'ACID', holds: 'SQL', tone: 'blue' }, { name: 'BASE', holds: 'NoSQL', tone: 'orange' }],
+    rows: [
+      { id: 'stands', label: 'Stands for', values: ['Atomic, Consistent, Isolated, Durable', 'Basically Available, Soft state, Eventual'] },
+      { id: 'where', label: 'Found in', values: ['One relational database', 'Many NoSQL systems'] },
+      { id: 'c', label: 'Its “C” means', values: ['Constraints hold', 'Eventually consistent'] },
+    ],
+    caption: 'The C in ACID (constraints hold) is not the C in CAP (all replicas agree).',
+  },
+})
+
+const stack = stackVisual({
+  spectrum: {
+    title: 'Consistency models',
+    layers: [
+      { id: 'eventual', name: 'Eventual', note: 'Like counts', tone: 'paper' },
+      { id: 'monotonic', name: 'Monotonic reads', note: 'Feeds: never older after newer', tone: 'paper' },
+      { id: 'ryw', name: 'Read-your-writes', note: 'Profile edits', tone: 'green' },
+      { id: 'causal', name: 'Causal', note: 'Chat: reply after its comment', tone: 'green' },
+      { id: 'sequential', name: 'Sequential', note: 'Replicated logs: one order', tone: 'blue' },
+      { id: 'linearizable', name: 'Linearizable', note: 'Balances, inventory, elections', tone: 'violet', focus: true },
+    ],
+    caption: 'Stronger models cost latency and availability. Pick the weakest each kind of data can live with.',
+  },
+})
+
+const board = boardVisual({
+  'default-postgres': {
+    title: 'Beyond Postgres',
+    items: [
+      { id: 'kv', name: 'Key–value', detail: 'DynamoDB, Redis: access by key at scale', tone: 'orange' },
+      { id: 'document', name: 'Document', detail: 'MongoDB: read one aggregate, loose schema', tone: 'green' },
+      { id: 'wide', name: 'Wide-column', detail: 'Cassandra: write-heavy time series', tone: 'blue' },
+      { id: 'graph', name: 'Graph', detail: 'Neo4j: deep relationship traversal', tone: 'violet' },
+      { id: 'search', name: 'Search', detail: 'OpenSearch: never the source of truth', tone: 'paper' },
+      { id: 'olap', name: 'OLAP', detail: 'Redshift, BigQuery: billions of rows', tone: 'paper' },
+    ],
+    caption: 'Default to Postgres; switch only when you can name the access pattern it can’t serve.',
+  },
+  dynamodb: {
+    title: 'DynamoDB design',
+    items: [
+      { id: 'patterns', name: 'Access patterns first', detail: 'Not entities', holds: '1', tone: 'violet' },
+      { id: 'pk', name: 'Partition key', detail: 'High cardinality, so load spreads', holds: 'PK', tone: 'blue' },
+      { id: 'sk', name: 'Sort key', detail: 'Ranges within one partition', holds: 'SK', tone: 'blue' },
+      { id: 'gsi', name: 'GSIs', detail: 'Secondary access patterns', tone: 'green' },
+      { id: 'hot', name: 'Hot partitions', detail: 'The main failure mode', mark: 'WATCH', tone: 'rose', markTone: 'rose' },
+    ],
+    caption: 'Single-table design stores several entity types under shared keys, so one query returns an aggregate.',
+  },
+})
+
+const flow = cacheFlowVisual({
+  polyglot: {
+    title: 'Polyglot persistence',
+    nodes: [
+      { id: 'app', name: 'App', tone: 'violet' },
+      { id: 'redis', name: 'Redis', holds: 'carts', tone: 'orange' },
+      { id: 'pg', name: 'Postgres', holds: 'orders', tone: 'blue' },
+      { id: 'search', name: 'Search', sub: 'OpenSearch', tone: 'green' },
+      { id: 'warehouse', name: 'Warehouse', sub: 'Redshift', tone: 'paper' },
+    ],
+    arrows: [
+      { from: 'app', to: 'redis', label: 'session' },
+      { from: 'app', to: 'pg', label: 'write order' },
+      { from: 'pg', to: 'search', label: 'CDC', later: true },
+      { from: 'pg', to: 'warehouse', label: 'CDC / ETL', later: true },
+    ],
+    caption: 'Postgres stays the source of truth; the rest are fed from it, so reports never slow checkout.',
+  },
+})
 
 export const consistencyAndChoosingAStore: TechnicalTopic = {
   kind: 'technical',
@@ -19,18 +107,21 @@ export const consistencyAndChoosingAStore: TechnicalTopic = {
       explanation:
         'Once data lives on more than one node, decide how stale a read may be, **for each kind of data**, not once for the whole system.\n\nDuring a partition it’s CP or AP. **CP**: HBase, ZooKeeper, etcd, Spanner, MongoDB with majority writes refuse some requests. **AP**: Cassandra, DynamoDB’s default reads, Couchbase answer with possibly stale data. **PACELC** adds the everyday trade: latency or consistency.',
       callout: { kind: 'key-idea', text: 'The CAP Theorem Module goes deeper on CAP and PACELC.' },
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'spectrum',
       heading: 'Strongest to weakest',
       explanation:
         '**Linearizable**: behaves like one copy (balances, inventory, leader election). **Sequential**: everyone sees one order (replicated logs). **Causal**: cause before effect, like a reply after its comment (chat). **Read-your-writes**: you see your own writes (profile edits). **Monotonic reads**: never older after newer (feeds). **Eventual**: converge if writes stop (like counts).',
+      illustration: { kind: 'visual', visual: stack },
     },
     {
       id: 'acid-base',
       heading: 'ACID and BASE',
       explanation:
         '**ACID** (Atomicity, Consistency, Isolation, Durability) is the relational promise inside one database. **BASE** (Basically Available, Soft state, Eventually consistent) describes many NoSQL systems.\n\nThe C in ACID (constraints hold) is not the C in CAP (all replicas agree).',
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'isolation',
@@ -50,18 +141,21 @@ UPDATE products SET stock = stock - 1 WHERE id = $1 AND stock > 0;`,
       explanation:
         'Default to Postgres. Pick something else only when you can name the access pattern or scale it can’t serve. “NoSQL scales better” isn’t an argument; “200k writes per second keyed by device ID, with no joins” is.\n\n**Key–value** (DynamoDB, Redis): known access by key at huge scale. **Document** (MongoDB): flexible schema, read as one aggregate. **Wide-column** (Cassandra): write-heavy time series. **Graph** (Neo4j): deep relationship traversal. **Search** (OpenSearch): full-text, never the source of truth. **OLAP** (Redshift, BigQuery): aggregates over billions of rows.',
       callout: { kind: 'watch-out', text: '“NoSQL scales better” is not a reason. Name the access pattern.' },
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'polyglot',
       heading: 'Polyglot persistence',
       explanation:
         'Real systems combine stores: Postgres as the source of truth for orders, Redis for sessions and carts, OpenSearch for search, S3 plus Redshift for analytics, kept in sync by CDC or events.\n\nNever run heavy analytics on your production primary. Replicate to a warehouse (ETL or CDC) so reports can’t slow checkout.',
+      illustration: { kind: 'visual', visual: flow },
     },
     {
       id: 'dynamodb',
       heading: 'DynamoDB in one paragraph',
       explanation:
         'Design for **access patterns first**, not entities. A high-cardinality **partition key**, a **sort key** for ranges, **GSIs** for secondary access patterns. **Single-table design** stores several entity types under shared keys so one query returns a whole aggregate.\n\nHot partitions are the main failure mode, though adaptive capacity softens them.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

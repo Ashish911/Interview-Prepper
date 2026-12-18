@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
 
 /**
  * Built from docs/source/System Design/CI:CD/System Design Masterclass 17 —
@@ -30,6 +32,42 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const compare = compareVisual({
+  definitions: {
+    title: 'Delivery vs deployment',
+    sides: [{ name: 'Delivery', holds: 'ready', tone: 'blue' }, { name: 'Deployment', holds: 'auto', tone: 'green' }],
+    rows: [
+      { id: 'ci', label: 'CI underneath', values: ['Merge often, test all', 'Merge often, test all'] },
+      { id: 'build', label: 'A passing build is', values: ['Releasable', 'Released'] },
+      { id: 'who', label: 'Production push', values: ['A person decides', 'Automatic'] },
+    ],
+    caption: 'Both aim at small, frequent, low-risk releases.',
+  },
+})
+
+const board = boardVisual({
+  dora: {
+    title: 'DORA metrics',
+    items: [
+      { id: 'freq', name: 'Deployment frequency', detail: 'Elite: on demand, many a day', mark: 'SPEED', tone: 'green', markTone: 'green' },
+      { id: 'lead', name: 'Lead time for changes', mark: 'SPEED', tone: 'green', markTone: 'green' },
+      { id: 'cfr', name: 'Change failure rate', mark: 'STABILITY', tone: 'blue', markTone: 'blue' },
+      { id: 'restore', name: 'Time to restore', mark: 'STABILITY', tone: 'blue', markTone: 'blue' },
+    ],
+    caption: 'Small changes are easier to verify and undo, so speed and stability rise together.',
+  },
+  'fast-ci': {
+    title: 'Fast, trusted CI',
+    items: [
+      { id: 'feedback', name: 'PR feedback', detail: 'Main always green', mark: '< 10 MIN', tone: 'green', markTone: 'green' },
+      { id: 'trunk', name: 'Trunk-based', detail: 'Branches live hours to a day or two', tone: 'blue' },
+      { id: 'checks', name: 'Required checks', detail: 'Build, tests, lint, types, scans, review', tone: 'violet' },
+      { id: 'speed', name: 'Speed', detail: 'Cache, parallelise, affected-only', tone: 'orange' },
+    ],
+    caption: 'A broken build is the team’s top priority.',
+  },
+})
+
 export const pipelineAndCi: TechnicalTopic = {
   kind: 'technical',
   id: 'pipeline-and-ci',
@@ -41,6 +79,7 @@ export const pipelineAndCi: TechnicalTopic = {
       heading: 'CI vs CD vs CD',
       explanation:
         'The goal is small, frequent, low-risk releases. **Continuous integration**: every change is merged to main often and automatically built and tested. **Continuous delivery**: every passing build is *releasable*; a person decides when. **Continuous deployment**: every passing build goes to production automatically.',
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'pipeline',
@@ -54,12 +93,14 @@ export const pipelineAndCi: TechnicalTopic = {
       heading: 'DORA metrics',
       explanation:
         'Delivery performance in four numbers: **deployment frequency**, **lead time for changes**, **change failure rate**, and **time to restore service**. Elite teams deploy on demand, many times a day, with low failure rates, because small changes are easier to verify and undo.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'fast-ci',
       heading: 'Fast, trusted CI',
       explanation:
         'Aim for PR feedback in **under about 10 minutes**, keep main always green, and treat a broken build as the team’s top priority.\n\n**Trunk-based development**: short-lived branches merged into main within hours to a day or two; unfinished features hide behind flags. **Required checks** before merge: build, tests, lint, types, security scans, review. **Speed**: cache dependencies, run suites in parallel, run only affected modules in monorepos (Nx, Gradle build cache, Turborepo), push slow suites to after merge.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'supply-chain',

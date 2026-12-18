@@ -1,4 +1,5 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
 
 /**
@@ -31,9 +32,54 @@ const frames: Record<string, FlowFrame> = {
     ],
     caption: 'A layer-7 proxy, a service mesh or client-side balancing spreads individual calls.',
   },
+  rpc: {
+    title: 'A remote function call',
+    nodes: [
+      { id: 'orders', name: 'Orders', tone: 'blue' },
+      { id: 'inventory', name: 'Inventory', holds: 'reserve', tone: 'green' },
+    ],
+    arrows: [
+      { from: 'orders', to: 'inventory', label: 'reserve(sku, qty)' },
+      { from: 'inventory', to: 'orders', label: 'Reservation', tone: 'green' },
+    ],
+    caption: 'RPC makes a call to another service look local. gRPC is the usual choice for internal traffic.',
+  },
 }
 
 const flow = cacheFlowVisual(frames)
+
+const board = boardVisual({
+  'call-types': {
+    title: 'Four call types',
+    items: [
+      { id: 'unary', name: 'Unary', detail: 'One request, one response', mark: '1 → 1', tone: 'blue' },
+      { id: 'server', name: 'Server streaming', detail: 'Live prices', mark: '1 → N', tone: 'green' },
+      { id: 'client', name: 'Client streaming', detail: 'Uploading sensor readings', mark: 'N → 1', tone: 'orange' },
+      { id: 'bidi', name: 'Bidirectional', detail: 'Chat, real-time sync', mark: 'N ↔ N', tone: 'violet' },
+    ],
+    caption: 'Built in: deadlines that propagate, cancellation, status codes, metadata and interceptors.',
+  },
+  'schema-evolution': {
+    title: 'Field numbers rule',
+    items: [
+      { id: 'add', name: 'Add a field', detail: 'With a new number', mark: 'SAFE', tone: 'green', markTone: 'green' },
+      { id: 'remove', name: 'Remove a field', detail: 'Mark its number reserved', mark: 'RESERVED', tone: 'orange', markTone: 'orange' },
+      { id: 'reuse', name: 'Reuse a number', mark: 'NEVER', tone: 'rose', markTone: 'rose' },
+      { id: 'renumber', name: 'Renumber a field', mark: 'NEVER', tone: 'rose', markTone: 'rose' },
+    ],
+    caption: 'Numbers are the contract, not names. Old clients ignore fields they don’t know.',
+  },
+  'grpc-limits': {
+    title: 'gRPC’s limits',
+    items: [
+      { id: 'browser', name: 'Browsers', detail: 'Need gRPC-Web and a proxy', tone: 'orange' },
+      { id: 'inspect', name: 'Binary payloads', detail: 'Use grpcurl, not curl', tone: 'orange' },
+      { id: 'coupled', name: 'Shared proto files', detail: 'Need a process for publishing them', tone: 'rose' },
+      { id: 'others', name: 'Other RPC', detail: 'JSON-RPC, Thrift, tRPC, SOAP', tone: 'paper' },
+    ],
+    caption: 'Great between services you own; awkward at the browser edge.',
+  },
+})
 
 export const grpc: TechnicalTopic = {
   kind: 'technical',
@@ -46,6 +92,7 @@ export const grpc: TechnicalTopic = {
       heading: 'A remote function call',
       explanation:
         'RPC makes a call to another service look like a local function: `inventory.reserve(sku, qty)`. **gRPC**, from Google, is the dominant modern implementation, and the usual choice for high-volume internal traffic between microservices.',
+      illustration: { kind: 'visual', visual: flow },
     },
     {
       id: 'how-grpc-works',
@@ -69,6 +116,7 @@ message ReserveReply { bool ok = 1; string reservation_id = 2; }`,
       heading: 'Four call types',
       explanation:
         '**Unary**: one request, one response. **Server streaming**: one request, many responses (live prices). **Client streaming**: many requests, one response (uploading sensor readings). **Bidirectional streaming**: chat, real-time sync.\n\nBuilt in: **deadlines that propagate across hops**, cancellation, status codes (`UNAVAILABLE`, `DEADLINE_EXCEEDED`, `RESOURCE_EXHAUSTED`), metadata for auth and trace headers, interceptors.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'schema-evolution',
@@ -76,6 +124,7 @@ message ReserveReply { bool ok = 1; string reservation_id = 2; }`,
       explanation:
         'Field **numbers** are the contract, not names. Add new fields with new numbers. Never reuse or renumber a field. Mark removed fields `reserved`.\n\nOld clients ignore fields they don’t know, which gives backward and forward compatibility.',
       callout: { kind: 'watch-out', text: 'Never reuse or renumber a protobuf field.' },
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'l4-pinning',
@@ -96,6 +145,7 @@ message ReserveReply { bool ok = 1; string reservation_id = 2; }`,
       heading: 'Limitations',
       explanation:
         'Browsers can’t call gRPC directly: you need **gRPC-Web** and a proxy. Binary payloads are hard to inspect with curl (use grpcurl). Clients and servers are tightly coupled through shared proto files, so you need a process for publishing them.\n\nOther RPC styles: JSON-RPC, Apache Thrift, **tRPC** (TypeScript end to end), and SOAP in enterprise and legacy banking.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

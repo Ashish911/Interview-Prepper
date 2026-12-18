@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { timelineVisual } from '../../../visuals/Timeline'
 
 /**
  * Built from docs/source/System Design/Interview Questions/System Design
@@ -40,6 +42,54 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const timeline = timelineVisual({
+  requirements: {
+    title: 'The :00 stampede',
+    ends: ['08:59', '09:01'],
+    events: [
+      { id: 'before', at: 0.2, label: 'steady', detail: '~600 runs/s', tone: 'green' },
+      { id: 'top', at: 0.5, label: '09:00', detail: '10–100× spike', tone: 'rose' },
+      { id: 'after', at: 0.8, label: 'steady', tone: 'green' },
+    ],
+    ranges: [{ id: 'spike', from: 0.45, to: 0.58, label: 'every 0 * * * *', tone: 'rose' }],
+    caption: 'Find due jobs efficiently, run each once, and survive bursts at round times.',
+  },
+})
+
+const board = boardVisual({
+  'due-jobs': {
+    title: 'Finding due jobs',
+    items: [
+      { id: 'poll', name: 'Indexed polling', detail: 'next_run_at + SKIP LOCKED', mark: 'ROBUST', tone: 'green', markTone: 'green' },
+      { id: 'buckets', name: 'Time buckets', detail: 'due:2026-12-19T09:00', tone: 'blue' },
+      { id: 'wheels', name: 'Timing wheels', detail: 'In memory, near future', tone: 'violet' },
+      { id: 'native', name: 'Queue-native delays', detail: 'SQS ≤ 15 min, Redis ZSET', tone: 'orange' },
+    ],
+    caption: 'Never scan every job every second.',
+  },
+  policies: {
+    title: 'Crashes and overlaps',
+    items: [
+      { id: 'crash', name: 'Worker crash', detail: 'Lease expires; reaper retries', tone: 'rose' },
+      { id: 'forbid', name: 'Overlap: forbid', detail: 'Skip the new run', tone: 'blue' },
+      { id: 'allow', name: 'Overlap: allow', detail: 'Run both', tone: 'blue' },
+      { id: 'replace', name: 'Overlap: replace', detail: 'Cancel the old', tone: 'blue' },
+      { id: 'missed', name: 'Missed runs', detail: 'Payroll catches up; refresh runs once', tone: 'violet' },
+    ],
+    caption: 'The same three overlap policies Kubernetes CronJobs offer.',
+  },
+  scaling: {
+    title: 'Scaling, build vs buy',
+    items: [
+      { id: 'stampede', name: 'Top-of-hour stampede', detail: 'Enqueue early, jitter, autoscale', tone: 'orange' },
+      { id: 'dies', name: 'Scheduler dies', detail: 'Leases expire; takeover in seconds', tone: 'rose' },
+      { id: 'targets', name: 'Slow targets', detail: 'Per-target concurrency, rate limits', tone: 'blue' },
+      { id: 'buy', name: 'Managed', detail: 'EventBridge Scheduler, Temporal…', tone: 'green' },
+    ],
+    caption: 'Mistakes: one cron box, scanning all jobs, non-idempotent targets, times without a zone.',
+  },
+})
+
 export const jobScheduler: TechnicalTopic = {
   kind: 'technical',
   id: 'job-scheduler',
@@ -52,6 +102,7 @@ export const jobScheduler: TechnicalTopic = {
       explanation:
         'One-off (`runAt`), delayed and cron jobs with time zones, calling an HTTP endpoint, a queue or a container; retries with backoff, timeouts, dead-letter; pause, cancel, history. Fire within seconds of due time, never miss, duplicates rare and safe.\n\n100M stored jobs; 50M executions a day ≈ 600/s, with **10–100× spikes at :00** from `0 * * * *` crons. 50M history rows a day, time-partitioned with TTL.',
       callout: { kind: 'key-idea', text: 'Find due jobs efficiently, run each once, and survive bursts at round times.' },
+      illustration: { kind: 'visual', visual: timeline },
     },
     {
       id: 'model',
@@ -78,6 +129,7 @@ export const jobScheduler: TechnicalTopic = {
       heading: 'Deep dive: finding due jobs',
       explanation:
         '**Indexed polling** on `next_run_at` per partition: simple, robust to large scale; Postgres `SELECT … FOR UPDATE SKIP LOCKED` lets pollers share a table. **Time buckets** (`due:2026-12-19T09:00`) for huge numbers of one-off timers. **Hierarchical timing wheels** in memory for the near future (Kafka and Netty use them). **Queue-native delays**: SQS (up to 15 minutes), RabbitMQ delayed messages, a Redis sorted set by due time.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'double-fire',
@@ -91,12 +143,14 @@ export const jobScheduler: TechnicalTopic = {
       heading: 'Crashes, overlaps, missed runs',
       explanation:
         '**Worker crash**: a running execution holds a lease renewed by heartbeats; if it expires, a reaper marks it timed out and retries. Long jobs must heartbeat.\n\n**Overlap** (02:00 run still going at 03:00): **forbid** (skip), **allow** (run both) or **replace** (cancel the old), as Kubernetes CronJobs do.\n\n**Missed runs after an outage**: catch up every occurrence, run once, or skip. Payroll catches up; “refresh dashboard” runs once.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'scaling',
       heading: 'Scaling and build vs buy',
       explanation:
         'Top-of-hour stampede → enqueue slightly ahead, jitter where exact timing isn’t needed, autoscale workers on queue depth. Scheduler dies → leases expire, another node takes over in seconds. Slow targets → per-target concurrency and rate limits.\n\nManaged: **EventBridge Scheduler** (millions of one-off and cron schedules with time zones), Step Functions, **Temporal**, Airflow, Quartz or ShedLock in Spring, BullMQ for Node. Mention them, then design your own.\n\n**Common mistakes**: one cron box; scanning all jobs every second; no idempotency at the target; local times without a zone.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

@@ -1,5 +1,8 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
+import { timelineVisual } from '../../../visuals/Timeline'
 
 /**
  * Built from docs/source/System Design/Caching/Caching Masterclass from fundamentals to
@@ -84,9 +87,65 @@ const frames: Record<string, FlowFrame> = {
     ],
     caption: 'The slow reader writes v1 back after the delete. The cache is stale again.',
   },
+  outbox: {
+    title: 'Transactional outbox',
+    nodes: [
+      { id: 'app', name: 'App', tone: 'blue' },
+      { id: 'db', name: 'Database', holds: 'row+evt', tone: 'green' },
+      { id: 'relay', name: 'Relay', tone: 'violet' },
+      { id: 'cache', name: 'Redis', holds: 'evicted', tone: 'orange' },
+    ],
+    arrows: [
+      { from: 'app', to: 'db', label: 'one transaction' },
+      { from: 'relay', to: 'db', label: 'read outbox', later: true },
+      { from: 'relay', to: 'cache', label: 'evict', later: true, tone: 'orange' },
+    ],
+    caption: 'The event commits with the change, so a crash after commit can’t lose the eviction.',
+  },
 }
 
 const flow = cacheFlowVisual(frames)
+
+const timeline = timelineVisual({
+  'ttl-safety-net': {
+    title: 'TTL only',
+    ends: ['cached', 'expired'],
+    events: [
+      { id: 'cached', at: 0.04, label: 'cache v1', tone: 'blue' },
+      { id: 'update', at: 0.3, label: 'DB → v2', detail: 'nobody tells the cache', tone: 'orange' },
+      { id: 'expire', at: 0.85, label: 'TTL expires', detail: 'next read loads v2', tone: 'green' },
+    ],
+    ranges: [{ id: 'stale', from: 0.3, to: 0.85, label: 'stale reads', tone: 'rose' }],
+    caption: 'Stale for up to the full TTL. Always set a TTL as a safety net; add invalidation where freshness matters.',
+  },
+})
+
+const compare = compareVisual({
+  'consistency-models': {
+    title: 'Strong or eventual',
+    sides: [{ name: 'Strong', holds: 'now', tone: 'blue' }, { name: 'Eventual', holds: 'soon', tone: 'green' }],
+    rows: [
+      { id: 'read', label: 'Every read', values: ['Sees the latest commit', 'May lag, then converges'] },
+      { id: 'cache', label: 'DB + separate cache', values: ['Hard to guarantee', 'Where most systems live'], win: 1 },
+      { id: 'delete', label: 'Delete after write gives', values: ['Not this', 'This'] },
+    ],
+    caption: 'Decide how much staleness each kind of data can tolerate.',
+  },
+})
+
+const board = boardVisual({
+  'race-mitigations': {
+    title: 'Narrowing the race',
+    items: [
+      { id: 'ttl', name: 'Short TTLs', detail: 'Bound how long a stale value lasts', tone: 'blue' },
+      { id: 'version', name: 'Versioned entries', detail: 'Reject a cache write with an older version', tone: 'green' },
+      { id: 'double', name: 'Delayed double delete', detail: 'Delete, then again a few hundred ms later', tone: 'orange' },
+      { id: 'lock', name: 'Per-key locks', detail: 'Serialise the reader and the writer', tone: 'violet' },
+      { id: 'cdc', name: 'Change data capture', detail: 'Debezium invalidates from the DB log', tone: 'green' },
+    ],
+    caption: 'None removes the race for free. Name two, and what each costs.',
+  },
+})
 
 export const cacheInvalidation: TechnicalTopic = {
   kind: 'technical',
@@ -128,6 +187,7 @@ export const cacheInvalidation: TechnicalTopic = {
         kind: 'key-idea',
         text: 'Best practice: always set a TTL as a safety net, and add explicit invalidation where freshness matters.',
       },
+      illustration: { kind: 'visual', visual: timeline },
     },
     {
       id: 'consistency-models',
@@ -138,6 +198,7 @@ export const cacheInvalidation: TechnicalTopic = {
         kind: 'watch-out',
         text: 'Deleting a key after a write does not give you strong consistency.',
       },
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'coherence',
@@ -173,6 +234,7 @@ export const cacheInvalidation: TechnicalTopic = {
         kind: 'key-idea',
         text: 'No option removes the race for free. Name two and their cost.',
       },
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'after-commit',
@@ -203,6 +265,7 @@ class CourseCacheListener {
       heading: 'Guaranteed: the outbox',
       explanation:
         'The app can still crash between the commit and the eviction.\n\nFor guaranteed delivery, use the **transactional outbox pattern**: write the event to an outbox table **in the same transaction**, and have a separate relay publish it.',
+      illustration: { kind: 'visual', visual: flow },
     },
   ],
   questions: [

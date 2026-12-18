@@ -1,5 +1,8 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
+import { timelineVisual } from '../../../visuals/Timeline'
 
 /**
  * Built from docs/source/System Design/Service Discovery/System Design
@@ -38,6 +41,46 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const timeline = timelineVisual({
+  problem: {
+    title: 'Instances churn',
+    ends: ['now', 'later'],
+    events: [
+      { id: 'up', at: 0.05, label: 'register', detail: 'new IP', tone: 'green' },
+      { id: 'check', at: 0.3, label: 'health-check', tone: 'blue' },
+      { id: 'resolve', at: 0.52, label: 'resolve', detail: '“where is payments?”', tone: 'violet' },
+      { id: 'deploy', at: 0.74, label: 'replaced', detail: 'deploy, new IP', tone: 'orange' },
+      { id: 'gone', at: 0.95, label: 'deregister', tone: 'rose' },
+    ],
+    caption: 'Autoscaling, deploys and failures change the addresses constantly, so callers must ask, not hard-code.',
+  },
+})
+
+const compare = compareVisual({
+  registration: {
+    title: 'Who registers it',
+    sides: [{ name: 'Self', holds: 'app', tone: 'orange' }, { name: 'Third party', holds: 'k8s', tone: 'green' }],
+    rows: [
+      { id: 'how', label: 'How', values: ['App registers, heartbeats', 'The platform does it'] },
+      { id: 'examples', label: 'Examples', values: ['Eureka, Consul agent', 'Kubernetes, ECS + Cloud Map'] },
+      { id: 'coupling', label: 'App knows discovery', values: ['Yes: coupled', 'Nothing about it'], win: 1 },
+    ],
+    caption: 'On Kubernetes you just call payments.prod.svc.cluster.local, but know what happens underneath.',
+  },
+})
+
+const board = boardVisual({
+  'dns-and-default': {
+    title: 'Who picks the instance',
+    items: [
+      { id: 'dns', name: 'DNS-based', detail: 'Any client; stale cached IPs, weak balancing', mark: 'BETWEEN', tone: 'orange', markTone: 'orange' },
+      { id: 'platform', name: 'Server-side platform', detail: 'A Kubernetes Service or AWS LB', mark: 'DEFAULT', tone: 'green', markTone: 'green' },
+      { id: 'mesh', name: 'Mesh sidecar', detail: 'Smart client-side balancing, no app code', mark: 'DEFAULT', tone: 'green', markTone: 'green' },
+    ],
+    caption: 'The difference between client-side and server-side is who picks the instance.',
+  },
+})
+
 export const howDiscoveryWorks: TechnicalTopic = {
   kind: 'technical',
   id: 'how-discovery-works',
@@ -49,12 +92,14 @@ export const howDiscoveryWorks: TechnicalTopic = {
       heading: 'The problem',
       explanation:
         'In the cloud, instances come and go constantly: autoscaling adds them, deploys replace them, failures kill them, and each gets a new IP. Service discovery is how a caller finds a healthy instance of `payments` **right now**, with no hard-coded addresses.\n\nA discovery system must **register** each instance on start, **health-check** it, **deregister** instances that shut down or vanish, and **resolve** “where is payments?” quickly, from every caller, at high volume.',
+      illustration: { kind: 'visual', visual: timeline },
     },
     {
       id: 'registration',
       heading: 'Who registers the instance',
       explanation:
         '**Self-registration**: the instance registers itself on startup and sends heartbeats (Netflix Eureka client, Consul agent API). Simple, but couples the app to the registry.\n\n**Third-party registration**: the platform does it. Kubernetes updates Endpoints as pods become ready; ECS registers tasks in AWS Cloud Map or a load balancer target group. Preferred today, because the app knows nothing about discovery.\n\nOn Kubernetes you just call `http://payments.prod.svc.cluster.local`. Interviews still ask, because you need to know what happens underneath when it breaks.',
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'client-side',
@@ -76,6 +121,7 @@ export const howDiscoveryWorks: TechnicalTopic = {
       explanation:
         '**DNS-based discovery** sits in between: the name resolves to instance IPs (Kubernetes headless services, AWS Cloud Map, Consul DNS). It works with any client, but DNS caching can keep stale IPs alive, and DNS gives little control over load balancing.\n\nThe **modern default** is server-side via the platform (a Kubernetes Service or an AWS load balancer), or a **service mesh sidecar**, which gives client-side smart balancing with no discovery code in your app.',
       callout: { kind: 'key-idea', text: 'The difference between client-side and server-side is who picks the instance.' },
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { stackVisual } from '../../../visuals/Stack'
 
 /**
  * Built from docs/source/System Design/Authorization/System Design
@@ -33,9 +35,46 @@ const frames: Record<string, FlowFrame> = {
     ],
     caption: 'Tenant comes from the verified token and every query filters by it.',
   },
+  automatic: {
+    title: 'Tenant from the token',
+    nodes: [
+      { id: 'token', name: 'JWT', holds: 'tenant', tone: 'green' },
+      { id: 'filter', name: 'Filter', sub: 'or RLS', tone: 'blue' },
+      { id: 'db', name: 'Database', holds: 'scoped', tone: 'violet' },
+    ],
+    arrows: [
+      { from: 'token', to: 'filter', label: 'verified tenant' },
+      { from: 'filter', to: 'db', label: 'every query', tone: 'green' },
+    ],
+    caption: 'Never take the tenant from the request body. Apply it automatically, so nobody can forget.',
+  },
 }
 
 const flow = cacheFlowVisual(frames)
+
+const stack = stackVisual({
+  isolation: {
+    title: 'Tenant isolation',
+    layers: [
+      { id: 'shared', name: 'Shared + tenant_id', note: 'Cheapest; every query must filter', tone: 'blue', size: 1 },
+      { id: 'schema', name: 'Schema per tenant', note: 'Stronger; migrations multiply', tone: 'violet', size: 0.8 },
+      { id: 'db', name: 'Database per tenant', note: 'Strongest, costliest: enterprise', tone: 'green', size: 0.6 },
+    ],
+    caption: 'One customer seeing another’s data is the worst bug. Make isolation structural.',
+  },
+})
+
+const board = boardVisual({
+  test: {
+    title: 'Log in as A, try B',
+    items: [
+      { id: 'read', name: 'Read B’s resource', mark: '403/404', tone: 'rose', markTone: 'green' },
+      { id: 'update', name: 'Update B’s resource', mark: '403/404', tone: 'rose', markTone: 'green' },
+      { id: 'list', name: 'List: see B’s rows?', mark: 'NONE', tone: 'rose', markTone: 'green' },
+    ],
+    caption: 'On every endpoint. In interviews: server-side, per object, isolation in the data layer.',
+  },
+})
 
 export const multiTenancyAndBugs: TechnicalTopic = {
   kind: 'technical',
@@ -48,12 +87,14 @@ export const multiTenancyAndBugs: TechnicalTopic = {
       heading: 'Tenant isolation options',
       explanation:
         'The worst bug in multi-tenant SaaS is one customer seeing another’s data. Make isolation **structural**, so nobody can forget it.\n\n**Shared tables with `tenant_id`**: logical, relies on every query filtering, cheapest; most SaaS. **Schema per tenant**: stronger, migrations multiply; mid-size tenants. **Database per tenant**: strongest, easy per-tenant backup and residency, highest cost; enterprise or regulated tenants.',
+      illustration: { kind: 'visual', visual: stack },
     },
     {
       id: 'automatic',
       heading: 'Apply the tenant automatically',
       explanation:
         'Take the tenant ID from the **verified token**, never from the request body. Apply it automatically: Hibernate filters or `@TenantId` (Hibernate 6), a repository base class, or Postgres row-level security with `SET app.tenant_id`.',
+      illustration: { kind: 'visual', visual: flow },
     },
     {
       id: 'idor',
@@ -75,6 +116,7 @@ export const multiTenancyAndBugs: TechnicalTopic = {
       explanation:
         'Write automated tests that log in as tenant A and try to **read, update and list** tenant B’s resources on every endpoint.\n\nIn interviews, say authorization is checked **server-side, per object**, with **tenant isolation built into the data layer**, where coarse and fine checks happen, and which model fits the domain. Compliance → decision and access audit logs.',
       callout: { kind: 'key-idea', text: 'Server-side, per object, with tenant isolation in the data layer.' },
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

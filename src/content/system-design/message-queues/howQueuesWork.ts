@@ -1,5 +1,6 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
 
 /**
  * Built from docs/source/System Design/Message Queues/System Design
@@ -42,9 +43,56 @@ const frames: Record<string, FlowFrame> = {
     ],
     caption: 'The visibility timeout expired without an ack, so another consumer gets the message.',
   },
+  buffer: {
+    title: 'A buffer between speeds',
+    nodes: [
+      { id: 'checkout', name: 'Checkout', holds: '80 ms', tone: 'blue' },
+      { id: 'queue', name: 'Queue', holds: 'waiting', tone: 'orange' },
+      { id: 'email', name: 'Email', sub: 'down 10 min', tone: 'green' },
+    ],
+    arrows: [
+      { from: 'checkout', to: 'queue', label: 'drop message' },
+      { from: 'queue', to: 'email', label: 'when it has capacity', later: true, tone: 'green' },
+    ],
+    caption: 'Decoupled in time: checkout returns fast, messages wait out an email outage, each side scales alone.',
+  },
 }
 
 const flow = cacheFlowVisual(frames)
+
+const compare = compareVisual({
+  'queue-vs-pubsub': {
+    title: 'Queue or pub/sub',
+    sides: [{ name: 'Queue', holds: '1', tone: 'blue' }, { name: 'Pub/sub', holds: 'N', tone: 'violet' }],
+    rows: [
+      { id: 'who', label: 'Each message goes to', values: ['One competing worker', 'Every subscriber'] },
+      { id: 'what', label: 'Distributes', values: ['Work', 'Facts'] },
+      { id: 'kafka', label: 'Kafka groups act so', values: ['Inside a group', 'Across groups'] },
+    ],
+    caption: 'They combine: SNS fans out to several SQS queues. Don’t queue what the user needs in this response.',
+  },
+  'push-pull': {
+    title: 'Push or pull',
+    sides: [{ name: 'Pull', holds: 'ask', tone: 'green' }, { name: 'Push', holds: 'send', tone: 'orange' }],
+    rows: [
+      { id: 'who', label: 'Examples', values: ['SQS, Kafka', 'RabbitMQ, SNS → HTTP'] },
+      { id: 'latency', label: 'Latency', values: ['Poll interval', 'Lower'], win: 1 },
+      { id: 'pressure', label: 'Slow consumers', values: ['Natural backpressure', 'Can be overwhelmed'], win: 0 },
+    ],
+    caption: 'Keep bodies small. Big payloads go to S3 with a pointer in the message: the claim-check pattern.',
+  },
+  'broker-vs-log': {
+    title: 'Broker or log',
+    sides: [{ name: 'Broker', holds: 'ack', tone: 'blue' }, { name: 'Log', holds: 'offset', tone: 'green' }],
+    rows: [
+      { id: 'after', label: 'After an ack', values: ['Deleted', 'Kept for retention'] },
+      { id: 'tracks', label: 'Tracks', values: ['Each message', 'Each consumer’s offset'] },
+      { id: 'replay', label: 'Replay, rewind', values: ['No', 'Yes'], win: 1 },
+      { id: 'easy', label: 'Makes easy', values: ['Routing, priorities', 'New readers of history'] },
+    ],
+    caption: 'RabbitMQ and SQS are brokers; Kafka and Kinesis are logs a buggy consumer can rewind.',
+  },
+})
 
 export const howQueuesWork: TechnicalTopic = {
   kind: 'technical',
@@ -57,6 +105,7 @@ export const howQueuesWork: TechnicalTopic = {
       heading: 'A buffer between two speeds',
       explanation:
         'A message queue sits between a **producer** that creates work and a **consumer** that does it. The producer drops a message in and moves on; the consumer picks it up when it has capacity.\n\nIt buys **decoupling in time** (checkout returns in 80 ms while receipts and analytics happen later), **resilience** (if email is down for 10 minutes, messages wait), and **independent scaling** of producers and consumers.',
+      illustration: { kind: 'visual', visual: flow },
     },
     {
       id: 'load-levelling',
@@ -71,6 +120,7 @@ export const howQueuesWork: TechnicalTopic = {
       explanation:
         'In a **queue** (point-to-point), each message is processed by exactly one of a pool of competing workers: it distributes **work**. In **pub/sub**, every subscriber gets its own copy: it broadcasts **facts**.\n\nThey combine: SNS fans out to several SQS queues, and Kafka consumer groups act like a queue inside each group and like pub/sub across groups.\n\nDon’t queue when the user needs the result in the same response (a login, a search).',
       callout: { kind: 'key-idea', text: 'A queue distributes work. Pub/sub broadcasts facts.' },
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'lifecycle',
@@ -91,12 +141,14 @@ export const howQueuesWork: TechnicalTopic = {
       heading: 'Push or pull',
       explanation:
         '**Pull** (SQS, Kafka): consumers ask when ready, which gives natural backpressure. **Push** (RabbitMQ with prefetch limits, SNS to HTTP): lower latency, but the broker can overwhelm slow consumers.\n\nKeep message bodies small, with IDs (message, correlation, trace), content type and schema version in attributes. Put large payloads in S3 and send a pointer: the **claim-check** pattern.',
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'broker-vs-log',
       heading: 'Broker or log?',
       explanation:
         'A **broker** (RabbitMQ, SQS) deletes a message once it’s acknowledged, and makes per-message acks, routing and priorities easy.\n\nA **log** (Kafka, Kinesis) keeps messages for a retention period and tracks each consumer’s **offset**. A new consumer can replay history, and a buggy one can rewind and reprocess.',
+      illustration: { kind: 'visual', visual: compare },
     },
   ],
   questions: [

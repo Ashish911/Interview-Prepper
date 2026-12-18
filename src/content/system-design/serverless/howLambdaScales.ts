@@ -1,4 +1,5 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
 
 /**
@@ -61,9 +62,46 @@ const frames: Record<string, FlowFrame> = {
     ],
     caption: 'A new environment must load code, start the runtime and run init before its first request.',
   },
+  'account-quota': {
+    title: 'One pool per account',
+    nodes: [
+      { id: 'pool', name: 'Account', sub: '1,000/Region', holds: 'full', tone: 'rose' },
+      { id: 'runaway', name: 'Runaway fn', holds: '990', tone: 'orange' },
+      { id: 'checkout', name: 'Checkout', holds: 'blocked', tone: 'rose' },
+    ],
+    arrows: [
+      { from: 'runaway', to: 'pool', label: 'takes almost all' },
+      { from: 'checkout', to: 'pool', label: 'needs 20: throttled', tone: 'rose' },
+    ],
+    caption: 'Every function shares the account’s concurrency, so one runaway function can starve the rest.',
+  },
 }
 
 const flow = cacheFlowVisual(frames)
+
+const board = boardVisual({
+  'hard-limits': {
+    title: 'Limits that shape designs',
+    items: [
+      { id: 'timeout', name: 'Timeout', detail: 'Long jobs → Step Functions, Fargate', mark: '15 MIN', tone: 'rose', markTone: 'rose' },
+      { id: 'memory', name: 'Memory', detail: '1,769 MB = 1 vCPU; more is often cheaper', mark: '128MB–10GB', tone: 'blue', markTone: 'blue' },
+      { id: 'payload', name: 'Payload', detail: '1 MB async; big data by S3 reference', mark: '6 MB SYNC', tone: 'orange', markTone: 'orange' },
+      { id: 'package', name: 'Package', detail: 'Or a 10 GB image; fat JARs push it', mark: '250 MB', tone: 'violet', markTone: 'violet' },
+    ],
+    caption: 'CPU scales with memory, so a bigger setting can make a function both faster and cheaper.',
+  },
+  'cold-start-fixes': {
+    title: 'Cutting cold starts',
+    items: [
+      { id: 'snapstart', name: 'SnapStart', detail: 'Restore an initialised snapshot', mark: 'FIRST', tone: 'green', markTone: 'green' },
+      { id: 'framework', name: 'Lighter framework', detail: 'Micronaut, Quarkus, GraalVM native', tone: 'blue' },
+      { id: 'init', name: 'Init outside the handler', detail: 'Reused by warm invocations', tone: 'blue' },
+      { id: 'provisioned', name: 'Provisioned concurrency', detail: 'For strict latency targets', mark: 'PAID', tone: 'orange', markTone: 'orange' },
+      { id: 'runtime', name: 'Fast runtime', detail: 'Node.js and Python start fast', tone: 'violet' },
+    ],
+    caption: 'SnapStart covers Java 11+, Python 3.12+, .NET 8+ and, from July 2026, container images.',
+  },
+})
 
 export const howLambdaScales: TechnicalTopic = {
   kind: 'technical',
@@ -98,6 +136,7 @@ export const howLambdaScales: TechnicalTopic = {
       explanation:
         'Account concurrency is **1,000 per Region by default**, and can be raised to tens of thousands. New accounts start lower.\n\nEvery function shares that pool, so **one runaway function can starve every other function**.',
       callout: { kind: 'watch-out', text: 'Lambda isn’t infinitely scalable: quotas and whatever sits downstream limit it.' },
+      illustration: { kind: 'visual', visual: flow },
     },
     {
       id: 'scaling-rate',
@@ -111,6 +150,7 @@ export const howLambdaScales: TechnicalTopic = {
       heading: 'Limits that shape designs',
       explanation:
         '**Timeout: 15 minutes**, so long jobs belong in Step Functions, Fargate or AWS Batch. **Memory: 128 MB to 10,240 MB**; CPU scales with memory, and **1,769 MB equals one vCPU**, so more memory often makes a function faster and cheaper.\n\n**Payload: 6 MB** each way for synchronous calls, 1 MB for asynchronous; pass large data by S3 reference. **Package: 250 MB** unzipped, or a 10 GB container image; fat Spring Boot JARs push this.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'reserved',
@@ -154,6 +194,7 @@ export const howLambdaScales: TechnicalTopic = {
       explanation:
         '**SnapStart** snapshots the initialised environment and restores from it. It supports Java 11+, Python 3.12+ and .NET 8+, and as of July 2026 container images too, with no extra charge for Java.\n\nOr use a **lighter framework** (Micronaut, Quarkus, Spring Cloud Function, GraalVM native images), **provisioned concurrency** for strict latency targets, or a fast-starting runtime: Node.js and Python start fast.',
       callout: { kind: 'key-idea', text: 'SnapStart, a slimmer framework, init outside the handler, provisioned concurrency.' },
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

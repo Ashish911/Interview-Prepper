@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { stackVisual } from '../../../visuals/Stack'
 
 /**
  * Built from docs/source/System Design/Interview Questions/System Design
@@ -39,6 +41,61 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const board = boardVisual({
+  telling: {
+    title: 'In 90 seconds',
+    items: [
+      { id: 'what', name: 'What happened', detail: 'The trigger', holds: '1', tone: 'blue' },
+      { id: 'spread', name: 'Why it spread', holds: '2', tone: 'orange' },
+      { id: 'slow', name: 'Why recovery was slow', holds: '3', tone: 'rose' },
+      { id: 'lesson', name: 'The lesson', detail: 'And how you’d apply it', holds: '4', tone: 'green' },
+    ],
+    caption: 'Get the facts right or keep them general. Your own incident often lands better, if you can defend it.',
+  },
+  'more-changes': {
+    title: 'Change-driven outages',
+    items: [
+      { id: 'fb', name: 'Facebook, Oct 2021', detail: 'Backbone cut; BGP withdrawn; ~6 h', mark: 'OOB ACCESS', tone: 'rose', markTone: 'green' },
+      { id: 'knight', name: 'Knight Capital, 2012', detail: 'Reused flag woke dead code; ~$440M', mark: 'NO REUSE', tone: 'rose', markTone: 'green' },
+    ],
+    caption: 'Audit dangerous commands, keep out-of-band access, verify deploys, delete dead code.',
+  },
+  'human-error': {
+    title: 'Human error, data loss',
+    items: [
+      { id: 's3', name: 'S3, Feb 2017', detail: 'A typo removed far more servers', mark: 'MINIMUMS', tone: 'rose', markTone: 'green' },
+      { id: 'gitlab', name: 'GitLab, Jan 2017', detail: 'Primary deleted; backups broken', mark: 'RESTORES', tone: 'rose', markTone: 'green' },
+      { id: 'atlassian', name: 'Atlassian, Apr 2022', detail: '~400 sites deleted; up to 2 weeks', mark: 'SOFT DEL', tone: 'rose', markTone: 'green' },
+    ],
+    caption: 'Refuse dangerous inputs, use cells, test restores, make prod unmistakable, dry-run scripts.',
+  },
+  patterns: {
+    title: 'Recurring patterns',
+    items: [
+      { id: 'global', name: 'Global simultaneous change', mark: 'STAGE IT', tone: 'rose', markTone: 'green' },
+      { id: 'input', name: 'Bad input to automation', mark: 'VALIDATE', tone: 'rose', markTone: 'green' },
+      { id: 'shared', name: 'Hidden shared dependency', mark: 'CELLS', tone: 'rose', markTone: 'green' },
+      { id: 'tools', name: 'Recovery needs the broken', mark: 'OOB', tone: 'rose', markTone: 'green' },
+      { id: 'restores', name: 'Untested restores', mark: 'DRILL', tone: 'rose', markTone: 'green' },
+    ],
+    caption: 'Big outages come from changes, automation and coupling, not hardware.',
+  },
+})
+
+const stack = stackVisual({
+  postmortem: {
+    title: 'A good postmortem',
+    layers: [
+      { id: 'summary', name: 'Summary + impact', note: 'Who, how long, how badly', tone: 'paper' },
+      { id: 'timeline', name: 'Timeline', tone: 'blue' },
+      { id: 'causes', name: 'Root + contributing', tone: 'orange' },
+      { id: 'response', name: 'Response review', note: 'What went well and badly', tone: 'violet' },
+      { id: 'actions', name: 'Actions', note: 'Owners and dates', tone: 'green', focus: true },
+    ],
+    caption: 'Blameless: it asks why the system allowed the mistake, and fixes the system.',
+  },
+})
+
 export const famousOutages: TechnicalTopic = {
   kind: 'technical',
   id: 'famous-outages',
@@ -50,6 +107,7 @@ export const famousOutages: TechnicalTopic = {
       heading: 'Telling an outage story',
       explanation:
         'Citing a real outage shows you design from experience. Some interviews ask directly. Tell it in about **90 seconds**: 1 **what happened** (the trigger), 2 **why it spread**, 3 **why recovery was slow**, 4 **the lesson** and how you’d apply it.\n\nGet the facts right or keep them general: say “roughly” rather than inventing detail. A well-told incident you handled yourself (symptom, diagnosis, fix, prevention) often lands better than a famous one, if you can defend it in detail.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'global-change',
@@ -63,6 +121,7 @@ export const famousOutages: TechnicalTopic = {
       heading: 'More change-driven outages',
       explanation:
         '**Facebook, Oct 2021**: a maintenance command disconnected the backbone; DNS servers withdrew their BGP routes, and Facebook, Instagram and WhatsApp vanished for ~6 hours. Internal tools and even building access were hit. → Audit tools that catch dangerous commands; **out-of-band access**.\n\n**Knight Capital, Aug 2012**: a deploy missed one of eight servers; a **reused feature flag** woke old dead code that sent erroneous orders, losing ~$440M in ~45 minutes. → Verified deploys, never reuse flags, delete dead code, kill switches.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'cascade',
@@ -76,6 +135,7 @@ export const famousOutages: TechnicalTopic = {
       heading: 'Human error and data loss',
       explanation:
         '**S3, Feb 2017**: a playbook command meant to remove a few servers took far more, including index and placement subsystems that needed hours-long restarts. → Refuse dangerous inputs, enforce minimums, **cells** for smaller restarts.\n\n**GitLab, Jan 2017**: late at night, an engineer deleted the data directory on the **primary** instead of the replica; several backup methods weren’t working; restored from a ~6-hour-old staging snapshot. → **Test restores**; unmistakable prod terminals; two-person rule.\n\n**Atlassian, Apr 2022**: a script given the wrong IDs deleted ~400 customers’ sites; some took up to two weeks to restore. → Soft-delete, dry runs, tested per-tenant restore.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'patterns',
@@ -86,12 +146,14 @@ export const famousOutages: TechnicalTopic = {
         kind: 'key-idea',
         text: 'Big outages come from changes, automation and coupling, not hardware. Reliability is about how you change systems.',
       },
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'postmortem',
       heading: 'A good postmortem',
       explanation:
         'Summary and impact (who, how long, how badly), a timeline, root cause and contributing factors, what went well and badly in the response, and action items with **owners and dates**. It’s **blameless**: it asks why the system allowed the mistake, and fixes the system, not the person.',
+      illustration: { kind: 'visual', visual: stack },
     },
   ],
   questions: [

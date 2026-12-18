@@ -1,4 +1,6 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { barsVisual } from '../../../visuals/Bars'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
 
 /**
@@ -52,6 +54,53 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const bars = barsVisual({
+  requirements: {
+    title: '500M daily users',
+    scale: 'log',
+    bars: [
+      { id: 'gateways', name: 'Gateways', value: 1500, label: '1,500', tone: 'violet' },
+      { id: 'msgs', name: 'Messages', value: 230000, label: '230k/s', tone: 'blue' },
+      { id: 'sockets', name: 'WebSockets', value: 150_000_000, label: '150M', tone: 'orange' },
+    ],
+    caption: 'No message lost once “sent” shows; under 300 ms between online users; ~100k sockets per gateway.',
+  },
+})
+
+const board = boardVisual({
+  ordering: {
+    title: 'Order and exactly-once',
+    items: [
+      { id: 'seq', name: 'Server seq per chat', detail: 'INCR conv:g_991:seq; never client time', holds: '1', tone: 'blue' },
+      { id: 'client-id', name: 'Retry same clientMsgId', detail: 'The server dedups', holds: '2', tone: 'green' },
+      { id: 'dedup', name: 'Client dedups', detail: 'By msgId and seq', holds: '3', tone: 'green' },
+      { id: 'sync', name: 'Sync afterSeq', detail: 'On reconnect: fills gaps', holds: '4', tone: 'violet' },
+    ],
+    caption: 'At-least-once on the wire, exactly-once for the user.',
+  },
+  more: {
+    title: 'Devices, presence, groups',
+    items: [
+      { id: 'devices', name: 'Multi-device', detail: 'A connection and last seq per device', tone: 'blue' },
+      { id: 'presence', name: 'Presence', detail: '60 s TTL keys; only open chats told', tone: 'green' },
+      { id: 'groups', name: 'Groups over ~10k', detail: 'Signal activity; clients pull', tone: 'orange' },
+      { id: 'e2ee', name: 'E2EE', detail: 'Server routes ciphertext only', tone: 'violet' },
+    ],
+    caption: 'End-to-end encryption rules out server-side search and needs per-device keys.',
+  },
+  failures: {
+    title: 'Failure → fix',
+    items: [
+      { id: 'gateway', name: 'Gateway crash', detail: 'Reconnect with jitter, sync from seq', tone: 'blue' },
+      { id: 'pubsub', name: 'Lost pub/sub message', detail: 'Gap detected, resync', tone: 'violet' },
+      { id: 'store', name: 'Store write fails', detail: 'No ack; client retries', tone: 'orange' },
+      { id: 'hot', name: 'Hot conversation', detail: 'Time-bucket the partition', tone: 'orange' },
+      { id: 'region', name: 'Region failure', detail: 'Reconnect elsewhere; small RPO', tone: 'rose' },
+    ],
+    caption: 'Mistakes: client-time ordering, acking before persisting, push as delivery, global presence.',
+  },
+})
+
 export const chatMessaging: TechnicalTopic = {
   kind: 'technical',
   id: 'chat-messaging',
@@ -63,6 +112,7 @@ export const chatMessaging: TechnicalTopic = {
       heading: 'Requirements and numbers',
       explanation:
         '1:1 and group chats (up to ~500), real-time delivery, offline users get messages on reconnect plus a push, delivery and read receipts, presence, typing, history synced across devices. Delivery under ~300 ms when both are online; **no message lost once the sender sees “sent”**; per-conversation ordering.\n\n500M DAU, ~30% online ≈ **150M WebSockets**. 40 messages each a day ≈ 20B/day ≈ 230k msg/s (1M peak), ~4 TB/day of text. At ~100k connections per server, ~1,500 gateways.',
+      illustration: { kind: 'visual', visual: bars },
     },
     {
       id: 'api',
@@ -105,18 +155,21 @@ export const chatMessaging: TechnicalTopic = {
       heading: 'Deep dive: ordering and exactly-once',
       explanation:
         'Device clocks disagree, so **never order by client time**. Assign a monotonically increasing `seq` per conversation on the server: `INCR conv:g_991:seq` in Redis, or one partition owner per conversation (Kafka partitioned by `conv_id`). Clients sort by `seq` and detect gaps.\n\nThe network gives at-least-once. **Exactly-once for the user** = client retries with the same `clientMsgId` (server dedups) + client dedups by `msgId`/`seq` + reconnect sync by `afterSeq` fills gaps.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'more',
       heading: 'Devices, presence, groups, E2EE',
       explanation:
         '**Multi-device**: each device has its own connection and last-synced `seq`; read state syncs via `last_read_seq`. **Presence**: heartbeats refresh a Redis key with a 60 s TTL; notify only contacts with this chat open, batch changes. **Large groups**: past ~10,000 members, send a “new activity” signal and let clients pull, as Slack does. **E2EE** (Signal protocol): the server routes only ciphertext and distributes public pre-keys; no server-side search, and per-device keys for groups.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'failures',
       heading: 'Failures and trade-offs',
       explanation:
         'Gateway crash → clients reconnect with backoff and jitter and sync from their last `seq`. Lost pub/sub message → gap detected or resync. Store write fails → no ack; client retries. Hot conversation → time-bucket the partition. Region failure → reconnect elsewhere; async replication, small RPO.\n\nCassandra-style stores give huge write throughput but no cross-partition transactions, which is fine: a message belongs to one conversation. A sequence coordinator caps the write rate **per conversation**, not overall.\n\n**Common mistakes**: ordering by client timestamps; acking before persisting; relying on push for delivery; broadcasting presence to everyone.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

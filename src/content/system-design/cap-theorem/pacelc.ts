@@ -1,5 +1,9 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { barsVisual } from '../../../visuals/Bars'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
+import { stackVisual } from '../../../visuals/Stack'
 
 /**
  * Built from docs/source/System Design/Cap Theorem/CAP theorem masterclass.md,
@@ -37,6 +41,58 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const compare = compareVisual({
+  pacelc: {
+    title: 'PACELC',
+    sides: [{ name: 'If Partition', holds: 'P', tone: 'rose' }, { name: 'Else', holds: 'E', tone: 'green' }],
+    rows: [
+      { id: 'one', label: 'Choose', values: ['A: answer anyway', 'L: answer fast'] },
+      { id: 'two', label: 'or', values: ['C: refuse', 'C: wait to agree'] },
+      { id: 'when', label: 'How often', values: ['Rarely', 'Every request'] },
+    ],
+    caption: 'Daniel Abadi proposed it in 2010, extending CAP to normal operation.',
+  },
+})
+
+const bars = barsVisual({
+  'else-half': {
+    title: 'How often you pay',
+    bars: [
+      { id: 'p', name: 'Partition trade', value: 2, label: 'rare', tone: 'rose' },
+      { id: 'e', name: 'Latency trade', value: 100, label: 'every req', tone: 'green' },
+    ],
+    caption: 'Illustrative, not measured: partitions are rare, but consistency’s latency cost lands on every request.',
+  },
+})
+
+const board = boardVisual({
+  classifications: {
+    title: 'Classifying systems',
+    items: [
+      { id: 'cassandra', name: 'Cassandra at ONE', detail: 'Available in a partition, fast otherwise', mark: 'PA/EL', tone: 'green', markTone: 'green' },
+      { id: 'etcd', name: 'etcd', detail: 'Consistent always, pays latency for it', mark: 'PC/EC', tone: 'blue', markTone: 'blue' },
+      { id: 'mongo', name: 'MongoDB (Abadi)', detail: 'Mixes the halves', mark: 'PA/EC', tone: 'violet', markTone: 'violet' },
+      { id: 'dynamo', name: 'DynamoDB MRSC', detail: 'Global tables in strong mode', mark: 'PC/EC', tone: 'blue', markTone: 'blue' },
+    ],
+    caption: 'Each system gets two letters for each half: what it does in a partition, and what it does else.',
+  },
+})
+
+const stack = stackVisual({
+  spectrum: {
+    title: 'A spectrum',
+    layers: [
+      { id: 'eventual', name: 'Eventual', tone: 'paper' },
+      { id: 'monotonic', name: 'Monotonic reads', tone: 'paper' },
+      { id: 'ryw', name: 'Read-your-writes', tone: 'green' },
+      { id: 'causal', name: 'Causal', tone: 'green' },
+      { id: 'sequential', name: 'Sequential', tone: 'blue' },
+      { id: 'linearizable', name: 'Linearizable', note: 'Costs the most latency', tone: 'violet' },
+    ],
+    caption: 'Most features need a level in between, not full linearizability. Stronger costs latency and availability.',
+  },
+})
+
 export const pacelc: TechnicalTopic = {
   kind: 'technical',
   id: 'pacelc-and-consistency',
@@ -48,6 +104,7 @@ export const pacelc: TechnicalTopic = {
       heading: 'PACELC',
       explanation:
         'PACELC extends CAP to normal operation: if there’s a **P**artition, choose **A**vailability or **C**onsistency; **E**lse choose **L**atency or **C**onsistency.\n\nDaniel Abadi proposed it in 2010 and published it in IEEE Computer in 2012.',
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'else-half',
@@ -55,6 +112,7 @@ export const pacelc: TechnicalTopic = {
       explanation:
         'Partitions are rare, but you pay the latency cost of consistency on **every request**. So in practice the **E half drives most design decisions**.',
       callout: { kind: 'key-idea', text: 'Partitions are rare; latency is the everyday trade-off.' },
+      illustration: { kind: 'visual', visual: bars },
     },
     {
       id: 'latency-cost',
@@ -68,12 +126,14 @@ export const pacelc: TechnicalTopic = {
       heading: 'Classifying systems',
       explanation:
         '**Cassandra at ONE** is **PA/EL**: available during a partition, low latency otherwise. **etcd** is **PC/EC**: consistent during a partition, and it accepts extra latency to stay consistent otherwise.\n\nSome systems mix the halves: Abadi classed **MongoDB as PA/EC**, and DynamoDB global tables in **MRSC** mode behave as **PC/EC**.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'spectrum',
       heading: 'A spectrum, not a switch',
       explanation:
         'Consistency isn’t a switch between “strong” and “eventual”. There are well-defined levels in between, and **most features need one of those** rather than full linearizability.\n\nStronger guarantees cost latency and availability.',
+      illustration: { kind: 'visual', visual: stack },
     },
     {
       id: 'read-your-writes',

@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { timelineVisual } from '../../../visuals/Timeline'
 
 /**
  * Built from docs/source/System Design/Database/System Design Masterclass 1 —
@@ -41,9 +43,62 @@ const frames: Record<string, FlowFrame> = {
     ],
     caption: 'The event commits with the change. The relay may publish twice, so consumers must be idempotent.',
   },
+  'two-phase-commit': {
+    title: 'Two-phase commit',
+    nodes: [
+      { id: 'coord', name: 'Coordinator', tone: 'violet' },
+      { id: 'orders', name: 'Orders DB', holds: 'locked', tone: 'orange' },
+      { id: 'payments', name: 'Pay DB', holds: 'locked', tone: 'orange' },
+    ],
+    arrows: [
+      { from: 'coord', to: 'orders', label: 'prepare' },
+      { from: 'coord', to: 'payments', label: 'prepare' },
+      { from: 'coord', to: 'orders', label: 'commit', tone: 'green' },
+      { from: 'coord', to: 'payments', label: 'commit', tone: 'green' },
+    ],
+    caption: 'Atomic, but both hold locks while they wait, and a coordinator crash can leave them blocked.',
+  },
 }
 
 const flow = cacheFlowVisual(frames)
+
+const board = boardVisual({
+  'no-acid': {
+    title: 'Three tools',
+    items: [
+      { id: '2pc', name: 'Two-phase commit', detail: 'Atomic, but blocking between services', mark: 'AVOID', tone: 'rose', markTone: 'rose' },
+      { id: 'saga', name: 'Saga', detail: 'Local steps, with compensations', mark: 'USUAL', tone: 'green', markTone: 'green' },
+      { id: 'outbox', name: 'Outbox', detail: 'Change and event in one local commit', mark: 'USUAL', tone: 'green', markTone: 'green' },
+    ],
+    caption: 'One ACID transaction can’t span databases. The usual answer is a saga plus the outbox pattern.',
+  },
+  'interview-script': {
+    title: 'The database script',
+    items: [
+      { id: 'estimate', name: 'Estimate', detail: 'Users → RPS → read:write → data per year', holds: '1', tone: 'blue' },
+      { id: 'model', name: 'Model', detail: 'Entities, top 3 queries, what needs strong', holds: '2', tone: 'blue' },
+      { id: 'store', name: 'Pick the store', detail: 'Relational by default', holds: '3', tone: 'green' },
+      { id: 'reads', name: 'Scale reads', detail: 'Indexes → cache → replicas (say the lag)', holds: '4', tone: 'orange' },
+      { id: 'writes', name: 'Scale writes', detail: 'Partition → shard (name the key) → queue', holds: '5', tone: 'rose' },
+    ],
+    caption: 'Schema changes without downtime: expand and contract, one release at a time.',
+  },
+})
+
+const timeline = timelineVisual({
+  'saga-isolation': {
+    title: 'Visible in between',
+    ends: ['order placed', 'confirmed'],
+    events: [
+      { id: 'created', at: 0.05, label: 'order created', tone: 'blue' },
+      { id: 'peek', at: 0.4, label: 'others read it', detail: 'half-finished', tone: 'rose' },
+      { id: 'paid', at: 0.7, label: 'payment ok', tone: 'green' },
+      { id: 'done', at: 0.95, label: 'CONFIRMED', tone: 'green' },
+    ],
+    ranges: [{ id: 'pending', from: 0.05, to: 0.7, label: 'PENDING_PAYMENT', tone: 'orange' }],
+    caption: 'Sagas give eventual consistency, not isolation. Model the in-between state so others can handle it.',
+  },
+})
 
 export const transactionsAcrossServices: TechnicalTopic = {
   kind: 'technical',
@@ -56,12 +111,14 @@ export const transactionsAcrossServices: TechnicalTopic = {
       heading: 'One ACID transaction can’t cover it',
       explanation:
         'Once data spans several databases, one ACID transaction can’t cover it. You have three tools, and in practice the answer is usually **a saga plus the outbox pattern**.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'two-phase-commit',
       heading: 'Two-phase commit',
       explanation:
         'A coordinator asks every participant to **prepare**, then tells them all to **commit**. It gives atomicity, but participants hold locks while they wait, and a coordinator crash can leave them blocked.\n\nFine inside one database cluster (Spanner and CockroachDB do a version of it internally); avoided between microservices.',
+      illustration: { kind: 'visual', visual: flow },
     },
     {
       id: 'saga',
@@ -76,6 +133,7 @@ export const transactionsAcrossServices: TechnicalTopic = {
       explanation:
         'Sagas give **eventual consistency, not isolation**. Other requests can see the half-finished state, so design for it with states such as `PENDING_PAYMENT`.',
       callout: { kind: 'watch-out', text: 'A saga’s half-finished state is visible. Model it explicitly.' },
+      illustration: { kind: 'visual', visual: timeline },
     },
     {
       id: 'dual-write',
@@ -113,6 +171,7 @@ COMMIT;
       explanation:
         '1 **Estimate**: users → requests per second → read:write ratio → data per year. 2 **Model**: main entities, top three queries, which need strong consistency. 3 **Pick the store**: relational by default. 4 **Scale reads**: indexes → cache (say the invalidation) → replicas (say how you handle lag). 5 **Scale writes**: partitioning → sharding (name the key) → async writes through a queue.\n\nZero-downtime schema change: **expand and contract**. Add a nullable column, write both, backfill in batches, switch reads, drop the old column in a later release.',
       callout: { kind: 'key-idea', text: 'Walk the ladder out loud, and justify each step with a number.' },
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

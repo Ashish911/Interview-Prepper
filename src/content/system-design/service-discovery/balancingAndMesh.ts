@@ -1,4 +1,6 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { barsVisual } from '../../../visuals/Bars'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
 
 /**
@@ -54,6 +56,32 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const board = boardVisual({
+  algorithms: {
+    title: 'Choosing an instance',
+    items: [
+      { id: 'rr', name: 'Round robin', detail: 'Uniform requests', tone: 'paper' },
+      { id: 'wrr', name: 'Weighted round robin', detail: 'Mixed sizes, canaries', tone: 'blue' },
+      { id: 'least', name: 'Least outstanding', detail: 'Variable request cost', tone: 'green' },
+      { id: 'p2c', name: 'Power of two choices', detail: 'Near-optimal, little coordination', tone: 'green' },
+      { id: 'hash', name: 'Consistent hashing', detail: 'Same key, same instance', tone: 'violet' },
+      { id: 'zone', name: 'Zone-aware', detail: 'Prefer the caller’s AZ', tone: 'orange' },
+    ],
+    caption: 'The algorithm matters most when instances or requests vary in cost.',
+  },
+})
+
+const bars = barsVisual({
+  'mesh-cost': {
+    title: 'Is a mesh worth it?',
+    bars: [
+      { id: 'five', name: '5 services', value: 5, label: 'overkill', tone: 'rose' },
+      { id: 'dozens', name: 'Dozens', value: 40, label: 'worth it', tone: 'green' },
+    ],
+    caption: 'About a millisecond more per hop, more moving parts and a steep learning curve: pay it only at scale.',
+  },
+})
+
 export const balancingAndMesh: TechnicalTopic = {
   kind: 'technical',
   id: 'balancing-and-mesh',
@@ -66,6 +94,7 @@ export const balancingAndMesh: TechnicalTopic = {
       explanation:
         '**Round robin**: next in turn; for uniform requests. **Weighted round robin**: more to bigger instances; mixed sizes, canaries. **Least connections / least outstanding requests**: fewest in flight; variable request cost (ALB supports least outstanding requests). **Power of two choices**: pick two at random, send to the less loaded; near-optimal with little coordination (Envoy). **Consistent hashing**: same key, same instance; cache affinity. **Zone-aware**: prefer the caller’s AZ; less latency and cross-AZ cost.',
       callout: { kind: 'key-idea', text: 'The algorithm matters most when instances or requests vary in cost.' },
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'l4-l7',
@@ -92,6 +121,7 @@ export const balancingAndMesh: TechnicalTopic = {
       heading: 'When a mesh is worth it',
       explanation:
         'The cost is extra latency per hop (usually around a millisecond), more moving parts and a steep learning curve. Worth it with **dozens** of services; overkill with five.',
+      illustration: { kind: 'visual', visual: bars },
     },
   ],
   questions: [

@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { timelineVisual } from '../../../visuals/Timeline'
 
 /**
  * Built from docs/source/System Design/Batch & Stream Processing/System Design
@@ -40,6 +42,40 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const timeline = timelineVisual({
+  time: {
+    title: 'Event vs processing time',
+    events: [
+      { id: 'happened', at: 0.08, label: 'event time', detail: 'tap in the tunnel', tone: 'blue' },
+      { id: 'arrived', at: 0.82, label: 'processing time', detail: 'phone back online', tone: 'orange' },
+    ],
+    ranges: [{ id: 'offline', from: 0.08, to: 0.82, label: 'minutes late', tone: 'rose' }],
+    caption: 'For correct business numbers, aggregate by when it happened, not when you saw it.',
+  },
+})
+
+const board = boardVisual({
+  windows: {
+    title: 'Windows',
+    items: [
+      { id: 'tumbling', name: 'Tumbling', detail: 'Fixed, no overlap: orders per minute', tone: 'blue' },
+      { id: 'sliding', name: 'Sliding / hopping', detail: '5-min average, updated every minute', tone: 'green' },
+      { id: 'session', name: 'Session', detail: 'Closed by a gap of inactivity', tone: 'violet' },
+      { id: 'global', name: 'Global + trigger', detail: 'Custom: emit every 100 events', tone: 'orange' },
+    ],
+    caption: 'A window turns an endless stream into answerable questions.',
+  },
+  'joins-backpressure': {
+    title: 'Joins and backpressure',
+    items: [
+      { id: 'table', name: 'Stream–table join', detail: 'Enrich orders with customer data', tone: 'blue' },
+      { id: 'stream', name: 'Stream–stream join', detail: 'Clicks to impressions within 10 min', tone: 'violet' },
+      { id: 'pressure', name: 'Backpressure', detail: 'Read slower, don’t run out of memory', tone: 'orange' },
+    ],
+    caption: 'Kafka’s retention is the buffer while a slow pipeline catches up.',
+  },
+})
+
 export const streamProcessing: TechnicalTopic = {
   kind: 'technical',
   id: 'stream-processing',
@@ -51,12 +87,14 @@ export const streamProcessing: TechnicalTopic = {
       heading: 'Event time vs processing time',
       explanation:
         'Streaming is hard because of **time** and **state**: events arrive late and out of order, and answers like “orders per minute” need memory across events.\n\n**Event time** is when something happened (on the phone). **Processing time** is when your system sees it. A phone offline in a tunnel may deliver events minutes late. For correct business numbers, aggregate by **event time**.',
+      illustration: { kind: 'visual', visual: timeline },
     },
     {
       id: 'windows',
       heading: 'Windows',
       explanation:
         '**Tumbling**: fixed, non-overlapping, like orders per minute. **Sliding / hopping**: fixed size, overlapping, like a 5-minute average updated every minute. **Session**: a gap of inactivity closes it, like one user’s browsing session. **Global + trigger**: custom, like emit every 100 events.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'watermarks',
@@ -77,6 +115,7 @@ export const streamProcessing: TechnicalTopic = {
       heading: 'Joins and backpressure',
       explanation:
         '**Stream–table join**: enrich each order with customer data from a changelog-backed table. **Stream–stream join**: match ad clicks with impressions within a 10-minute window.\n\n**Backpressure**: when a downstream operator is slow, the engine slows reading from the source instead of running out of memory. Kafka’s retention gives a buffer while you catch up.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

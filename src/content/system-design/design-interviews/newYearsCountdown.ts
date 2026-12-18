@@ -1,5 +1,8 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { barsVisual } from '../../../visuals/Bars'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { timelineVisual } from '../../../visuals/Timeline'
 
 /**
  * Built from docs/source/System Design/Interview Questions/System Design
@@ -40,6 +43,60 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const timeline = timelineVisual({
+  scenario: {
+    title: '24 midnights',
+    ends: ['Kiribati', 'American Samoa'],
+    events: [
+      { id: 'kiribati', at: 0.02, label: 'Kiribati', tone: 'paper' },
+      { id: 'sydney', at: 0.12, label: 'Sydney', tone: 'green' },
+      { id: 'tokyo', at: 0.2, label: 'Tokyo', tone: 'green' },
+      { id: 'europe', at: 0.5, label: 'Europe', tone: 'blue' },
+      { id: 'americas', at: 0.78, label: 'Americas', tone: 'violet' },
+      { id: 'samoa', at: 0.98, label: 'Samoa', tone: 'paper' },
+    ],
+    caption: 'Perfectly predictable, synchronised to seconds, and rolling across ~26 hours.',
+  },
+  rehearsal: {
+    title: 'The runway',
+    ends: ['12 weeks out', 'after'],
+    events: [
+      { id: 'forecast', at: 0.03, label: 'forecast', detail: 'quotas requested', tone: 'blue' },
+      { id: 'load', at: 0.4, label: 'burst tests', detail: '0 → peak in seconds', tone: 'orange' },
+      { id: 'gameday', at: 0.7, label: 'game days', tone: 'rose' },
+      { id: 'freeze', at: 0.82, label: 'freeze', tone: 'violet' },
+      { id: 'night', at: 0.92, label: 'the night', tone: 'green' },
+    ],
+    caption: 'A follow-the-sun war room, APAC → EMEA → Americas. Each midnight rehearses the next.',
+  },
+})
+
+const bars = barsVisual({
+  capacity: {
+    title: 'Messages, one region',
+    scale: 'log',
+    bars: [
+      { id: 'normal', name: 'Normal, global', value: 200000, label: '200k/s', tone: 'green' },
+      { id: 'midnight', name: 'Midnight minute', value: 4_000_000, label: '3–5M/s', tone: 'rose' },
+    ],
+    caption: 'Pre-scale 30–60 min before each local midnight, follow the sun, and raise APNs, FCM, SMS quotas.',
+  },
+})
+
+const board = boardVisual({
+  shedding: {
+    title: 'Shedding order',
+    items: [
+      { id: 'analytics', name: 'Analytics, recs', holds: '1', tone: 'paper' },
+      { id: 'presence', name: 'Typing, presence', holds: '2', tone: 'blue' },
+      { id: 'receipts', name: 'Receipts, thumbnails', holds: '3', tone: 'violet' },
+      { id: 'media', name: 'Media quality', holds: '4', tone: 'orange' },
+      { id: 'never', name: 'Sending, storing, login', mark: 'NEVER SHED', tone: 'green', markTone: 'green' },
+    ],
+    caption: 'Jitter anything automatic so clients don’t add a self-inflicted spike at 00:00:00.',
+  },
+})
+
 export const newYearsCountdown: TechnicalTopic = {
   kind: 'technical',
   id: 'new-years-countdown',
@@ -51,12 +108,14 @@ export const newYearsCountdown: TechnicalTopic = {
       heading: 'What makes it special',
       explanation:
         'A messaging and social app: at midnight in each time zone, tens of millions send “Happy New Year” messages, photos and videos in the same minute, with a live countdown and fireworks. **Perfectly predictable** timing, **synchronised** to seconds, **rolling**: ~24 spikes over ~26 hours, from Kiribati to American Samoa, each on that time zone’s regions. Mixed load, and emotional stakes.\n\nMessages must not be lost (delay of seconds to a minute is fine); the countdown hits zero correctly whatever the device clock; core messaging stays up; no permanent capacity for a once-a-year peak.',
+      illustration: { kind: 'visual', visual: timeline },
     },
     {
       id: 'capacity',
       heading: 'Traffic shape and capacity',
       explanation:
         'The peak is the **first 60 seconds** after midnight, local to one region: messages 200k/s globally → **3–5M/s** in one region; media uploads 10k/s → 300k/s; push in millions/s; a reconnect surge at 23:59.\n\nMeasure last year per region, add growth and a 2× margin. **Pre-scale on a schedule** 30–60 minutes before each local midnight, since autoscaling is far too slow. **Follow the sun**: shift capacity from Asia-Pacific to Europe to the Americas. Raise quotas with the cloud, APNs, FCM and SMS vendors. **Stagger** what you control: delay background sync and analytics by a random 0–30 minutes.',
+      illustration: { kind: 'visual', visual: bars },
     },
     {
       id: 'countdown',
@@ -78,12 +137,14 @@ export const newYearsCountdown: TechnicalTopic = {
       heading: 'Self-inflicted spikes, shedding, hot groups',
       explanation:
         'If every client refreshes feeds or uploads logs at 00:00:00, you add a spike on top of the real one: **jitter** anything automatic, and keep backups and batch jobs away from midnight.\n\n**Shedding order**, by feature flags: 1 analytics and recommendations; 2 typing indicators, presence, “last seen”; 3 read receipts and thumbnails; 4 media quality and video processing. **Never shed** sending and storing messages, or login.\n\n**Hot family groups**: batch fan-out per group; clients sync by sequence ranges. **Reconnect storms**: pre-warmed gateways, jittered reconnects, retry-after hints.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'rehearsal',
       heading: 'Rehearsal and runbook',
       explanation:
         '8–12 weeks out: review last year, forecast, request quotas. 4–6 weeks: load test the **synchronised burst shape** (0 to peak in seconds), not a ramp. 2 weeks: game days for regional failure, push throttling, DB failover. 1 week: change freeze, flags confirmed, pre-scale schedules set. On the night: a **follow-the-sun war room** handing over APAC → EMEA → Americas. After: a postmortem even if all went well.\n\nQueue backlog → expected briefly; add workers, shed receipts; never drop. One region overloaded → shift new connections to a neighbour. **Each midnight rehearses the next**: tune with Asia-Pacific’s results before Europe’s.',
+      illustration: { kind: 'visual', visual: timeline },
     },
   ],
   questions: [

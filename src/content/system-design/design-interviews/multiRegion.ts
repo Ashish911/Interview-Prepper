@@ -1,4 +1,5 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
 
 /**
@@ -37,6 +38,51 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const board = boardVisual({
+  goals: {
+    title: 'Three goals, one prompt',
+    items: [
+      { id: 'dr', name: 'Disaster recovery', detail: 'RTO 15 min, RPO under a minute', tone: 'rose' },
+      { id: 'latency', name: 'Low latency', detail: 'Serve users nearby', tone: 'blue' },
+      { id: 'residency', name: 'Data residency', detail: 'EU data stays in the EU', tone: 'violet' },
+      { id: 'cost', name: 'Budget', detail: 'Active–active can cost 2× or more', tone: 'orange' },
+    ],
+    caption: 'Cross-region round trips cost ~100–300 ms. Keep most requests inside one region.',
+  },
+  topologies: {
+    title: 'Topologies',
+    items: [
+      { id: 'ap', name: 'Active–passive', detail: 'Simple; far users slow', tone: 'paper' },
+      { id: 'rlwg', name: 'Read local, write global', detail: 'Fast reads, slow far writes', tone: 'blue' },
+      { id: 'home', name: 'Home region per tenant', detail: 'Low latency, residency, no conflicts', mark: 'USUALLY', tone: 'green', markTone: 'green' },
+      { id: 'aa', name: 'Active–active writers', detail: 'Fast everywhere, but conflicts', tone: 'orange' },
+      { id: 'global', name: 'Global consistent DB', detail: 'RPO 0; writes pay consensus', tone: 'violet' },
+    ],
+    caption: 'A German company mostly collaborates in Germany: Frankfurt is its home.',
+  },
+  data: {
+    title: 'Replicate by data type',
+    items: [
+      { id: 'tenant', name: 'Tenant data', detail: 'Home writer, async to DR pair', tone: 'blue' },
+      { id: 'directory', name: 'Directory, accounts', detail: 'Global tables; LWW is fine', tone: 'green' },
+      { id: 'counters', name: 'Counters, presence', detail: 'CRDT-style merges', tone: 'violet' },
+      { id: 'money', name: 'Money, inventory', detail: 'One authority per item', mark: 'NEVER LWW', tone: 'rose', markTone: 'rose' },
+      { id: 'caches', name: 'Caches', detail: 'Regional, never replicated', tone: 'paper' },
+    ],
+    caption: 'Global uniqueness: reserve through one global authority before creating regionally.',
+  },
+  testing: {
+    title: 'Hidden single-region deps',
+    items: [
+      { id: 'control', name: 'Global control plane', detail: 'Or an IAM path', tone: 'rose' },
+      { id: 'cicd', name: 'CI/CD, secrets', detail: 'Living in one region', tone: 'orange' },
+      { id: 'dns', name: 'DNS, third-party APIs', tone: 'orange' },
+      { id: 'useast', name: '“Global” in us-east-1', tone: 'rose' },
+    ],
+    caption: 'Run evacuation drills and region-scope chaos to find these before an outage does.',
+  },
+})
+
 export const multiRegion: TechnicalTopic = {
   kind: 'technical',
   id: 'multi-region',
@@ -49,12 +95,14 @@ export const multiRegion: TechnicalTopic = {
       explanation:
         '“We’re in one region, expanding to Europe and the US, and an outage cost us a day.” That hides three goals: **disaster recovery** (a second region with defined RTO and RPO), **low latency** (serve users nearby), and **data residency** (EU data stays in the EU).\n\nClarify RTO and RPO (say 15 minutes and under a minute), which operations must be fast globally, what’s legally bound, whether data can have a “home” region, and budget: active–active can cost **2× or more**.',
       callout: { kind: 'watch-out', text: 'Cross-region round trips cost ~100–300 ms. Keep most requests inside one region.' },
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'topologies',
       heading: 'Topology options',
       explanation:
         '**Active–passive** (warm standby): one region serves all; low complexity; far users are slow. **Read local, write global**: fast reads, slow far writes. **Home region per tenant**: each tenant’s data and traffic in one region, a global directory routes; fast for most, residency for free. **Active–active multi-writer**: fast everywhere, near-zero RTO, but conflicts. **Globally consistent DB** (Spanner, CockroachDB, Aurora DSQL): RPO 0, writes pay consensus latency.\n\n**Home region wins so often**: a German company mostly collaborates in Germany, so Frankfurt gives low latency, residency, and no write conflicts.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'routing',
@@ -68,6 +116,7 @@ export const multiRegion: TechnicalTopic = {
       heading: 'Data replication by type',
       explanation:
         '**Tenant data**: single writer (home region), async replication to its DR pair; RPO = lag (usually under a second with Aurora Global Database). **Directory, accounts**: DynamoDB global tables; last-writer-wins is fine. **Counters, likes, presence**: CRDT-style merges. **Money, inventory, unique usernames**: one authoritative region per item or a globally consistent DB; **never last-writer-wins**. **Files**: S3 Cross-Region Replication. **Caches**: regional, never replicated.\n\nIf you allow multi-region writes: LWW (drops concurrent updates), CRDTs, application merge, or avoid conflicts by routing to the owner region. **Global uniqueness**: reserve through one global authority before creating regionally.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'failover',
@@ -81,6 +130,7 @@ export const multiRegion: TechnicalTopic = {
       heading: 'Testing and trade-offs',
       explanation:
         'Regular regional evacuation drills, region-scope chaos (AWS Fault Injection Service), and checks that each region runs alone. Hunt **hidden single-region dependencies**: a global control plane or IAM path, CI/CD, secrets in one region, DNS, a third-party API, a “global” service actually in us-east-1.\n\nSync cross-region writes give RPO 0 but slow every write. Active–active roughly doubles cost; warm standby fails over in minutes. Home regions avoid conflicts but make moving a tenant a data migration.\n\n**Common mistakes**: sync cross-region calls on the hot path; LWW for money; forgetting global dependencies; claiming RPO 0 with async replication.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

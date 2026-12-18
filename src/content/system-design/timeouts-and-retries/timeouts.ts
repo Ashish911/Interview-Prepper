@@ -1,5 +1,9 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { barsVisual } from '../../../visuals/Bars'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
+import { timelineVisual } from '../../../visuals/Timeline'
 
 /**
  * Built from docs/source/System Design/Retries & Timeouts/System Design
@@ -37,6 +41,71 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const compare = compareVisual({
+  'slow-not-down': {
+    title: 'Slow is worse',
+    sides: [{ name: 'Down', holds: 'dead', tone: 'paper' }, { name: 'Slow', holds: 'stuck', tone: 'rose' }],
+    rows: [
+      { id: 'fails', label: 'Callers', values: ['Fail fast', 'Wait'], win: 0 },
+      { id: 'holds', label: 'Holds', values: ['Nothing', 'Threads, connections'], win: 0 },
+      { id: 'spreads', label: 'Spreads?', values: ['No', 'Until callers run out'], win: 0 },
+    ],
+    caption: 'A slow dependency drains every caller’s resources. Timeouts turn slow back into fast failures.',
+  },
+  transient: {
+    title: 'Worth retrying?',
+    sides: [{ name: 'Transient', holds: 'blip', tone: 'green' }, { name: 'Persistent', holds: 'bug', tone: 'rose' }],
+    rows: [
+      { id: 'examples', label: 'Examples', values: ['Dropped conn, restart', 'Bug, bad input'] },
+      { id: 'more', label: 'Also', values: ['Throttle, election', 'Dependency fully down'] },
+      { id: 'retry', label: 'Retry helps?', values: ['Yes', 'No: wasted effort'], win: 0 },
+    ],
+    caption: 'Much of this topic is telling the two apart.',
+  },
+})
+
+const board = boardVisual({
+  kinds: {
+    title: 'Kinds of timeout',
+    items: [
+      { id: 'connect', name: 'Connect', mark: '1–3 S', tone: 'blue', markTone: 'blue' },
+      { id: 'read', name: 'Read / socket', detail: 'From the dependency’s p99.9', tone: 'blue' },
+      { id: 'total', name: 'Total', detail: 'The whole call, retries included', tone: 'violet' },
+      { id: 'pool', name: 'Pool acquisition', detail: 'HikariCP connectionTimeout', mark: '~1 S', tone: 'orange', markTone: 'orange' },
+      { id: 'idle', name: 'Idle / keep-alive', detail: 'Below the server’s idle timeout', tone: 'paper' },
+      { id: 'statement', name: 'DB statement', detail: 'Postgres statement_timeout', tone: 'green' },
+    ],
+    caption: 'Never rely on a default: HttpURLConnection waits forever, and many drivers wait minutes.',
+  },
+})
+
+const bars = barsVisual({
+  choosing: {
+    title: 'Latency distribution',
+    bars: [
+      { id: 'p50', name: 'p50', value: 40, label: 'typical', tone: 'green' },
+      { id: 'p99', name: 'p99', value: 180, label: 'tail', tone: 'blue' },
+      { id: 'p999', name: 'p99.9', value: 300, label: 'far tail', tone: 'orange' },
+      { id: 'timeout', name: 'Timeout', value: 350, label: 'just above', tone: 'violet' },
+      { id: 'hang', name: 'Pathological', value: 600, label: 'cut off', tone: 'rose' },
+    ],
+    caption: 'Illustrative: set the timeout a little above p99 or p99.9, so only the pathological tail is cut.',
+  },
+})
+
+const timeline = timelineVisual({
+  'not-failure': {
+    title: 'Timeout = unknown',
+    events: [
+      { id: 'send', at: 0.05, label: 'charge card', tone: 'blue' },
+      { id: 'done', at: 0.45, label: 'server: charged', tone: 'green' },
+      { id: 'lost', at: 0.62, label: 'reply lost', tone: 'orange' },
+      { id: 'timeout', at: 0.9, label: 'client: timeout', detail: 'retry = charge twice?', tone: 'rose' },
+    ],
+    caption: 'The operation may have succeeded. That’s why non-idempotent retries are dangerous.',
+  },
+})
+
 export const timeouts: TechnicalTopic = {
   kind: 'technical',
   id: 'timeouts',
@@ -48,6 +117,7 @@ export const timeouts: TechnicalTopic = {
       heading: 'Slow is worse than down',
       explanation:
         'The most dangerous failure isn’t a service that’s down. It’s one that’s **slow**. A dead service fails fast. A slow one holds threads, connections and memory in every caller until they run out too.',
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'cascade',
@@ -61,6 +131,7 @@ export const timeouts: TechnicalTopic = {
       heading: 'Transient or persistent',
       explanation:
         'Retries only help **transient** failures: a dropped connection, a node restarting, a brief throttle, a leader election. They waste effort on **persistent** ones: a bug, a validation error, a dependency that’s fully down. Much of this topic is telling the two apart.',
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'kinds',
@@ -68,12 +139,14 @@ export const timeouts: TechnicalTopic = {
       explanation:
         'Every network call needs an explicit timeout: Java’s `HttpURLConnection` defaults to **no timeout**, and many drivers wait minutes. **Connect** (1–3 s). **Read / socket**: based on the dependency’s p99.9. **Total**: the whole call, including retries. **Pool acquisition** (HikariCP `connectionTimeout`, about 1 s). **Idle / keep-alive**: shorter than the server’s or load balancer’s idle timeout. **DB statement**: Postgres `statement_timeout`.',
       callout: { kind: 'watch-out', text: 'Never rely on a client’s default timeout. Many are infinite.' },
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'choosing',
       heading: 'Choosing a value',
       explanation:
         'Measure the dependency’s latency distribution. Set the timeout **a little above its p99 or p99.9** under normal load, so you cut off the pathological tail without failing healthy requests. Revisit it as the dependency changes.',
+      illustration: { kind: 'visual', visual: bars },
     },
     {
       id: 'timeout-budget',
@@ -88,6 +161,7 @@ export const timeouts: TechnicalTopic = {
       explanation:
         'When a call times out, the operation may still have **succeeded** on the server: a payment captured whose response was lost. That’s why retrying non-idempotent calls is dangerous, and why idempotency keys exist.',
       callout: { kind: 'key-idea', text: 'A timeout means “unknown”, not “failed”.' },
+      illustration: { kind: 'visual', visual: timeline },
     },
   ],
   questions: [

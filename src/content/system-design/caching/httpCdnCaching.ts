@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
 
 /**
  * Built from docs/source/System Design/Caching/Caching Masterclass from fundamentals to
@@ -44,6 +46,54 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const board = boardVisual({
+  'max-age': {
+    title: 'Cache-Control',
+    items: [
+      { id: 'max-age', name: 'max-age=N', detail: 'Fresh for N seconds: reuse without asking', tone: 'green' },
+      { id: 's-maxage', name: 's-maxage=N', detail: 'Shared caches only; overrides max-age', tone: 'blue' },
+      { id: 'public', name: 'public', detail: 'Any cache may store it', tone: 'violet' },
+      { id: 'private', name: 'private', detail: 'Only the user’s browser: personalised', tone: 'orange' },
+    ],
+    caption: 'How long a response stays fresh, and who may keep a copy.',
+  },
+  'cdn-cache-key': {
+    title: 'The cache key',
+    items: [
+      { id: 'path', name: 'Path', mark: 'IN KEY', tone: 'blue', markTone: 'blue' },
+      { id: 'headers', name: 'Selected headers', mark: 'IN KEY', tone: 'blue', markTone: 'blue' },
+      { id: 'cookies', name: 'Cookies, query strings', detail: 'Only those that change the response', mark: 'SOME', tone: 'violet' },
+      { id: 'little', name: 'Too little in the key', detail: 'Users see each other’s data', mark: 'LEAK', tone: 'rose', markTone: 'rose' },
+      { id: 'much', name: 'Too much in the key', detail: 'The hit ratio collapses', mark: 'MISSES', tone: 'orange', markTone: 'orange' },
+    ],
+    caption: 'Prefer versioned filenames over invalidations.',
+  },
+  'tanstack-mapping': {
+    title: 'Same ideas, renamed',
+    items: [
+      { id: 'stale', name: 'staleTime', mark: 'TTL', tone: 'blue', markTone: 'blue' },
+      { id: 'gc', name: 'gcTime', detail: 'How long unused data stays in memory', mark: 'EVICTION', tone: 'orange', markTone: 'orange' },
+      { id: 'refetch', name: 'Refetch on focus/mount', mark: 'SWR', tone: 'green', markTone: 'green' },
+      { id: 'dedupe', name: 'Request deduplication', mark: 'COALESCING', tone: 'violet', markTone: 'violet' },
+      { id: 'prefetch', name: 'prefetchQuery', mark: 'WARMING', tone: 'green', markTone: 'green' },
+    ],
+    caption: '“staleTime is my TTL, invalidateQueries is my evict-on-write” shows full-stack depth.',
+  },
+})
+
+const compare = compareVisual({
+  'no-cache-no-store': {
+    title: 'A classic mix-up',
+    sides: [{ name: 'no-cache', holds: 'ask', tone: 'blue' }, { name: 'no-store', holds: 'none', tone: 'rose' }],
+    rows: [
+      { id: 'store', label: 'May keep a copy', values: ['Yes', 'Never'] },
+      { id: 'reuse', label: 'Before each reuse', values: ['Must revalidate', 'Nothing to reuse'] },
+      { id: 'for', label: 'For', values: ['Check-every-time content', 'Banking pages, secrets'] },
+    ],
+    caption: 'no-cache still caches. stale-while-revalidate=N serves stale for N seconds while it refetches.',
+  },
+})
+
 export const httpCdnCaching: TechnicalTopic = {
   kind: 'technical',
   id: 'http-cdn-frontend-caching',
@@ -62,6 +112,7 @@ export const httpCdnCaching: TechnicalTopic = {
       heading: 'How long, and who may store it',
       explanation:
         '`max-age=N`: fresh for N seconds, so reuse it without asking the server. `s-maxage=N`: the same, but only for shared caches (CDN, proxy), where it overrides `max-age`.\n\n`public`: any cache may store it. `private`: only the user’s browser may, for anything personalised.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'no-cache-no-store',
@@ -72,6 +123,7 @@ export const httpCdnCaching: TechnicalTopic = {
         kind: 'watch-out',
         text: 'A classic mix-up: no-cache still caches. Use no-store when nothing may be kept.',
       },
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'immutable',
@@ -111,6 +163,7 @@ Cache-Control: no-cache`,
         kind: 'watch-out',
         text: 'Include too little in the key and users see each other’s data. Include too much and the hit ratio collapses.',
       },
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'tanstack-query',
@@ -143,6 +196,7 @@ const save = useMutation({
         kind: 'key-idea',
         text: 'Saying “staleTime is my TTL and invalidateQueries is my evict-on-write” shows full-stack depth in interviews.',
       },
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

@@ -1,5 +1,8 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
+import { stackVisual } from '../../../visuals/Stack'
 
 /**
  * Built from docs/source/System Design/Serverless/Serverless masterclass.md,
@@ -60,6 +63,56 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const stack = stackVisual({
+  'what-it-means': {
+    title: 'Who runs what',
+    layers: [
+      { id: 'hardware', name: 'Servers, hardware', note: 'Provider', tone: 'paper', dim: true },
+      { id: 'os', name: 'OS, patching', note: 'Provider', tone: 'paper', dim: true },
+      { id: 'scaling', name: 'Scaling, capacity', note: 'Provider: down to zero', tone: 'paper', dim: true },
+      { id: 'logic', name: 'Business logic', note: 'You', tone: 'green', focus: true },
+    ],
+    caption: 'You write the logic; the provider runs, scales and patches the rest, and bills per use, not idle.',
+  },
+  'more-than-functions': {
+    title: 'Mostly managed services',
+    layers: [
+      { id: 'data', name: 'DynamoDB, S3, Aurora SL', note: 'Data', tone: 'blue' },
+      { id: 'messaging', name: 'SQS, SNS, EventBridge', note: 'Messaging', tone: 'orange' },
+      { id: 'flow', name: 'Step Functions, Cognito', note: 'Workflow, identity', tone: 'violet' },
+      { id: 'compute', name: 'Lambda; Fargate, Cloud Run', note: 'Compute: functions or containers', tone: 'green', focus: true },
+      { id: 'front', name: 'API Gateway', note: 'The front door', tone: 'paper' },
+    ],
+    caption: 'Functions are only the compute part; a serverless system is managed services wired together.',
+  },
+})
+
+const board = boardVisual({
+  'four-properties': {
+    title: 'Four properties',
+    items: [
+      { id: 'servers', name: 'No servers to manage', detail: 'No patching, sizing, capacity plans', holds: '1', tone: 'green' },
+      { id: 'scaling', name: 'Automatic scaling', detail: 'Zero to thousands, no policy', holds: '2', tone: 'blue' },
+      { id: 'pay', name: 'Pay for use', detail: 'Per request and ms; idle ≈ nothing', holds: '3', tone: 'orange' },
+      { id: 'ha', name: 'Built-in availability', detail: 'Across several AZs by default', holds: '4', tone: 'violet' },
+    ],
+    caption: 'Serverless is a scaling model as much as a hosting model.',
+  },
+})
+
+const compare = compareVisual({
+  'the-trade': {
+    title: 'The trade',
+    sides: [{ name: 'You give up', holds: '−', tone: 'rose' }, { name: 'You get', holds: '+', tone: 'green' }],
+    rows: [
+      { id: 'control', label: 'Control', values: ['Runtime limits', 'Less operational work'] },
+      { id: 'latency', label: 'Latency', values: ['Cold starts', 'Elastic scaling'] },
+      { id: 'portability', label: 'Portability', values: ['Vendor-specific APIs', 'Managed everything'] },
+    ],
+    caption: 'Best for spiky or unpredictable traffic, event-driven work and small teams.',
+  },
+})
+
 export const whatServerlessMeans: TechnicalTopic = {
   kind: 'technical',
   id: 'what-serverless-means',
@@ -71,18 +124,21 @@ export const whatServerlessMeans: TechnicalTopic = {
       heading: 'Just the business logic',
       explanation:
         '**Serverless** means you write the business logic and the cloud provider runs, scales and patches everything underneath. You pay per request or per unit of work, not for idle servers.\n\nIt’s a **scaling model** as much as a hosting model: capacity follows demand automatically, down to zero.',
+      illustration: { kind: 'visual', visual: stack },
     },
     {
       id: 'four-properties',
       heading: 'Four properties',
       explanation:
         '1 **No servers to manage**: no OS patching, capacity planning or instance sizing. 2 **Automatic scaling**: from zero to thousands of concurrent executions, with no autoscaling policy. 3 **Pay for use**: per request and per millisecond of compute (Lambda), or per read and write (DynamoDB on-demand); idle costs close to nothing. 4 **Built-in availability**: it runs across several AZs by default.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'more-than-functions',
       heading: 'More than functions',
       explanation:
         '**Functions as a service** (FaaS) such as AWS Lambda are the compute part. A serverless system is mostly **managed services wired together**: API Gateway, DynamoDB, S3, SQS, SNS, EventBridge, Step Functions, Cognito and Aurora Serverless.\n\nContainers can be serverless too: **Fargate** and **Cloud Run** remove server management while keeping the container model.',
+      illustration: { kind: 'visual', visual: stack },
     },
     {
       id: 'the-trade',
@@ -90,6 +146,7 @@ export const whatServerlessMeans: TechnicalTopic = {
       explanation:
         'You give up control (runtime limits, cold starts, vendor-specific APIs) in exchange for less operational work and elastic scaling.\n\nIt suits **spiky or unpredictable traffic**, **event-driven work** and **small teams** best.',
       callout: { kind: 'key-idea', text: 'Less control, less ops, elastic scale. Best for spiky, event-driven work.' },
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'sync',

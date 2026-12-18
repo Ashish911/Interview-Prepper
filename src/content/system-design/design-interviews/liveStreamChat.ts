@@ -1,4 +1,6 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { barsVisual } from '../../../visuals/Bars'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
 
 /**
@@ -40,6 +42,52 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const bars = barsVisual({
+  requirements: {
+    title: 'The arithmetic',
+    scale: 'log',
+    bars: [
+      { id: 'read', name: 'A person reads', value: 10, label: '5–10/s', tone: 'green' },
+      { id: 'sent', name: 'Messages sent', value: 5000, label: '5,000/s', tone: 'blue' },
+      { id: 'naive', name: 'Naive deliveries', value: 5_000_000_000, label: '5B/s', tone: 'rose' },
+    ],
+    caption: 'Don’t deliver every message to everyone. Batch, sample and rate-limit to what a human can read.',
+  },
+})
+
+const board = boardVisual({
+  sampling: {
+    title: 'Sampling under load',
+    items: [
+      { id: 'mods', name: 'Moderators', mark: 'ALWAYS', tone: 'green', markTone: 'green' },
+      { id: 'broadcaster', name: 'Broadcaster', mark: 'ALWAYS', tone: 'green', markTone: 'green' },
+      { id: 'paid', name: 'Paid highlights', mark: 'ALWAYS', tone: 'green', markTone: 'green' },
+      { id: 'own', name: 'Your own messages', detail: 'Echoed locally', mark: 'ALWAYS', tone: 'green', markTone: 'green' },
+      { id: 'rest', name: 'Everything else', detail: 'Random or by priority: “312 hidden”', mark: 'SAMPLED', tone: 'orange', markTone: 'orange' },
+    ],
+    caption: 'Slow mode lets broadcasters cut the rate at the source.',
+  },
+  more: {
+    title: 'Hot rooms, spoilers',
+    items: [
+      { id: 'shard', name: 'Shard the room', detail: '~50k-viewer sub-rooms, sampled', tone: 'blue' },
+      { id: 'order', name: 'Ordering', detail: 'Approximate, by receive time', tone: 'paper' },
+      { id: 'spoilers', name: 'Spoilers', detail: 'Delay chat to each viewer’s playback', tone: 'rose' },
+    ],
+    caption: 'Video lags the live event by seconds, so chat can spoil the goal.',
+  },
+  'trade-offs': {
+    title: 'Failures and trade-offs',
+    items: [
+      { id: 'slow', name: 'Slow clients', detail: 'Skip batches; no backlog', tone: 'orange' },
+      { id: 'edge', name: 'Edge crash', detail: 'Reconnect with jitter, load recent', tone: 'blue' },
+      { id: 'raids', name: 'Raids', detail: 'Slow, follower-only, sub-only modes', tone: 'rose' },
+      { id: 'atmost', name: 'At-most-once', detail: 'Fine for ephemeral chat', tone: 'green' },
+    ],
+    caption: 'Sampling is a feature. Mistakes: per-message delivery, durable hot path, strict order.',
+  },
+})
+
 export const liveStreamChat: TechnicalTopic = {
   kind: 'technical',
   id: 'live-stream-chat',
@@ -52,6 +100,7 @@ export const liveStreamChat: TechnicalTopic = {
       explanation:
         'Hundreds of thousands of viewers in one room, thousands of messages a second at big moments, shown within ~1–2 s. Moderation (banned words, timeouts, slow mode, sub-only, deletes), emotes and badges, replay of recent messages for late joiners. Ephemeral and **best-effort**: an occasional lost message is fine.\n\n1M viewers and 5,000 messages/s naively means **5 billion deliveries a second**: impossible to show and pointless to send, since a person reads maybe 5–10 messages a second.',
       callout: { kind: 'key-idea', text: 'Don’t deliver every message to everyone. Batch, sample and rate-limit to what a human can read.' },
+      illustration: { kind: 'visual', visual: bars },
     },
     {
       id: 'protocol',
@@ -79,6 +128,7 @@ export const liveStreamChat: TechnicalTopic = {
       heading: 'Deep dive: sampling under load',
       explanation:
         'When a room produces more than anyone can read, the aggregator keeps a subset per window: **always** moderators, the broadcaster, paid highlights, and the viewer’s own messages (their edge echoes them locally); the rest sampled randomly or by priority. Report “312 hidden” or speed up the scroll. Broadcasters can enable **slow mode**.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'delete',
@@ -92,12 +142,14 @@ export const liveStreamChat: TechnicalTopic = {
       heading: 'Hot rooms, ordering, spoilers',
       explanation:
         'The room bus handles input fine; the relay tree handles output. For huge events, **shard the room** into sub-rooms of ~50k viewers each showing a sampled view. Approximate ordering by receive time is enough. Video lags the live event by seconds, so chat can **spoil the goal**: some platforms delay chat to each viewer’s playback position using stream timestamps.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'trade-offs',
       heading: 'Failures and trade-offs',
       explanation:
         'Slow clients → bounded send buffers; **skip batches** rather than building a backlog. Edge crash → reconnect with jitter, load the recent buffer. Raids → slow, follower-only or sub-only mode, raid detection. Reconnect storms → admission limits; SSE for anonymous viewers.\n\nSampling is a feature, not a bug. At-most-once is fine for ephemeral chat, unlike messaging apps. Fast checks inline, deep ML async with retroactive deletes.\n\n**Common mistakes**: per-message delivery to every socket; durable storage on the hot path; strict ordering; moderation as an afterthought.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

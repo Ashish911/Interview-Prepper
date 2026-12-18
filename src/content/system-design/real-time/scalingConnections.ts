@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { timelineVisual } from '../../../visuals/Timeline'
 
 /**
  * Built from docs/source/System Design/Real Time/System Design Masterclass 5 —
@@ -42,9 +44,53 @@ const frames: Record<string, FlowFrame> = {
     ],
     caption: 'Drain gradually, and have clients reconnect with exponential backoff and random jitter.',
   },
+  'gateway-tier': {
+    title: 'Thin connection tier',
+    nodes: [
+      { id: 'clients', name: 'Clients', tone: 'violet' },
+      { id: 'gateway', name: 'Gateway', holds: 'sockets', tone: 'blue' },
+      { id: 'pubsub', name: 'Pub/sub', tone: 'orange' },
+      { id: 'backend', name: 'Backend', holds: 'logic', tone: 'green' },
+    ],
+    arrows: [
+      { from: 'clients', to: 'gateway', label: 'WebSocket' },
+      { from: 'backend', to: 'pubsub', label: 'publish' },
+      { from: 'pubsub', to: 'gateway', label: 'deliver', tone: 'orange' },
+    ],
+    caption: 'Event-loop servers hold idle sockets cheaply; memory per connection and file descriptors run out first.',
+  },
 }
 
 const flow = cacheFlowVisual(frames)
+
+const timeline = timelineVisual({
+  'connect-auth': {
+    title: 'Connect, stay alive',
+    events: [
+      { id: 'upgrade', at: 0.04, label: 'upgrade', tone: 'blue' },
+      { id: 'jwt', at: 0.2, label: 'JWT, 1st msg', detail: 'no upgrade headers', tone: 'violet' },
+      { id: 'register', at: 0.38, label: 'register', detail: 'userId → gatewayId', tone: 'orange' },
+      { id: 'hb1', at: 0.6, label: 'heartbeat', tone: 'green' },
+      { id: 'hb2', at: 0.8, label: 'heartbeat', tone: 'green' },
+      { id: 'hb3', at: 0.98, label: 'heartbeat', tone: 'green' },
+    ],
+    ranges: [{ id: 'gap', from: 0.6, to: 0.8, label: '20–30 s', tone: 'green' }],
+    caption: 'Browsers can’t set headers on the upgrade. Heartbeats beat idle-timeout proxies and find dead clients.',
+  },
+})
+
+const board = boardVisual({
+  'load-balancing': {
+    title: 'Balancing sockets',
+    items: [
+      { id: 'alb', name: 'ALB', detail: 'WebSockets: raise the idle timeout', tone: 'orange' },
+      { id: 'nlb', name: 'NLB', detail: 'Very large connection counts', tone: 'blue' },
+      { id: 'sticky', name: 'Sticky sessions', detail: 'Only for long-polling fallbacks', tone: 'paper' },
+      { id: 'count', name: 'By connection count', detail: 'Not requests: old servers pile up', mark: 'KEY', tone: 'green', markTone: 'green' },
+    ],
+    caption: 'The server up longest accumulates the most connections unless you balance on count.',
+  },
+})
 
 export const scalingConnections: TechnicalTopic = {
   kind: 'technical',
@@ -57,12 +103,14 @@ export const scalingConnections: TechnicalTopic = {
       heading: 'A thin connection tier',
       explanation:
         'Split a thin **connection tier** that only holds sockets from a **backend** that does business logic, joined by a pub/sub layer.\n\nUse an event-loop server that holds idle connections cheaply: Node.js, Go, Netty or Spring WebFlux. A well-tuned server holds tens to hundreds of thousands of mostly idle connections; **memory per connection and file-descriptor limits** run out first.',
+      illustration: { kind: 'visual', visual: flow },
     },
     {
       id: 'connect-auth',
       heading: 'Connect and stay alive',
       explanation:
         'On connect, authenticate: a JWT in the first message or a query token, since **browsers can’t set headers on WebSocket upgrades**. Then register `userId → gatewayId` in Redis.\n\nSend **heartbeats every 20–30 s** so idle-timeout proxies don’t kill connections and dead clients are detected.',
+      illustration: { kind: 'visual', visual: timeline },
     },
     {
       id: 'backplane',
@@ -83,6 +131,7 @@ export const scalingConnections: TechnicalTopic = {
       heading: 'Load balancing sockets',
       explanation:
         'The load balancer must support WebSocket upgrades and long idle timeouts: AWS ALB supports WebSockets (raise its idle timeout), and an NLB works for very large connection counts. Sticky sessions are only needed for long polling or Socket.IO’s polling fallback.\n\n**Balance by connection count**, not request count: the server up longest accumulates the most connections.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'reconnect-storm',

@@ -1,5 +1,8 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { barsVisual } from '../../../visuals/Bars'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
 
 /**
  * Built from docs/source/System Design/Interview Questions/System Design
@@ -42,6 +45,56 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const bars = barsVisual({
+  requirements: {
+    title: 'Ingest load',
+    scale: 'log',
+    bars: [
+      { id: 'sources', name: 'Sources', value: 50000, label: '50k', tone: 'paper' },
+      { id: 'samples', name: 'Samples/s', value: 5_000_000, label: '5M/s', tone: 'blue' },
+      { id: 'series', name: 'Active series', value: 50_000_000, label: '50M', tone: 'orange' },
+    ],
+    caption: '~650 GB a day after compression. Throughput and cardinality are the challenge, not bytes.',
+  },
+  cardinality: {
+    title: 'One new label',
+    scale: 'log',
+    bars: [
+      { id: 'before', name: 'Before', value: 1000, label: '1,000', tone: 'green' },
+      { id: 'after', name: '+ user_id', value: 10_000_000, label: '10M', tone: 'rose' },
+    ],
+    caption: 'Every label combination is a series in memory. Cap series per tenant; send user detail to logs.',
+  },
+})
+
+const compare = compareVisual({
+  'push-pull': {
+    title: 'Push vs pull',
+    sides: [{ name: 'Pull', holds: 'scrape', tone: 'blue' }, { name: 'Push', holds: 'send', tone: 'orange' }],
+    rows: [
+      { id: 'down', label: 'Target goes silent', values: ['Failed scrape: down', 'Ambiguous'], win: 0 },
+      { id: 'short', label: 'Short-lived jobs, NAT', values: ['Awkward', 'Natural'], win: 1 },
+      { id: 'rollup', label: 'Rollups', values: ['10 s → 1 min → 1 h', 'Same'] },
+      { id: 'pct', label: 'Percentiles', values: ['Keep histograms', 'Or sketches'] },
+    ],
+    caption: 'Large systems combine them. Alerting is independent, HA, and has a dead man’s switch.',
+  },
+})
+
+const board = boardVisual({
+  'trade-offs': {
+    title: 'Scaling and trade-offs',
+    items: [
+      { id: 'spike', name: 'Incident spike', detail: 'Kafka buffer; shed low-priority first', tone: 'orange' },
+      { id: 'crash', name: 'Ingester crash', detail: 'RF=3 and WAL replay', tone: 'blue' },
+      { id: 'noisy', name: 'Noisy tenant', detail: 'Shuffle sharding', tone: 'violet' },
+      { id: 'queries', name: 'Expensive queries', detail: 'Limits, caching, recording rules', tone: 'green' },
+      { id: 'late', name: 'Late samples', detail: 'Accept within a small window', tone: 'paper' },
+    ],
+    caption: 'Availability over consistency: a missing sample is fine, a stalled pipeline isn’t.',
+  },
+})
+
 export const metricsPipeline: TechnicalTopic = {
   kind: 'technical',
   id: 'metrics-pipeline',
@@ -54,6 +107,7 @@ export const metricsPipeline: TechnicalTopic = {
       explanation:
         'Ingest (name, labels, timestamp, value) from agents and SDKs; query by labels over ranges with aggregation; dashboards and continuously evaluated alerts; full resolution for days, downsampled for years. Ingestion must **degrade gracefully** (monitoring that breaks in an incident is useless); recent queries under a second; alerts within a minute.\n\n50,000 sources × ~1,000 series = **50M active series**. Every 10 s = **5M samples/s**. ~1.5 bytes a sample after compression ≈ 650 GB a day.',
       callout: { kind: 'key-idea', text: 'The challenge is ingest throughput and cardinality, not raw bytes.' },
+      illustration: { kind: 'visual', visual: bars },
     },
     {
       id: 'model',
@@ -90,18 +144,21 @@ sum by (service) (rate(http_requests_total{status=~"5.."}[5m]))`,
       explanation:
         'Every unique label combination is a separate series held in memory. One developer adding `user_id` as a label can turn 1,000 series into **10 million** and take down ingestion.\n\nDefences: per-tenant series limits at the distributor, rejecting or dropping offending labels, cardinality dashboards, and guidance to put high-cardinality data in **logs or traces** instead.',
       callout: { kind: 'watch-out', text: 'Cardinality is the number-one killer of metrics systems.' },
+      illustration: { kind: 'visual', visual: bars },
     },
     {
       id: 'push-pull',
       heading: 'Push vs pull, rollups, alerting',
       explanation:
         '**Pull**: the server discovers targets; a failed scrape means the target is down; awkward for short-lived jobs and NAT. **Push**: targets just send, natural for serverless, but silence is ambiguous. Large systems combine them: local agents scrape and push centrally.\n\nRaw 10 s for ~15 days, 1-minute rollups ~90 days, hourly for years. **Percentiles can’t be rolled up from percentiles**: keep histograms or sketches (DDSketch, t-digest).\n\nAlerting: independent of dashboards, HA pairs, deduped notifications, and a **dead man’s switch** that pages if it stops arriving.',
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'trade-offs',
       heading: 'Scaling and trade-offs',
       explanation:
         'Incident spike → Kafka buffer, per-tenant limits, shed low-priority metrics before alerting ones. Ingester crash → RF=3 and WAL replay. Noisy tenant → **shuffle sharding** over a subset of ingesters. Expensive queries → limits on series and range, result caching, recording rules. Late samples → accept within a small window.\n\nAvailability over consistency: a missing sample is fine, a stalled pipeline isn’t.\n\n**Common mistakes**: samples as rows in a relational DB; ignoring cardinality; averaging percentiles; alerting on the dashboard query path.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

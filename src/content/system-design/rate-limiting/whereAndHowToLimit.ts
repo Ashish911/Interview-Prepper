@@ -1,5 +1,8 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
+import { stackVisual } from '../../../visuals/Stack'
 
 /**
  * Built from docs/source/System Design/Rate Limiting/System Design Masterclass
@@ -35,6 +38,56 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const stack = stackVisual({
+  layers: {
+    title: 'Enforce in layers',
+    layers: [
+      { id: 'outbound', name: 'Outbound', note: 'Stay under a partner’s limit', tone: 'paper' },
+      { id: 'service', name: 'Service', note: 'Per user, tenant, endpoint cost', tone: 'green' },
+      { id: 'gateway', name: 'API gateway', note: 'Per API key or plan', tone: 'blue' },
+      { id: 'edge', name: 'Edge', note: 'Per IP: floods and bots', tone: 'orange' },
+    ],
+    caption: 'Coarse and cheap at the edge; precise and business-aware near the service.',
+  },
+})
+
+const board = boardVisual({
+  keys: {
+    title: 'Choosing the key',
+    items: [
+      { id: 'ip', name: 'IP address', detail: 'Before login; NAT shares it', mark: 'OUTER', tone: 'orange', markTone: 'orange' },
+      { id: 'user', name: 'User ID or API key', detail: 'Fairest when authenticated', mark: 'FAIR', tone: 'green', markTone: 'green' },
+      { id: 'tenant', name: 'Tenant', detail: 'Protects shared infrastructure', tone: 'blue' },
+      { id: 'endpoint', name: 'Endpoint', detail: '/login: 5 per 15 min per account + IP', tone: 'rose' },
+      { id: 'composite', name: 'tenant + endpoint', detail: 'Exports can’t starve searches', tone: 'violet' },
+    ],
+    caption: 'Limiting by IP alone punishes everyone behind one NAT.',
+  },
+  'cost-priority': {
+    title: 'Cost and priority',
+    items: [
+      { id: 'tokens', name: 'Tokens ∝ cost', detail: 'GitHub GraphQL charges by complexity', tone: 'blue' },
+      { id: 'llm', name: 'LLM APIs', detail: 'Tokens per minute as well as requests', tone: 'violet' },
+      { id: 'checkout', name: 'Revenue paths', detail: 'Separate, more generous limits', mark: 'PROTECT', tone: 'green', markTone: 'green' },
+      { id: 'batch', name: 'Background, batch', detail: 'Squeezed first under pressure', tone: 'paper' },
+    ],
+    caption: 'Not all requests cost the same, so not all should count the same.',
+  },
+})
+
+const compare = compareVisual({
+  'fail-open-closed': {
+    title: 'When the limiter fails',
+    sides: [{ name: 'Fail open', holds: 'allow', tone: 'green' }, { name: 'Fail closed', holds: 'deny', tone: 'rose' }],
+    rows: [
+      { id: 'does', label: 'Redis unreachable', values: ['Allow traffic', 'Reject traffic'] },
+      { id: 'cost', label: 'You lose', values: ['Protection', 'Availability'] },
+      { id: 'for', label: 'Right for', values: ['General API limits', 'Login, OTP checks'] },
+    ],
+    caption: 'Give the limiter its own 5–10 ms timeout. Exact global limits are rarely worth the latency.',
+  },
+})
+
 export const whereAndHowToLimit: TechnicalTopic = {
   kind: 'technical',
   id: 'where-and-how-to-rate-limit',
@@ -46,6 +99,7 @@ export const whereAndHowToLimit: TechnicalTopic = {
       heading: 'Enforce in layers',
       explanation:
         'Coarse and cheap at the edge, precise and business-aware near the service. **Edge** (AWS WAF rate rules, Cloudflare): per IP, against floods and bots. **API gateway** (API Gateway usage plans, Kong, Envoy, NGINX `limit_req`): per API key or plan. **Service** (Resilience4j, Bucket4j, `rate-limiter-flexible`, Redis): per user, tenant or endpoint cost. **Outbound**: a client-side limiter to stay under a partner’s limit.',
+      illustration: { kind: 'visual', visual: stack },
     },
     {
       id: 'keys',
@@ -53,12 +107,14 @@ export const whereAndHowToLimit: TechnicalTopic = {
       explanation:
         '**IP address** works before login, but NAT and mobile carriers put thousands of users behind one IP, and attackers rotate IPs: a coarse outer layer only. **User ID or API key**: fairest for authenticated APIs. **Tenant**: protects shared infrastructure. **Endpoint**: stricter limits on sensitive calls (`/login`: 5 attempts per 15 min per account *and* per IP). **Composite** `tenant + endpoint`, so one tenant’s exports can’t starve its own searches.',
       callout: { kind: 'watch-out', text: 'Limiting by IP alone punishes everyone behind one NAT.' },
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'cost-priority',
       heading: 'Cost and priority',
       explanation:
         'Not all requests cost the same. Charge **tokens proportional to cost**: GitHub’s GraphQL API charges by query complexity, and LLM APIs limit tokens per minute as well as requests.\n\nUnder pressure, protect revenue-critical paths (checkout) with separate, more generous limits than background or batch traffic.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'central-store',
@@ -80,6 +136,7 @@ export const whereAndHowToLimit: TechnicalTopic = {
       explanation:
         '**Fail open**: allow traffic if Redis is unreachable. Users aren’t hurt by a limiter outage, but you lose protection; the usual choice for general API limits, with a local fallback. **Fail closed**: reject traffic; right for **security-critical** limits like login attempts or OTP checks.\n\nGive the limiter call its own short timeout (5–10 ms). Across regions, limit per region or replicate counters asynchronously; exact global limits are rarely worth the latency.',
       callout: { kind: 'key-idea', text: 'Fail open for API limits, fail closed for security limits.' },
+      illustration: { kind: 'visual', visual: compare },
     },
   ],
   questions: [

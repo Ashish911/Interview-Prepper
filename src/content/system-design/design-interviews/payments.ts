@@ -1,4 +1,6 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { barsVisual } from '../../../visuals/Bars'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
 
 /**
@@ -40,6 +42,53 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const bars = barsVisual({
+  requirements: {
+    title: 'Modest volume',
+    scale: 'log',
+    bars: [
+      { id: 'payments', name: 'Payments', value: 115, label: '115/s', tone: 'green' },
+      { id: 'entries', name: 'Ledger rows/day', value: 40_000_000, label: '40M', tone: 'blue' },
+      { id: 'kept', name: 'Kept 7 years', value: 100_000_000_000, label: '100B', tone: 'violet' },
+    ],
+    caption: 'Never charge twice, never lose a payment, explain every cent. The hard parts aren’t volume.',
+  },
+})
+
+const board = boardVisual({
+  ledger: {
+    title: 'One payment, balanced',
+    items: [
+      { id: 'debit', name: 'customer_receivable', detail: 'Debit', mark: '12,999', tone: 'rose', markTone: 'rose' },
+      { id: 'seller', name: 'seller_payable:s_77', detail: 'Credit', mark: '11,699', tone: 'green', markTone: 'green' },
+      { id: 'fees', name: 'platform_fees', detail: 'Credit', mark: '1,300', tone: 'green', markTone: 'green' },
+    ],
+    caption: 'Debits equal credits. Append-only: corrections are new entries, so every cent is explained.',
+  },
+  consistency: {
+    title: 'No money moves twice',
+    items: [
+      { id: 'key', name: 'Key per checkout attempt', detail: 'API stores key, hash, response', holds: '1', tone: 'blue' },
+      { id: 'psp', name: 'Derived key to the PSP', holds: '2', tone: 'blue' },
+      { id: 'ledger', name: 'Ledger unique by tx ID', holds: '3', tone: 'green' },
+      { id: 'saga', name: 'Sagas', detail: 'A refund compensates a capture', tone: 'violet' },
+      { id: 'recon', name: 'Daily reconciliation', detail: 'Ledger vs PSP report vs bank', tone: 'orange' },
+    ],
+    caption: 'Webhooks: verify, store raw, dedupe by event ID, and let the state machine handle any order.',
+  },
+  'trade-offs': {
+    title: 'Scaling and trade-offs',
+    items: [
+      { id: 'psp', name: 'PSP outage', detail: 'Breaker, second PSP, or “pending”', tone: 'orange' },
+      { id: 'hot', name: 'Hot account', detail: 'Sub-accounts or batched entries', tone: 'violet' },
+      { id: 'fx', name: 'Multi-currency', detail: 'Amount, rate, converted: separate', tone: 'blue' },
+      { id: 'payouts', name: 'Payouts', detail: 'Daily, idempotent, held for disputes', tone: 'green' },
+      { id: 'floats', name: 'Floats for money', mark: 'NEVER', tone: 'rose', markTone: 'rose' },
+    ],
+    caption: 'Consistency over availability: “payment pending” beats being wrong.',
+  },
+})
+
 export const payments: TechnicalTopic = {
   kind: 'technical',
   id: 'payments',
@@ -52,6 +101,7 @@ export const payments: TechnicalTopic = {
       explanation:
         'Charge (authorise, then capture), refunds and chargebacks, a ledger of every money movement with balances per account, scheduled seller payouts, and daily reconciliation. **Never charge twice, never lose a payment, explain every cent.** PCI DSS; a few seconds of latency is fine.\n\n10M payments a day ≈ 115/s (1,000 peak); ~4 ledger entries each ≈ 40M rows a day; kept 7+ years ≈ **100B rows**, partitioned and archived.',
       callout: { kind: 'key-idea', text: 'Volume is modest. The hard parts are idempotency, consistency with the PSP, and a correct ledger.' },
+      illustration: { kind: 'visual', visual: bars },
     },
     {
       id: 'api',
@@ -72,6 +122,7 @@ Idempotency-Key: order-8812-attempt-1
       heading: 'The double-entry ledger',
       explanation:
         'Append-only. For one payment: debit `customer_receivable` 12,999; credit `seller_payable:s_77` 11,699; credit `platform_fees` 1,300. **Every transaction’s debits equal its credits.** Balances are sums of entries. Corrections are **new entries**, never updates or deletes, so the ledger is fully auditable.\n\nA single `balance` column updated in place loses the history and can’t explain how it got there.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'charge',
@@ -93,12 +144,14 @@ Idempotency-Key: order-8812-attempt-1
       heading: 'Idempotency, sagas, reconciliation, webhooks',
       explanation:
         '**End to end**: client key per checkout attempt → API stores key, request hash and response → derived key to the PSP → ledger writes unique by transaction ID. A retry at any layer moves no money.\n\nNever “charge card, then update DB” as independent steps. Multi-step flows use a **saga**: a refund compensates a capture.\n\n**Reconciliation** daily across your ledger, the PSP’s settlement report and the bank statement. **Webhooks**: verify signatures, store raw, dedupe by event ID, process async, and handle out-of-order delivery through the state machine. Fraud screening and 3-D Secure.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'trade-offs',
       heading: 'Scaling and trade-offs',
       explanation:
         'PSP outage → circuit breaker, a secondary PSP, or “payment pending”. Ledger → partitioned by time, materialised balances. **Hot account** (platform fees) → sub-accounts or batched entries. Multi-currency → original amount plus FX rate and converted amounts as separate entries. Payouts batched daily, idempotent per payout ID, funds held for dispute windows.\n\nStrong consistency over availability for money: “payment pending” beats being wrong.\n\n**Common mistakes**: floats for money; retries without idempotency keys; balances updated in place; trusting webhooks to arrive once and in order; no reconciliation.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

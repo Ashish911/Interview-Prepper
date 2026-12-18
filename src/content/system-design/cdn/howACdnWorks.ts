@@ -1,4 +1,6 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { barsVisual } from '../../../visuals/Bars'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
 
 /**
@@ -61,9 +63,48 @@ const frames: Record<string, FlowFrame> = {
     ],
     caption: 'A popular object is fetched from the origin about once, not once per city.',
   },
+  'what-a-cdn-is': {
+    title: 'Content from close by',
+    nodes: [
+      { id: 'user', name: 'User', sub: 'Melbourne', tone: 'violet' },
+      { id: 'edge', name: 'Edge', sub: 'nearby city', holds: 'copy', tone: 'green' },
+      { id: 'origin', name: 'Origin', sub: 'far away', holds: 'quiet', tone: 'paper' },
+    ],
+    arrows: [
+      { from: 'user', to: 'edge', label: 'GET' },
+      { from: 'edge', to: 'user', label: 'served nearby', tone: 'green' },
+    ],
+    caption: 'Caching servers in hundreds of cities answer most requests, so they never travel to your origin.',
+  },
 }
 
 const flow = cacheFlowVisual(frames)
+
+const board = boardVisual({
+  benefits: {
+    title: 'What a CDN gives you',
+    items: [
+      { id: 'load', name: 'Less origin load', detail: '95% hit ratio: origin sees 1 in 20 requests', tone: 'green' },
+      { id: 'spikes', name: 'Absorbs spikes', detail: 'A viral post is served from cache', tone: 'blue' },
+      { id: 'security', name: 'Security', detail: 'DDoS absorption, WAF, TLS, hidden origin', tone: 'violet' },
+      { id: 'cost', name: 'Lower cost', detail: 'CDN transfer out is usually cheaper', tone: 'orange' },
+    ],
+    caption: 'Latency, load, resilience and cost all improve from the same cached copy.',
+  },
+})
+
+const bars = barsVisual({
+  'hit-ratio': {
+    title: 'Origin share of traffic',
+    bars: [
+      { id: '80', name: '80% hits', value: 20, label: '1 in 5', tone: 'rose' },
+      { id: '90', name: '90% hits', value: 10, label: '1 in 10', tone: 'orange' },
+      { id: '95', name: '95% hits', value: 5, label: '1 in 20', tone: 'blue' },
+      { id: '99', name: '99% hits', value: 1, label: '1 in 100', tone: 'green' },
+    ],
+    caption: 'Each point of hit ratio near the top halves what reaches the origin. It’s the CDN’s number one metric.',
+  },
+})
 
 export const howACdnWorks: TechnicalTopic = {
   kind: 'technical',
@@ -76,6 +117,7 @@ export const howACdnWorks: TechnicalTopic = {
       heading: 'Content from close by',
       explanation:
         'A **content delivery network** (CDN) is a fleet of caching servers in hundreds of cities that serves content from close to the user, so most requests never travel to your origin.\n\nIt cuts latency, offloads your servers, and absorbs traffic spikes and attacks.',
+      illustration: { kind: 'visual', visual: flow },
     },
     {
       id: 'distance',
@@ -96,6 +138,7 @@ export const howACdnWorks: TechnicalTopic = {
       heading: 'What a CDN gives you',
       explanation:
         '**Less origin load**: a 95% cache hit ratio means the origin sees only 1 in 20 requests. **Absorbs spikes**: a viral post or launch is served from cache. **Security**: DDoS absorption, a WAF, TLS, and the origin hidden from the internet. **Lower cost**: data transfer out from a CDN is usually cheaper than from the origin.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'hit-ratio',
@@ -103,6 +146,7 @@ export const howACdnWorks: TechnicalTopic = {
       explanation:
         'Watch the **cache hit ratio**. Cache keys, headers and versioning all exist to push it up without serving users stale or wrong content.',
       callout: { kind: 'key-idea', text: 'The cache hit ratio is the CDN’s number one metric.' },
+      illustration: { kind: 'visual', visual: bars },
     },
     {
       id: 'tiers',

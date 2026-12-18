@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
 
 /**
  * Built from docs/source/System Design/Authentication/System Design
@@ -49,6 +51,41 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const board = boardVisual({
+  'jwt-rules': {
+    title: 'JWT rules',
+    items: [
+      { id: 'asym', name: 'RS256 or ES256', detail: 'Verify with public keys from JWKS', tone: 'green' },
+      { id: 'validate', name: 'Validate all', detail: 'Signature, exp, iss, aud', tone: 'blue' },
+      { id: 'none', name: 'alg: none', detail: 'And token-chosen algorithms', mark: 'REJECT', tone: 'rose', markTone: 'rose' },
+      { id: 'short', name: 'Short-lived', detail: 'Access tokens: 5–15 minutes', tone: 'violet' },
+    ],
+    caption: 'A JWKS endpoint also makes key rotation painless.',
+  },
+  revocation: {
+    title: 'Logout with JWTs',
+    items: [
+      { id: 'expiry', name: 'Short expiry', detail: 'It dies on its own, soon', holds: '1', tone: 'green' },
+      { id: 'deny', name: 'Deny-list by jti', detail: 'Checked at the gateway', holds: '2', tone: 'orange' },
+      { id: 'cutoff', name: '“Issued before X”', detail: 'A per-user timestamp', holds: '3', tone: 'violet' },
+    ],
+    caption: 'A stateless token can’t be deleted, so you limit its life or remember what to reject.',
+  },
+})
+
+const compare = compareVisual({
+  browser: {
+    title: 'Where tokens live',
+    sides: [{ name: 'HttpOnly cookie', holds: '🍪', tone: 'green' }, { name: 'localStorage', holds: 'JS', tone: 'rose' }],
+    rows: [
+      { id: 'xss', label: 'XSS can steal it', values: ['No', 'Yes'], win: 0 },
+      { id: 'csrf', label: 'CSRF to defend', values: ['SameSite + tokens', 'Not needed'], win: 1 },
+      { id: 'spa', label: 'For SPAs', values: ['BFF keeps tokens', 'Exposed to any XSS'], win: 0 },
+    ],
+    caption: 'Prefer HttpOnly; Secure; SameSite cookies. A backend-for-frontend keeps tokens off the browser.',
+  },
+})
+
 export const sessionsAndTokens: TechnicalTopic = {
   kind: 'technical',
   id: 'sessions-and-tokens',
@@ -75,6 +112,7 @@ export const sessionsAndTokens: TechnicalTopic = {
       heading: 'JWT rules',
       explanation:
         'Use **asymmetric signing** (RS256 or ES256): the issuer signs with a private key; services verify with public keys from a **JWKS** endpoint, which also allows rotation.\n\nAlways validate signature, `exp`, `iss` and `aud`. Reject `alg: none` and don’t let the token choose its algorithm. Keep access tokens short-lived (**5–15 minutes**).',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'refresh',
@@ -88,12 +126,14 @@ export const sessionsAndTokens: TechnicalTopic = {
       heading: 'Where the browser keeps them',
       explanation:
         'Prefer `HttpOnly; Secure; SameSite` cookies, which JavaScript can’t read, so XSS can’t steal them. Tokens in `localStorage` are exposed to any XSS.\n\nWith cookies, defend against **CSRF** using `SameSite=Lax/Strict` and CSRF tokens for state-changing requests. For SPAs, the **backend-for-frontend** pattern keeps tokens on the server and gives the browser only a session cookie.',
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'revocation',
       heading: 'Logout with JWTs',
       explanation:
         'Three tools: **short expiry**; a **deny-list** of revoked token IDs (`jti`) checked at the gateway; or a per-user “tokens issued before X are invalid” timestamp.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

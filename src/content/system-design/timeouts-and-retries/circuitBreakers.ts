@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { stackVisual } from '../../../visuals/Stack'
 
 /**
  * Built from docs/source/System Design/Retries & Timeouts/System Design
@@ -50,9 +52,51 @@ const frames: Record<string, FlowFrame> = {
     ],
     caption: 'Each dependency gets its own limited pool, so one that hangs can’t exhaust everything.',
   },
+  'one-sentence': {
+    title: 'Every synchronous arrow',
+    nodes: [
+      { id: 'caller', name: 'Caller', tone: 'violet' },
+      { id: 'breaker', name: 'Breaker', sub: '+ fallback', holds: 'closed', tone: 'green' },
+      { id: 'dep', name: 'Dependency', tone: 'blue' },
+    ],
+    arrows: [
+      { from: 'caller', to: 'breaker', label: 'idempotency key' },
+      { from: 'breaker', to: 'dep', label: '2 s timeout' },
+      { from: 'breaker', to: 'dep', label: '≤ 2 retries + jitter', later: true, tone: 'orange' },
+    ],
+    caption: '“2-second timeout, 2 jittered retries on transient errors, idempotency key, breaker with fallback.”',
+  },
 }
 
 const flow = cacheFlowVisual(frames)
+
+const board = boardVisual({
+  fallbacks: {
+    title: 'Fallbacks',
+    items: [
+      { id: 'cached', name: 'Cached or stale data', detail: 'Last known prices', tone: 'blue' },
+      { id: 'default', name: 'A default', detail: '“Delivery in 3–5 days”', tone: 'blue' },
+      { id: 'degraded', name: 'Degrade a feature', detail: 'Hide reviews', tone: 'violet' },
+      { id: 'queue', name: 'Accept and queue', detail: 'Take the order, charge later', tone: 'green' },
+      { id: 'fast', name: 'Fail fast', detail: 'A clear error beats a 30 s hang', tone: 'orange' },
+    ],
+    caption: 'Decide what the user gets when a call fails or the breaker is open.',
+  },
+})
+
+const stack = stackVisual({
+  stacking: {
+    title: 'Resilience4j order',
+    layers: [
+      { id: 'bulkhead', name: 'Bulkhead', note: 'Innermost, then the call', tone: 'paper' },
+      { id: 'time', name: 'Time limiter', tone: 'blue' },
+      { id: 'rate', name: 'Rate limiter', tone: 'blue' },
+      { id: 'breaker', name: 'Circuit breaker', note: 'Open: retries fail instantly', tone: 'orange', focus: true },
+      { id: 'retry', name: 'Retry', note: 'Outermost', tone: 'green' },
+    ],
+    caption: 'A fallback wraps the whole stack. Mesh retries plus app retries is amplification: pick one.',
+  },
+})
 
 export const circuitBreakers: TechnicalTopic = {
   kind: 'technical',
@@ -93,6 +137,7 @@ export const circuitBreakers: TechnicalTopic = {
       heading: 'Fallbacks',
       explanation:
         'Decide what the user gets when a call fails or the breaker is open: **cached or stale data** (last known prices), a **default** (“estimated delivery 3–5 days”), a **degraded feature** (hide reviews), **accept and queue** (take the order, charge asynchronously), or **fail fast** with a clear error, still better than a 30-second hang.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'stacking',
@@ -100,6 +145,7 @@ export const circuitBreakers: TechnicalTopic = {
       explanation:
         'Resilience4j’s default order, outermost first: **Retry → Circuit breaker → Rate limiter → Time limiter → Bulkhead**, then the call. A **fallback** wraps the whole stack.\n\nBecause Retry sits outside the breaker, an open breaker makes every retry fail instantly instead of reaching the dependency. A service mesh (Istio, Linkerd, Envoy) can do timeouts and retries at the network level, but then don’t also retry in the app.',
       callout: { kind: 'watch-out', text: 'Mesh retries plus app retries is amplification. Pick one.' },
+      illustration: { kind: 'visual', visual: stack },
     },
     {
       id: 'spring',
@@ -126,6 +172,7 @@ private PaymentResult queuePayment(PaymentRequest req, Throwable t) {
       explanation:
         'Whenever you draw a synchronous call, add: “**2-second timeout, up to 2 retries with exponential backoff and jitter on transient errors only, an idempotency key so retries are safe, and a circuit breaker with a fallback.**” That sentence alone signals production experience.',
       callout: { kind: 'key-idea', text: 'Timeout, bounded retries with jitter, idempotency key, breaker with fallback.' },
+      illustration: { kind: 'visual', visual: flow },
     },
   ],
   questions: [

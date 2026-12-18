@@ -1,10 +1,56 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
+import { stackVisual } from '../../../visuals/Stack'
 
 /**
  * Built from docs/source/System Design/Testing/System Design Masterclass 16 —
  * Testing.md, section "Unit and integration tests" (ADR-0001). Nothing here
  * may contradict it; new facts go back into it.
  */
+
+const board = boardVisual({
+  unit: {
+    title: 'Unit tests',
+    items: [
+      { id: 'java', name: 'Java', detail: 'JUnit 5 + AssertJ + Mockito', tone: 'orange' },
+      { id: 'ts', name: 'Node / TypeScript', detail: 'Jest or Vitest', tone: 'blue' },
+      { id: 'mock', name: 'Mock HTTP, clocks, IDs', detail: 'What you don’t own, or what’s slow', mark: 'MOCK', tone: 'green', markTone: 'green' },
+      { id: 'over', name: 'Every collaborator', detail: 'The test just restates the code', mark: 'DON’T', tone: 'rose', markTone: 'rose' },
+    ],
+    caption: 'Unit tests pin down business logic.',
+  },
+  'time-and-properties': {
+    title: 'Testable by design',
+    items: [
+      { id: 'clock', name: 'Inject the clock', detail: 'java.time.Clock', tone: 'blue' },
+      { id: 'ids', name: 'Inject ID generators', tone: 'blue' },
+      { id: 'props', name: 'Property-based tests', detail: 'jqwik, fast-check: hundreds of inputs', tone: 'violet' },
+    ],
+    caption: 'Generated inputs find edge cases you wouldn’t think to write.',
+  },
+  'test-data': {
+    title: 'Test data',
+    items: [
+      { id: 'builder', name: 'anOrder().withStatus(OPEN)', detail: 'Builders keep tests readable', tone: 'green' },
+      { id: 'own', name: 'Each test makes its own', tone: 'blue' },
+      { id: 'clean', name: 'Clean up, or roll back', detail: 'A rolled-back transaction per test', tone: 'violet' },
+    ],
+    caption: 'No test should depend on another’s leftovers.',
+  },
+})
+
+const stack = stackVisual({
+  slices: {
+    title: 'Spring test slices',
+    layers: [
+      { id: 'json', name: '@JsonTest', note: 'Serialisation only', tone: 'green', size: 0.5 },
+      { id: 'jpa', name: '@DataJpaTest', note: 'Repositories', tone: 'green', size: 0.6 },
+      { id: 'mvc', name: '@WebMvcTest', note: 'Controllers', tone: 'green', size: 0.7 },
+      { id: 'full', name: '@SpringBootTest', note: 'The whole app: use sparingly', tone: 'orange', size: 1 },
+    ],
+    caption: 'Slices start only the part of the app under test, so they run fast.',
+  },
+})
 
 export const unitAndIntegrationTests: TechnicalTopic = {
   kind: 'technical',
@@ -17,12 +63,14 @@ export const unitAndIntegrationTests: TechnicalTopic = {
       heading: 'Unit tests',
       explanation:
         'Unit tests pin down business logic. Java: **JUnit 5 + AssertJ + Mockito**. Node/TypeScript: **Jest or Vitest**.\n\nMock only what you don’t own or what’s slow: HTTP clients, clocks, random IDs. Don’t mock the class’s own collaborators so heavily that the test just restates the code.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'time-and-properties',
       heading: 'Time, IDs and property-based tests',
       explanation:
         '**Inject the clock** (`java.time.Clock`) and ID generators, so time-dependent logic is testable.\n\n**Property-based tests** (jqwik, fast-check) generate hundreds of inputs and find edge cases you wouldn’t think of.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'testcontainers',
@@ -58,12 +106,14 @@ class OrderRepositoryIT {
       heading: 'Spring test slices',
       explanation:
         'Slices start only part of the app, for speed: `@WebMvcTest` (controllers), `@DataJpaTest` (repositories), `@JsonTest`. Use the full `@SpringBootTest` sparingly.',
+      illustration: { kind: 'visual', visual: stack },
     },
     {
       id: 'test-data',
       heading: 'Test data',
       explanation:
         '**Builders or factories** (`anOrder().withStatus(OPEN).build()`) keep tests readable. Each test creates what it needs and cleans up, or runs in a rolled-back transaction.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

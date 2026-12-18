@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
 
 /**
  * Built from docs/source/System Design/Failover/System Design Masterclass 6 —
@@ -25,6 +27,62 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const board = boardVisual({
+  untested: {
+    title: 'Where failover fails',
+    items: [
+      { id: 'broken', name: 'The path was broken', mark: 'COMMON', tone: 'rose', markTone: 'rose' },
+      { id: 'slow', name: 'It was too slow', mark: 'COMMON', tone: 'orange', markTone: 'orange' },
+      { id: 'cascade', name: 'It set off a cascade', mark: 'COMMON', tone: 'rose', markTone: 'rose' },
+    ],
+    caption: 'An untested failover is a hope, not a plan.',
+  },
+  'hidden-pitfalls': {
+    title: 'Hidden pitfalls',
+    items: [
+      { id: 'dns', name: 'Stale DNS', detail: 'Clients stay on a dead endpoint', tone: 'rose' },
+      { id: 'checks', name: 'Lying health checks', detail: 'Too deep, or too shallow', tone: 'orange' },
+      { id: 'shared', name: 'Hidden shared deps', detail: 'One auth service, one expired cert', tone: 'rose' },
+      { id: 'deploys', name: 'Correlated deploys', detail: 'Bad config to every AZ at once', mark: 'ONE AZ', tone: 'orange', markTone: 'green' },
+    ],
+    caption: 'Deploy one AZ or cell at a time, with automatic rollback.',
+  },
+  testing: {
+    title: 'How to test',
+    items: [
+      { id: 'gameday', name: 'Game days', holds: '1', tone: 'blue' },
+      { id: 'chaos', name: 'Chaos engineering', detail: 'FIS, Chaos Monkey, Gremlin, Litmus', holds: '2', tone: 'orange' },
+      { id: 'db', name: 'DB failover drills', detail: 'Measure the RTO the app sees', holds: '3', tone: 'violet' },
+      { id: 'region', name: 'Regional evacuation', holds: '4', tone: 'rose' },
+      { id: 'restore', name: 'Restore tests', detail: 'On a schedule', holds: '5', tone: 'green' },
+    ],
+    caption: 'Record the measured RTO and RPO from each drill against the targets.',
+  },
+  'failover-playbook': {
+    title: 'Failure → fix',
+    items: [
+      { id: 'instance', name: 'Instance', detail: 'Stateless app, N+1, health checks', tone: 'green' },
+      { id: 'az', name: 'AZ', detail: 'Spread across 3, size to lose one', tone: 'blue' },
+      { id: 'db', name: 'Database', detail: 'Multi-AZ, or Aurora replicas', tone: 'violet' },
+      { id: 'region', name: 'Region', detail: 'Pilot light, warm standby, active–active', tone: 'orange' },
+      { id: 'split', name: 'Split brain', detail: 'Quorum and fencing', tone: 'rose' },
+    ],
+    caption: 'State the target (nines, RTO, RPO), walk the path, then say how you’d prove it.',
+  },
+})
+
+const compare = compareVisual({
+  bimodal: {
+    title: 'Bimodal behaviour',
+    sides: [{ name: 'Standby', holds: 'cold', tone: 'rose' }, { name: 'Active–active', holds: 'hot', tone: 'green' }],
+    rows: [
+      { id: 'runs', label: 'Failure path runs', values: ['Rarely', 'Every day'], win: 1 },
+      { id: 'broken', label: 'Likely broken?', values: ['Yes, when you need it', 'No: it’s exercised'], win: 1 },
+    ],
+    caption: 'Prefer designs whose failure path is exercised constantly.',
+  },
+})
+
 export const failoverPitfallsAndTesting: TechnicalTopic = {
   kind: 'technical',
   id: 'failover-pitfalls-and-testing',
@@ -36,6 +94,7 @@ export const failoverPitfallsAndTesting: TechnicalTopic = {
       heading: 'An untested failover is a hope',
       explanation:
         'Most real outages involving redundancy happen because the **failover path itself** was broken, too slow, or set off a cascade.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'cascade',
@@ -49,6 +108,7 @@ export const failoverPitfallsAndTesting: TechnicalTopic = {
       heading: 'Hidden pitfalls',
       explanation:
         '**Stale DNS** keeps clients on a dead endpoint. **Health checks that lie**: a deep one takes every instance out when a dependency is slow; a shallow one keeps routing to a process that can’t serve. **Hidden shared dependencies**: both paths use the same auth service or the same expired credential. **Correlated deploys**: the same bad config to every AZ at once; deploy one AZ or cell at a time, with automatic rollback.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'bimodal',
@@ -56,18 +116,21 @@ export const failoverPitfallsAndTesting: TechnicalTopic = {
       explanation:
         'A system that behaves differently in failure mode runs a **cold path** that’s rarely executed, so it’s the path most likely to be broken.\n\nPrefer designs where the failure path is **exercised constantly**, as in active–active.',
       callout: { kind: 'key-idea', text: 'Prefer designs whose failure path runs every day.' },
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'testing',
       heading: 'How to test',
       explanation:
         '1 **Game days**: deliberately fail something and watch the response. 2 **Chaos engineering**: controlled failure injection, ideally in production with a small blast radius (AWS Fault Injection Service, Chaos Monkey, Gremlin, LitmusChaos). 3 **Database failover drills**: RDS “reboot with failover”, measuring the RTO the app really sees. 4 **Regional evacuation tests.** 5 **Restore tests** on a schedule.\n\nRecord the measured RTO and RPO from each drill against the targets.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'failover-playbook',
       heading: 'In the interview',
       explanation:
         'State the target (nines, RTO, RPO), walk the request path layer by layer naming each SPOF and its fix, then say how you’d prove it works.\n\nInstance failure → stateless app, N+1, health checks. AZ failure → spread across 3 AZs, size to lose one. DB failure → Multi-AZ or Aurora replicas. Region failure → pilot light, warm standby or active–active by RTO and RPO. Split brain → quorum and fencing.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

@@ -1,4 +1,6 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { barsVisual } from '../../../visuals/Bars'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
 
 /**
@@ -41,6 +43,43 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const bars = barsVisual({
+  requirements: {
+    title: 'Back of the envelope',
+    scale: 'log',
+    bars: [
+      { id: 'writes', name: 'New links', value: 40, label: '40/s', tone: 'green' },
+      { id: 'reads', name: 'Redirects', value: 4000, label: '4,000/s', tone: 'blue' },
+      { id: 'peak', name: 'Peak redirects', value: 40000, label: '40k/s', tone: 'orange' },
+    ],
+    caption: 'Writes are trivial, reads are high-volume and cacheable, ~3 TB in 5 years. 62⁷ ≈ 3.5 trillion codes.',
+  },
+})
+
+const board = boardVisual({
+  scaling: {
+    title: 'When parts fail',
+    items: [
+      { id: 'viral', name: 'Viral code: 100k/s', detail: 'Edge cache short TTL + in-process LRU', tone: 'orange' },
+      { id: 'redis', name: 'Redis down', detail: 'Fall through to DB, concurrency-capped', tone: 'rose' },
+      { id: 'db', name: 'DB down', detail: 'Cached links work; creation 503s', tone: 'rose' },
+      { id: 'analytics', name: 'Analytics down', detail: 'Buffer or drop clicks', tone: 'paper' },
+      { id: 'ids', name: 'ID allocator down', detail: 'Servers still hold leased ranges', tone: 'green' },
+    ],
+    caption: 'Rate-limit creation, scan destinations for phishing, and don’t reuse expired codes for a long time.',
+  },
+  tips: {
+    title: 'Common mistakes',
+    items: [
+      { id: 'counter', name: 'One auto-increment counter', detail: 'With no plan for its failure', mark: 'MISTAKE', tone: 'rose', markTone: 'rose' },
+      { id: 'analytics', name: 'Analytics on the redirect', mark: 'MISTAKE', tone: 'rose', markTone: 'rose' },
+      { id: 'invalidate', name: 'No invalidation', detail: 'On delete or expiry', mark: 'MISTAKE', tone: 'rose', markTone: 'rose' },
+      { id: 'abuse', name: 'Ignoring abuse', mark: 'MISTAKE', tone: 'rose', markTone: 'rose' },
+    ],
+    caption: 'Most of the score: justifying code generation, and 301 vs 302. Spend the bulk of time there.',
+  },
+})
+
 export const urlShortener: TechnicalTopic = {
   kind: 'technical',
   id: 'url-shortener',
@@ -53,6 +92,7 @@ export const urlShortener: TechnicalTopic = {
       explanation:
         'Create a short link (optional custom alias and expiry), redirect `https://sho.rt/aZ3kP9q` to the long URL, and basic click analytics. Redirects fast (p99 under ~50 ms at the edge) and **99.99%** available; codes unique, short and hard to guess; links last for years.\n\n100M new links a month is ~40 writes/s (~400 peak). At 100:1 reads, ~4,000 redirects/s (~40,000 peak). ~500 bytes a link over 5 years ≈ **3 TB**. 7 base62 characters give 62⁷ ≈ **3.5 trillion** codes.',
       callout: { kind: 'key-idea', text: 'Writes are trivial, reads are high-volume and cacheable, storage is modest. Optimise the redirect path.' },
+      illustration: { kind: 'visual', visual: bars },
     },
     {
       id: 'api',
@@ -102,12 +142,14 @@ Location: https://example.com/very/long/path?x=1`,
       heading: 'Scaling and failures',
       explanation:
         'A viral code can get 100k requests/s: edge caching with a short TTL on the 302 and a small in-process LRU absorb it. Multi-region: DynamoDB global tables, redirects from the nearest region.\n\n**Redis down**: fall through to the DB with a concurrency limit. **DB down**: cached links keep working; creation returns 503. **Analytics down**: buffer or drop clicks. **ID allocator down**: servers still hold leased ranges.\n\nRate-limit creation, scan and re-scan destinations for phishing, and never reuse expired codes for a long time.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'tips',
       heading: 'Interview tips',
       explanation:
         '~5 minutes on requirements and numbers, 10 on API and architecture, the bulk on code generation and caching. Most of the score comes from justifying the code-generation choice and **301 vs 302**.\n\n**Common mistakes**: a single auto-increment counter with no plan for its failure; analytics writes on the redirect path; forgetting cache invalidation on delete or expiry; ignoring abuse.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

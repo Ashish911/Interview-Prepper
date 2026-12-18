@@ -1,5 +1,9 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { barsVisual } from '../../../visuals/Bars'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { stackVisual } from '../../../visuals/Stack'
+import { timelineVisual } from '../../../visuals/Timeline'
 
 /**
  * Built from docs/source/System Design/Interview Questions/System Design
@@ -41,6 +45,72 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const bars = barsVisual({
+  scenario: {
+    title: 'Super Bowl ad',
+    scale: 'log',
+    bars: [
+      { id: 'normal', name: 'Normal day', value: 4000, label: '4k/s', tone: 'green' },
+      { id: 'launch', name: 'Launch peak', value: 200000, label: '200k/s', tone: 'rose' },
+    ],
+    caption: 'Maybe 50× normal, suddenly, with cold caches and autoscaling that boots in minutes.',
+  },
+})
+
+const stack = stackVisual({
+  capacity: {
+    title: 'Provision ahead',
+    layers: [
+      { id: 'ids', name: 'ID allocator', note: 'Ranges: once per 1M IDs', tone: 'paper' },
+      { id: 'db', name: 'Creation + DB', note: '20k writes/s, pre-warmed', tone: 'blue' },
+      { id: 'redis', name: 'Redis', note: 'Pre-warmed', tone: 'green' },
+      { id: 'redirect', name: 'Redirect service', note: '~20k misses/s, 2× pre-scaled', tone: 'violet' },
+      { id: 'cdn', name: 'CDN', note: '200k req/s, one hot code', tone: 'orange' },
+    ],
+    caption: 'Provision for 2–3× the expected peak, and raise account limits weeks ahead.',
+  },
+})
+
+const board = boardVisual({
+  hardening: {
+    title: 'The week before',
+    items: [
+      { id: 'load', name: 'Load test to failure', detail: '2–3× peak, several regions; then soak', tone: 'rose' },
+      { id: 'prescale', name: 'Pre-scale, pre-warm', detail: 'High minimums; warm Redis and CDN', tone: 'blue' },
+      { id: 'quotas', name: 'Raise quotas', detail: 'In writing', tone: 'orange' },
+      { id: 'freeze', name: 'Code freeze', detail: '48 hours before', tone: 'violet' },
+      { id: 'switches', name: 'Kill switches, shedding', tone: 'green' },
+      { id: 'gameday', name: 'Game day + runbook', detail: 'Rehearse Redis loss, DB throttling, AZ', tone: 'green' },
+    ],
+    caption: 'Plus dashboards, a war room with named roles, a status page and a rollback plan.',
+  },
+  tips: {
+    title: 'Before, during, after',
+    items: [
+      { id: 'before', name: 'Load-tested to failure', detail: 'So we know our ceiling', mark: 'BEFORE', tone: 'blue', markTone: 'blue' },
+      { id: 'during', name: 'Protect the critical path', detail: 'Shed everything else', mark: 'DURING', tone: 'orange', markTone: 'orange' },
+      { id: 'triggers', name: 'Every action has a trigger', detail: 'And an owner', mark: 'DURING', tone: 'orange', markTone: 'orange' },
+      { id: 'after', name: 'Scale down, postmortem', mark: 'AFTER', tone: 'green', markTone: 'green' },
+    ],
+    caption: 'Most launch-day success is decided before launch day. Update the status page early and honestly.',
+  },
+})
+
+const timeline = timelineVisual({
+  runbook: {
+    title: 'On the day',
+    events: [
+      { id: 'war', at: 0.04, label: 'T−60', detail: 'war room, warm caches', tone: 'blue' },
+      { id: 'freeze', at: 0.24, label: 'T−5 freeze', tone: 'violet' },
+      { id: 'launch', at: 0.4, label: 'launch', tone: 'rose' },
+      { id: 'down', at: 0.8, label: 'scale down', detail: 'gradually', tone: 'green' },
+      { id: 'pm', at: 0.97, label: 'postmortem', tone: 'paper' },
+    ],
+    ranges: [{ id: 'watch', from: 0.4, to: 0.8, label: 'act only on triggers', tone: 'orange' }],
+    caption: 'Degrade in order: dashboards, analytics, then aliases and previews. Keep redirects and sign-up alive.',
+  },
+})
+
 export const urlShortenerLaunchDay: TechnicalTopic = {
   kind: 'technical',
   id: 'url-shortener-launch-day',
@@ -52,6 +122,7 @@ export const urlShortenerLaunchDay: TechnicalTopic = {
       heading: 'Why launch day is different',
       explanation:
         'Your shortener launches tomorrow with a Super Bowl ad: maybe **50×** normal for a few hours, with no warm-up. The spike is sudden and its size unknown; **caches are cold**; **autoscaling lags** (minutes to boot, seconds to spike); everything is new; and failure is very public.\n\nClarify: peak (say 200k redirects/s and 20k creations/s for 2 hours), mostly reads or writes, what matters most (redirects of the advertised link, then sign-up, then creation), and time and budget (one week).',
+      illustration: { kind: 'visual', visual: bars },
     },
     {
       id: 'capacity',
@@ -62,6 +133,7 @@ export const urlShortenerLaunchDay: TechnicalTopic = {
         kind: 'watch-out',
         text: 'Account limits are silent killers: Lambda concurrency, API Gateway throttles, NAT bandwidth, email and SMS quotas. Raise them weeks ahead.',
       },
+      illustration: { kind: 'visual', visual: stack },
     },
     {
       id: 'edge-cache',
@@ -82,12 +154,14 @@ export const urlShortenerLaunchDay: TechnicalTopic = {
       heading: 'The week before',
       explanation:
         '**Load test to failure** (k6 or Gatling): 95% redirects of a few hot codes, 5% creations, several regions, 2–3× peak. Fix the first bottleneck, test again. **Soak** 3–4 hours. **Pre-scale** and set high autoscaling minimums. **Pre-warm** Redis and the CDN. **Raise quotas** in writing. **Code freeze** 48 hours before. **Kill switches** for non-essentials. **Load-shedding** config. Launch **dashboards and alerts**. A **game day** rehearsing Redis loss, DB throttling and an AZ failure. A **runbook and war room** with named roles and a status page. A **rollback plan**.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'runbook',
       heading: 'On the day',
       explanation:
         'T−60 war room, dashboards, warm caches. T−5 freeze. Watch redirect success and p99 every minute; act only on agreed triggers. Afterwards scale down gradually and hold a postmortem even if all went well.\n\nRedirect p99 rising → more Redis replicas, longer CDN TTL, stale-if-error. Creation 5xx from DB throttling → queued mode, analytics off. Sign-up failures → queue emails, escalate to vendor. Everything slow → shed low-priority routes, check pools and NAT. Bots → WAF rules, CAPTCHA.\n\n**Degrade in order**: dashboards, then analytics, then custom aliases and previews. Keep redirects and sign-up alive at all costs.',
+      illustration: { kind: 'visual', visual: timeline },
     },
     {
       id: 'tips',
@@ -95,6 +169,7 @@ export const urlShortenerLaunchDay: TechnicalTopic = {
       explanation:
         'Structure it as **before, during, after**, with concrete numbers. Edge caching, load tests and pre-scaling matter more than clever code. Update a status page early and honestly.\n\nPhrases that score: “provision ahead, don’t rely on reactive scaling”; “protect the critical path, shed everything else”; “every runbook action has a trigger and an owner”; “we load-tested to failure so we know our ceiling”.',
       callout: { kind: 'key-idea', text: 'Before, during, after: most launch-day success is decided before launch day.' },
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

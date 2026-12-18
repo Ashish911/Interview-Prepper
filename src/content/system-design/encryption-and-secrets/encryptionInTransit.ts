@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { stackVisual } from '../../../visuals/Stack'
 
 /**
  * Built from docs/source/System Design/Encryption and Secrets/System Design
@@ -35,6 +37,43 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const board = boardVisual({
+  primitives: {
+    title: 'Building blocks',
+    items: [
+      { id: 'symmetric', name: 'Symmetric', detail: 'AES-256-GCM: bulk data', tone: 'blue' },
+      { id: 'asymmetric', name: 'Asymmetric', detail: 'X25519, RSA-OAEP: key exchange', tone: 'violet' },
+      { id: 'signature', name: 'Signature', detail: 'Ed25519, ECDSA: JWTs, releases', tone: 'green' },
+      { id: 'hash', name: 'Hash / MAC', detail: 'SHA-256; HMAC for webhooks', tone: 'orange' },
+      { id: 'password', name: 'Password hash', detail: 'Argon2id, bcrypt: slow on purpose', tone: 'rose' },
+    ],
+    caption: 'Never invent your own; spend design effort on key management. Never reuse a GCM nonce.',
+  },
+  certs: {
+    title: 'Certificates',
+    items: [
+      { id: 'public', name: 'Public endpoints', detail: 'ACM (free, auto-renew) or Let’s Encrypt', tone: 'green' },
+      { id: 'internal', name: 'Internal mTLS', detail: 'Private CA: short-lived, rotated', tone: 'blue' },
+      { id: 'expiry', name: 'Monitor expiry', detail: 'Expired certs cause big outages', mark: 'WATCH', tone: 'rose', markTone: 'rose' },
+      { id: 'reencrypt', name: 'Re-encrypt past the LB', detail: 'For PCI, healthcare', tone: 'violet' },
+      { id: 'harden', name: 'Harden', detail: 'HSTS, no TLS 1.0/1.1, AEAD suites', tone: 'orange' },
+    ],
+    caption: 'TLS often ends at the load balancer or CDN; sensitive paths re-encrypt to the targets.',
+  },
+})
+
+const stack = stackVisual({
+  states: {
+    title: 'Three states of data',
+    layers: [
+      { id: 'rest', name: 'At rest', note: 'Storage encryption + keys', tone: 'blue' },
+      { id: 'transit', name: 'In transit', note: 'TLS', tone: 'green' },
+      { id: 'use', name: 'In use', note: 'Hardest: Nitro Enclaves', tone: 'violet' },
+    ],
+    caption: 'Threat model first: disk encryption doesn’t stop someone who owns the running app.',
+  },
+})
+
 export const encryptionInTransit: TechnicalTopic = {
   kind: 'technical',
   id: 'encryption-in-transit',
@@ -47,12 +86,14 @@ export const encryptionInTransit: TechnicalTopic = {
       explanation:
         'Never invent your own cryptography; spend design effort on **key management**.\n\n**Symmetric** (AES-256-GCM, ChaCha20-Poly1305): same key both ways; bulk data. **Asymmetric** (RSA-OAEP, ECDH X25519): key exchange, wrapping small secrets. **Signature** (ECDSA, Ed25519, RSA-PSS): private signs, public verifies; JWTs, releases, certificates. **Hash** (SHA-256, SHA-3, BLAKE3): one-way fingerprint. **MAC** (HMAC-SHA256): keyed hash proving integrity and origin; webhooks. **Password hash** (Argon2id, bcrypt): deliberately slow.',
       callout: { kind: 'watch-out', text: 'Use authenticated encryption like AES-GCM, and never reuse a nonce with the same key.' },
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'states',
       heading: 'Three states of data, and threat models',
       explanation:
         '**In transit**: over a network → TLS. **At rest**: disks, databases, backups → storage encryption plus key management. **In use**: in memory while processing → hardest; confidential computing (AWS Nitro Enclaves).\n\n**Threat model first.** Disk encryption protects against stolen disks and decommissioned hardware. It does **not** protect against someone who compromises the running app or a database user: they see decrypted data.',
+      illustration: { kind: 'visual', visual: stack },
     },
     {
       id: 'handshake',
@@ -73,6 +114,7 @@ export const encryptionInTransit: TechnicalTopic = {
       heading: 'Certificates and termination',
       explanation:
         'Public endpoints: **AWS Certificate Manager** (free, auto-renewing on ALB and CloudFront) or Let’s Encrypt. Internal mTLS: a **private CA** (AWS Private CA, Vault PKI, or the mesh’s CA) issuing short-lived, auto-rotated certificates. **Monitor expiry**: expired certificates have caused many high-profile outages.\n\nTLS often terminates at the load balancer or CDN. For sensitive data or compliance (PCI DSS, healthcare), **re-encrypt** to the targets, or terminate in the mesh sidecar.\n\n**Hardening**: HSTS, disable SSLv3 and TLS 1.0/1.1, prefer AEAD suites.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

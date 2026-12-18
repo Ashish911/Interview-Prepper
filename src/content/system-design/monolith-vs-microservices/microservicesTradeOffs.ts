@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
 
 /**
  * Built from docs/source/System Design/Monolith Vs Microservices/System Design
@@ -34,6 +36,45 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const compare = compareVisual({
+  trade: {
+    title: 'The trade',
+    sides: [{ name: 'Monolith', holds: '1', tone: 'green' }, { name: 'Microservices', holds: 'N', tone: 'violet' }],
+    rows: [
+      { id: 'complexity', label: 'Complexity lives in', values: ['The code', 'Ops + the network'] },
+      { id: 'pays', label: 'Pays off when', values: ['One small team', 'Many teams ship alone'] },
+      { id: 'hurts', label: 'Hurts when', values: ['Teams block each other', 'A small team goes early'] },
+    ],
+    caption: 'Microservices trade code complexity for operational and distributed-systems complexity.',
+  },
+  'benefits-costs': {
+    title: 'Every benefit costs',
+    sides: [{ name: 'Benefit', holds: '+', tone: 'green' }, { name: 'Its cost', holds: '−', tone: 'rose' }],
+    rows: [
+      { id: 'deploy', label: 'Deploys', values: ['Independent, daily', 'CI/CD + on-call per team'] },
+      { id: 'scale', label: 'Scaling', values: ['Hot services alone', 'Slow, partial failures'] },
+      { id: 'isolation', label: 'Faults', values: ['Isolated…', '…only with breakers'] },
+      { id: 'tech', label: 'Tech choice', values: ['Freedom', 'Polyglot sprawl'] },
+      { id: 'data', label: 'Data', values: ['Clear ownership', 'No joins: sagas'] },
+    ],
+    caption: 'Smaller codebases, but a system that is harder to understand: you’ll need tracing.',
+  },
+})
+
+const board = boardVisual({
+  prerequisites: {
+    title: 'Before going micro',
+    items: [
+      { id: 'deploys', name: 'Automated deployments', mark: 'MUST', tone: 'green', markTone: 'green' },
+      { id: 'observability', name: 'Logs, metrics, tracing', detail: 'Centralised', mark: 'MUST', tone: 'green', markTone: 'green' },
+      { id: 'discovery', name: 'Discovery + API gateway', mark: 'MUST', tone: 'green', markTone: 'green' },
+      { id: 'contracts', name: 'Contract testing', mark: 'MUST', tone: 'green', markTone: 'green' },
+      { id: 'ownership', name: 'You build it, you run it', detail: 'Teams own services end to end', mark: 'MUST', tone: 'green', markTone: 'green' },
+    ],
+    caption: 'Without these you get the costs of microservices without the benefits.',
+  },
+})
+
 export const microservicesTradeOffs: TechnicalTopic = {
   kind: 'technical',
   id: 'microservices-trade-offs',
@@ -45,12 +86,14 @@ export const microservicesTradeOffs: TechnicalTopic = {
       heading: 'The trade',
       explanation:
         'Microservices trade **code complexity** for **operational and distributed-systems complexity**. They pay off when many teams need to ship independently, and hurt when a small team adopts them early.',
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'benefits-costs',
       heading: 'Every benefit has a cost',
       explanation:
         '**Independent deploys**, many times a day → every team needs CI/CD, monitoring, on-call and infrastructure skills.\n\n**Scale hot services alone** → network calls are slower and can fail partially.\n\n**Fault isolation** → only if you add timeouts, circuit breakers and fallbacks.\n\n**Technology freedom** → polyglot sprawl makes hiring and support harder.\n\n**Smaller codebases** → the *system* gets harder to understand; you need tracing.\n\n**Clear data ownership** → no cross-service joins or ACID transactions; sagas and eventual consistency.',
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'prerequisites',
@@ -58,6 +101,7 @@ export const microservicesTradeOffs: TechnicalTopic = {
       explanation:
         'Non-negotiable: **automated deployments**, **centralised logging, metrics and distributed tracing**, **service discovery**, an **API gateway**, **contract testing**, and teams that own their services end to end (“**you build it, you run it**”).',
       callout: { kind: 'watch-out', text: 'Without these, you get the costs of microservices without the benefits.' },
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'distributed-monolith',

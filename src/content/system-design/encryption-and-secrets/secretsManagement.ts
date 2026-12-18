@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { timelineVisual } from '../../../visuals/Timeline'
 
 /**
  * Built from docs/source/System Design/Encryption and Secrets/System Design
@@ -28,6 +30,54 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const board = boardVisual({
+  goal: {
+    title: 'The goal',
+    items: [
+      { id: 'none', name: 'No long-lived secrets', detail: 'Where possible', mark: 'BEST', tone: 'green', markTone: 'green' },
+      { id: 'central', name: 'Stored centrally', tone: 'blue' },
+      { id: 'runtime', name: 'Fetched at runtime', tone: 'blue' },
+      { id: 'scoped', name: 'Scoped tightly', tone: 'violet' },
+      { id: 'rotated', name: 'Rotated automatically', tone: 'orange' },
+    ],
+    caption: 'A secret is any credential that grants access: DB passwords, API keys, signing keys.',
+  },
+  never: {
+    title: 'Never do this',
+    items: [
+      { id: 'git', name: 'Commit to Git', detail: 'History keeps them forever', mark: 'NEVER', tone: 'rose', markTone: 'rose' },
+      { id: 'image', name: 'Bake into images, AMIs', mark: 'NEVER', tone: 'rose', markTone: 'rose' },
+      { id: 'ci', name: 'Plain env vars in CI logs', mark: 'NEVER', tone: 'rose', markTone: 'rose' },
+      { id: 'tf', name: 'Unprotected TF state', mark: 'NEVER', tone: 'rose', markTone: 'rose' },
+      { id: 'shared', name: 'One credential everywhere', mark: 'NEVER', tone: 'rose', markTone: 'rose' },
+    ],
+    caption: 'Even private repos: once committed, a secret is in the history for good.',
+  },
+  identity: {
+    title: 'Identity, not secrets',
+    items: [
+      { id: 'ecs', name: 'ECS task roles', tone: 'green' },
+      { id: 'eks', name: 'EKS pod identity, IRSA', tone: 'green' },
+      { id: 'db', name: 'IAM database auth', tone: 'blue' },
+      { id: 'gha', name: 'GitHub Actions OIDC', detail: 'Instead of stored access keys', tone: 'violet' },
+    ],
+    caption: 'The best secret is the one that doesn’t exist.',
+  },
+})
+
+const timeline = timelineVisual({
+  leak: {
+    title: 'When a secret leaks',
+    events: [
+      { id: 'found', at: 0.04, label: 'leak found', tone: 'rose' },
+      { id: 'revoke', at: 0.2, label: 'revoke + rotate', detail: 'immediately', tone: 'green' },
+      { id: 'audit', at: 0.55, label: 'check logs', detail: 'for misuse', tone: 'orange' },
+      { id: 'clean', at: 0.92, label: 'scrub history', tone: 'violet' },
+    ],
+    caption: 'Assume it’s already in use. Rotation first, clean-up second.',
+  },
+})
+
 export const secretsManagement: TechnicalTopic = {
   kind: 'technical',
   id: 'secrets-management',
@@ -39,12 +89,14 @@ export const secretsManagement: TechnicalTopic = {
       heading: 'The goal',
       explanation:
         'A secret is any credential that grants access: database passwords, API keys, signing keys, OAuth client secrets. The goal is **no long-lived secrets at all** where possible; where unavoidable, secrets stored centrally, **fetched at runtime**, scoped tightly and **rotated automatically**.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'never',
       heading: 'Never do this',
       explanation:
         'Hard-code secrets in source or commit them to Git (even private repos; **history keeps them forever**). Bake them into Docker images or AMIs. Put them in plain environment variables in CI logs, or in Terraform state without protection. Share one credential across environments or services.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'runtime',
@@ -59,12 +111,14 @@ export const secretsManagement: TechnicalTopic = {
       explanation:
         'Better than a well-kept secret is none: **IAM roles** for ECS tasks, **EKS pod identity / IRSA**, **IAM database authentication**, and **GitHub Actions OIDC** to AWS instead of stored access keys.',
       callout: { kind: 'key-idea', text: 'The best secret is the one that doesn’t exist: use workload identity.' },
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'leak',
       heading: 'When a secret leaks',
       explanation:
         '**Revoke and rotate immediately** (assume it’s already being used), check audit logs for misuse, then remove it from history. **Rotation first, clean-up second.**',
+      illustration: { kind: 'visual', visual: timeline },
     },
   ],
   questions: [

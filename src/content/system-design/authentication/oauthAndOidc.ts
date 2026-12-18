@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
 
 /**
  * Built from docs/source/System Design/Authentication/System Design
@@ -35,9 +37,60 @@ const frames: Record<string, FlowFrame> = {
     ],
     caption: 'Only the app that made the challenge holds the verifier, so a stolen code is useless.',
   },
+  roles: {
+    title: 'Four roles',
+    nodes: [
+      { id: 'user', name: 'User', sub: 'owner', tone: 'violet' },
+      { id: 'app', name: 'Client', sub: 'the app', tone: 'blue' },
+      { id: 'as', name: 'Auth srv', sub: 'Cognito…', tone: 'orange' },
+      { id: 'api', name: 'Your API', sub: 'resource', tone: 'green' },
+    ],
+    arrows: [
+      { from: 'user', to: 'as', label: 'logs in, consents' },
+      { from: 'as', to: 'app', label: 'tokens' },
+      { from: 'app', to: 'api', label: 'access token', tone: 'green' },
+    ],
+    caption: 'OAuth delegates authorization; OIDC adds an ID token saying who the user is; SSO reuses one login.',
+  },
 }
 
 const flow = cacheFlowVisual(frames)
+
+const board = boardVisual({
+  grants: {
+    title: 'Grant types',
+    items: [
+      { id: 'code', name: 'Auth code + PKCE', detail: 'Users: web, SPA, mobile', mark: 'USERS', tone: 'green', markTone: 'green' },
+      { id: 'client', name: 'Client credentials', detail: 'Service to service, no user', mark: 'SERVICES', tone: 'blue', markTone: 'blue' },
+      { id: 'device', name: 'Device code', detail: 'TVs and CLIs', tone: 'violet' },
+      { id: 'refresh', name: 'Refresh token', detail: 'New access tokens silently', tone: 'paper' },
+      { id: 'old', name: 'Implicit, password', mark: 'DEPRECATED', tone: 'rose', markTone: 'rose' },
+    ],
+    caption: 'Pick the grant by who’s calling.',
+  },
+  tokens: {
+    title: 'Token types',
+    items: [
+      { id: 'access', name: 'Access token', detail: 'For APIs', mark: 'API', tone: 'green', markTone: 'green' },
+      { id: 'id', name: 'ID token', detail: 'For the client: who logged in', mark: 'NOT API', tone: 'orange', markTone: 'rose' },
+      { id: 'refresh', name: 'Refresh token', detail: 'Long-lived; only to the auth server', mark: 'AUTH SRV', tone: 'violet', markTone: 'violet' },
+    ],
+    caption: 'In Spring Boot, oauth2-resource-server validates JWTs from an issuer URI in a few lines.',
+  },
+})
+
+const compare = compareVisual({
+  sso: {
+    title: 'Enterprise SSO',
+    sides: [{ name: 'SAML', holds: 'XML', tone: 'paper' }, { name: 'OIDC', holds: 'JWT', tone: 'green' }],
+    rows: [
+      { id: 'format', label: 'Format', values: ['XML, older', 'JSON / JWT'] },
+      { id: 'for', label: 'Suits', values: ['Enterprise web SSO', 'APIs and mobile'], win: 1 },
+      { id: 'scim', label: 'Provisioning', values: ['Add SCIM', 'Add SCIM'] },
+    ],
+    caption: 'Many SaaS products support both, plus SCIM to provision and deprovision users automatically.',
+  },
+})
 
 export const oauthAndOidc: TechnicalTopic = {
   kind: 'technical',
@@ -50,6 +103,7 @@ export const oauthAndOidc: TechnicalTopic = {
       heading: 'OAuth vs OpenID Connect',
       explanation:
         '**OAuth 2.0** is for *authorization delegation*: letting an app act on a user’s behalf without seeing their password. **OpenID Connect** (OIDC) is a thin identity layer on top that adds *authentication*: an ID token saying who the user is. **SSO** lets one login at an identity provider serve many apps.\n\nThe roles: **resource owner** (the user), **client** (the app), **authorization server** (Cognito, Auth0, Okta, Keycloak) and **resource server** (your API).',
+      illustration: { kind: 'visual', visual: flow },
     },
     {
       id: 'code-flow',
@@ -70,6 +124,7 @@ export const oauthAndOidc: TechnicalTopic = {
       heading: 'Grant types',
       explanation:
         '**Authorization code + PKCE**: users in web, SPA and mobile apps. **Client credentials**: service-to-service, no user. **Device code**: TVs and CLIs without a browser. **Refresh token**: new access tokens silently. **Implicit** and **resource owner password**: deprecated; don’t use.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'tokens',
@@ -77,12 +132,14 @@ export const oauthAndOidc: TechnicalTopic = {
       explanation:
         'The **access token** is for APIs. The **ID token** (always a JWT) is for the client to learn who logged in; never send it to APIs as an access token. The **refresh token** is long-lived and only goes to the authorization server.\n\nIn Spring Boot, `spring-boot-starter-oauth2-resource-server` validates JWTs from an issuer URI in a few lines of config; `oauth2-client` handles the login flow.',
       callout: { kind: 'watch-out', text: 'Never send the ID token to an API in place of an access token.' },
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'sso',
       heading: 'Enterprise SSO',
       explanation:
         '**SAML** is older, XML-based and still common for enterprise web SSO. **OIDC** is JSON/JWT-based and suits APIs and mobile. Many SaaS products support both. Add **SCIM** for automatic user provisioning and deprovisioning from the customer’s directory.',
+      illustration: { kind: 'visual', visual: compare },
     },
   ],
   questions: [

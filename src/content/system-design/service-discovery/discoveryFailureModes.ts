@@ -1,4 +1,5 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
 
 /**
@@ -36,6 +37,39 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const board = boardVisual({
+  sneaky: {
+    title: 'Registry outage',
+    items: [
+      { id: 'register', name: 'New instances', detail: 'Can’t register', mark: 'STUCK', tone: 'rose', markTone: 'rose' },
+      { id: 'lookup', name: 'Lookups', detail: 'Fail, though services look healthy', mark: 'FAIL', tone: 'rose', markTone: 'rose' },
+      { id: 'cluster', name: 'Consensus across AZs', detail: 'The registry survives a zone', mark: 'DEFENCE', tone: 'green', markTone: 'green' },
+      { id: 'cache', name: 'Last known list', detail: 'Clients keep serving from it', mark: 'DEFENCE', tone: 'green', markTone: 'green' },
+    ],
+    caption: 'Discovery failures look healthy while traffic goes to the wrong place, or nowhere.',
+  },
+  eager: {
+    title: 'Four more ways',
+    items: [
+      { id: 'eager', name: 'Too-eager checks', detail: 'A shared blip marks all unhealthy', mark: 'FAIL OPEN', tone: 'rose', markTone: 'green' },
+      { id: 'drain', name: 'No draining', detail: 'In-flight requests get 502s', mark: 'DRAIN', tone: 'rose', markTone: 'green' },
+      { id: 'cold', name: 'Cold new instance', detail: 'A cold JVM gets full traffic', mark: 'SLOW START', tone: 'rose', markTone: 'green' },
+      { id: 'az', name: 'Cross-AZ imbalance', detail: 'After a failure', mark: 'ZONE-AWARE', tone: 'rose', markTone: 'green' },
+    ],
+    caption: 'Keep readiness shallow, shut down gracefully, warm up new instances, and spill over between zones.',
+  },
+  playbook: {
+    title: 'One sentence',
+    items: [
+      { id: 'eks', name: 'EKS', detail: 'Service DNS, readiness probes, Envoy sidecars', mark: 'DEFAULT', tone: 'green', markTone: 'green' },
+      { id: 'ecs', name: 'ECS or Lambda', detail: 'Target groups, Cloud Map, Service Connect', tone: 'orange' },
+      { id: 'hybrid', name: 'Non-container, hybrid', detail: 'Consul', tone: 'violet' },
+      { id: 'deploys', name: 'Zero-downtime deploys', detail: 'Readiness gating, graceful shutdown, drain', tone: 'blue' },
+    ],
+    caption: 'Spend one sentence on discovery, then move on.',
+  },
+})
+
 export const discoveryFailureModes: TechnicalTopic = {
   kind: 'technical',
   id: 'discovery-failure-modes',
@@ -47,6 +81,7 @@ export const discoveryFailureModes: TechnicalTopic = {
       heading: 'Why they’re sneaky',
       explanation:
         'Discovery failures look healthy, yet traffic goes to the wrong place or nowhere.\n\n**Registry outage**: new instances can’t register and lookups fail; defend with a consensus cluster across AZs and clients that keep the last known list.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'stale',
@@ -60,6 +95,7 @@ export const discoveryFailureModes: TechnicalTopic = {
       heading: 'Eager checks, drains and cold starts',
       explanation:
         '**Too-eager health checks**: every instance marked unhealthy during a shared dependency blip. Keep readiness shallow and **fail open** when all instances look unhealthy (Envoy’s panic threshold).\n\n**Deploy without draining**: in-flight requests cut off with 502s. Use graceful shutdown and a deregistration delay on the target group.\n\n**Thundering herd on a new instance**: a cold JVM gets full traffic and times out. Use slow start or warm-up in the balancer (ALB slow start mode).\n\n**Cross-AZ imbalance** after a failure: zone-aware balancing with spill-over.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'outlier',
@@ -73,6 +109,7 @@ export const discoveryFailureModes: TechnicalTopic = {
       heading: 'Interview playbook',
       explanation:
         'Spend one sentence on discovery: “Services run on EKS, so callers use **Kubernetes Service DNS**; **readiness probes** gate traffic, and **Envoy sidecars** handle mTLS, retries and outlier ejection.”\n\nECS or Lambda → load balancer target groups, Cloud Map, ECS Service Connect. Non-container or hybrid → Consul. Zero-downtime deploys → readiness gating, graceful shutdown, draining.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

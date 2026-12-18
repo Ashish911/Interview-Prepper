@@ -1,4 +1,5 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
 
 /**
@@ -70,9 +71,36 @@ const frames: Record<string, FlowFrame> = {
     ],
     caption: 'The app closed the connection first, and the load balancer reused it anyway.',
   },
+  'fail-open': {
+    title: 'Nothing healthy',
+    nodes: [
+      { id: 'alb', name: 'ALB', tone: 'orange' },
+      { id: 't1', name: 'Target 1', holds: 'sick', tone: 'rose' },
+      { id: 't2', name: 'Target 2', holds: 'sick', tone: 'rose' },
+      { id: 't3', name: 'Target 3', holds: 'sick', tone: 'rose' },
+    ],
+    arrows: [
+      { from: 'alb', to: 't1', label: 'route anyway' },
+      { from: 'alb', to: 't2', label: 'route anyway' },
+      { from: 'alb', to: 't3', label: 'route anyway' },
+    ],
+    caption: 'When every target fails its check, ALB fails open: something is better than nothing.',
+  },
 }
 
 const flow = cacheFlowVisual(frames)
+
+const board = boardVisual({
+  'picture-of-health': {
+    title: 'Target health',
+    items: [
+      { id: 't1', name: 'Target 1', detail: 'Passing checks', mark: 'IN', tone: 'green', markTone: 'green' },
+      { id: 't2', name: 'Target 2', detail: 'Passing checks', mark: 'IN', tone: 'green', markTone: 'green' },
+      { id: 't3', name: 'Target 3', detail: 'Failing checks: no new requests', mark: 'OUT', tone: 'rose', markTone: 'rose' },
+    ],
+    caption: 'The balancer is only as good as this picture. Bad health checks cause most load-balancer incidents.',
+  },
+})
 
 export const healthChecksAndDeploys: TechnicalTopic = {
   kind: 'technical',
@@ -85,6 +113,7 @@ export const healthChecksAndDeploys: TechnicalTopic = {
       heading: 'Its picture of health',
       explanation:
         'A load balancer is only as good as its picture of which targets are healthy. **Bad health checks cause most load-balancer incidents.**',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'liveness-readiness',
@@ -121,6 +150,7 @@ GET /actuator/health/readiness`,
       explanation:
         'If **every** target in a target group is unhealthy, ALB routes to all of them anyway, on the reasoning that something is better than nothing.',
       callout: { kind: 'key-idea', text: 'When nothing is healthy, ALB fails open and sends traffic to every target.' },
+      illustration: { kind: 'visual', visual: flow },
     },
     {
       id: 'draining',

@@ -1,4 +1,5 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
 
 /**
@@ -57,9 +58,67 @@ const frames: Record<string, FlowFrame> = {
     ],
     caption: 'Batch size and maximum concurrency protect everything downstream.',
   },
+  orchestration: {
+    title: 'Don’t orchestrate in code',
+    nodes: [
+      { id: 'a', name: 'Function A', holds: 'waiting', tone: 'rose' },
+      { id: 'b', name: 'Function B', holds: 'working', tone: 'blue' },
+      { id: 'sfn', name: 'Step Fns', holds: 'flow', tone: 'green' },
+    ],
+    arrows: [
+      { from: 'a', to: 'b', label: 'call and wait: pay twice', tone: 'rose' },
+      { from: 'sfn', to: 'b', label: 'orchestrate instead', later: true, tone: 'green' },
+    ],
+    caption: 'Use Step Functions for workflows and EventBridge or SNS for fan-out. SQS visibility ≥ 6× the timeout.',
+  },
 }
 
 const flow = cacheFlowVisual(frames)
+
+const board = boardVisual({
+  'still-distributed': {
+    title: 'Still distributed',
+    items: [
+      { id: 'connections', name: 'DB connections', detail: 'Thousands of instances, one database', tone: 'rose' },
+      { id: 'duplicates', name: 'Duplicates', detail: 'At-least-once delivery', tone: 'orange' },
+      { id: 'storms', name: 'Retry storms', detail: 'Several layers retry at once', tone: 'orange' },
+      { id: 'loops', name: 'Recursive loops', detail: 'A function triggering itself', tone: 'rose' },
+      { id: 'chains', name: 'Synchronous chains', detail: 'Paying while you wait', tone: 'violet' },
+    ],
+    caption: 'Serverless removes servers, not distributed-systems problems.',
+  },
+  duplicates: {
+    title: 'Safe to run twice',
+    items: [
+      { id: 'at-least', name: 'At-least-once', detail: 'Async invokes and SQS redeliver', tone: 'rose' },
+      { id: 'keys', name: 'Idempotency keys', detail: 'Stored with a conditional write', mark: 'FIX', tone: 'green', markTone: 'green' },
+      { id: 'batch', name: 'Partial batch failures', detail: 'Report them, don’t redo the batch', mark: 'FIX', tone: 'green', markTone: 'green' },
+      { id: 'visibility', name: 'Visibility timeout', detail: 'Well over the function timeout', mark: 'FIX', tone: 'green', markTone: 'green' },
+    ],
+    caption: 'Without these, a payment can be charged twice. Powertools has an idempotency utility.',
+  },
+  'retry-storms': {
+    title: 'Storms and throttling',
+    items: [
+      { id: 'storm', name: 'Retry storm', detail: 'Lambda, SQS and SDK retry together', tone: 'rose' },
+      { id: 'limits', name: 'Limits + backoff', detail: 'DLQ, on-failure destination, breakers', mark: 'FIX', tone: 'green', markTone: 'green' },
+      { id: 'throttle', name: 'Surprise throttling', detail: 'A burst eats account concurrency', tone: 'rose' },
+      { id: 'reserved', name: 'Reserved concurrency', detail: 'For critical functions; queue in front', mark: 'FIX', tone: 'green', markTone: 'green' },
+    ],
+    caption: 'A failing downstream plus three retry layers turns a blip into an outage.',
+  },
+  'serverless-playbook': {
+    title: '50,000 emails in a minute',
+    items: [
+      { id: 'quota', name: 'Raise quotas', tone: 'blue' },
+      { id: 'reserved', name: 'Reserved concurrency', tone: 'blue' },
+      { id: 'queue', name: 'SQS in front of writes', tone: 'orange' },
+      { id: 'cdn', name: 'Cache reads at the CDN', tone: 'violet' },
+      { id: 'db', name: 'RDS Proxy or DynamoDB', tone: 'green' },
+    ],
+    caption: 'Traps: “infinitely scalable” Lambda, Java cold starts, direct RDS connections, synchronous chains.',
+  },
+})
 
 export const serverlessPatternsAndPitfalls: TechnicalTopic = {
   kind: 'technical',
@@ -72,6 +131,7 @@ export const serverlessPatternsAndPitfalls: TechnicalTopic = {
       heading: 'Still a distributed system',
       explanation:
         'Serverless removes **servers**, not **distributed-systems problems**. Most serverless incidents come from the same handful of mistakes.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'db-connections',
@@ -93,12 +153,14 @@ export const serverlessPatternsAndPitfalls: TechnicalTopic = {
       explanation:
         'Asynchronous invocations and SQS deliver **at least once**, so a payment can be charged twice. A message whose visibility timeout runs out during a slow run, or a partial batch failure, gets processed again.\n\nUse **idempotency keys** stored by **conditional write** (Powertools for AWS Lambda has an idempotency utility), report partial batch failures, and set visibility well over the function timeout.',
       callout: { kind: 'watch-out', text: 'At-least-once delivery means a handler must be safe to run twice.' },
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'retry-storms',
       heading: 'Retry storms and throttling',
       explanation:
         '**Retry storms**: a failing downstream API gets retried by Lambda, SQS and your SDK together. Set retry limits and backoff, use a DLQ or on-failure destination, and add circuit breakers.\n\n**Unexpected throttling**: a burst exceeds account concurrency, and unrelated functions start failing. Give critical functions reserved concurrency, raise quotas, and put a queue in front.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'recursive-loop',
@@ -112,6 +174,7 @@ export const serverlessPatternsAndPitfalls: TechnicalTopic = {
       heading: 'Don’t orchestrate in code',
       explanation:
         'One function calling another and waiting pays for both while idle. Use **Step Functions** for workflows, and **EventBridge or SNS** for fan-out.\n\nAlign timeouts too: API Gateway can time out before Lambda finishes, and the **SQS visibility timeout should be at least 6x the function timeout**.',
+      illustration: { kind: 'visual', visual: flow },
     },
     {
       id: 'load-levelling',
@@ -126,6 +189,7 @@ export const serverlessPatternsAndPitfalls: TechnicalTopic = {
       explanation:
         'Cover why serverless fits this traffic shape, how it scales (concurrency maths, quotas, throttling), cold starts and their fixes, state and database connections, idempotency and failure paths (DLQs, retries), and when you’d move off it.\n\nA marketing email sends 50,000 users in a minute: raise quotas, give the function reserved concurrency, put SQS in front of writes, cache reads at the CDN, and use RDS Proxy or DynamoDB.',
       callout: { kind: 'watch-out', text: 'Traps: “infinitely scalable” Lambda, Java cold starts, direct RDS connections, synchronous chains.' },
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

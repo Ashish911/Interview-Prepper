@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
 
 /**
  * Built from docs/source/System Design/Cap Theorem/CAP theorem masterclass.md,
@@ -53,9 +55,62 @@ const frames: Record<string, FlowFrame> = {
     ],
     caption: 'R + W = 2 isn’t more than 3, so the read can land where the write hasn’t reached.',
   },
+  'minority-side': {
+    title: 'The minority side',
+    nodes: [
+      { id: 'client', name: 'Client', tone: 'violet' },
+      { id: 'n3', name: 'Node 3', sub: 'minority', holds: '?', tone: 'rose' },
+      { id: 'n1', name: 'Node 1', sub: 'majority', tone: 'green' },
+      { id: 'n2', name: 'Node 2', sub: 'majority', tone: 'green' },
+    ],
+    arrows: [
+      { from: 'client', to: 'n3', label: 'write?' },
+      { from: 'n1', to: 'n2', label: 'quorum', tone: 'green' },
+    ],
+    caption: 'Ask of any store: what happens to a client on the minority side of a split? Then name the setting.',
+  },
 }
 
 const flow = cacheFlowVisual(frames)
+
+const compare = compareVisual({
+  'spanner-mongo': {
+    title: 'Spanner and MongoDB',
+    sides: [{ name: 'Spanner', holds: 'CP', tone: 'blue' }, { name: 'MongoDB', holds: 'CP', tone: 'green' }],
+    rows: [
+      { id: 'partition', label: 'In a partition', values: ['Gives up A, rarely', 'Only majority elects'] },
+      { id: 'minority', label: 'Minority side', values: ['Private net: rare splits', 'Old primary steps down'] },
+      { id: 'lost', label: 'Unacked writes', values: ['—', 'Roll back'] },
+      { id: 'tune', label: 'Tune with', values: ['Stale reads at a past time', 'Read and write concerns'] },
+    ],
+    caption: 'Both lean CP; each lets you trade some freshness for latency per request.',
+  },
+  'cassandra-rds': {
+    title: 'Cassandra and RDS',
+    sides: [{ name: 'Cassandra', holds: 'AP', tone: 'green' }, { name: 'RDS / Aurora', holds: 'CP', tone: 'blue' }],
+    rows: [
+      { id: 'lean', label: 'Leans', values: ['AP: answers at ONE', 'CP for writes'] },
+      { id: 'choose', label: 'Choose', values: ['ONE … QUORUM … ALL', 'Writer or replica'] },
+      { id: 'strong', label: 'Strongest option', values: ['SERIAL (LWT)', 'Writer endpoint'] },
+      { id: 'fail', label: 'Failure', values: ['Too few replicas', 'Failover promotes one'] },
+    ],
+    caption: 'Replicas lag asynchronously: send read-your-writes traffic to the writer endpoint.',
+  },
+})
+
+const board = boardVisual({
+  dynamodb: {
+    title: 'DynamoDB: AP default',
+    items: [
+      { id: 'eventual', name: 'Eventual reads', detail: 'Keep working in a split', mark: 'AP', tone: 'green', markTone: 'green' },
+      { id: 'strong', name: 'ConsistentRead=true', detail: 'Needs the partition’s leader', mark: 'CP', tone: 'blue', markTone: 'blue' },
+      { id: 'gsi', name: 'GSIs and streams', detail: 'Always eventually consistent', mark: 'AP', tone: 'green', markTone: 'green' },
+      { id: 'mrec', name: 'Global tables: MREC', detail: 'Default; last-writer-wins', mark: 'AP', tone: 'green', markTone: 'green' },
+      { id: 'mrsc', name: 'Global tables: MRSC', detail: 'Cut-off Region: eventual reads only', mark: 'CP', tone: 'blue', markTone: 'blue' },
+    ],
+    caption: 'The global-table mode is fixed when you create the table.',
+  },
+})
 
 export const cpAndApInRealSystems: TechnicalTopic = {
   kind: 'technical',
@@ -69,6 +124,7 @@ export const cpAndApInRealSystems: TechnicalTopic = {
       explanation:
         'Most production databases aren’t purely CP or AP. They have a **default lean** and settings you can change per request.\n\nThe question to ask about any data store: **“what happens to a client on the minority side of a split?”**',
       callout: { kind: 'key-idea', text: 'Don’t stop at “Mongo is CP, Cassandra is AP”. Name the setting you’d change.' },
+      illustration: { kind: 'visual', visual: flow },
     },
     {
       id: 'etcd-zk',
@@ -82,18 +138,21 @@ export const cpAndApInRealSystems: TechnicalTopic = {
       heading: 'Spanner and MongoDB',
       explanation:
         '**Spanner** gives up A during some partitions, so it’s technically CP. A private network keeps partitions rare enough that availability is still very high. Stale reads at a past timestamp trade freshness for latency.\n\n**MongoDB** (replica set) leans CP: only the majority side can elect a primary. The minority’s old primary steps down, and its writes that weren’t majority-acknowledged **roll back**. Tune it with read concern (local, majority, linearizable) and write concern (w:1, w:majority).',
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'dynamodb',
       heading: 'DynamoDB: AP by default',
       explanation:
         'Eventually consistent reads keep working in a split. Strongly consistent reads need the current leader for that partition: set `ConsistentRead=true` on table and LSI reads. **GSIs and streams are always eventually consistent.**\n\n**Global tables**: MREC (the default) is AP, every Region keeps taking writes, and **last-writer-wins** resolves conflicts. MRSC is CP, and a cut-off Region serves only eventually consistent reads. The mode is fixed when you create the table.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'cassandra-rds',
       heading: 'Cassandra and RDS',
       explanation:
         '**Cassandra** is AP: it keeps answering at level ONE, and a request fails only if it can’t reach as many replicas as its consistency level needs. Choose per request: ONE, QUORUM, LOCAL_QUORUM, ALL. Lightweight transactions (SERIAL) give linearizability.\n\n**RDS / Aurora** with read replicas: one writer, CP for writes, and failover promotes a replica. Replicas lag asynchronously, so send read-your-writes traffic to the **writer endpoint**.',
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'quorum-overlap',

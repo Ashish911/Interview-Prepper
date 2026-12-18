@@ -1,4 +1,6 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { barsVisual } from '../../../visuals/Bars'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
 
 /**
@@ -34,6 +36,61 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const bars = barsVisual({
+  'b-tree': {
+    title: '10 million rows',
+    scale: 'log',
+    bars: [
+      { id: 'scan', name: 'Full table scan', value: 10_000_000, label: 'O(n)', tone: 'rose' },
+      { id: 'btree', name: 'B-tree lookup', value: 24, label: 'O(log n)', tone: 'green' },
+    ],
+    caption: 'A missing index is the cheapest win: seconds become milliseconds, with no new hardware.',
+  },
+  'n-plus-one': {
+    title: 'Loading 100 orders',
+    bars: [
+      { id: 'lazy', name: 'Lazy ORM (N+1)', value: 101, label: '101 queries', tone: 'rose' },
+      { id: 'join', name: 'JOIN FETCH', value: 1, label: '1 query', tone: 'green' },
+    ],
+    caption: 'One query for the orders, then one per customer. Fetch them together: JOIN FETCH, @EntityGraph or include.',
+  },
+})
+
+const board = boardVisual({
+  'index-types': {
+    title: 'Index types',
+    items: [
+      { id: 'hash', name: 'Hash', detail: 'Exact equality only', tone: 'paper' },
+      { id: 'composite', name: 'Composite', detail: '(tenant_id, status, created_at)', tone: 'blue' },
+      { id: 'covering', name: 'Covering', detail: 'Answers from the index alone: INCLUDE', tone: 'blue' },
+      { id: 'partial', name: 'Partial', detail: 'A hot subset: WHERE status = ‘OPEN’', tone: 'green' },
+      { id: 'gin', name: 'GIN', detail: 'Arrays, JSONB, full-text', tone: 'violet' },
+      { id: 'lsm', name: 'LSM-tree engines', detail: 'Cassandra, RocksDB: very high writes', tone: 'orange' },
+    ],
+    caption: 'B-trees are the default; each other type serves one query shape.',
+  },
+  'leftmost-prefix': {
+    title: 'Index on (a, b, c)',
+    items: [
+      { id: 'a', name: 'WHERE a = ?', mark: 'USES IT', tone: 'green', markTone: 'green' },
+      { id: 'ab', name: 'WHERE a = ? AND b = ?', mark: 'USES IT', tone: 'green', markTone: 'green' },
+      { id: 'abc', name: 'WHERE a, b and c', mark: 'USES IT', tone: 'green', markTone: 'green' },
+      { id: 'b', name: 'WHERE b = ?', detail: 'No leftmost column: the index can’t help', mark: 'SCAN', tone: 'rose', markTone: 'rose' },
+    ],
+    caption: 'Equality columns first, the range or sort column last. Every extra index slows writes.',
+  },
+  'pool-size': {
+    title: 'Sizing the pool',
+    items: [
+      { id: 'start', name: 'Start small', detail: 'A small multiple of the DB’s CPU cores', mark: 'START', tone: 'green', markTone: 'green' },
+      { id: 'bigger', name: 'Bigger isn’t faster', detail: 'Connections fight over CPU and locks', mark: 'TRAP', tone: 'rose', markTone: 'rose' },
+      { id: 'watch', name: 'Watch the pool', detail: 'Wait time and active connections', tone: 'blue' },
+      { id: 'lambda', name: 'Lambda bursts', detail: 'Thousands of connections: put RDS Proxy between', mark: 'PROXY', tone: 'orange', markTone: 'orange' },
+    ],
+    caption: 'Start small and tune with load tests, not intuition.',
+  },
+})
+
 export const indexesAndPools: TechnicalTopic = {
   kind: 'technical',
   id: 'indexes-and-connection-pools',
@@ -45,12 +102,14 @@ export const indexesAndPools: TechnicalTopic = {
       heading: 'The cheapest win',
       explanation:
         'A missing index is the cheapest scaling win: a query scanning 10 million rows can drop from seconds to milliseconds, with no extra hardware.\n\nA **B-tree** is a sorted, balanced tree of keys pointing to rows: lookups cost **O(log n)** instead of O(n), and range queries work because the leaves are sorted and linked. Most relational indexes (Postgres, InnoDB) are B-trees.',
+      illustration: { kind: 'visual', visual: bars },
     },
     {
       id: 'index-types',
       heading: 'Index types',
       explanation:
         '**Hash**: exact equality only. **Composite**: filters on several columns, like `(tenant_id, status, created_at)`. **Covering**: answers a query from the index alone (`INCLUDE (total)`). **Partial**: indexes a hot subset (`WHERE status = \'OPEN\'`). **GIN**: arrays, JSONB, full-text. **LSM-tree** storage engines (Cassandra, RocksDB): very high write throughput.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'leftmost-prefix',
@@ -58,6 +117,7 @@ export const indexesAndPools: TechnicalTopic = {
       explanation:
         'A composite index on `(a, b, c)` helps queries filtering on `a`, `a,b` or `a,b,c`. It does **not** help a query filtering only on `b`. Put equality columns first and the range or sort column last.\n\nIndexes aren’t free: every insert and update must update every index. Index your real query patterns, then drop unused ones.',
       callout: { kind: 'watch-out', text: 'Too many indexes slow writes and use memory.' },
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'query-workflow',
@@ -80,6 +140,7 @@ LIMIT 50;`,
       heading: 'The N+1 problem',
       explanation:
         'An ORM loads 100 orders, then fires 100 more queries for each order’s customer. One of the most common real-world database problems.\n\nIn Spring Data JPA, fix it with `JOIN FETCH`, `@EntityGraph` or batch fetching. In Node with Prisma, use `include`.',
+      illustration: { kind: 'visual', visual: bars },
     },
     {
       id: 'pool-trap',
@@ -100,6 +161,7 @@ LIMIT 50;`,
       heading: 'Sizing the pool',
       explanation:
         'Start at a **small multiple of the database’s CPU cores**, then tune with load tests. A bigger pool isn’t faster: past a point, connections fight over CPU and locks. Watch pool wait time and active connections.\n\nLambda can open thousands of connections in a burst, so put RDS Proxy (or a data API) between them.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

@@ -1,4 +1,5 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
 
 /**
@@ -49,6 +50,40 @@ const frames: Record<string, FlowFrame> = {
 
 const flow = cacheFlowVisual(frames)
 
+const board = boardVisual({
+  'what-to-cache': {
+    title: 'How long to cache',
+    items: [
+      { id: 'assets', name: 'Versioned assets', detail: 'app.3f9c2a.js, immutable', mark: '1 YEAR', tone: 'green', markTone: 'green' },
+      { id: 'html', name: 'Static-site HTML', detail: 'Plus stale-while-revalidate', mark: 'MINUTES', tone: 'blue', markTone: 'blue' },
+      { id: 'api', name: 'Public API responses', detail: 'Micro-caching; recheck price at checkout', mark: '10–60 S', tone: 'violet', markTone: 'violet' },
+      { id: 'video', name: 'Video segments', detail: 'Long for VOD, seconds for live', mark: 'VARIES', tone: 'orange', markTone: 'orange' },
+      { id: 'writes', name: 'POST, PUT, DELETE', detail: 'Proxied, still using the edge connection', mark: 'NEVER', tone: 'rose', markTone: 'rose' },
+    ],
+    caption: 'Ten seconds of micro-caching on a public API absorbs huge spikes.',
+  },
+  'stale-headers': {
+    title: 'Headers that help',
+    items: [
+      { id: 'swr', name: 'stale-while-revalidate', detail: 'Serve stale while fetching fresh', tone: 'green' },
+      { id: 'sie', name: 'stale-if-error', detail: 'Serve stale while the origin fails', tone: 'green' },
+      { id: 'etag', name: 'ETag + If-None-Match', detail: 'Unchanged: 304 Not Modified, no body', tone: 'blue' },
+      { id: 'vary-enc', name: 'Vary: Accept-Encoding', detail: 'One copy per encoding', mark: 'FINE', tone: 'blue', markTone: 'green' },
+      { id: 'vary-cookie', name: 'Vary: Cookie', detail: 'Effectively disables caching', mark: 'AVOID', tone: 'rose', markTone: 'rose' },
+    ],
+    caption: 'The Age header shows how long a copy has sat in the cache.',
+  },
+  'rule-of-thumb': {
+    title: 'Rule of thumb',
+    items: [
+      { id: 'versioned', name: 'Versioned URL', detail: 'Long TTL, immutable', mark: 'FOREVER', tone: 'green', markTone: 'green' },
+      { id: 'stable', name: 'Stable URL', detail: 'Short TTL + stale-while-revalidate', mark: 'SHORT', tone: 'blue', markTone: 'blue' },
+      { id: 'personal', name: 'User-specific', detail: 'Never in a shared cache', mark: 'PRIVATE', tone: 'rose', markTone: 'rose' },
+    ],
+    caption: 'Three kinds of URL, three answers.',
+  },
+})
+
 export const cacheKeysAndHeaders: TechnicalTopic = {
   kind: 'technical',
   id: 'cdn-cache-keys-and-headers',
@@ -74,6 +109,7 @@ export const cacheKeysAndHeaders: TechnicalTopic = {
       heading: 'What to cache, and for how long',
       explanation:
         '**Versioned static assets** (`app.3f9c2a.js`): 1 year, `immutable`. **HTML** for a static site: seconds to minutes, plus `stale-while-revalidate`. **Public API responses** (catalogue, prices): 10–60 seconds of **micro-caching** absorbs huge spikes; recheck the price at checkout.\n\n**Video segments**: long for VOD, seconds for live. **POST, PUT, DELETE**: not cached, just proxied, though they still benefit from the edge connection.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'personalised',
@@ -106,6 +142,7 @@ Cache-Control: private`,
       heading: 'Stale, validators and Vary',
       explanation:
         '`stale-while-revalidate=N`: serve the stale copy while fetching a fresh one, so users never wait. `stale-if-error=N`: serve the stale copy if the origin is failing. `ETag` with `If-None-Match` (or `Last-Modified`) lets an unchanged resource return **304 Not Modified** with no body.\n\n`Vary: Accept-Encoding` stores one copy per encoding. Avoid `Vary: Cookie`, which effectively disables caching. `Age` shows how long a copy has sat in the cache.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'rule-of-thumb',
@@ -113,6 +150,7 @@ Cache-Control: private`,
       explanation:
         'Use **long TTLs on immutable, versioned URLs**, and **short TTLs plus `stale-while-revalidate`** on anything with a stable URL. Mark anything user-specific **`private`**.',
       callout: { kind: 'key-idea', text: 'Versioned: cache forever. Stable URL: short TTL + stale-while-revalidate. Personal: private.' },
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [

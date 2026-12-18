@@ -1,5 +1,6 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
 import { eventLoopVisual, type LoopFrame } from '../../../visuals/EventLoopScene'
+import { timelineVisual } from '../../../visuals/Timeline'
 
 /**
  * Built from docs/source/Tech Stack/JavaScript/Event Loop.md (ADR-0001).
@@ -94,6 +95,22 @@ const frames: Record<string, LoopFrame> = {
 }
 
 const scene = eventLoopVisual(program, frames)
+
+const timeline = timelineVisual({
+  'timer-minimums': {
+    title: 'setTimeout(fn, 0)',
+    ends: ['call', 'fn runs'],
+    events: [
+      { id: 'call', at: 0.04, label: 'setTimeout', tone: 'blue' },
+      { id: 'queued', at: 0.2, label: 'queued', detail: 'after the minimum', tone: 'orange' },
+      { id: 'stack', at: 0.42, label: 'stack clears', tone: 'violet' },
+      { id: 'micro', at: 0.64, label: 'microtasks', detail: 'all drained', tone: 'green' },
+      { id: 'run', at: 0.95, label: 'fn runs', detail: 'after earlier tasks', tone: 'rose' },
+    ],
+    ranges: [{ id: 'min', from: 0.04, to: 0.2, label: '≥ 4 ms once nested', tone: 'orange' }],
+    caption: 'The delay only promises “not before”. Five levels deep, browsers clamp it to at least 4 ms.',
+  },
+})
 
 export const eventLoop: TechnicalTopic = {
   kind: 'technical',
@@ -221,6 +238,7 @@ console.log('C')
         kind: 'watch-out',
         text: 'Never rely on setTimeout for exact timing. It only promises “not before”.',
       },
+      illustration: { kind: 'visual', visual: timeline },
     },
     {
       id: 'starvation',

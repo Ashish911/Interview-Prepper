@@ -1,5 +1,7 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { boardVisual } from '../../../visuals/Board'
 import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
+import { compareVisual } from '../../../visuals/Compare'
 
 /**
  * Built from docs/source/System Design/CDN/CDN masterclass.md, sections
@@ -42,9 +44,76 @@ const frames: Record<string, FlowFrame> = {
     ],
     caption: 'Light request tweaks run at every POP. Heavier logic runs at the regional edge caches.',
   },
+  'edge-blocks': {
+    title: 'Stop it at the edge',
+    nodes: [
+      { id: 'bot', name: 'Attacker', tone: 'rose' },
+      { id: 'user', name: 'User', tone: 'violet' },
+      { id: 'edge', name: 'Edge', holds: 'WAF', tone: 'orange' },
+      { id: 'origin', name: 'Origin', holds: 'calm', tone: 'green' },
+    ],
+    arrows: [
+      { from: 'bot', to: 'edge', label: 'attack: blocked', tone: 'rose' },
+      { from: 'user', to: 'edge', label: 'request' },
+      { from: 'edge', to: 'origin', label: 'clean traffic only', tone: 'green' },
+    ],
+    caption: 'The edge blocks attacks and runs small pieces of logic before a request reaches your Region.',
+  },
+  'signed-tls': {
+    title: 'Signed URLs + TLS',
+    nodes: [
+      { id: 'viewer', name: 'Viewer', tone: 'violet' },
+      { id: 'edge', name: 'Edge', holds: 'verify', tone: 'orange' },
+      { id: 'origin', name: 'Origin', sub: 'private', holds: 'video', tone: 'green' },
+    ],
+    arrows: [
+      { from: 'viewer', to: 'edge', label: 'HTTPS + signed URL' },
+      { from: 'edge', to: 'origin', label: 'HTTPS', tone: 'green' },
+    ],
+    caption: 'Signed URLs or cookies give time-limited access; TLS runs viewer → edge → origin, with HTTP/2 or HTTP/3.',
+  },
 }
 
 const flow = cacheFlowVisual(frames)
+
+const board = boardVisual({
+  'ddos-waf': {
+    title: 'DDoS and WAF',
+    items: [
+      { id: 'ddos', name: 'Volumetric DDoS', detail: 'Spread across the edge; Shield Standard', mark: 'ABSORBED', tone: 'green', markTone: 'green' },
+      { id: 'sqli', name: 'SQL injection, XSS', detail: 'Matched by WAF rules', mark: 'BLOCKED', tone: 'rose', markTone: 'rose' },
+      { id: 'rate', name: 'Floods from one IP', detail: 'Rate-limited by IP', mark: 'LIMITED', tone: 'orange', markTone: 'orange' },
+      { id: 'geo', name: 'Unwanted countries', detail: 'Geo-blocking', mark: 'BLOCKED', tone: 'rose', markTone: 'rose' },
+      { id: 'bots', name: 'Bad bots', detail: 'Bot control', mark: 'BLOCKED', tone: 'rose', markTone: 'rose' },
+    ],
+    caption: 'All of it happens at the edge, before your origin sees a byte.',
+  },
+  'cdn-playbook': {
+    title: 'In a design round',
+    items: [
+      { id: 'what', name: 'What, and how long', detail: 'Cacheable content and its TTLs', holds: '1', tone: 'blue' },
+      { id: 'key', name: 'The cache key', holds: '2', tone: 'blue' },
+      { id: 'invalidate', name: 'Invalidation', detail: 'Ideally versioned URLs', holds: '3', tone: 'green' },
+      { id: 'protect', name: 'Origin protection', detail: 'OAC, WAF', holds: '4', tone: 'orange' },
+      { id: 'personal', name: 'Personalised content', detail: 'private, or edge logic + API calls', holds: '5', tone: 'violet' },
+      { id: 'metric', name: 'The metric', detail: 'Hit ratio, origin requests per second', holds: '6', tone: 'green' },
+    ],
+    caption: 'For a flash sale: request collapsing, Origin Shield and stale-while-revalidate.',
+  },
+})
+
+const compare = compareVisual({
+  'which-edge': {
+    title: 'Which edge compute?',
+    sides: [{ name: 'CF Functions', holds: 'fn', tone: 'green' }, { name: 'Lambda@Edge', holds: 'λ', tone: 'orange' }],
+    rows: [
+      { id: 'when', label: 'Use it', values: ['By default', 'Only when you must'], win: 0 },
+      { id: 'for', label: 'For', values: ['Request tweaks', 'Network calls'] },
+      { id: 'size', label: 'Code size, run time', values: ['Small, short', 'Larger, longer'] },
+    ],
+    caption: 'Default to CloudFront Functions; Lambda@Edge for network calls, bigger code or more time.',
+  },
+})
 
 export const cdnSecurityAndEdge: TechnicalTopic = {
   kind: 'technical',
@@ -57,12 +126,14 @@ export const cdnSecurityAndEdge: TechnicalTopic = {
       heading: 'Stop it at the edge',
       explanation:
         'The edge is now also where you **block attacks** and **run small pieces of logic**, before a request ever reaches your Region.',
+      illustration: { kind: 'visual', visual: flow },
     },
     {
       id: 'ddos-waf',
       heading: 'DDoS and WAF',
       explanation:
         '**DDoS absorption**: large volumetric attacks are spread across the whole edge network instead of landing on your origin. On AWS, CloudFront includes **Shield Standard**.\n\n**WAF rules** block SQL injection and XSS patterns, rate-limit by IP, and apply geo-blocking and bot control, all at the edge.',
+      illustration: { kind: 'visual', visual: board },
     },
     {
       id: 'locked-origin',
@@ -77,6 +148,7 @@ export const cdnSecurityAndEdge: TechnicalTopic = {
       heading: 'Signed URLs and TLS',
       explanation:
         '**Signed URLs and signed cookies** give time-limited access to private content, such as paid videos and downloads.\n\n**TLS everywhere**: HTTPS from the viewer to the edge and from the edge to the origin, with modern protocols (HTTP/2, HTTP/3).',
+      illustration: { kind: 'visual', visual: flow },
     },
     {
       id: 'edge-functions',
@@ -91,12 +163,14 @@ export const cdnSecurityAndEdge: TechnicalTopic = {
       explanation:
         'Use **CloudFront Functions by default** for request tweaks. Reach for **Lambda@Edge** only when you need network calls, larger code or more time.',
       callout: { kind: 'key-idea', text: 'Default to CloudFront Functions; Lambda@Edge only for network calls, size or time.' },
+      illustration: { kind: 'visual', visual: compare },
     },
     {
       id: 'cdn-playbook',
       heading: 'In a design round',
       explanation:
         'Cover what is cacheable and for how long, the cache key, how you invalidate (ideally versioned URLs), how the origin is protected (OAC, WAF), how personalised content is handled (`private`, or edge logic plus API calls), and the metric you watch: cache hit ratio and origin requests per second.\n\nFor a flash sale that expires a hot page, name **request collapsing** at regional caches, **Origin Shield**, and **`stale-while-revalidate`**.',
+      illustration: { kind: 'visual', visual: board },
     },
   ],
   questions: [
