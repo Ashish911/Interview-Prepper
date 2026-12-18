@@ -135,14 +135,19 @@ export const biggestFailure: BehaviouralTopic = {
   storyIds: ['outage'],
 }
 
-export const javascript: Module = { id: 'javascript', title: 'JavaScript', topics: [closures, promises] }
+export const javascript: Module = {
+  id: 'javascript',
+  title: 'JavaScript',
+  summary: 'The language of the web.',
+  topics: [closures, promises],
+}
 
 export const techStack: TechnicalSection = {
   kind: 'technical',
   id: 'tech-stack',
   title: 'Tech Stack',
   description: 'The technologies on my CV.',
-  modules: [javascript, { id: 'rust', title: 'Rust', topics: [] }],
+  modules: [javascript, { id: 'rust', title: 'Rust', summary: 'Not started yet.', topics: [] }],
 }
 
 /**
@@ -157,14 +162,14 @@ export const fakeCatalogue: Catalogue = {
       id: 'system-design',
       title: 'System Design',
       description: 'Building systems that scale.',
-      modules: [{ id: 'caching', title: 'Caching', topics: [eviction, invalidation] }],
+      modules: [{ id: 'caching', title: 'Caching', summary: 'Keeping copies close.', topics: [eviction, invalidation] }],
     },
     {
       kind: 'technical',
       id: 'empty-section',
       title: 'Empty Section',
       description: 'Nothing here yet.',
-      modules: [{ id: 'nothing', title: 'Nothing', topics: [] }],
+      modules: [{ id: 'nothing', title: 'Nothing', summary: 'Empty.', topics: [] }],
     },
     {
       kind: 'behavioural',

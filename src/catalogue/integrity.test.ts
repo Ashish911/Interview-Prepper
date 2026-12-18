@@ -38,7 +38,7 @@ const behavioural = (id: string, overrides: Partial<BehaviouralTopic> = {}): Beh
 function catalogueWith(topics: TechnicalTopic[], behaviouralTopics: BehaviouralTopic[] = []): Catalogue {
   return {
     sections: [
-      { kind: 'technical', id: 'tech', title: 'Tech', description: '', modules: [{ id: 'mod', title: 'Mod', topics }] },
+      { kind: 'technical', id: 'tech', title: 'Tech', description: '', modules: [{ id: 'mod', title: 'Mod', summary: '', topics }] },
       { kind: 'behavioural', id: 'behavioural', title: 'Behavioural', description: '', topics: behaviouralTopics },
     ],
     stories: [{ id: 'story-a', title: 'A', situation: 'S', task: 'T', action: 'A', result: 'R' }],

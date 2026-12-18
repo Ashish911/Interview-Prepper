@@ -38,6 +38,21 @@ describe('The open page', () => {
     expect(page.topic(closures)).toBeNull()
   })
 
+  it('is a Module’s own page, with no Topic open', () => {
+    const page = openPageAt('/tech-stack/javascript')
+
+    expect(page.section?.id).toBe('tech-stack')
+    expect(page.module?.id).toBe('javascript')
+    expect(page.isModulePage(javascript)).toBe(true)
+    expect(page.isModuleBank(javascript)).toBe(false)
+    expect(page.topic(closures)).toBeNull()
+  })
+
+  it('sits in the Module of the Topic on screen', () => {
+    expect(openPageAt('/tech-stack/javascript/closures/2').module?.id).toBe('javascript')
+    expect(openPageAt('/tech-stack').module).toBeNull()
+  })
+
   it('keeps the Section of a page not found inside it', () => {
     const page = openPageAt('/tech-stack/javascript/no-such-topic')
 

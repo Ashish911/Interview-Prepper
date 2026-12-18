@@ -58,10 +58,20 @@ describe('Sidebar', () => {
     expect(screen.queryByText('Empty Section')).not.toBeInTheDocument()
   })
 
-  it('lists a Section’s Modules on the Section page too', () => {
+  it('lists a Section’s Modules on the Section page too, folded, each linking to its page', () => {
     renderApp('/system-design')
 
-    expect(within(sidebar()).getByRole('link', { name: 'Eviction' })).toBeInTheDocument()
+    expect(within(sidebar()).getByRole('link', { name: /^Caching,/ })).toHaveAttribute('href', '#/system-design/caching')
+    expect(within(sidebar()).getByRole('button', { name: 'Caching Topics' })).toHaveAttribute('aria-expanded', 'false')
+    expect(within(sidebar()).queryByRole('link', { name: 'Eviction' })).not.toBeInTheDocument()
+  })
+
+  it('unfolds only the Module the open page sits in', () => {
+    renderApp('/tech-stack/javascript')
+
+    expect(within(sidebar()).getByRole('link', { name: /^JavaScript,/ })).toHaveAttribute('aria-current', 'page')
+    expect(within(sidebar()).getByRole('button', { name: 'JavaScript Topics' })).toHaveAttribute('aria-expanded', 'true')
+    expect(within(sidebar()).getByRole('link', { name: 'Closures' })).toBeInTheDocument()
   })
 })
 
@@ -97,6 +107,7 @@ describe('Folding the sidebar', () => {
 describe('Way back to the Section picker', () => {
   it.each([
     ['a Section', '/system-design'],
+    ['a Module', '/system-design/caching'],
     ['a Step', '/system-design/caching/eviction/2'],
     ['a not-found page', '/nowhere'],
   ])('is reachable from %s', async (_, route) => {
@@ -105,6 +116,19 @@ describe('Way back to the Section picker', () => {
     await user.click(screen.getAllByRole('link', { name: /All Sections/ })[0])
 
     expect(screen.getByRole('navigation', { name: 'Sections' })).toBeInTheDocument()
+  })
+})
+
+describe('Breadcrumbs', () => {
+  it('lead from a Step back to its Module and Section', async () => {
+    const { user } = renderApp('/system-design/caching/eviction/2')
+    const main = () => screen.getByRole('main')
+
+    await user.click(within(main()).getByRole('link', { name: 'Caching' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Caching' })).toBeInTheDocument()
+
+    await user.click(within(main()).getByRole('link', { name: 'System Design' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'System Design' })).toBeInTheDocument()
   })
 })
 

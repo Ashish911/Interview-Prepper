@@ -102,6 +102,7 @@ describe('Previous score', () => {
                 {
                   id: 'javascript',
                   title: 'JavaScript',
+                  summary: 'The language of the web.',
                   topics: [{ ...closures, questions: closures.questions.slice(1) }],
                 },
               ],

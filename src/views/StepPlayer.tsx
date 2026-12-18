@@ -3,7 +3,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { Step, Story, TopicPlace } from '../catalogue/types'
 import { useProgress } from '../progress/ProgressContext'
 import { navigate } from '../routing/hashRoute'
-import { sectionPath, stepPath, topicBankPath } from '../routing/paths'
+import { modulePath, sectionPath, stepPath, topicBankPath } from '../routing/paths'
 import { Link } from '../routing/Link'
 import { Callout } from './Callout'
 import { Icon } from './Icon'
@@ -75,8 +75,13 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
     <article className={fits ? 'player player--fit' : 'player'}>
       <header className="player__header">
         <p className="breadcrumb">
-          {section.title}
-          {module && <> / {module.title}</>}
+          <Link to={sectionPath(section)}>{section.title}</Link>
+          {module && section.kind === 'technical' && (
+            <>
+              {' / '}
+              <Link to={modulePath(section, module)}>{module.title}</Link>
+            </>
+          )}
         </p>
         <h1 className="player__title">{topic.title}</h1>
         <p className="player__summary">{topic.summary}</p>

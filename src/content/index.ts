@@ -131,7 +131,14 @@ const techStack: Section = {
   id: 'tech-stack',
   title: 'Tech Stack',
   description: 'The technologies on my CV, one Module each.',
-  modules: [{ id: 'javascript', title: 'JavaScript', topics: [eventLoop] }],
+  modules: [
+    {
+      id: 'javascript',
+      title: 'JavaScript',
+      summary: 'How the runtime really runs your code, from the call stack to the event loop.',
+      topics: [eventLoop],
+    },
+  ],
 }
 
 const systemDesign: Section = {
@@ -149,21 +156,25 @@ const systemDesign: Section = {
     {
       id: 'scaling',
       title: 'Scaling',
+      summary: 'Growing past one server: stateless tiers, the database, caches, async work and autoscaling.',
       topics: [scalingFundamentals, statelessServices, scalingTheDatabase, cachingAndAsyncWork, autoscalingAndCapacity],
     },
     {
       id: 'load-balancing',
       title: 'Load Balancing',
+      summary: 'Spreading traffic across instances: algorithms, layer 4 vs 7, health checks and deploys.',
       topics: [loadBalancerBasics, layer4VsLayer7, loadBalancingAlgorithms, healthChecksAndDeploys],
     },
     {
       id: 'databases',
       title: 'Databases',
+      summary: 'Indexes, replicas, sharding, consistency and transactions across services.',
       topics: [databaseScalingLadder, indexesAndPools, cachingAndReplication, partitioningAndSharding, consistencyAndChoosingAStore, transactionsAcrossServices],
     },
     {
       id: 'caching',
       title: 'Caching',
+      summary: 'From cache fundamentals to Redis, Spring Boot and caching in system design.',
       // Eviction Policies also has its own, more detailed Source Document.
       topics: [
         cachingFundamentals,
@@ -181,101 +192,121 @@ const systemDesign: Section = {
     {
       id: 'cdn',
       title: 'CDN',
+      summary: 'Serving from the edge: how a CDN works, cache keys, invalidation and edge security.',
       topics: [howACdnWorks, cacheKeysAndHeaders, cdnInvalidation, cdnSecurityAndEdge],
     },
     {
       id: 'cap-theorem',
       title: 'CAP Theorem',
+      summary: 'What partitions force you to choose, PACELC, and how real systems pick a side.',
       topics: [capTheorem, cpAndApInRealSystems, pacelc, designingWithCap],
     },
     {
       id: 'monolith-vs-microservices',
       title: 'Monolith vs Microservices',
+      summary: 'Where to draw service boundaries, what microservices cost, and how to migrate.',
       topics: [architectureSpectrum, microservicesTradeOffs, serviceBoundaries, stranglerFig],
     },
     {
       id: 'service-discovery',
       title: 'Service Discovery',
+      summary: 'How services find each other: registries, health checks, balancing and meshes.',
       topics: [howDiscoveryWorks, registriesAndHealthChecks, balancingAndMesh, discoveryFailureModes],
     },
     {
       id: 'api-communication',
       title: 'API Communication',
+      summary: 'REST, GraphQL and gRPC, and how to choose and run an API.',
       topics: [restApis, grpc, graphql, choosingAndRunningApis],
     },
     {
       id: 'message-queues',
       title: 'Message Queues',
+      summary: 'How queues decouple work, delivery guarantees, ordering and failure handling.',
       topics: [howQueuesWork, deliveryAndOrdering, failuresAndChoosingAQueue],
     },
     {
       id: 'events-pub-sub',
       title: 'Events and Pub/Sub',
+      summary: 'Events and pub/sub, event-driven patterns, and the hard problems they bring.',
       topics: [eventsAndPubSub, eventDrivenPatterns, eventDesignAndHardProblems],
     },
     {
       id: 'batch-and-stream',
       title: 'Batch and Stream Processing',
+      summary: 'Processing data in batches or as streams, and the pipelines that combine them.',
       topics: [batchProcessing, streamProcessing, pipelineArchitectures],
     },
     {
       id: 'real-time',
       title: 'Real-Time Updates',
+      summary: 'Pushing updates to clients: polling, SSE, WebSockets, and scaling connections.',
       topics: [realTimeTechniques, scalingConnections, fanOutAndReliability],
     },
     {
       id: 'serverless',
       title: 'Serverless',
+      summary: 'What serverless means, how Lambda scales, and when containers win instead.',
       topics: [whatServerlessMeans, howLambdaScales, serverlessVsContainers, serverlessPatternsAndPitfalls],
     },
     {
       id: 'failover',
       title: 'Failover and Redundancy',
+      summary: 'Staying up when parts fail: availability maths, redundancy, multi-AZ and multi-region.',
       topics: [availabilityBasics, redundancyAndFailover, multiAzAndMultiRegion, failoverPitfallsAndTesting],
     },
     {
       id: 'rate-limiting',
       title: 'Rate Limiting',
+      summary: 'Protecting a service from too much traffic: algorithms, placement and design.',
       topics: [rateLimitingAlgorithms, whereAndHowToLimit, designingARateLimiter],
     },
     {
       id: 'timeouts-and-retries',
       title: 'Timeouts and Retries',
+      summary: 'Timeouts, retries with backoff, idempotency and circuit breakers.',
       topics: [timeouts, retriesAndIdempotency, circuitBreakers],
     },
     {
       id: 'observability',
       title: 'Observability',
+      summary: 'Logs, metrics and traces, then SLOs and alerts that page for the right things.',
       topics: [observabilityAndLogs, metrics, distributedTracing, slosAndAlerting],
     },
     {
       id: 'authentication',
       title: 'Authentication',
+      summary: 'Proving who someone is: passwords, MFA, sessions, tokens, OAuth and services.',
       topics: [passwordsAndMfa, sessionsAndTokens, oauthAndOidc, serviceToServiceAuth],
     },
     {
       id: 'authorization',
       title: 'Authorization',
+      summary: 'Deciding what they may do: models, enforcement points and multi-tenancy bugs.',
       topics: [authorizationModels, enforcementArchitecture, multiTenancyAndBugs],
     },
     {
       id: 'encryption-and-secrets',
       title: 'Encryption and Secrets',
+      summary: 'Encryption in transit and at rest, signing, rotation and managing secrets.',
       topics: [encryptionInTransit, encryptionAtRest, secretsManagement, signingAndRotation],
     },
     {
       id: 'testing',
       title: 'Testing',
+      summary: 'A test strategy from unit to end to end, plus load, chaos and production testing.',
       topics: [testStrategy, unitAndIntegrationTests, contractAndE2eTests, loadChaosAndProduction],
     },
     {
       id: 'ci-cd',
       title: 'CI/CD and Deployments',
+      summary: 'Pipelines, deployment strategies, feature flags, migrations and GitOps.',
       topics: [pipelineAndCi, deploymentStrategies, flagsAndMigrations, iacAndGitops],
     },
     {
       id: 'design-interviews',
       title: 'Design Interviews',
+      summary: 'Thirty worked system design interviews that draw on every Module above.',
       // One Topic per worked interview, each with its own Source Document, in
       // the order of the docs' numbers.
       topics: [

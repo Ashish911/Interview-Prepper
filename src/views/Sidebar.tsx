@@ -1,10 +1,10 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 import { modulePlaces, sectionPlaces } from '../catalogue/places'
-import type { Section, TopicPlace } from '../catalogue/types'
+import type { Module, Section, TopicPlace } from '../catalogue/types'
 import { useProgress } from '../progress/ProgressContext'
 import type { OpenPage, TopicOnPage } from '../routing/openPage'
-import { sectionPath, stepPath } from '../routing/paths'
+import { modulePath, sectionPath, stepPath } from '../routing/paths'
 import { Link } from '../routing/Link'
 import { Icon } from './Icon'
 import { Meter } from './Meter'
@@ -19,14 +19,12 @@ interface SidebarProps {
 export function Sidebar({ openPage }: SidebarProps) {
   const { section } = openPage
   const progress = useProgress()
-  // Modules the learner has folded away, for this visit.
-  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(() => new Set())
-  const toggle = (id: string) =>
-    setCollapsed((was) => {
-      const now = new Set(was)
-      if (!now.delete(id)) now.add(id)
-      return now
-    })
+  // Only the Module the open page sits in starts unfolded; the learner can
+  // fold any Module either way for this visit.
+  const [folded, setFolded] = useState<ReadonlyMap<string, boolean>>(() => new Map())
+  const isOpen = (module: Module) => folded.get(module.id) ?? module.id === openPage.module?.id
+  const toggle = (module: Module) =>
+    setFolded((was) => new Map(was).set(module.id, !isOpen(module)))
 
   const topicLink = (place: TopicPlace) => (
     <TopicLink
@@ -46,28 +44,31 @@ export function Sidebar({ openPage }: SidebarProps) {
         <ol className="sidebar__modules">
           {section.modules.map((module, i) => {
             const { done, total } = progress.completed(module)
-            const open = !collapsed.has(module.id)
+            const open = isOpen(module)
             const bodyId = `sidebar-module-${module.id}`
             return (
-              <li key={module.id} className="sidebar__module">
+              <li key={module.id} className="sidebar__module" data-here={module.id === openPage.module?.id}>
                 <h2 className="sidebar__module-title">
+                  <Link
+                    className="sidebar__module-link"
+                    to={modulePath(section, module)}
+                    aria-current={openPage.isModulePage(module) ? 'page' : undefined}
+                    aria-label={`${module.title}, ${done} of ${total} Topics completed`}
+                  >
+                    <span className="sidebar__index" aria-hidden="true">{String(i + 1).padStart(2, '0')}.</span>
+                    <span className="sidebar__module-name">{module.title}</span>
+                    <span className="sidebar__count">
+                      {done}/{total}
+                    </span>
+                  </Link>
                   <button
                     type="button"
                     className="sidebar__module-toggle"
                     aria-expanded={open}
                     aria-controls={bodyId}
-                    onClick={() => toggle(module.id)}
+                    aria-label={`${module.title} Topics`}
+                    onClick={() => toggle(module)}
                   >
-                    <span className="sidebar__index" aria-hidden="true">{String(i + 1).padStart(2, '0')}.</span>
-                    <span className="sidebar__module-name">{module.title}</span>
-                    <span className="sidebar__count">
-                      <span aria-hidden="true">
-                        {done}/{total}
-                      </span>
-                      <span className="visually-hidden">
-                        {done}/{total} Topics completed
-                      </span>
-                    </span>
                     <Icon name="chevron-down" className="sidebar__chevron" />
                   </button>
                 </h2>

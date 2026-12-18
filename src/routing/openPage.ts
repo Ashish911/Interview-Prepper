@@ -11,8 +11,12 @@ export type TopicOnPage = 'steps' | 'bank' | null
 export interface OpenPage {
   /** The Section whose Modules and Topics the sidebar lists; null on the picker. */
   readonly section: Section | null
+  /** The Module the open page sits in: its own page, a Topic of it, or its bank. */
+  readonly module: Module | null
   /** The picker is the page "All Sections" leads to, so it doesn't link to itself. */
   readonly isPicker: boolean
+  /** Whether the open page is this Module's own page, listing its Topics. */
+  isModulePage(module: Module): boolean
   /** How a Topic relates to the open page. */
   topic(topic: Topic): TopicOnPage
   /** Whether the open page is this Module's pooled Question Bank. */
@@ -27,9 +31,12 @@ export interface OpenPage {
 export function openPageOf(view: View): OpenPage {
   const openTopic = view.kind === 'step' || view.kind === 'topic-bank' ? view.place.topic : null
   const openModuleBank = view.kind === 'module-bank' ? view.module : null
+  const openModulePage = view.kind === 'module' ? view.module : null
   return {
     section: sectionOf(view),
+    module: moduleOf(view),
     isPicker: view.kind === 'picker',
+    isModulePage: (module) => module.id === openModulePage?.id,
     topic: (topic) => {
       if (topic.id !== openTopic?.id) return null
       return view.kind === 'topic-bank' ? 'bank' : 'steps'
@@ -47,5 +54,18 @@ function sectionOf(view: View): Section | null {
       return view.place.section
     default:
       return view.section
+  }
+}
+
+function moduleOf(view: View): Module | null {
+  switch (view.kind) {
+    case 'module':
+    case 'module-bank':
+      return view.module
+    case 'step':
+    case 'topic-bank':
+      return view.place.module
+    default:
+      return null
   }
 }

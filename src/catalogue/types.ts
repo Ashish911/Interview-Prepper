@@ -34,6 +34,8 @@ export type Section = TechnicalSection | BehaviouralSection
 export interface Module {
   readonly id: string
   readonly title: string
+  /** One line saying what the Module covers, shown on its card and page. */
+  readonly summary: string
   readonly topics: readonly TechnicalTopic[]
 }
 

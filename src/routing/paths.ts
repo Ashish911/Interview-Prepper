@@ -7,6 +7,8 @@ export const pickerPath = () => '/'
 
 export const sectionPath = (section: Section) => `/${section.id}`
 
+export const modulePath = (section: Section, module: Module) => `/${section.id}/${module.id}`
+
 const topicBase = ({ section, module, topic }: TopicPlace) =>
   module ? `/${section.id}/${module.id}/${topic.id}` : `/${section.id}/${topic.id}`
 

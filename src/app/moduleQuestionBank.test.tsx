@@ -28,8 +28,8 @@ describe('Getting to a Module Question Bank', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Caching: Question Bank' })).toBeInTheDocument()
   })
 
-  it('is offered on the Section page', () => {
-    renderApp('/system-design')
+  it('is offered on the Module page', () => {
+    renderApp('/system-design/caching')
 
     expect(
       within(screen.getByRole('main')).getByRole('link', { name: 'Caching: Module Question Bank' }),

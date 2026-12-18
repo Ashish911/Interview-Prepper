@@ -13,7 +13,8 @@ import {
 interface QuestionBankProps {
   /** e.g. "Closures" or "Caching (Module)". */
   readonly title: string
-  readonly breadcrumb: string
+  /** Where the bank sits, linking back up the catalogue. */
+  readonly breadcrumb: ReactNode
   readonly items: readonly BankItem[]
   /** Shown under the bank: a Topic's Step strip, with the bank as its last stop. */
   readonly footer?: ReactNode

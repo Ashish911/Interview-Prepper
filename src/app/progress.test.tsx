@@ -16,7 +16,7 @@ function withJavaScriptTopics(topics: TechnicalTopic[]): Catalogue {
     ...fakeCatalogue,
     sections: fakeCatalogue.sections.map((section) =>
       section.id === 'tech-stack' && section.kind === 'technical'
-        ? { ...section, modules: [{ id: 'javascript', title: 'JavaScript', topics }] }
+        ? { ...section, modules: [{ id: 'javascript', title: 'JavaScript', summary: 'The language of the web.', topics }] }
         : section,
     ),
   }
@@ -28,7 +28,7 @@ describe('Step progress', () => {
     await user.keyboard('{ArrowRight}')
     await user.keyboard('{ArrowLeft}')
 
-    await user.click(screen.getAllByRole('link', { name: /Tech Stack/ })[0])
+    await user.click(within(screen.getByRole('main')).getByRole('link', { name: 'JavaScript' }))
 
     const card = screen.getByRole('article', { name: 'Closures' })
     expect(within(card).getByText('2 of 3 Steps')).toBeInTheDocument()
@@ -39,7 +39,7 @@ describe('Step progress', () => {
     await user.keyboard('{ArrowRight}')
     await user.keyboard('{ArrowLeft}')
 
-    await user.click(screen.getAllByRole('link', { name: /Tech Stack/ })[0])
+    await user.click(within(screen.getByRole('main')).getByRole('link', { name: 'JavaScript' }))
 
     const card = screen.getByRole('article', { name: 'Closures' })
     expect(within(card).getByRole('link', { name: 'Continue Closures at Step 2' })).toHaveAttribute(
@@ -58,7 +58,7 @@ describe('Step progress', () => {
   it('offers to start, not continue, a Topic only seen at its first Step', async () => {
     const { user } = renderApp('/tech-stack/javascript/closures/1')
 
-    await user.click(screen.getAllByRole('link', { name: /Tech Stack/ })[0])
+    await user.click(within(screen.getByRole('main')).getByRole('link', { name: 'JavaScript' }))
 
     const card = screen.getByRole('article', { name: 'Closures' })
     expect(within(card).getByText('1 of 3 Steps')).toBeInTheDocument()
@@ -69,7 +69,7 @@ describe('Step progress', () => {
   it('offers to review a completed Topic from its first Step', async () => {
     const { user } = renderApp('/tech-stack/javascript/closures/3')
 
-    await user.click(screen.getAllByRole('link', { name: /Tech Stack/ })[0])
+    await user.click(within(screen.getByRole('main')).getByRole('link', { name: 'JavaScript' }))
 
     const link = within(screen.getByRole('article', { name: 'Closures' })).getByRole('link', { name: 'Closures' })
     expect(link).toHaveAccessibleDescription(/Review/)
@@ -207,7 +207,7 @@ describe('Progress when storage misbehaves', () => {
       ],
     }
 
-    renderApp('/tech-stack', { catalogue: withJavaScriptTopics([closures, rewritten]) })
+    renderApp('/tech-stack/javascript', { catalogue: withJavaScriptTopics([closures, rewritten]) })
 
     expect(topicLink('Promises')).toHaveAccessibleName('Promises')
     expect(within(screen.getByRole('article', { name: 'Promises' })).getByText('Not started')).toBeInTheDocument()

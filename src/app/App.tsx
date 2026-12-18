@@ -5,10 +5,13 @@ import type { Catalogue, Story, Topic } from '../catalogue/types'
 import { visibleCatalogue } from '../catalogue/visible'
 import { ProgressProvider } from '../progress/ProgressContext'
 import { useHashPath } from '../routing/hashRoute'
+import { Link } from '../routing/Link'
 import { openPageOf } from '../routing/openPage'
+import { modulePath, sectionPath } from '../routing/paths'
 import { resolveRoute, type View } from '../routing/resolveRoute'
 import { Layout } from '../views/Layout'
 import { enter } from '../views/motion'
+import { ModuleView } from '../views/ModuleView'
 import { NotFound } from '../views/NotFound'
 import { QuestionBank } from '../views/QuestionBank'
 import { SectionPicker } from '../views/SectionPicker'
@@ -58,6 +61,8 @@ function ViewContent({ view, catalogue }: { view: View; catalogue: Catalogue }) 
       return <SectionPicker catalogue={catalogue} />
     case 'section':
       return <SectionView section={view.section} />
+    case 'module':
+      return <ModuleView section={view.section} module={view.module} />
     case 'step':
       return (
         <StepPlayer
@@ -72,7 +77,17 @@ function ViewContent({ view, catalogue }: { view: View; catalogue: Catalogue }) 
       return (
         <QuestionBank
           title={place.topic.title}
-          breadcrumb={crumbs(place.section.title, place.module?.title)}
+          breadcrumb={
+            <>
+              <Link to={sectionPath(place.section)}>{place.section.title}</Link>
+              {place.module && place.section.kind === 'technical' && (
+                <>
+                  {' / '}
+                  <Link to={modulePath(place.section, place.module)}>{place.module.title}</Link>
+                </>
+              )}
+            </>
+          }
           items={topicBankItems({ ...place, topic: place.topic })}
           footer={<TopicStrip place={place} current="bank" />}
         />
@@ -82,7 +97,14 @@ function ViewContent({ view, catalogue }: { view: View; catalogue: Catalogue }) 
       return (
         <QuestionBank
           title={view.module.title}
-          breadcrumb={crumbs(view.section.title, 'Module Question Bank')}
+          breadcrumb={
+            <>
+              <Link to={sectionPath(view.section)}>{view.section.title}</Link>
+              {' / '}
+              <Link to={modulePath(view.section, view.module)}>{view.module.title}</Link>
+              {' / Module Question Bank'}
+            </>
+          }
           items={moduleBankItems(view.section, view.module)}
         />
       )
@@ -106,5 +128,3 @@ function storiesFor(topic: Topic, catalogue: Catalogue): Story[] {
   if (topic.kind !== 'behavioural') return []
   return topic.storyIds.flatMap((id) => catalogue.stories.filter((story) => story.id === id))
 }
-
-const crumbs = (...parts: (string | undefined)[]) => parts.filter(Boolean).join(' / ')

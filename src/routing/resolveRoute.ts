@@ -6,6 +6,7 @@ import { QUESTION_BANK } from './paths'
 export type View =
   | { readonly kind: 'picker' }
   | { readonly kind: 'section'; readonly section: Section }
+  | { readonly kind: 'module'; readonly section: TechnicalSection; readonly module: Module }
   | { readonly kind: 'step'; readonly place: TopicPlace; readonly index: number }
   | { readonly kind: 'topic-bank'; readonly place: TopicPlace }
   | { readonly kind: 'module-bank'; readonly section: TechnicalSection; readonly module: Module }
@@ -44,6 +45,7 @@ function decodeSegments(path: string): string[] | null {
  * Routes:
  * - `/` Section picker
  * - `/<section>` Section
+ * - `/<section>/<module>` Module
  * - `/<section>/<module>/<topic>[/<step>|/question-bank]` technical Topic
  * - `/<section>/<module>/question-bank` Module Question Bank
  * - `/<section>/<topic>[/<step>]` Behavioural Topic
@@ -66,7 +68,8 @@ export function resolveRoute(catalogue: Catalogue, path: string): View {
 
   const [moduleId, topicId, ...afterTopic] = rest
   const module = section.modules.find((m) => m.id === moduleId)
-  if (!module || topicId === undefined) return notFound(section)
+  if (!module) return notFound(section)
+  if (topicId === undefined) return { kind: 'module', section, module }
   if (topicId === QUESTION_BANK) {
     return afterTopic.length === 0 && hasQuestions(module)
       ? { kind: 'module-bank', section, module }
