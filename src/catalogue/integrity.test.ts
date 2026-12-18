@@ -329,6 +329,12 @@ describe('The real catalogue', () => {
       'Sharding',
       'Collaborative Docs',
       'Game Leaderboard',
+      'Multi-Region',
+      'Job Scheduler',
+      'File Sync',
+      'Holiday Checkout',
+      'Package Tracking',
+      'Famous Outages',
     ])
     expect(topicsOf('serverless')).toEqual([
       'What Serverless Means',

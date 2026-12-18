@@ -44,9 +44,15 @@ import { partitioningAndSharding } from './system-design/databases/partitioningA
 import { transactionsAcrossServices } from './system-design/databases/transactionsAcrossServices'
 import { chatMessaging } from './system-design/design-interviews/chatMessaging'
 import { collaborativeDocs } from './system-design/design-interviews/collaborativeDocs'
+import { famousOutages } from './system-design/design-interviews/famousOutages'
+import { fileSync } from './system-design/design-interviews/fileSync'
 import { gameLeaderboard } from './system-design/design-interviews/gameLeaderboard'
+import { holidayCheckout } from './system-design/design-interviews/holidayCheckout'
+import { jobScheduler } from './system-design/design-interviews/jobScheduler'
 import { metricsPipeline } from './system-design/design-interviews/metricsPipeline'
+import { multiRegion } from './system-design/design-interviews/multiRegion'
 import { notifications } from './system-design/design-interviews/notifications'
+import { packageTracking } from './system-design/design-interviews/packageTracking'
 import { pastebin } from './system-design/design-interviews/pastebin'
 import { payments } from './system-design/design-interviews/payments'
 import { rateLimiter } from './system-design/design-interviews/rateLimiter'
@@ -285,6 +291,12 @@ const systemDesign: Section = {
         sharding,
         collaborativeDocs,
         gameLeaderboard,
+        multiRegion,
+        jobScheduler,
+        fileSync,
+        holidayCheckout,
+        packageTracking,
+        famousOutages,
       ],
     },
   ],
