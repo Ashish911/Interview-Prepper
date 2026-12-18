@@ -43,17 +43,23 @@ import { indexesAndPools } from './system-design/databases/indexesAndPools'
 import { partitioningAndSharding } from './system-design/databases/partitioningAndSharding'
 import { transactionsAcrossServices } from './system-design/databases/transactionsAcrossServices'
 import { chatMessaging } from './system-design/design-interviews/chatMessaging'
+import { collaborativeDocs } from './system-design/design-interviews/collaborativeDocs'
+import { gameLeaderboard } from './system-design/design-interviews/gameLeaderboard'
+import { metricsPipeline } from './system-design/design-interviews/metricsPipeline'
 import { notifications } from './system-design/design-interviews/notifications'
 import { pastebin } from './system-design/design-interviews/pastebin'
+import { payments } from './system-design/design-interviews/payments'
 import { rateLimiter } from './system-design/design-interviews/rateLimiter'
 import { rideSharing } from './system-design/design-interviews/rideSharing'
 import { searchAutocomplete } from './system-design/design-interviews/searchAutocomplete'
+import { sharding } from './system-design/design-interviews/sharding'
 import { socialNewsFeed } from './system-design/design-interviews/socialNewsFeed'
 import { ticketFlashSale } from './system-design/design-interviews/ticketFlashSale'
 import { uniqueIds } from './system-design/design-interviews/uniqueIds'
 import { urlShortener } from './system-design/design-interviews/urlShortener'
 import { urlShortenerLaunchDay } from './system-design/design-interviews/urlShortenerLaunchDay'
 import { videoStreaming } from './system-design/design-interviews/videoStreaming'
+import { webCrawler } from './system-design/design-interviews/webCrawler'
 import { encryptionAtRest } from './system-design/encryption-and-secrets/encryptionAtRest'
 import { encryptionInTransit } from './system-design/encryption-and-secrets/encryptionInTransit'
 import { secretsManagement } from './system-design/encryption-and-secrets/secretsManagement'
@@ -273,6 +279,12 @@ const systemDesign: Section = {
         uniqueIds,
         videoStreaming,
         rideSharing,
+        webCrawler,
+        payments,
+        metricsPipeline,
+        sharding,
+        collaborativeDocs,
+        gameLeaderboard,
       ],
     },
   ],
