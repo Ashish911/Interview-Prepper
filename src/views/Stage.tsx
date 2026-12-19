@@ -1,0 +1,36 @@
+import type { Step } from '../catalogue/types'
+import { CodeSample } from './CodeSample'
+
+interface StageProps {
+  readonly step: Step
+  readonly index: number
+  readonly total: number
+}
+
+/**
+ * Where a Step's one illustration goes. A visual keeps the same component
+ * across Steps that share it, so it can animate from one Step to the next.
+ */
+export function Stage({ step, index, total }: StageProps) {
+  const illustration = step.illustration
+  if (!illustration) {
+    return (
+      <div className="stage stage--empty" aria-hidden="true">
+        <span className="stage__ghost-number">{String(index + 1).padStart(2, '0')}</span>
+      </div>
+    )
+  }
+  if (illustration.kind === 'code') {
+    return (
+      <div className="stage stage--code">
+        <CodeSample language={illustration.language} source={illustration.source} />
+      </div>
+    )
+  }
+  const Visual = illustration.visual
+  return (
+    <div className="stage stage--visual">
+      <Visual step={step} index={index} total={total} />
+    </div>
+  )
+}

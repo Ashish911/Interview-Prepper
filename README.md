@@ -1,1 +1,65 @@
 # Interview-Prepper
+
+A personal, interactive revision book for technical and behavioural interviews. Each **Topic** is a short run of **Steps** with animated isometric visuals or code samples, and each technical Topic ends in a multiple-choice **Question Bank**. The design follows [Ashish's portfolio](https://ashish-dongol-portfolio2026.vercel.app): a night HUD in IBM Plex Mono, with a day mode. The isometric visuals were first inspired by Dilum Sanjaya's [designed-to-scale](https://designed-to-scale.vercel.app) and [Algo Lab](https://byte-sized-algorithms.vercel.app).
+
+The spec is [#1](https://github.com/Ashish911/Interview-Prepper/issues/1). Domain terms (Section, Module, Topic, Step, Question, Question Bank, Story, Source Document) are defined in [`GLOSSARY.md`](GLOSSARY.md), and the decisions behind them are in [`docs/adr/`](docs/adr).
+
+## Running it
+
+```sh
+npm install
+npm run dev          # local dev server, including the local-only Behavioural Section
+npm test             # Seam 1 (the app at a route), Seam 2 (content integrity), and the deep modules' own interfaces
+npm run test:build   # Seam 3: production build contains no Behavioural content
+npm run typecheck
+npm run build        # static site in dist/
+```
+
+The site is fully static with hash routing, so deep links work on any static host without rewrites:
+
+| Route | Shows |
+| --- | --- |
+| `#/` | Section picker |
+| `#/<section>` | A Section's Modules and Topics |
+| `#/<section>/<module>/<topic>/<step>` | A Step of a technical Topic (1-based) |
+| `#/<section>/<module>/<topic>/question-bank` | A Topic's Question Bank |
+| `#/<section>/<module>/question-bank` | A Module's pooled Question Bank |
+| `#/behavioural/<topic>/<step>` | A Behavioural Topic (local only) |
+
+Progress (the furthest Step reached per Topic, and the latest result per Question) is kept in `localStorage` under `interview-prepper:progress`, by the progress store, the only code that touches browser storage. If storage is unavailable, the site still works and simply doesn't remember anything. The light/dark toggle follows your system setting and lasts for the visit. So do the sidebar's folds: each Module folds away, and on a wide screen the whole sidebar can be hidden.
+
+On a screen at least 1024×600, the Step player fits under the top bar without scrolling. The stage's visual scales to its box, and the Step's text sits in a fixed window that scrolls, so the panel and its Back/Next buttons stay put from Step to Step. Smaller screens stack the stage and panel, but keep the same fixed text window.
+
+A Topic's Question Bank is its last stop: the Step strip under every Step ends with it, → on the last Step opens it, and the bank page shows the same strip with the bank lit.
+
+## Motion
+
+Animation uses [Motion](https://motion.dev) (`motion/react`), with the shared timings in `src/views/motion.ts`: ease-out arrivals, exits about 60% as long, and one spring for things that slide into place. The Step copy slides in the direction you moved. The strip's marker slides between stops. A visual shared by several Steps stays mounted and animates between its frames: in `cacheFlowVisual`, arrows draw in numbered order, packets travel along in-request arrows, and a block pulses when what it holds changes. `MotionConfig reducedMotion="user"` honours the system setting, and packets and sideways slides are dropped under it. Tests set `MotionGlobalConfig.skipAnimations`, so leaving elements never linger.
+
+Don't put `initial={false}` on an `AnimatePresence` that wraps a visual. Motion passes it down, and arrows drawn into the visual later would appear without drawing.
+
+## Behavioural is local-only (ADR-0002)
+
+Behavioural Topics and Stories are real experiences, so they must never be deployed. Only the dev server includes them, because `__BEHAVIOURAL__` in `vite.config.ts` is true only for `vite` (serve). Every `vite build` drops the Behavioural content module from the bundle, whatever the mode or `NODE_ENV`. `npm run test:build` builds the site and fails if any fragment of Behavioural content appears in the output. Don't "fix" the build to include it.
+
+## Adding a Topic
+
+1. Write its **Source Document** in `docs/source/<Section>/<Module>/<Topic>.md`, using the outline What it is → Why it matters → How it works → Trade-offs → Common interview angles → Sources. Check it against its sources (ADR-0001). A Module-wide guide can instead serve as the Source Document for several of its Topics: each of the 23 System Design concern Modules (Scaling, Load Balancing, Databases, Caching, CDN, CAP Theorem, Monolith vs Microservices, Service Discovery, API Communication, Message Queues, Events and Pub/Sub, Batch and Stream Processing, Real-Time Updates, Serverless, Failover and Redundancy, Rate Limiting, Timeouts and Retries, Observability, Authentication, Authorization, Encryption and Secrets, Testing, CI/CD and Deployments) is built from its masterclass in `docs/source/System Design/<Module>/`, and each Topic's header names the sections it's built from. The Design Interviews Module, last in study order, follows the default instead: each of its 30 worked interviews has its own Source Document in `docs/source/System Design/Interview Questions/`.
+2. Build the Topic as typed data in `src/content/...` (`TechnicalTopic` or `BehaviouralTopic` from `src/catalogue/types.ts`) and add it to a Module in `src/content/index.ts`. Don't contradict the Source Document, and write any new fact back into it.
+3. Visuals are SVG components in `src/visuals/`. `cacheShelfVisual`, `eventLoopVisual` and `cacheFlowVisual` take one frame per Step id, and Steps that share a visual animate from frame to frame. `cacheFlowVisual` is the general one for request flows: a row of parties (app, cache, database, CDN…), what each holds, and numbered arrows between them, dashed when they happen later. All three are built on `framedVisual`, which owns the frame lookup, the narrow-stage layout switch, the described SVG and the caption; a new visual of this kind supplies only its frames, a description and its drawing.
+4. `npm test` runs the integrity checks: 5–10 Questions per technical Topic, exactly one correct option each, every "revise this" link pointing at a real Step, a frame for every Step that shows a framed visual, Story references that exist, and unique ids.
+
+## Layout
+
+```
+src/
+  app/          App root (takes the catalogue as a prop) and Seam 1 tests
+  catalogue/    Content types, visibility, Question Bank pooling, integrity checks
+  content/      The real catalogue: Topics built from Source Documents
+  progress/     The progress store: the only code that touches localStorage
+  routing/      Hash routing, paths and route resolution
+  views/        Section picker, sidebar, Step player, Question Bank, Stories
+  visuals/      Hand-built isometric SVG visuals
+test/           Fake catalogue, render harness, and the Seam 3 build check
+docs/source/    Source Documents
+```
