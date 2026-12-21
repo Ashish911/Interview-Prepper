@@ -136,6 +136,17 @@ import { theBrowser } from './tech-stack/javascript/theBrowser'
 import { thisAndPrototypes } from './tech-stack/javascript/thisAndPrototypes'
 import { typescriptBridge } from './tech-stack/javascript/typescriptBridge'
 import { valuesAndTypes } from './tech-stack/javascript/valuesAndTypes'
+import { nodeArchitecture } from './tech-stack/nodejs/nodeArchitecture'
+import { nodeAuthRealtimeMessaging } from './tech-stack/nodejs/nodeAuthRealtimeMessaging'
+import { nodeCodingChallenges } from './tech-stack/nodejs/nodeCodingChallenges'
+import { nodeCoreModules } from './tech-stack/nodejs/nodeCoreModules'
+import { nodeDataAndSecurity } from './tech-stack/nodejs/nodeDataAndSecurity'
+import { nodeErrorsAndShutdown } from './tech-stack/nodejs/nodeErrorsAndShutdown'
+import { nodeHttpApis } from './tech-stack/nodejs/nodeHttpApis'
+import { nodeProduction } from './tech-stack/nodejs/nodeProduction'
+import { nodeScaling } from './tech-stack/nodejs/nodeScaling'
+import { nodeStreams } from './tech-stack/nodejs/nodeStreams'
+import { nodeTesting } from './tech-stack/nodejs/nodeTesting'
 
 const techStack: Section = {
   kind: 'technical',
@@ -162,6 +173,24 @@ const techStack: Section = {
         typescriptBridge,
         theBrowser,
         jsCodingChallenges,
+      ],
+    },
+    {
+      id: 'nodejs',
+      title: 'Node.js',
+      summary: 'libuv and the event loop, streams, HTTP APIs, security, scaling, testing and production.',
+      topics: [
+        nodeArchitecture,
+        nodeCoreModules,
+        nodeStreams,
+        nodeHttpApis,
+        nodeDataAndSecurity,
+        nodeErrorsAndShutdown,
+        nodeScaling,
+        nodeTesting,
+        nodeProduction,
+        nodeAuthRealtimeMessaging,
+        nodeCodingChallenges,
       ],
     },
   ],
