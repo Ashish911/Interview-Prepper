@@ -125,6 +125,14 @@ import { circuitBreakers } from './system-design/timeouts-and-retries/circuitBre
 import { retriesAndIdempotency } from './system-design/timeouts-and-retries/retriesAndIdempotency'
 import { timeouts } from './system-design/timeouts-and-retries/timeouts'
 import { eventLoop } from './tech-stack/javascript/eventLoop'
+import { dockerCompose } from './tech-stack/docker/dockerCompose'
+import { dockerfiles } from './tech-stack/docker/dockerfiles'
+import { dockerImages } from './tech-stack/docker/dockerImages'
+import { dockerNetworking } from './tech-stack/docker/dockerNetworking'
+import { dockerRegistriesAndCi } from './tech-stack/docker/dockerRegistriesAndCi'
+import { dockerRunning } from './tech-stack/docker/dockerRunning'
+import { dockerSecurity } from './tech-stack/docker/dockerSecurity'
+import { dockerStorage } from './tech-stack/docker/dockerStorage'
 import { javaCollections } from './tech-stack/java/javaCollections'
 import { javaEqualityAndPatterns } from './tech-stack/java/javaEqualityAndPatterns'
 import { javaExceptions } from './tech-stack/java/javaExceptions'
@@ -290,6 +298,21 @@ const techStack: Section = {
         springMicroservices,
         springMessagingAndSagas,
         springShipping,
+      ],
+    },
+    {
+      id: 'docker',
+      title: 'Docker',
+      summary: 'Images and layers, Dockerfiles, running, storage and networking, Compose, security and CI.',
+      topics: [
+        dockerImages,
+        dockerfiles,
+        dockerRunning,
+        dockerStorage,
+        dockerNetworking,
+        dockerCompose,
+        dockerSecurity,
+        dockerRegistriesAndCi,
       ],
     },
   ],
