@@ -17,20 +17,23 @@ const KEYWORDS = new Set([
 ])
 
 const TOKEN =
+  /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|(\b\d[\d_.]*[a-zA-Z]?\b)|(@?[A-Za-z_$][\w$]*)/g
+/** As TOKEN, but `#` also starts a comment. Elsewhere `#` is code, such as a JavaScript private field. */
+const HASH_TOKEN =
   /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|#[^\n]*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|(\b\d[\d_.]*[a-zA-Z]?\b)|(@?[A-Za-z_$][\w$]*)/g
+const HASH_COMMENTS = new Set(['conf', 'shell', 'bash', 'http', 'yaml', 'dockerfile'])
 
 type TokenKind = 'comment' | 'string' | 'number' | 'keyword' | 'annotation' | 'plain'
 
 function tokenize(source: string, language: string) {
   const tokens: { kind: TokenKind; text: string }[] = []
-  const hashComments = language === 'conf' || language === 'shell' || language === 'bash' || language === 'http'
   let last = 0
-  for (const match of source.matchAll(TOKEN)) {
+  for (const match of source.matchAll(HASH_COMMENTS.has(language) ? HASH_TOKEN : TOKEN)) {
     const [text, comment, string, number, word] = match
     const start = match.index
     if (start > last) tokens.push({ kind: 'plain', text: source.slice(last, start) })
     let kind: TokenKind = 'plain'
-    if (comment) kind = comment.startsWith('#') && !hashComments ? 'plain' : 'comment'
+    if (comment) kind = 'comment'
     else if (string) kind = 'string'
     else if (number) kind = 'number'
     else if (word?.startsWith('@')) kind = 'annotation'
