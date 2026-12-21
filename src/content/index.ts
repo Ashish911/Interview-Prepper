@@ -125,6 +125,19 @@ import { circuitBreakers } from './system-design/timeouts-and-retries/circuitBre
 import { retriesAndIdempotency } from './system-design/timeouts-and-retries/retriesAndIdempotency'
 import { timeouts } from './system-design/timeouts-and-retries/timeouts'
 import { eventLoop } from './tech-stack/javascript/eventLoop'
+import { javaCollections } from './tech-stack/java/javaCollections'
+import { javaEqualityAndPatterns } from './tech-stack/java/javaEqualityAndPatterns'
+import { javaExceptions } from './tech-stack/java/javaExceptions'
+import { javaExecutorsAndVirtualThreads } from './tech-stack/java/javaExecutorsAndVirtualThreads'
+import { javaFunctional } from './tech-stack/java/javaFunctional'
+import { javaGcAndDiagnosis } from './tech-stack/java/javaGcAndDiagnosis'
+import { javaGenerics } from './tech-stack/java/javaGenerics'
+import { javaHowJavaRuns } from './tech-stack/java/javaHowJavaRuns'
+import { javaJvmMemory } from './tech-stack/java/javaJvmMemory'
+import { javaModernPlatform } from './tech-stack/java/javaModernPlatform'
+import { javaObjects } from './tech-stack/java/javaObjects'
+import { javaStringsAndWrappers } from './tech-stack/java/javaStringsAndWrappers'
+import { javaThreadsAndLocks } from './tech-stack/java/javaThreadsAndLocks'
 import { errorsAndPerformance } from './tech-stack/javascript/errorsAndPerformance'
 import { functionsAndData } from './tech-stack/javascript/functionsAndData'
 import { jsCodingChallenges } from './tech-stack/javascript/jsCodingChallenges'
@@ -220,6 +233,28 @@ const techStack: Section = {
         reactTesting,
         reactRoutingAndPatterns,
         reactBuildChallenges,
+      ],
+    },
+    {
+      id: 'java',
+      title: 'Java',
+      summary: 'How the JVM runs code, objects, collections, generics, exceptions, streams, concurrency and GC.',
+      // The masterclass's long parts are split at section boundaries, as its
+      // header records.
+      topics: [
+        javaHowJavaRuns,
+        javaObjects,
+        javaEqualityAndPatterns,
+        javaStringsAndWrappers,
+        javaCollections,
+        javaGenerics,
+        javaExceptions,
+        javaFunctional,
+        javaThreadsAndLocks,
+        javaExecutorsAndVirtualThreads,
+        javaJvmMemory,
+        javaGcAndDiagnosis,
+        javaModernPlatform,
       ],
     },
   ],
