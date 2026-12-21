@@ -147,6 +147,17 @@ import { nodeProduction } from './tech-stack/nodejs/nodeProduction'
 import { nodeScaling } from './tech-stack/nodejs/nodeScaling'
 import { nodeStreams } from './tech-stack/nodejs/nodeStreams'
 import { nodeTesting } from './tech-stack/nodejs/nodeTesting'
+import { reactBuildChallenges } from './tech-stack/react/reactBuildChallenges'
+import { reactComponents } from './tech-stack/react/reactComponents'
+import { reactEffects } from './tech-stack/react/reactEffects'
+import { reactEventsAndForms } from './tech-stack/react/reactEventsAndForms'
+import { reactHooks } from './tech-stack/react/reactHooks'
+import { reactPerformance } from './tech-stack/react/reactPerformance'
+import { reactRenderingStrategies } from './tech-stack/react/reactRenderingStrategies'
+import { reactRoutingAndPatterns } from './tech-stack/react/reactRoutingAndPatterns'
+import { reactStateAndRendering } from './tech-stack/react/reactStateAndRendering'
+import { reactStateArchitecture } from './tech-stack/react/reactStateArchitecture'
+import { reactTesting } from './tech-stack/react/reactTesting'
 
 const techStack: Section = {
   kind: 'technical',
@@ -191,6 +202,24 @@ const techStack: Section = {
         nodeProduction,
         nodeAuthRealtimeMessaging,
         nodeCodingChallenges,
+      ],
+    },
+    {
+      id: 'react',
+      title: 'React',
+      summary: 'Rendering and state, hooks and effects, data fetching, performance, Server Components and testing.',
+      topics: [
+        reactComponents,
+        reactStateAndRendering,
+        reactEventsAndForms,
+        reactHooks,
+        reactEffects,
+        reactStateArchitecture,
+        reactPerformance,
+        reactRenderingStrategies,
+        reactTesting,
+        reactRoutingAndPatterns,
+        reactBuildChallenges,
       ],
     },
   ],
