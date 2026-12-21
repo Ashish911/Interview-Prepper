@@ -125,6 +125,16 @@ import { circuitBreakers } from './system-design/timeouts-and-retries/circuitBre
 import { retriesAndIdempotency } from './system-design/timeouts-and-retries/retriesAndIdempotency'
 import { timeouts } from './system-design/timeouts-and-retries/timeouts'
 import { eventLoop } from './tech-stack/javascript/eventLoop'
+import { awsAccountSetup } from './tech-stack/aws/awsAccountSetup'
+import { awsBudgetArchitectures } from './tech-stack/aws/awsBudgetArchitectures'
+import { awsCostTraps } from './tech-stack/aws/awsCostTraps'
+import { awsIacAndCicd } from './tech-stack/aws/awsIacAndCicd'
+import { awsServicesAndCosts } from './tech-stack/aws/awsServicesAndCosts'
+import { gcpArchitectures } from './tech-stack/gcp/gcpArchitectures'
+import { gcpCostTraps } from './tech-stack/gcp/gcpCostTraps'
+import { gcpDeploying } from './tech-stack/gcp/gcpDeploying'
+import { gcpServicesAndCosts } from './tech-stack/gcp/gcpServicesAndCosts'
+import { gcpSetup } from './tech-stack/gcp/gcpSetup'
 import { dockerCompose } from './tech-stack/docker/dockerCompose'
 import { dockerfiles } from './tech-stack/docker/dockerfiles'
 import { dockerImages } from './tech-stack/docker/dockerImages'
@@ -207,6 +217,9 @@ const techStack: Section = {
   id: 'tech-stack',
   title: 'Tech Stack',
   description: 'The technologies on my CV, one Module each.',
+  // In learning order: the language, then the runtime and front end built on
+  // it, Java and Spring Boot, then packaging, orchestration and the clouds.
+  // Each Module's Topics follow its masterclass, the Module's Source Document.
   modules: [
     {
       id: 'javascript',
@@ -338,6 +351,30 @@ const techStack: Section = {
         k8sStatefulWorkloads,
         k8sSecurity,
         k8sOperating,
+      ],
+    },
+    {
+      id: 'aws',
+      title: 'AWS',
+      summary: 'AWS on a small budget: safe setup, what services cost, three architectures, cost traps and IaC.',
+      topics: [
+        awsAccountSetup,
+        awsServicesAndCosts,
+        awsBudgetArchitectures,
+        awsCostTraps,
+        awsIacAndCicd,
+      ],
+    },
+    {
+      id: 'gcp',
+      title: 'GCP',
+      summary: 'Google Cloud on a small budget: Cloud Run at the centre, costs, architectures, traps and deploying.',
+      topics: [
+        gcpSetup,
+        gcpServicesAndCosts,
+        gcpArchitectures,
+        gcpCostTraps,
+        gcpDeploying,
       ],
     },
   ],
