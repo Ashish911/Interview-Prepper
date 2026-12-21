@@ -160,6 +160,19 @@ import { nodeProduction } from './tech-stack/nodejs/nodeProduction'
 import { nodeScaling } from './tech-stack/nodejs/nodeScaling'
 import { nodeStreams } from './tech-stack/nodejs/nodeStreams'
 import { nodeTesting } from './tech-stack/nodejs/nodeTesting'
+import { springAsyncAndPerformance } from './tech-stack/spring-boot/springAsyncAndPerformance'
+import { springBootAdds } from './tech-stack/spring-boot/springBootAdds'
+import { springContainer } from './tech-stack/spring-boot/springContainer'
+import { springJpa } from './tech-stack/spring-boot/springJpa'
+import { springMessagingAndSagas } from './tech-stack/spring-boot/springMessagingAndSagas'
+import { springMicroservices } from './tech-stack/spring-boot/springMicroservices'
+import { springObservability } from './tech-stack/spring-boot/springObservability'
+import { springProxiesAndAop } from './tech-stack/spring-boot/springProxiesAndAop'
+import { springSecurity } from './tech-stack/spring-boot/springSecurity'
+import { springShipping } from './tech-stack/spring-boot/springShipping'
+import { springTesting } from './tech-stack/spring-boot/springTesting'
+import { springTransactions } from './tech-stack/spring-boot/springTransactions'
+import { springWebLayer } from './tech-stack/spring-boot/springWebLayer'
 import { reactBuildChallenges } from './tech-stack/react/reactBuildChallenges'
 import { reactComponents } from './tech-stack/react/reactComponents'
 import { reactEffects } from './tech-stack/react/reactEffects'
@@ -255,6 +268,28 @@ const techStack: Section = {
         javaJvmMemory,
         javaGcAndDiagnosis,
         javaModernPlatform,
+      ],
+    },
+    {
+      id: 'spring-boot',
+      title: 'Spring Boot',
+      summary: 'The container and proxies, web and persistence, security, testing, production and microservices.',
+      // The masterclass's long parts are split at section boundaries, as its
+      // header records.
+      topics: [
+        springContainer,
+        springProxiesAndAop,
+        springBootAdds,
+        springWebLayer,
+        springJpa,
+        springTransactions,
+        springSecurity,
+        springTesting,
+        springObservability,
+        springAsyncAndPerformance,
+        springMicroservices,
+        springMessagingAndSagas,
+        springShipping,
       ],
     },
   ],
