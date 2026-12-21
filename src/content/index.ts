@@ -157,6 +157,15 @@ import { theBrowser } from './tech-stack/javascript/theBrowser'
 import { thisAndPrototypes } from './tech-stack/javascript/thisAndPrototypes'
 import { typescriptBridge } from './tech-stack/javascript/typescriptBridge'
 import { valuesAndTypes } from './tech-stack/javascript/valuesAndTypes'
+import { k8sArchitecture } from './tech-stack/kubernetes/k8sArchitecture'
+import { k8sConfiguration } from './tech-stack/kubernetes/k8sConfiguration'
+import { k8sDeployments } from './tech-stack/kubernetes/k8sDeployments'
+import { k8sHealthAndResources } from './tech-stack/kubernetes/k8sHealthAndResources'
+import { k8sNetworking } from './tech-stack/kubernetes/k8sNetworking'
+import { k8sOperating } from './tech-stack/kubernetes/k8sOperating'
+import { k8sScaling } from './tech-stack/kubernetes/k8sScaling'
+import { k8sSecurity } from './tech-stack/kubernetes/k8sSecurity'
+import { k8sStatefulWorkloads } from './tech-stack/kubernetes/k8sStatefulWorkloads'
 import { nodeArchitecture } from './tech-stack/nodejs/nodeArchitecture'
 import { nodeAuthRealtimeMessaging } from './tech-stack/nodejs/nodeAuthRealtimeMessaging'
 import { nodeCodingChallenges } from './tech-stack/nodejs/nodeCodingChallenges'
@@ -313,6 +322,22 @@ const techStack: Section = {
         dockerCompose,
         dockerSecurity,
         dockerRegistriesAndCi,
+      ],
+    },
+    {
+      id: 'kubernetes',
+      title: 'Kubernetes',
+      summary: 'The control plane, Deployments, Services and Gateways, config, probes, scaling, security and debugging.',
+      topics: [
+        k8sArchitecture,
+        k8sDeployments,
+        k8sNetworking,
+        k8sConfiguration,
+        k8sHealthAndResources,
+        k8sScaling,
+        k8sStatefulWorkloads,
+        k8sSecurity,
+        k8sOperating,
       ],
     },
   ],
