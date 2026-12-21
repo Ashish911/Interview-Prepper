@@ -14,7 +14,7 @@ const flow = cacheFlowVisual({
   generations: {
     title: 'Generational collection',
     nodes: [
-      { id: 'eden', name: 'Eden', sub: 'new objects', holds: 'most die', tone: 'green' },
+      { id: 'eden', name: 'Eden', sub: 'new objects', tone: 'green' },
       { id: 'survivor', name: 'Survivor', sub: 'young gen', tone: 'blue' },
       { id: 'old', name: 'Old gen', sub: 'promoted', tone: 'violet' },
     ],

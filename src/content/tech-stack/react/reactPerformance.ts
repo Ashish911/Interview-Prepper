@@ -45,11 +45,11 @@ const timeline = timelineVisual({
     ends: ['keypress', 'list ready'],
     events: [
       { id: 'key', at: 0.04, label: 'keypress', tone: 'blue' },
-      { id: 'input', at: 0.12, label: 'input updates', detail: 'urgent', tone: 'green' },
+      { id: 'input', at: 0.2, label: 'input updates', detail: 'urgent', tone: 'green' },
       { id: 'key2', at: 0.4, label: 'next key', detail: 'interrupts list', tone: 'blue' },
       { id: 'list', at: 0.92, label: 'list renders', detail: '10,000 rows', tone: 'violet' },
     ],
-    ranges: [{ id: 'bg', from: 0.14, to: 0.92, label: 'transition', tone: 'violet' }],
+    ranges: [{ id: 'bg', from: 0.22, to: 0.92, label: 'transition', tone: 'violet' }],
     caption: 'Typing is urgent; re-filtering 10,000 rows isn’t. React interrupts the slow render to keep the input responsive.',
   },
 })

@@ -350,6 +350,129 @@ describe('The real catalogue', () => {
     ])
   })
 
+  it('has a Tech Stack Module per masterclass, each with its Topics in study order', () => {
+    const techStack = realCatalogue.sections.find((section) => section.id === 'tech-stack')
+    const modules = techStack?.kind === 'technical' ? techStack.modules : []
+    const topicsOf = (id: string) => modules.find((m) => m.id === id)?.topics.map((t) => t.title)
+
+    expect(modules.map((m) => m.title)).toEqual([
+      'JavaScript',
+      'Node.js',
+      'React',
+      'Java',
+      'Spring Boot',
+      'Docker',
+      'Kubernetes',
+      'AWS',
+      'GCP',
+    ])
+    expect(topicsOf('javascript')).toEqual([
+      'Values, Types and Coercion',
+      'Scope, Hoisting and Closures',
+      'this, Prototypes and Classes',
+      'Functions, Arrays and Objects',
+      'Event Loop',
+      'Promises and async/await',
+      'Modules, Tooling and Runtimes',
+      'Modern JavaScript',
+      'Errors, Memory and Performance',
+      'The TypeScript Bridge',
+      'The Browser',
+      'JavaScript Coding Challenges',
+    ])
+    expect(topicsOf('nodejs')).toEqual([
+      'Node’s Architecture and Event Loop',
+      'Core Modules',
+      'Streams and Backpressure',
+      'Building HTTP APIs',
+      'Data, Configuration and Security',
+      'Errors, Logging and Graceful Shutdown',
+      'Scaling Node',
+      'Testing and the Built-in Toolchain',
+      'Running Node in Production',
+      'Authentication, Real-Time and Messaging',
+      'Node.js Coding Challenges',
+    ])
+    expect(topicsOf('react')).toEqual([
+      'Components, JSX and Props',
+      'State and Rendering',
+      'Events, Forms and Actions',
+      'Hooks in Depth',
+      'Effects and Stale Closures',
+      'State Architecture and Data Fetching',
+      'Performance',
+      'Rendering Strategies and Server Components',
+      'Testing, Accessibility and TypeScript',
+      'Routing, Error Boundaries, Patterns and Internals',
+      'React Build Challenges',
+    ])
+    expect(topicsOf('java')).toEqual([
+      'How Java Runs',
+      'Modelling with Objects',
+      'Enums, Equality, Immutability and Patterns',
+      'Strings and Wrappers',
+      'Collections and HashMap',
+      'Generics',
+      'Handling Failure',
+      'Functional Java',
+      'Threads, Locks and the Memory Model',
+      'Executors, Async and Virtual Threads',
+      'JVM Memory, Class Loading and Reflection',
+      'Garbage Collection, the JIT and Diagnosis',
+      'The Modern Platform',
+    ])
+    expect(topicsOf('spring-boot')).toEqual([
+      'The Spring Container',
+      'Proxies and AOP',
+      'What Spring Boot Adds',
+      'Building the Web Layer',
+      'Persistence with JPA',
+      'Transactions, Locking and the Database in Production',
+      'Securing the Service',
+      'Testing the Service',
+      'Running in Production: Observability',
+      'Async, Caching and Performance',
+      'From One Service to Many',
+      'Messaging, Sagas and the Outbox',
+      'Shipping It',
+    ])
+    expect(topicsOf('docker')).toEqual([
+      'Images, Layers and Containers',
+      'Writing Dockerfiles',
+      'Running Containers',
+      'Storage: Volumes and Bind Mounts',
+      'Networking',
+      'Docker Compose for Local Stacks',
+      'Security and Image Hygiene',
+      'Registries, CI and the Path to Production',
+    ])
+    expect(topicsOf('kubernetes')).toEqual([
+      'Architecture and the Reconcile Loop',
+      'Pods, Deployments and ReplicaSets',
+      'Services, Ingress and the Gateway API',
+      'ConfigMaps, Secrets and Namespaces',
+      'Health, Resources and Scheduling',
+      'Scaling Pods and Nodes',
+      'State, Storage and Other Workloads',
+      'Security: RBAC, Identities and Policies',
+      'Deploying, Operating and Debugging',
+    ])
+    expect(topicsOf('aws')).toEqual([
+      'Setting Up an AWS Account Safely',
+      'The AWS Services That Matter',
+      'Three Budget Architectures',
+      'Cost Traps',
+      'Infrastructure as Code and CI/CD on a Budget',
+    ])
+    expect(topicsOf('gcp')).toEqual([
+      'Setting Up Google Cloud Safely',
+      'The Google Cloud Services That Matter',
+      'Three Budget Architectures on Google Cloud',
+      'Google Cloud Cost Traps',
+      'Deploying: Cloud Run, CI/CD and Terraform',
+    ])
+  })
+
   it('has the Caching Masterclass’s Topics in the Caching Module, in study order', () => {
     const systemDesign = realCatalogue.sections.find((section) => section.id === 'system-design')
     const caching = systemDesign?.kind === 'technical' ? systemDesign.modules.find((m) => m.id === 'caching') : undefined

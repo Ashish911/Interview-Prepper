@@ -56,12 +56,12 @@ const timeline = timelineVisual({
     events: [
       { id: 'term', at: 0.03, label: 'SIGTERM', detail: 'not ready', tone: 'orange' },
       { id: 'drain', at: 0.3, label: 'drain', detail: 'in-flight finish', tone: 'blue' },
-      { id: 'close', at: 0.5, label: 'close', detail: 'listeners, pools', tone: 'violet' },
-      { id: 'exit', at: 0.6, label: 'exit', tone: 'green' },
+      { id: 'close', at: 0.48, label: 'close', detail: 'listeners, pools', tone: 'violet' },
+      { id: 'exit', at: 0.66, label: 'exit', tone: 'green' },
       { id: 'kill', at: 0.98, label: 'platform kill', detail: 'grace ends', tone: 'rose' },
     ],
     ranges: [
-      { id: 'spring', from: 0.03, to: 0.6, label: 'Spring: 30 s max', tone: 'blue' },
+      { id: 'spring', from: 0.03, to: 0.66, label: 'Spring: 30 s max', tone: 'blue' },
       { id: 'platform', from: 0.03, to: 0.98, label: 'platform grace', tone: 'orange' },
     ],
     caption: 'The platform’s grace period must be longer than Spring’s, or the process is killed partway through.',

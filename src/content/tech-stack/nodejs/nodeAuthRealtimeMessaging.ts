@@ -53,7 +53,7 @@ const flow = cacheFlowVisual({
     title: 'The outbox pattern',
     nodes: [
       { id: 'svc', name: 'Service', tone: 'blue' },
-      { id: 'db', name: 'Database', sub: 'order + outbox', tone: 'green' },
+      { id: 'db', name: 'Database', sub: 'one tx', tone: 'green' },
       { id: 'relay', name: 'Relay', tone: 'violet' },
       { id: 'queue', name: 'Queue', tone: 'orange' },
     ],

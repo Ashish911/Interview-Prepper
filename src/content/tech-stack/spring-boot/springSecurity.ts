@@ -29,7 +29,7 @@ const flow = cacheFlowVisual({
     title: 'Authenticating',
     nodes: [
       { id: 'filter', name: 'Filter', sub: 'wraps creds', tone: 'blue' },
-      { id: 'manager', name: 'Auth manager', tone: 'violet' },
+      { id: 'manager', name: 'Manager', tone: 'violet' },
       { id: 'provider', name: 'Provider', sub: 'checks', tone: 'green' },
       { id: 'holder', name: 'Context', sub: 'per thread', holds: 'user', tone: 'orange' },
     ],

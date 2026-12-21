@@ -42,7 +42,7 @@ const timeline = timelineVisual({
     ends: ['submit', 'server replies'],
     events: [
       { id: 'submit', at: 0.04, label: 'submit', tone: 'blue' },
-      { id: 'shown', at: 0.12, label: 'shown now', detail: 'pending: true', tone: 'green' },
+      { id: 'shown', at: 0.22, label: 'shown now', detail: 'pending: true', tone: 'green' },
       { id: 'ok', at: 0.86, label: 'saved', detail: 'real data replaces it', tone: 'green' },
     ],
     ranges: [{ id: 'request', from: 0.04, to: 0.86, label: 'request in flight', tone: 'violet' }],

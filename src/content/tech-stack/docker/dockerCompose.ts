@@ -16,7 +16,7 @@ const timeline = timelineVisual({
     events: [
       { id: 'db-start', at: 0.04, label: 'db started', tone: 'blue' },
       { id: 'healthy', at: 0.52, label: 'db healthy', detail: 'pg_isready ok', tone: 'green' },
-      { id: 'api-start', at: 0.6, label: 'api starts', tone: 'violet' },
+      { id: 'api-start', at: 0.7, label: 'api starts', tone: 'violet' },
       { id: 'ready', at: 0.92, label: 'api ready', tone: 'green' },
     ],
     ranges: [{ id: 'wait', from: 0.04, to: 0.52, label: 'api waits', tone: 'orange' }],

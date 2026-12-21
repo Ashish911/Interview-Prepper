@@ -39,7 +39,7 @@ const flow = cacheFlowVisual({
   kafka: {
     title: 'Keys, partitions, groups',
     nodes: [
-      { id: 'producer', name: 'Orders', sub: 'key = orderId', tone: 'blue' },
+      { id: 'producer', name: 'Orders', sub: 'by order id', tone: 'blue' },
       { id: 'p0', name: 'Partition 0', holds: 'o-7', tone: 'violet' },
       { id: 'p1', name: 'Partition 1', holds: 'o-9', tone: 'violet' },
       { id: 'group', name: 'Inventory', sub: 'consumer grp', tone: 'green' },
@@ -55,7 +55,7 @@ const flow = cacheFlowVisual({
     title: 'The transactional outbox',
     nodes: [
       { id: 'service', name: 'Orders', tone: 'blue' },
-      { id: 'db', name: 'Database', sub: 'order + outbox', holds: '1 tx', tone: 'green' },
+      { id: 'db', name: 'Database', sub: 'both rows', holds: '1 tx', tone: 'green' },
       { id: 'relay', name: 'Relay', sub: 'poll or CDC', tone: 'violet' },
       { id: 'broker', name: 'Broker', tone: 'orange' },
     ],

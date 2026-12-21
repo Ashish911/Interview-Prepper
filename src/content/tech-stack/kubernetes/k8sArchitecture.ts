@@ -16,7 +16,7 @@ const flow = cacheFlowVisual({
       { id: 'kubectl', name: 'kubectl', tone: 'paper' },
       { id: 'api', name: 'API server', sub: 'only door', tone: 'violet' },
       { id: 'etcd', name: 'etcd', sub: 'the state', tone: 'orange' },
-      { id: 'controllers', name: 'Controllers', sub: 'scheduler too', tone: 'blue' },
+      { id: 'controllers', name: 'Watchers', sub: 'ctrl, sched', tone: 'blue' },
       { id: 'kubelet', name: 'kubelet', sub: 'on a node', tone: 'green' },
     ],
     arrows: [

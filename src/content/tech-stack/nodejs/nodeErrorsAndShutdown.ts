@@ -43,9 +43,9 @@ const timeline = timelineVisual({
     events: [
       { id: 'term', at: 0.02, label: 'SIGTERM', detail: 'readiness fails', tone: 'orange' },
       { id: 'close', at: 0.16, label: 'server.close()', detail: 'no new conns', tone: 'blue' },
-      { id: 'drain', at: 0.45, label: 'in-flight done', tone: 'green' },
-      { id: 'pool', at: 0.58, label: 'pool.end()', detail: 'consumers stop', tone: 'violet' },
-      { id: 'exit', at: 0.68, label: 'exit(0)', tone: 'green' },
+      { id: 'drain', at: 0.38, label: 'in-flight done', tone: 'green' },
+      { id: 'pool', at: 0.55, label: 'pool.end()', tone: 'violet' },
+      { id: 'exit', at: 0.72, label: 'exit(0)', tone: 'green' },
       { id: 'kill', at: 0.98, label: 'SIGKILL', detail: 'if still running', tone: 'rose' },
     ],
     ranges: [{ id: 'grace', from: 0.02, to: 0.98, label: '30 s grace', tone: 'orange' }],
