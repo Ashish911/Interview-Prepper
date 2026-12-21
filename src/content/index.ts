@@ -125,6 +125,17 @@ import { circuitBreakers } from './system-design/timeouts-and-retries/circuitBre
 import { retriesAndIdempotency } from './system-design/timeouts-and-retries/retriesAndIdempotency'
 import { timeouts } from './system-design/timeouts-and-retries/timeouts'
 import { eventLoop } from './tech-stack/javascript/eventLoop'
+import { errorsAndPerformance } from './tech-stack/javascript/errorsAndPerformance'
+import { functionsAndData } from './tech-stack/javascript/functionsAndData'
+import { jsCodingChallenges } from './tech-stack/javascript/jsCodingChallenges'
+import { modernJavaScript } from './tech-stack/javascript/modernJavaScript'
+import { modulesAndTooling } from './tech-stack/javascript/modulesAndTooling'
+import { promisesAndAsync } from './tech-stack/javascript/promisesAndAsync'
+import { scopeAndClosures } from './tech-stack/javascript/scopeAndClosures'
+import { theBrowser } from './tech-stack/javascript/theBrowser'
+import { thisAndPrototypes } from './tech-stack/javascript/thisAndPrototypes'
+import { typescriptBridge } from './tech-stack/javascript/typescriptBridge'
+import { valuesAndTypes } from './tech-stack/javascript/valuesAndTypes'
 
 const techStack: Section = {
   kind: 'technical',
@@ -135,8 +146,23 @@ const techStack: Section = {
     {
       id: 'javascript',
       title: 'JavaScript',
-      summary: 'How the runtime really runs your code, from the call stack to the event loop.',
-      topics: [eventLoop],
+      summary: 'Types, closures, this and prototypes, the event loop and async, modules, TypeScript and the browser.',
+      // Each Topic follows a part of the JavaScript masterclass, the Module's
+      // Source Document; Part 5 has two, the event loop and then promises.
+      topics: [
+        valuesAndTypes,
+        scopeAndClosures,
+        thisAndPrototypes,
+        functionsAndData,
+        eventLoop,
+        promisesAndAsync,
+        modulesAndTooling,
+        modernJavaScript,
+        errorsAndPerformance,
+        typescriptBridge,
+        theBrowser,
+        jsCodingChallenges,
+      ],
     },
   ],
 }
