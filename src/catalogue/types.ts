@@ -87,9 +87,34 @@ export interface VisualIllustration {
 
 export interface CodeIllustration {
   readonly kind: 'code'
-  readonly language: string
+  readonly language: CodeLanguage
   readonly source: string
 }
+
+/**
+ * The languages a code sample can be in. Each has its own highlighting rules
+ * in CodeSample, so a new one is added here and there together. `text` is
+ * for anything that isn't code in one language: shown plain, numbers aside.
+ */
+export type CodeLanguage =
+  | 'cedar'
+  | 'conf'
+  | 'dockerfile'
+  | 'graphql'
+  | 'hcl'
+  | 'http'
+  | 'java'
+  | 'javascript'
+  | 'json'
+  | 'jsx'
+  | 'lua'
+  | 'protobuf'
+  | 'shell'
+  | 'sql'
+  | 'text'
+  | 'tsx'
+  | 'typescript'
+  | 'yaml'
 
 /** What every visual receives: the current Step and its position in the Topic. */
 export interface VisualProps {

@@ -78,7 +78,7 @@ gcloud run deploy orders-api --source . --region us-central1 \\
         'The same Terraform skills transfer to AWS, which is why it appears in so many job ads. `terraform destroy`, or deleting the project, cleans up completely.\n\nCloud Run sends logs and metrics to Cloud Logging and Monitoring automatically; add an uptime check and a 5xx alert, and Error Reporting groups exceptions with no setup.',
       illustration: {
         kind: 'code',
-        language: 'text',
+        language: 'hcl',
         source: `resource "google_cloud_run_v2_service" "api" {
   name     = "orders-api"
   location = "us-central1"
