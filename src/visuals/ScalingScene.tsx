@@ -1,5 +1,5 @@
 import { useReducedMotion } from 'motion/react'
-import { useEffect, useReducer, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { Visual, VisualProps } from '../catalogue/types'
 import '../styles/scaling-scene.css'
 
@@ -486,49 +486,38 @@ function target(m: Model): number[] {
 /** Eases the scene's quantities toward their target, frame by frame, as the design does. */
 function useEased(goal: readonly number[]): readonly number[] {
   const reduced = useReducedMotion()
-  const cur = useRef<number[] | null>(null)
-  const latest = useRef(goal)
-  const [, redraw] = useReducer((n: number) => n + 1, 0)
+  const [shown, setShown] = useState<readonly number[]>(goal)
+  // The frame being eased, read and written only by the animation below.
+  const easing = useRef<readonly number[]>(goal)
   const key = goal.join(' ')
 
   useEffect(() => {
-    latest.current = goal
-  })
-
-  useEffect(() => {
-    const now = cur.current
-    if (!now) return
-    const settled = !now.some((c, i) => Math.abs(c - latest.current[i]) > 0.004)
-    if (settled) return
-    if (reduced) {
-      cur.current = latest.current.slice()
-      redraw()
-      return
-    }
+    if (reduced) return
+    const to = key.split(' ').map(Number)
+    if (!easing.current.some((c, i) => Math.abs(c - to[i]) > 0.004)) return
     let raf = 0
     let last = 0
     const tick = (t: number) => {
       const dt = last ? Math.min(0.05, (t - last) / 1000) : 0.016
       last = t
       let more = false
-      const g = latest.current
-      cur.current = (cur.current ?? g.slice()).map((c, i) => {
-        const d = g[i] - c
-        if (Math.abs(d) < 0.004) return g[i]
+      easing.current = easing.current.map((c, i) => {
+        const d = to[i] - c
+        if (Math.abs(d) < 0.004) return to[i]
         more = true
         // App units further up the stack settle a little later.
         const u = i < 24 ? Math.floor(i / 4) : 0
         return c + d * (1 - Math.exp(-dt * (8 - u * 0.7)))
       })
-      redraw()
+      setShown(easing.current)
       if (more) raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
   }, [key, reduced])
 
-  if (!cur.current) cur.current = goal.slice()
-  return cur.current
+  // With reduced motion the scene jumps straight to where it is going.
+  return reduced ? goal : shown
 }
 
 // ---------- Drawing ----------
