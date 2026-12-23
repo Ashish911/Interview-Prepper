@@ -185,10 +185,10 @@ export const loadBalancingAlgorithms: TechnicalTopic = {
       id: 'algo-rr-default',
       prompt: 'What is the ALB’s default algorithm, and when is it right?',
       options: [
-        'Round robin, when requests are similar and instances identical',
-        'Least outstanding requests, when durations vary',
         'IP hash, for stickiness',
+        'Round robin, when requests are similar and instances identical',
         'Consistent hashing, for caches',
+        'Least outstanding requests, when durations vary',
       ],
       answer: 'Round robin, when requests are similar and instances identical',
       explanation: 'It falls down when some requests are far heavier than others.',
@@ -197,7 +197,7 @@ export const loadBalancingAlgorithms: TechnicalTopic = {
     {
       id: 'algo-canary',
       prompt: 'You want 90% of traffic on v1 and 10% on a v2 canary. Which algorithm?',
-      options: ['Weighted round robin', 'IP hash', 'Least connections', 'Random with two choices'],
+      options: ['Random with two choices', 'IP hash', 'Weighted round robin', 'Least connections'],
       answer: 'Weighted round robin',
       explanation: 'Targets get requests in turn, in proportion to their weights.',
       stepId: 'round-robin',
@@ -206,10 +206,10 @@ export const loadBalancingAlgorithms: TechnicalTopic = {
       id: 'algo-mixed',
       prompt: 'An API mixes 5 ms lookups with 3-second exports, and round robin builds long queues. What’s the quickest change?',
       options: [
-        'Switch to least outstanding requests',
-        'Switch to IP hash',
         'Add sticky sessions',
         'Lower the health check interval',
+        'Switch to least outstanding requests',
+        'Switch to IP hash',
       ],
       answer: 'Switch to least outstanding requests',
       explanation: 'Busy instances get fewer new requests. Moving exports to an async job is even better.',
@@ -227,8 +227,8 @@ export const loadBalancingAlgorithms: TechnicalTopic = {
       id: 'algo-nat',
       prompt: 'What’s the weakness of IP hash balancing?',
       options: [
-        'Clients behind one NAT all land on one target',
         'It needs cookies',
+        'Clients behind one NAT all land on one target',
         'It can’t do stickiness',
         'It needs load information from every target',
       ],
@@ -239,7 +239,7 @@ export const loadBalancingAlgorithms: TechnicalTopic = {
     {
       id: 'algo-mod-n',
       prompt: 'A cache cluster using hash(key) % N grows from 4 to 5 nodes. Roughly how many keys remap?',
-      options: ['About 80%', 'About 20%', 'About 1/N', 'None'],
+      options: ['About 1/N', 'About 20%', 'About 80%', 'None'],
       answer: 'About 80%',
       explanation: 'That’s why the hit rate collapses. Consistent hashing moves only about 1/N.',
       stepId: 'mod-n',
@@ -247,7 +247,7 @@ export const loadBalancingAlgorithms: TechnicalTopic = {
     {
       id: 'algo-consistent',
       prompt: 'What does consistent hashing need to spread load evenly?',
-      options: ['Virtual nodes', 'Sticky sessions', 'A larger N', 'Slow start'],
+      options: ['Sticky sessions', 'Slow start', 'A larger N', 'Virtual nodes'],
       answer: 'Virtual nodes',
       explanation: 'Each physical node takes many points on the ring, which evens out the gaps.',
       stepId: 'consistent-hashing',

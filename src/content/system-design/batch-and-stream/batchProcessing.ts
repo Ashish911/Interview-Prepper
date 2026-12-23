@@ -129,9 +129,9 @@ export const batchProcessing: TechnicalTopic = {
       id: 'batch-vs-stream',
       prompt: 'What mainly decides between batch and stream processing?',
       options: [
-        'How fresh the result must be, and what that freshness costs',
-        'Which language the team uses',
         'Whether the data is in JSON',
+        'Which language the team uses',
+        'How fresh the result must be, and what that freshness costs',
         'How many users the app has',
       ],
       answer: 'How fresh the result must be, and what that freshness costs',
@@ -141,7 +141,7 @@ export const batchProcessing: TechnicalTopic = {
     {
       id: 'batch-shuffle',
       prompt: 'Which MapReduce phase is usually the bottleneck?',
-      options: ['The shuffle', 'The map', 'Reading input', 'Writing output'],
+      options: ['The shuffle', 'Reading input', 'Writing output', 'The map'],
       answer: 'The shuffle',
       explanation: 'It sends every pair across the network to the reducer for its key.',
       stepId: 'mapreduce',
@@ -163,9 +163,9 @@ export const batchProcessing: TechnicalTopic = {
       id: 'batch-rerun',
       prompt: 'A nightly job double-counted revenue after a rerun. What design prevents it?',
       options: [
-        'Write a new output partition and swap it in, instead of appending',
-        'Never rerun jobs',
         'Run the job twice and average',
+        'Never rerun jobs',
+        'Write a new output partition and swap it in, instead of appending',
         'Append with a timestamp',
       ],
       answer: 'Write a new output partition and swap it in, instead of appending',
@@ -175,7 +175,7 @@ export const batchProcessing: TechnicalTopic = {
     {
       id: 'batch-skew',
       prompt: 'One key holds 30% of the data and one task runs for 6 hours. What helps?',
-      options: ['Salt the hot key or handle it separately', 'Add more reducers only', 'Use CSV instead of Parquet', 'Run the job less often'],
+      options: ['Run the job less often', 'Add more reducers only', 'Use CSV instead of Parquet', 'Salt the hot key or handle it separately'],
       answer: 'Salt the hot key or handle it separately',
       explanation: 'More reducers don’t help when one key all goes to one of them.',
       stepId: 'formats-skew',
@@ -183,7 +183,7 @@ export const batchProcessing: TechnicalTopic = {
     {
       id: 'batch-iceberg',
       prompt: 'What do open table formats like Iceberg add on top of S3?',
-      options: ['ACID commits, schema evolution and time travel', 'Real-time streaming', 'Faster networking', 'Encryption keys'],
+      options: ['Real-time streaming', 'ACID commits, schema evolution and time travel', 'Encryption keys', 'Faster networking'],
       answer: 'ACID commits, schema evolution and time travel',
       explanation: 'Delta Lake and Hudi do the same.',
       stepId: 'formats-skew',
@@ -193,9 +193,9 @@ export const batchProcessing: TechnicalTopic = {
       prompt: 'Why is ELT the modern default over ETL?',
       options: [
         'Storage is cheap and raw data can be reprocessed later',
+        'Warehouses can’t store raw data',
         'It avoids SQL',
         'It transforms data before it’s stored',
-        'Warehouses can’t store raw data',
       ],
       answer: 'Storage is cheap and raw data can be reprocessed later',
       explanation: 'Load raw data first, then transform in the warehouse, often with dbt.',

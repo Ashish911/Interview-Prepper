@@ -129,10 +129,10 @@ export const balancingAndMesh: TechnicalTopic = {
       id: 'mesh-p2c',
       prompt: 'How does “power of two choices” pick an instance?',
       options: [
+        'Hash the key twice',
+        'Send to the two least-loaded instances at once',
         'Pick two at random and send to the less loaded',
         'Alternate between two fixed instances',
-        'Send to the two least-loaded instances at once',
-        'Hash the key twice',
       ],
       answer: 'Pick two at random and send to the less loaded',
       explanation: 'Near-optimal with little coordination; used by Envoy and many proxies.',
@@ -141,7 +141,7 @@ export const balancingAndMesh: TechnicalTopic = {
     {
       id: 'mesh-variable-cost',
       prompt: 'Requests vary widely in cost. Which algorithm suits that?',
-      options: ['Least outstanding requests', 'Round robin', 'Random', 'DNS round robin'],
+      options: ['DNS round robin', 'Random', 'Least outstanding requests', 'Round robin'],
       answer: 'Least outstanding requests',
       explanation: 'It sends work to the instance with the fewest requests in flight.',
       stepId: 'algorithms',
@@ -149,7 +149,7 @@ export const balancingAndMesh: TechnicalTopic = {
     {
       id: 'mesh-zone',
       prompt: 'What does zone-aware balancing save?',
-      options: ['Latency and cross-AZ data transfer cost', 'Memory on the balancer', 'TLS handshakes', 'Database connections'],
+      options: ['Memory on the balancer', 'Database connections', 'TLS handshakes', 'Latency and cross-AZ data transfer cost'],
       answer: 'Latency and cross-AZ data transfer cost',
       explanation: 'It prefers instances in the caller’s availability zone.',
       stepId: 'algorithms',
@@ -158,10 +158,10 @@ export const balancingAndMesh: TechnicalTopic = {
       id: 'mesh-grpc',
       prompt: 'Why does all gRPC traffic land on one pod behind an L4 balancer?',
       options: [
-        'L4 balances connections, and gRPC keeps one long-lived connection',
         'gRPC can’t use HTTP/2',
-        'L4 balancers only support one backend',
         'The pods fail health checks',
+        'L4 balances connections, and gRPC keeps one long-lived connection',
+        'L4 balancers only support one backend',
       ],
       answer: 'L4 balances connections, and gRPC keeps one long-lived connection',
       explanation: 'Fix it with L7 or client-side balancing.',
@@ -170,7 +170,7 @@ export const balancingAndMesh: TechnicalTopic = {
     {
       id: 'mesh-gives',
       prompt: 'Which does a service mesh give you without code changes?',
-      options: ['mTLS between services with rotated certificates', 'Database sharding', 'A schema registry', 'Feature flags'],
+      options: ['A schema registry', 'mTLS between services with rotated certificates', 'Database sharding', 'Feature flags'],
       answer: 'mTLS between services with rotated certificates',
       explanation: 'Also discovery, L7 balancing, retries, outlier ejection, traffic splitting and telemetry.',
       stepId: 'mesh',
@@ -178,7 +178,7 @@ export const balancingAndMesh: TechnicalTopic = {
     {
       id: 'mesh-worth',
       prompt: 'When is a service mesh usually overkill?',
-      options: ['With around five services', 'With dozens of services', 'When you need mTLS', 'When you run canaries'],
+      options: ['With around five services', 'When you run canaries', 'When you need mTLS', 'With dozens of services'],
       answer: 'With around five services',
       explanation: 'It adds about a millisecond per hop, moving parts and a steep learning curve.',
       stepId: 'mesh-cost',

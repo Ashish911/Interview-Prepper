@@ -115,7 +115,7 @@ export const testStrategy: TechnicalTopic = {
     {
       id: 'strat-net',
       prompt: 'What is the final safety net in a test strategy?',
-      options: ['Production monitoring', 'More unit tests', '100% coverage', 'Manual QA'],
+      options: ['Production monitoring', 'Manual QA', '100% coverage', 'More unit tests'],
       answer: 'Production monitoring',
       explanation: 'No test suite catches everything.',
       stepId: 'goal',
@@ -123,7 +123,7 @@ export const testStrategy: TechnicalTopic = {
     {
       id: 'strat-contract',
       prompt: 'Which kind of test catches a breaking API change between two services?',
-      options: ['Contract test', 'Unit test', 'Soak test', 'Snapshot test'],
+      options: ['Snapshot test', 'Soak test', 'Contract test', 'Unit test'],
       answer: 'Contract test',
       explanation: 'It checks the agreement between each consumer–provider pair.',
       stepId: 'pyramid',
@@ -131,7 +131,7 @@ export const testStrategy: TechnicalTopic = {
     {
       id: 'strat-integration',
       prompt: 'Which bugs do integration tests mainly catch?',
-      options: ['Wiring, SQL, serialisation and config', 'Pure logic edge cases', 'Visual regressions', 'Memory leaks over hours'],
+      options: ['Memory leaks over hours', 'Visual regressions', 'Wiring, SQL, serialisation and config', 'Pure logic edge cases'],
       answer: 'Wiring, SQL, serialisation and config',
       explanation: 'They run your code against real infrastructure.',
       stepId: 'pyramid',
@@ -140,10 +140,10 @@ export const testStrategy: TechnicalTopic = {
       id: 'strat-honeycomb',
       prompt: 'Why do microservice teams often favour a testing honeycomb?',
       options: [
-        'Most bugs sit at the boundaries, so more integration tests with real infrastructure pay off',
-        'Unit tests are too fast',
         'End-to-end tests are always reliable',
+        'Unit tests are too fast',
         'Mocks are free',
+        'Most bugs sit at the boundaries, so more integration tests with real infrastructure pay off',
       ],
       answer: 'Most bugs sit at the boundaries, so more integration tests with real infrastructure pay off',
       explanation: 'Fewer mock-heavy unit tests, more containerised integration tests.',
@@ -152,7 +152,7 @@ export const testStrategy: TechnicalTopic = {
     {
       id: 'strat-flaky',
       prompt: 'Why is a flaky test worse than no test?',
-      options: ['People learn to ignore red builds', 'It runs slower', 'It lowers coverage', 'It can’t be deleted'],
+      options: ['It runs slower', 'It lowers coverage', 'People learn to ignore red builds', 'It can’t be deleted'],
       answer: 'People learn to ignore red builds',
       explanation: 'Then real failures get ignored too.',
       stepId: 'good-tests',
@@ -160,7 +160,7 @@ export const testStrategy: TechnicalTopic = {
     {
       id: 'strat-behaviour',
       prompt: 'Why test behaviour rather than implementation?',
-      options: ['So refactoring doesn’t break the tests', 'It runs faster', 'It needs no assertions', 'It raises coverage'],
+      options: ['So refactoring doesn’t break the tests', 'It raises coverage', 'It runs faster', 'It needs no assertions'],
       answer: 'So refactoring doesn’t break the tests',
       explanation: 'Tests tied to internals fail whenever the code is reshaped.',
       stepId: 'good-tests',
@@ -169,8 +169,8 @@ export const testStrategy: TechnicalTopic = {
       id: 'strat-mutation',
       prompt: 'What does mutation testing check?',
       options: [
-        'Whether your tests actually catch injected bugs',
         'How many lines run',
+        'Whether your tests actually catch injected bugs',
         'How fast tests run',
         'Whether tests are flaky',
       ],

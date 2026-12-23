@@ -127,7 +127,7 @@ export const metrics: TechnicalTopic = {
     {
       id: 'met-counter',
       prompt: 'Which metric type only goes up, and is graphed as a rate?',
-      options: ['Counter', 'Gauge', 'Histogram', 'Summary'],
+      options: ['Summary', 'Gauge', 'Histogram', 'Counter'],
       answer: 'Counter',
       explanation: 'For example http_requests_total.',
       stepId: 'types',
@@ -144,9 +144,9 @@ export const metrics: TechnicalTopic = {
       id: 'met-histogram',
       prompt: 'Why prefer histograms over summaries for latency?',
       options: [
+        'Histograms use less memory',
         'Histograms can be aggregated across instances to compute percentiles',
         'Summaries are inaccurate',
-        'Histograms use less memory',
         'Summaries can’t measure latency',
       ],
       answer: 'Histograms can be aggregated across instances to compute percentiles',
@@ -156,7 +156,7 @@ export const metrics: TechnicalTopic = {
     {
       id: 'met-average',
       prompt: 'Average latency is 200 ms. What might it hide?',
-      options: ['1% of users waiting 8 seconds', 'Nothing', 'Only network latency', 'CPU usage'],
+      options: ['1% of users waiting 8 seconds', 'CPU usage', 'Only network latency', 'Nothing'],
       answer: '1% of users waiting 8 seconds',
       explanation: 'Track p50, p95, p99 and the max.',
       stepId: 'percentiles',
@@ -164,7 +164,7 @@ export const metrics: TechnicalTopic = {
     {
       id: 'met-red',
       prompt: 'What does RED stand for?',
-      options: ['Rate, Errors, Duration', 'Requests, Events, Data', 'Reads, Errors, Disk', 'Redundancy, Errors, Downtime'],
+      options: ['Redundancy, Errors, Downtime', 'Rate, Errors, Duration', 'Requests, Events, Data', 'Reads, Errors, Disk'],
       answer: 'Rate, Errors, Duration',
       explanation: 'RED is for services. USE (Utilisation, Saturation, Errors) is for resources.',
       stepId: 'red-use',
@@ -172,7 +172,7 @@ export const metrics: TechnicalTopic = {
     {
       id: 'met-business',
       prompt: 'A checkout button breaks but produces no errors. What catches it?',
-      options: ['Business metrics like orders per minute', 'CPU alerts', 'Error-rate alerts', 'Log levels'],
+      options: ['Business metrics like orders per minute', 'Log levels', 'CPU alerts', 'Error-rate alerts'],
       answer: 'Business metrics like orders per minute',
       explanation: 'Synthetic checks help too.',
       stepId: 'business',
@@ -181,10 +181,10 @@ export const metrics: TechnicalTopic = {
       id: 'met-cardinality',
       prompt: 'Why shouldn’t userId be a metric label?',
       options: [
-        'Every unique value is a new time series, so millions of users means millions of series',
         'It’s personal data',
-        'Labels can’t hold strings',
         'Prometheus forbids it',
+        'Every unique value is a new time series, so millions of users means millions of series',
+        'Labels can’t hold strings',
       ],
       answer: 'Every unique value is a new time series, so millions of users means millions of series',
       explanation: 'Put per-user detail in logs and traces instead.',

@@ -148,7 +148,7 @@ export const cachingFundamentals: TechnicalTopic = {
     {
       id: 'fundamentals-hit-ratio',
       prompt: 'A cache served 45,000 hits out of 50,000 lookups. What is its hit ratio?',
-      options: ['90%', '10%', '45%', '111%'],
+      options: ['111%', '10%', '45%', '90%'],
       answer: '90%',
       explanation: 'Hit ratio = hits ÷ total lookups = 45,000 ÷ 50,000 = 90%.',
       stepId: 'hit-ratio',
@@ -157,10 +157,10 @@ export const cachingFundamentals: TechnicalTopic = {
       id: 'fundamentals-high-ratio-correct',
       prompt: 'Your cache has a 99% hit ratio. What does that tell you about correctness?',
       options: [
-        'Nothing: a cache serving stale data can still have a 99% hit ratio',
         'The cached data is 99% up to date',
-        'Only 1% of responses can be stale',
+        'Nothing: a cache serving stale data can still have a 99% hit ratio',
         'The cache is strongly consistent with the database',
+        'Only 1% of responses can be stale',
       ],
       answer: 'Nothing: a cache serving stale data can still have a 99% hit ratio',
       explanation: 'Hit ratio only counts how often a copy was found, not whether the copy still matches the database.',
@@ -170,10 +170,10 @@ export const cachingFundamentals: TechnicalTopic = {
       id: 'fundamentals-miss',
       prompt: 'What usually happens on a cache miss?',
       options: [
-        'The app reads from the database and stores the result in the cache',
         'The request fails and the client retries',
-        'The cache returns an empty value',
+        'The app reads from the database and stores the result in the cache',
         'The database pushes the value into the cache on its own',
+        'The cache returns an empty value',
       ],
       answer: 'The app reads from the database and stores the result in the cache',
       explanation: 'A miss means the copy isn’t there, so the app goes to the source and usually populates the cache for next time.',
@@ -182,7 +182,7 @@ export const cachingFundamentals: TechnicalTopic = {
     {
       id: 'fundamentals-source-of-truth',
       prompt: 'In a typical Redis + PostgreSQL setup, which one is the source of truth?',
-      options: ['PostgreSQL', 'Redis', 'Whichever was written last', 'Both equally'],
+      options: ['Both equally', 'PostgreSQL', 'Whichever was written last', 'Redis'],
       answer: 'PostgreSQL',
       explanation: 'The database stays the source of truth. The cache is a disposable copy that the app can throw away.',
       stepId: 'a-copy',
@@ -190,7 +190,7 @@ export const cachingFundamentals: TechnicalTopic = {
     {
       id: 'fundamentals-page-cache',
       prompt: 'Which layer keeps disk blocks in RAM?',
-      options: ['The operating system’s page cache', 'The CDN', 'The browser’s HTTP cache', 'Hibernate’s second-level cache'],
+      options: ['Hibernate’s second-level cache', 'The browser’s HTTP cache', 'The CDN', 'The operating system’s page cache'],
       answer: 'The operating system’s page cache',
       explanation: 'The OS page cache holds disk blocks in RAM. The browser and CDN cache HTTP responses, and Hibernate caches entities.',
       stepId: 'layers',
@@ -199,9 +199,9 @@ export const cachingFundamentals: TechnicalTopic = {
       id: 'fundamentals-l1',
       prompt: 'Caffeine, keeping hot objects in the JVM heap, is an example of which layer?',
       options: [
+        'A CDN edge cache',
         'An application-level (L1) cache',
         'A distributed (L2) cache',
-        'A CDN edge cache',
         'A database buffer pool',
       ],
       answer: 'An application-level (L1) cache',
@@ -211,7 +211,7 @@ export const cachingFundamentals: TechnicalTopic = {
     {
       id: 'fundamentals-costs',
       prompt: 'Which of these is a cost of adding a cache?',
-      options: ['Staleness and invalidation logic', 'Higher database load', 'Higher read latency', 'Lower throughput'],
+      options: ['Higher database load', 'Lower throughput', 'Higher read latency', 'Staleness and invalidation logic'],
       answer: 'Staleness and invalidation logic',
       explanation: 'A cache lowers latency and database load, but brings staleness, invalidation logic, more infrastructure and new failure modes.',
       stepId: 'costs',

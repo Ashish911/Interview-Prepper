@@ -201,7 +201,7 @@ export const howLambdaScales: TechnicalTopic = {
     {
       id: 'lam-concurrency',
       prompt: '5,000 requests per second at 200 ms average. How many concurrent executions?',
-      options: ['1,000', '25,000', '5,000', '200'],
+      options: ['5,000', '200', '1,000', '25,000'],
       answer: '1,000',
       explanation: '5,000 × 0.2 = 1,000: the whole default account quota in a Region.',
       stepId: 'concurrency-maths',
@@ -209,7 +209,7 @@ export const howLambdaScales: TechnicalTopic = {
     {
       id: 'lam-quota',
       prompt: 'What is Lambda’s default account concurrency per Region?',
-      options: ['1,000', '100', '10,000', 'Unlimited'],
+      options: ['1,000', 'Unlimited', '100', '10,000'],
       answer: '1,000',
       explanation: 'It can be raised to tens of thousands, and every function shares it.',
       stepId: 'account-quota',
@@ -217,7 +217,7 @@ export const howLambdaScales: TechnicalTopic = {
     {
       id: 'lam-rate',
       prompt: 'Traffic spikes to need 10,000 concurrent executions on one function. Roughly how long until Lambda absorbs it?',
-      options: ['About 100 seconds', 'Instantly', 'About 10 seconds', 'About 10 minutes'],
+      options: ['Instantly', 'About 100 seconds', 'About 10 minutes', 'About 10 seconds'],
       answer: 'About 100 seconds',
       explanation: 'Each function adds 1,000 environments every 10 seconds; requests over the limit get 429s.',
       stepId: 'scaling-rate',
@@ -228,8 +228,8 @@ export const howLambdaScales: TechnicalTopic = {
       options: [
         'CPU scales with memory: 1,769 MB equals one vCPU, so it finishes sooner',
         'Memory is free above 1 GB',
-        'More memory disables cold starts',
         'Billing ignores memory',
+        'More memory disables cold starts',
       ],
       answer: 'CPU scales with memory: 1,769 MB equals one vCPU, so it finishes sooner',
       explanation: 'Shorter duration can outweigh the higher per-millisecond price.',
@@ -238,7 +238,7 @@ export const howLambdaScales: TechnicalTopic = {
     {
       id: 'lam-timeout',
       prompt: 'A job takes 40 minutes. Where should it run?',
-      options: ['Step Functions, Fargate or AWS Batch', 'A Lambda with a longer timeout', 'A Lambda with more memory', 'Lambda@Edge'],
+      options: ['Step Functions, Fargate or AWS Batch', 'Lambda@Edge', 'A Lambda with a longer timeout', 'A Lambda with more memory'],
       answer: 'Step Functions, Fargate or AWS Batch',
       explanation: 'Lambda’s timeout is 15 minutes.',
       stepId: 'hard-limits',
@@ -254,7 +254,7 @@ export const howLambdaScales: TechnicalTopic = {
     {
       id: 'lam-provisioned',
       prompt: 'Which control removes cold starts but costs money even while idle?',
-      options: ['Provisioned concurrency', 'Reserved concurrency', 'SnapStart', 'Account quota increase'],
+      options: ['Provisioned concurrency', 'Account quota increase', 'SnapStart', 'Reserved concurrency'],
       answer: 'Provisioned concurrency',
       explanation: 'It keeps N environments initialised and warm.',
       stepId: 'reserved',
@@ -264,9 +264,9 @@ export const howLambdaScales: TechnicalTopic = {
       prompt: 'A Spring Boot API on Lambda has p50 of 80 ms but p99 of 6 seconds. What’s happening?',
       options: [
         'Cold starts: JVM startup plus Spring context initialisation on new environments',
-        'The database is slow on every request',
-        'API Gateway is throttling',
         'The payload is over 6 MB',
+        'API Gateway is throttling',
+        'The database is slow on every request',
       ],
       answer: 'Cold starts: JVM startup plus Spring context initialisation on new environments',
       explanation: 'Most requests hit warm environments; the tail is new ones initialising.',
@@ -276,10 +276,10 @@ export const howLambdaScales: TechnicalTopic = {
       id: 'lam-init',
       prompt: 'Where should a Lambda create its SDK clients?',
       options: [
-        'In the outer scope, so they’re built once per environment and reused',
+        'In the API Gateway mapping template',
         'Inside the handler, fresh on every invocation',
         'In a separate Lambda',
-        'In the API Gateway mapping template',
+        'In the outer scope, so they’re built once per environment and reused',
       ],
       answer: 'In the outer scope, so they’re built once per environment and reused',
       explanation: 'Lambda runs that code during init, and later invocations reuse it.',
@@ -289,9 +289,9 @@ export const howLambdaScales: TechnicalTopic = {
       id: 'lam-snapstart',
       prompt: 'What does SnapStart do?',
       options: [
-        'Snapshots the initialised environment and restores from it',
-        'Keeps N environments warm, billed while idle',
         'Compiles Java to a native image',
+        'Keeps N environments warm, billed while idle',
+        'Snapshots the initialised environment and restores from it',
         'Raises the account concurrency quota',
       ],
       answer: 'Snapshots the initialised environment and restores from it',

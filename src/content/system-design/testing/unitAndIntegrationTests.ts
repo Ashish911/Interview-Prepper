@@ -121,10 +121,10 @@ class OrderRepositoryIT {
       id: 'uit-mock',
       prompt: 'What should you mock in a unit test?',
       options: [
+        'Nothing, ever',
         'What you don’t own or what’s slow: HTTP clients, clocks, random IDs',
         'Every collaborator of the class',
         'The class under test',
-        'Nothing, ever',
       ],
       answer: 'What you don’t own or what’s slow: HTTP clients, clocks, random IDs',
       explanation: 'Over-mocking makes the test restate the code.',
@@ -133,7 +133,7 @@ class OrderRepositoryIT {
     {
       id: 'uit-clock',
       prompt: 'How do you make time-dependent logic testable?',
-      options: ['Inject a java.time.Clock', 'Call System.currentTimeMillis()', 'Sleep in the test', 'Run tests at midnight'],
+      options: ['Run tests at midnight', 'Call System.currentTimeMillis()', 'Sleep in the test', 'Inject a java.time.Clock'],
       answer: 'Inject a java.time.Clock',
       explanation: 'The test then controls what “now” is.',
       stepId: 'time-and-properties',
@@ -142,10 +142,10 @@ class OrderRepositoryIT {
       id: 'uit-property',
       prompt: 'What do property-based tests do?',
       options: [
+        'Measure performance',
         'Generate hundreds of inputs to find edge cases',
         'Check object properties are set',
         'Test configuration files',
-        'Measure performance',
       ],
       answer: 'Generate hundreds of inputs to find edge cases',
       explanation: 'jqwik for Java, fast-check for JavaScript.',
@@ -157,8 +157,8 @@ class OrderRepositoryIT {
       options: [
         'H2 differs in SQL dialect, locking and JSON types',
         'H2 is slower',
-        'H2 can’t run in CI',
         'Testcontainers needs no Docker',
+        'H2 can’t run in CI',
       ],
       answer: 'H2 differs in SQL dialect, locking and JSON types',
       explanation: 'Tests should run against what production runs.',
@@ -167,7 +167,7 @@ class OrderRepositoryIT {
     {
       id: 'uit-third-party',
       prompt: 'How do you integration-test calls to a third-party HTTP API?',
-      options: ['Stub it with WireMock', 'Call the real API from every test', 'Skip it', 'Use H2'],
+      options: ['Use H2', 'Skip it', 'Stub it with WireMock', 'Call the real API from every test'],
       answer: 'Stub it with WireMock',
       explanation: 'Plus a few sandbox tests against the real provider.',
       stepId: 'testcontainers',
@@ -175,7 +175,7 @@ class OrderRepositoryIT {
     {
       id: 'uit-slice',
       prompt: 'Which Spring annotation tests only the controllers?',
-      options: ['@WebMvcTest', '@SpringBootTest', '@DataJpaTest', '@JsonTest'],
+      options: ['@WebMvcTest', '@DataJpaTest', '@SpringBootTest', '@JsonTest'],
       answer: '@WebMvcTest',
       explanation: 'Slices start only part of the app, for speed.',
       stepId: 'slices',
@@ -184,10 +184,10 @@ class OrderRepositoryIT {
       id: 'uit-data',
       prompt: 'How should a test get its data?',
       options: [
-        'Create what it needs (builders), then clean up or roll back',
         'Rely on data left by the previous test',
-        'Share one global fixture that tests modify',
         'Copy production',
+        'Share one global fixture that tests modify',
+        'Create what it needs (builders), then clean up or roll back',
       ],
       answer: 'Create what it needs (builders), then clean up or roll back',
       explanation: 'Independent tests don’t depend on order.',

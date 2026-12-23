@@ -165,7 +165,7 @@ export const slosAndAlerting: TechnicalTopic = {
     {
       id: 'slo-sla',
       prompt: 'How should an SLA relate to the internal SLO?',
-      options: ['The SLA is looser than the SLO', 'The SLA is stricter', 'They must be equal', 'There’s no relationship'],
+      options: ['There’s no relationship', 'The SLA is looser than the SLO', 'They must be equal', 'The SLA is stricter'],
       answer: 'The SLA is looser than the SLO',
       explanation: 'The SLA carries penalties, so leave room before you breach it.',
       stepId: 'definitions',
@@ -173,7 +173,7 @@ export const slosAndAlerting: TechnicalTopic = {
     {
       id: 'slo-queue-sli',
       prompt: 'Which SLI suits a queue or pipeline?',
-      options: ['Freshness: the age of the oldest unprocessed item', 'Request latency', 'CPU usage', 'Connection count'],
+      options: ['CPU usage', 'Request latency', 'Freshness: the age of the oldest unprocessed item', 'Connection count'],
       answer: 'Freshness: the age of the oldest unprocessed item',
       explanation: 'Plus correctness.',
       stepId: 'definitions',
@@ -181,7 +181,7 @@ export const slosAndAlerting: TechnicalTopic = {
     {
       id: 'slo-budget',
       prompt: 'A 99.9% SLO over 30 days leaves roughly how much error budget?',
-      options: ['About 43 minutes', 'About 4 minutes', 'About 8 hours', 'About 1 day'],
+      options: ['About 1 day', 'About 43 minutes', 'About 8 hours', 'About 4 minutes'],
       answer: 'About 43 minutes',
       explanation: 'Error budget = 100% − SLO.',
       stepId: 'error-budget',
@@ -192,8 +192,8 @@ export const slosAndAlerting: TechnicalTopic = {
       options: [
         'It’s a cause, not a symptom: high CPU with happy users isn’t an emergency',
         'CPU can’t be measured accurately',
-        'It’s always fine',
         'Pages are only for databases',
+        'It’s always fine',
       ],
       answer: 'It’s a cause, not a symptom: high CPU with happy users isn’t an emergency',
       explanation: 'Page on SLO-breaching symptoms; put causes on dashboards.',
@@ -202,7 +202,7 @@ export const slosAndAlerting: TechnicalTopic = {
     {
       id: 'slo-burn',
       prompt: 'What burn rate is “2% of the monthly budget in 1 hour”?',
-      options: ['14.4×', '2×', '1×', '100×'],
+      options: ['2×', '14.4×', '100×', '1×'],
       answer: '14.4×',
       explanation: 'That pages, if the last 5 minutes confirm it.',
       stepId: 'burn-rate',
@@ -210,7 +210,7 @@ export const slosAndAlerting: TechnicalTopic = {
     {
       id: 'slo-synthetic',
       prompt: 'What do synthetic checks catch that internal metrics miss?',
-      options: ['DNS, certificate and CDN failures', 'High CPU', 'Slow queries', 'Memory leaks'],
+      options: ['Slow queries', 'High CPU', 'DNS, certificate and CDN failures', 'Memory leaks'],
       answer: 'DNS, certificate and CDN failures',
       explanation: 'They probe key user journeys from outside.',
       stepId: 'burn-rate',
@@ -218,7 +218,7 @@ export const slosAndAlerting: TechnicalTopic = {
     {
       id: 'slo-postmortem',
       prompt: 'What should every postmortem improve?',
-      options: ['Detection or diagnosis', 'Blame assignment', 'The SLA', 'Nothing; it’s a record'],
+      options: ['Nothing; it’s a record', 'Detection or diagnosis', 'Blame assignment', 'The SLA'],
       answer: 'Detection or diagnosis',
       explanation: 'A missing alert, span or log field.',
       stepId: 'postmortem',
@@ -227,10 +227,10 @@ export const slosAndAlerting: TechnicalTopic = {
       id: 'slo-collector',
       prompt: 'Why run an OTel Collector as the single pipeline?',
       options: [
-        'Swapping a backend changes Collector config, not application code',
-        'It stores all data forever',
-        'It replaces dashboards',
         'It’s required for logs',
+        'It stores all data forever',
+        'Swapping a backend changes Collector config, not application code',
+        'It replaces dashboards',
       ],
       answer: 'Swapping a backend changes Collector config, not application code',
       explanation: 'It also batches, redacts PII and tail-samples.',
@@ -239,7 +239,7 @@ export const slosAndAlerting: TechnicalTopic = {
     {
       id: 'slo-deploys',
       prompt: 'Why annotate deploys on every graph?',
-      options: ['“What changed?” is the first question in most incidents', 'It’s required by Grafana', 'To count deploys', 'To slow deploys down'],
+      options: ['To count deploys', 'To slow deploys down', '“What changed?” is the first question in most incidents', 'It’s required by Grafana'],
       answer: '“What changed?” is the first question in most incidents',
       explanation: 'A latency jump lined up with a deploy points straight at the cause.',
       stepId: 'dashboards-cost',
