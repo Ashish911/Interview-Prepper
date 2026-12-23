@@ -1,4 +1,5 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { scalingArt } from '../../../visuals/scene/scalingMap'
 import { autoscalingScene } from '../../../visuals/scene/scalingScenes'
 
 /**
@@ -17,6 +18,7 @@ export const autoscalingAndCapacity: TechnicalTopic = {
   id: 'autoscaling-and-capacity-planning',
   title: 'Autoscaling and Capacity Planning',
   summary: 'Scaling policies, Little’s law, back-of-envelope numbers, and the interview answer.',
+  art: scalingArt.autoscaling,
   steps: [
     {
       id: 'autoscaling-works',

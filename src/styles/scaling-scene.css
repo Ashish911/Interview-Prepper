@@ -1,8 +1,9 @@
-/* The Scaling scene (src/visuals/ScalingScene.tsx), from docs/Design's
-   Stage.dc.html. Scoped under .scene and built on the app's tokens, so it
-   follows day and night. In the scene the accent always means load. */
+/* The design's isometric scenes (src/visuals/ScalingScene.tsx and
+   src/visuals/scene/), from docs/Design. Scoped under .scene, the lesson stage,
+   and .scene-paint, the Module map and Topic card art, and built on the app's
+   tokens, so they follow day and night. The accent always means load. */
 
-.scene {
+:is(.scene, .scene-paint) {
   --or: var(--accent);
   --or-d: var(--accent-strong);
   --or-l: var(--accent-light);
@@ -21,7 +22,9 @@
   --ll: #343432;
   --lr: #000000;
   --lg: #ffffff;
+}
 
+.scene {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -33,7 +36,7 @@
   color: var(--ink);
 }
 
-:root[data-theme='dark'] .scene {
+:root[data-theme='dark'] :is(.scene, .scene-paint) {
   --road: #2a2a28;
   --pad: #1b1b1a;
   --lt: #f5f5f3;
@@ -52,14 +55,14 @@
   cursor: pointer;
 }
 
-.scene :focus-visible {
+:is(.scene, .scene-paint) :focus-visible {
   outline: 3px solid var(--or-line);
   outline-offset: 2px;
 }
 
 /* ---------- Title and readouts ---------- */
 
-.scene .st-top {
+:is(.scene, .scene-paint) .st-top {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -67,7 +70,7 @@
   gap: 12px 24px;
 }
 
-.scene .st-tag {
+:is(.scene, .scene-paint) .st-tag {
   padding-top: 2px;
   font-family: var(--font-mono);
   font-weight: 600;
@@ -75,20 +78,20 @@
   line-height: 24px;
 }
 
-.scene .st-read {
+:is(.scene, .scene-paint) .st-read {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 26px;
   margin: 0;
 }
 
-.scene .st-read dt {
+:is(.scene, .scene-paint) .st-read dt {
   font-size: 13px;
   line-height: 18px;
   color: var(--muted);
 }
 
-.scene .st-read dd {
+:is(.scene, .scene-paint) .st-read dd {
   margin: 0;
   font-family: var(--font-mono);
   font-weight: 600;
@@ -98,13 +101,13 @@
   white-space: nowrap;
 }
 
-.scene .st-read .is-hot dd {
+:is(.scene, .scene-paint) .st-read .is-hot dd {
   color: var(--or-ink);
 }
 
 /* ---------- Scene and inset ---------- */
 
-.scene .st-scene {
+:is(.scene, .scene-paint) .st-scene {
   position: relative;
   flex: 1 1 auto;
   display: flex;
@@ -113,7 +116,7 @@
   min-height: 0;
 }
 
-.scene .st-scene > svg {
+:is(.scene, .scene-paint) .st-scene > svg {
   display: block;
   width: 100%;
   height: auto;
@@ -122,18 +125,18 @@
   overflow: visible;
 }
 
-.scene .st-inset {
+:is(.scene, .scene-paint) .st-inset {
   position: absolute;
   left: 0;
   bottom: 4px;
   width: 32%;
 }
 
-.scene .st-inset.is-wide {
+:is(.scene, .scene-paint) .st-inset.is-wide {
   width: 43%;
 }
 
-.scene .st-inset svg {
+:is(.scene, .scene-paint) .st-inset svg {
   display: block;
   width: 100%;
   height: auto;
@@ -142,7 +145,7 @@
 
 /* ---------- Controls ---------- */
 
-.scene .st-ctl {
+:is(.scene, .scene-paint) .st-ctl {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -152,7 +155,7 @@
   border-top: 1px solid var(--line);
 }
 
-.scene .st-cap {
+:is(.scene, .scene-paint) .st-cap {
   min-height: 50px;
   margin: 8px 0 0;
   font-size: 17px;
@@ -161,25 +164,25 @@
   text-wrap: pretty;
 }
 
-.scene .st-note {
+:is(.scene, .scene-paint) .st-note {
   margin: 2px 0 0;
   font-size: 13px;
   line-height: 18px;
   color: var(--muted);
 }
 
-.scene .st-round {
+:is(.scene, .scene-paint) .st-round {
   font-size: 15px;
   line-height: 20px;
 }
 
-.scene .st-choices {
+:is(.scene, .scene-paint) .st-choices {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.scene .fld {
+:is(.scene, .scene-paint) .fld {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -189,18 +192,18 @@
   line-height: 20px;
 }
 
-.scene .fld > span {
+:is(.scene, .scene-paint) .fld > span {
   flex: none;
 }
 
-.scene .fld output {
+:is(.scene, .scene-paint) .fld output {
   min-width: 44px;
   font-family: var(--font-mono);
   font-weight: 600;
   text-align: right;
 }
 
-.scene .rg {
+:is(.scene, .scene-paint) .rg {
   -webkit-appearance: none;
   appearance: none;
   flex: 1 1 90px;
@@ -211,19 +214,19 @@
   cursor: pointer;
 }
 
-.scene .rg::-webkit-slider-runnable-track {
+:is(.scene, .scene-paint) .rg::-webkit-slider-runnable-track {
   height: 8px;
   border: 1px solid var(--ink);
   background: linear-gradient(to right, var(--or) var(--v, 50%), var(--panel) var(--v, 50%));
 }
 
-.scene .rg::-moz-range-track {
+:is(.scene, .scene-paint) .rg::-moz-range-track {
   height: 8px;
   border: 1px solid var(--ink);
   background: linear-gradient(to right, var(--or) var(--v, 50%), var(--panel) var(--v, 50%));
 }
 
-.scene .rg::-webkit-slider-thumb {
+:is(.scene, .scene-paint) .rg::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 22px;
   height: 22px;
@@ -235,7 +238,7 @@
   border-radius: 2px;
 }
 
-.scene .rg::-moz-range-thumb {
+:is(.scene, .scene-paint) .rg::-moz-range-thumb {
   width: 16px;
   height: 16px;
   background: var(--ink);
@@ -244,7 +247,7 @@
   border-radius: 2px;
 }
 
-.scene .bt {
+:is(.scene, .scene-paint) .bt {
   min-height: 44px;
   padding: 0 16px;
   font-weight: 600;
@@ -258,46 +261,46 @@
     color 0.15s;
 }
 
-.scene .bt:hover {
+:is(.scene, .scene-paint) .bt:hover {
   background: var(--panel2);
 }
 
-.scene .bt.is-main {
+:is(.scene, .scene-paint) .bt.is-main {
   color: var(--panel);
   background: var(--ink);
 }
 
-.scene .bt.is-main:hover {
+:is(.scene, .scene-paint) .bt.is-main:hover {
   color: #121212;
   background: var(--or);
   border-color: var(--or);
 }
 
-.scene .bt:disabled {
+:is(.scene, .scene-paint) .bt:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
 
-.scene .bt[aria-pressed='true'] {
+:is(.scene, .scene-paint) .bt[aria-pressed='true'] {
   color: var(--panel);
   background: var(--ink);
 }
 
-.scene .sg {
+:is(.scene, .scene-paint) .sg {
   display: flex;
 }
 
-.scene .sg .bt {
+:is(.scene, .scene-paint) .sg .bt {
   min-width: 58px;
   padding: 0 13px;
   border-left-width: 0;
 }
 
-.scene .sg .bt:first-child {
+:is(.scene, .scene-paint) .sg .bt:first-child {
   border-left-width: 1px;
 }
 
-.scene .sw {
+:is(.scene, .scene-paint) .sw {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -310,7 +313,7 @@
   border: 0;
 }
 
-.scene .sw i {
+:is(.scene, .scene-paint) .sw i {
   position: relative;
   flex: none;
   width: 46px;
@@ -321,7 +324,7 @@
   transition: background-color 0.18s;
 }
 
-.scene .sw i::after {
+:is(.scene, .scene-paint) .sw i::after {
   content: '';
   position: absolute;
   left: 3px;
@@ -332,15 +335,15 @@
   transition: transform 0.18s;
 }
 
-.scene .sw[aria-pressed='true'] i {
+:is(.scene, .scene-paint) .sw[aria-pressed='true'] i {
   background: var(--or);
 }
 
-.scene .sw[aria-pressed='true'] i::after {
+:is(.scene, .scene-paint) .sw[aria-pressed='true'] i::after {
   transform: translateX(20px);
 }
 
-.scene .sp {
+:is(.scene, .scene-paint) .sp {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -348,48 +351,48 @@
   line-height: 20px;
 }
 
-.scene .sp .bt {
+:is(.scene, .scene-paint) .sp .bt {
   width: 44px;
   padding: 0;
   font-size: 20px;
 }
 
-.scene .sp output {
+:is(.scene, .scene-paint) .sp output {
   min-width: 20px;
   font-family: var(--font-mono);
   font-weight: 600;
   text-align: center;
 }
 
-.scene .inst {
+:is(.scene, .scene-paint) .inst {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
 
-.scene .inst .bt {
+:is(.scene, .scene-paint) .inst .bt {
   width: 44px;
   padding: 0;
 }
 
-.scene .inst .bt[aria-pressed='false'] {
+:is(.scene, .scene-paint) .inst .bt[aria-pressed='false'] {
   color: var(--muted);
   text-decoration: line-through;
   border-style: dashed;
 }
 
-.scene .sit {
+:is(.scene, .scene-paint) .sit {
   flex: 1 1 200px;
   min-width: 0;
 }
 
-.scene .sit b {
+:is(.scene, .scene-paint) .sit b {
   display: block;
   font-size: 16px;
   line-height: 22px;
 }
 
-.scene .sit span {
+:is(.scene, .scene-paint) .sit span {
   font-size: 15px;
   line-height: 21px;
   color: var(--ink2);
@@ -397,48 +400,48 @@
 
 /* ---------- Scene paint ---------- */
 
-.scene .p {
+:is(.scene, .scene-paint) .p {
   fill: none;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
 
-.scene .roadb { stroke: var(--line2); stroke-width: 15; }
-.scene .road { stroke: var(--road); stroke-width: 12.5; }
-.scene .pad { fill: var(--pad); stroke: var(--line); }
-.scene .mt { fill: var(--mt); stroke: var(--edge); stroke-width: 1.6; }
-.scene .ml { fill: var(--ml); stroke: var(--edge); stroke-width: 1.6; }
-.scene .mr { fill: var(--mr); stroke: var(--edge); stroke-width: 1.6; }
-.scene .ol { fill: var(--or); }
-.scene .or { fill: var(--or-d); }
-.scene .ot { fill: var(--or-l); stroke: var(--edge); stroke-width: 1.6; }
-.scene .eg { stroke: var(--edge); stroke-width: 1.6; }
-.scene .vent { stroke: var(--edge); stroke-width: 1.7; }
-.scene .shade { fill: #000000; opacity: 0.09; }
-.scene .lt { fill: var(--lt); stroke: var(--lt); }
-.scene .ll { fill: var(--ll); stroke: var(--ll); }
-.scene .lr { fill: var(--lr); stroke: var(--lr); }
-.scene .lg { stroke: var(--lg); stroke-width: 2.6; }
-.scene .dd { fill: var(--panel); stroke: var(--line2); stroke-width: 1.6; stroke-dasharray: 4 4; }
-.scene .dx { stroke: var(--or-line); stroke-width: 4; }
-.scene .pawn { fill: var(--ink); stroke: var(--panel); stroke-width: 1.6; }
-.scene .ring { stroke: var(--or-line); stroke-width: 3.5; }
-.scene .ceil { stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 6 5; }
-.scene .ghost { stroke: var(--line2); stroke-width: 1.4; stroke-dasharray: 4 5; }
-.scene .qt { fill: var(--or-l); stroke: var(--edge); stroke-width: 1.1; }
-.scene .ql { fill: var(--or); stroke: var(--edge); stroke-width: 1.1; }
-.scene .qr { fill: var(--or-d); stroke: var(--edge); stroke-width: 1.1; }
+:is(.scene, .scene-paint) .roadb { stroke: var(--line2); stroke-width: 15; }
+:is(.scene, .scene-paint) .road { stroke: var(--road); stroke-width: 12.5; }
+:is(.scene, .scene-paint) .pad { fill: var(--pad); stroke: var(--line); }
+:is(.scene, .scene-paint) .mt { fill: var(--mt); stroke: var(--edge); stroke-width: 1.6; }
+:is(.scene, .scene-paint) .ml { fill: var(--ml); stroke: var(--edge); stroke-width: 1.6; }
+:is(.scene, .scene-paint) .mr { fill: var(--mr); stroke: var(--edge); stroke-width: 1.6; }
+:is(.scene, .scene-paint) .ol { fill: var(--or); }
+:is(.scene, .scene-paint) .or { fill: var(--or-d); }
+:is(.scene, .scene-paint) .ot { fill: var(--or-l); stroke: var(--edge); stroke-width: 1.6; }
+:is(.scene, .scene-paint) .eg { stroke: var(--edge); stroke-width: 1.6; }
+:is(.scene, .scene-paint) .vent { stroke: var(--edge); stroke-width: 1.7; }
+:is(.scene, .scene-paint) .shade { fill: #000000; opacity: 0.09; }
+:is(.scene, .scene-paint) .lt { fill: var(--lt); stroke: var(--lt); }
+:is(.scene, .scene-paint) .ll { fill: var(--ll); stroke: var(--ll); }
+:is(.scene, .scene-paint) .lr { fill: var(--lr); stroke: var(--lr); }
+:is(.scene, .scene-paint) .lg { stroke: var(--lg); stroke-width: 2.6; }
+:is(.scene, .scene-paint) .dd { fill: var(--panel); stroke: var(--line2); stroke-width: 1.6; stroke-dasharray: 4 4; }
+:is(.scene, .scene-paint) .dx { stroke: var(--or-line); stroke-width: 4; }
+:is(.scene, .scene-paint) .pawn { fill: var(--ink); stroke: var(--panel); stroke-width: 1.6; }
+:is(.scene, .scene-paint) .ring { stroke: var(--or-line); stroke-width: 3.5; }
+:is(.scene, .scene-paint) .ceil { stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 6 5; }
+:is(.scene, .scene-paint) .ghost { stroke: var(--line2); stroke-width: 1.4; stroke-dasharray: 4 5; }
+:is(.scene, .scene-paint) .qt { fill: var(--or-l); stroke: var(--edge); stroke-width: 1.1; }
+:is(.scene, .scene-paint) .ql { fill: var(--or); stroke: var(--edge); stroke-width: 1.1; }
+:is(.scene, .scene-paint) .qr { fill: var(--or-d); stroke: var(--edge); stroke-width: 1.1; }
 
 /* App units and the database can be tapped as a shortcut for the controls. */
-.scene .tapme {
+:is(.scene, .scene-paint) .tapme {
   cursor: pointer;
 }
 
-.scene .tapme:hover .mt {
+:is(.scene, .scene-paint) .tapme:hover .mt {
   fill: var(--or-soft);
 }
 
-.scene .nm {
+:is(.scene, .scene-paint) .nm {
   font-family: var(--font-mono);
   font-weight: 600;
   font-size: 15px;
@@ -449,7 +452,7 @@
   stroke-linejoin: round;
 }
 
-.scene .sb {
+:is(.scene, .scene-paint) .sb {
   font-size: 14px;
   fill: var(--muted);
   paint-order: stroke;
@@ -458,50 +461,50 @@
   stroke-linejoin: round;
 }
 
-.scene .sb.is-hot {
+:is(.scene, .scene-paint) .sb.is-hot {
   fill: var(--or-ink);
   font-weight: 600;
 }
 
-.scene .flag {
+:is(.scene, .scene-paint) .flag {
   fill: var(--ink);
 }
 
-.scene .flagt {
+:is(.scene, .scene-paint) .flagt {
   font-weight: 600;
   font-size: 14px;
   fill: var(--panel);
 }
 
-.scene .no {
+:is(.scene, .scene-paint) .no {
   font-family: var(--font-mono);
   font-weight: 600;
   font-size: 21px;
   fill: var(--ink);
 }
 
-.scene .no.is-full {
+:is(.scene, .scene-paint) .no.is-full {
   fill: #121212;
 }
 
 /* ---------- Inset charts ---------- */
 
-.scene .it { font-size: 12.5px; fill: var(--muted); }
-.scene .it.k { fill: var(--ink); font-weight: 600; }
-.scene .it.h { fill: var(--or-ink); font-weight: 600; }
-.scene .ax { stroke: var(--line2); stroke-width: 1.2; }
-.scene .ln { stroke: var(--line2); stroke-width: 2; }
-.scene .ln.k { stroke: var(--ink); stroke-width: 2.6; }
-.scene .ln.h { stroke: var(--or-line); stroke-width: 3; }
-.scene .bar { fill: var(--line2); }
-.scene .bar.h { fill: var(--or); }
-.scene .band { fill: var(--or-soft); }
-.scene .dot { fill: var(--ink); stroke: var(--panel); stroke-width: 2; }
-.scene .dot.h { fill: var(--or); stroke: var(--ink); stroke-width: 1.6; }
+:is(.scene, .scene-paint) .it { font-size: 12.5px; fill: var(--muted); }
+:is(.scene, .scene-paint) .it.k { fill: var(--ink); font-weight: 600; }
+:is(.scene, .scene-paint) .it.h { fill: var(--or-ink); font-weight: 600; }
+:is(.scene, .scene-paint) .ax { stroke: var(--line2); stroke-width: 1.2; }
+:is(.scene, .scene-paint) .ln { stroke: var(--line2); stroke-width: 2; }
+:is(.scene, .scene-paint) .ln.k { stroke: var(--ink); stroke-width: 2.6; }
+:is(.scene, .scene-paint) .ln.h { stroke: var(--or-line); stroke-width: 3; }
+:is(.scene, .scene-paint) .bar { fill: var(--line2); }
+:is(.scene, .scene-paint) .bar.h { fill: var(--or); }
+:is(.scene, .scene-paint) .band { fill: var(--or-soft); }
+:is(.scene, .scene-paint) .dot { fill: var(--ink); stroke: var(--panel); stroke-width: 2; }
+:is(.scene, .scene-paint) .dot.h { fill: var(--or); stroke: var(--ink); stroke-width: 1.6; }
 
 /* ---------- Requests in motion ---------- */
 
-.scene .pk {
+:is(.scene, .scene-paint) .pk {
   offset-rotate: 0deg;
   animation: scene-packet 4s linear infinite;
 }
@@ -517,7 +520,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scene .pk {
+  :is(.scene, .scene-paint) .pk {
     animation: none;
   }
 }
@@ -525,28 +528,28 @@
 /* ---------- Narrow stages ---------- */
 
 @container (max-width: 600px) {
-  .scene .nm { font-size: 18px; }
-  .scene .sb { font-size: 17px; }
-  .scene .flagt { font-size: 16px; }
-  .scene .st-inset { width: 36%; }
-  .scene .st-inset.is-wide { width: 44%; }
-  .scene .it { font-size: 14px; }
+  :is(.scene, .scene-paint) .nm { font-size: 18px; }
+  :is(.scene, .scene-paint) .sb { font-size: 17px; }
+  :is(.scene, .scene-paint) .flagt { font-size: 16px; }
+  :is(.scene, .scene-paint) .st-inset { width: 36%; }
+  :is(.scene, .scene-paint) .st-inset.is-wide { width: 44%; }
+  :is(.scene, .scene-paint) .it { font-size: 14px; }
 }
 
 @container (max-width: 520px) {
-  .scene .st-inset,
-  .scene .st-inset.is-wide {
+  :is(.scene, .scene-paint) .st-inset,
+  :is(.scene, .scene-paint) .st-inset.is-wide {
     position: static;
     width: 100%;
     max-width: 340px;
     margin: 10px auto 14px;
   }
 
-  .scene .nm { font-size: 23px; }
-  .scene .sb { font-size: 21px; }
-  .scene .flagt { font-size: 20px; }
-  .scene .it { font-size: 12.5px; }
-  .scene .st-read { gap: 8px 20px; }
+  :is(.scene, .scene-paint) .nm { font-size: 23px; }
+  :is(.scene, .scene-paint) .sb { font-size: 21px; }
+  :is(.scene, .scene-paint) .flagt { font-size: 20px; }
+  :is(.scene, .scene-paint) .it { font-size: 12.5px; }
+  :is(.scene, .scene-paint) .st-read { gap: 8px 20px; }
 }
 
 /* ---------- Extras for the shared scene (the other four Scaling Topics) ---------- */
@@ -571,42 +574,92 @@
   flex-basis: 210px;
 }
 
-.scene .roadb.off,
-.scene .off { stroke: var(--line); stroke-width: 3; stroke-dasharray: 2 8; }
-.scene .pk0 { offset-rotate: 0deg; }
-.scene .pawn.is-hi { fill: var(--or); }
-.scene .pawn.is-dim { fill: var(--line2); }
-.scene .later { stroke: var(--line2); stroke-width: 3; stroke-dasharray: 3 8; }
-.scene .wire { stroke: var(--line2); stroke-width: 1.3; }
-.scene .wire.is-on { stroke: var(--or-line); stroke-width: 1.7; }
-.scene .pad.is-lit { fill: var(--or-soft); stroke: var(--or-line); stroke-width: 2; }
-.scene .cur { stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 3 3; }
-.scene .cell { stroke: var(--line2); stroke-width: 1.2; }
-.scene .zone { fill: var(--pad); stroke: var(--line2); stroke-width: 1.4; stroke-dasharray: 6 5; }
-.scene .zone.is-off { fill: none; stroke: var(--line); }
-.scene .p.is-bad.qt,
-.scene .p.is-bad.ql { fill: var(--ink); }
-.scene .p.is-bad.qr { fill: var(--ink2); }
-.scene .p.is-old.qt { fill: var(--panel); }
-.scene .p.is-old.ql { fill: var(--panel2); }
-.scene .p.is-old.qr { fill: var(--line); }
-.scene .no.is-sm { font-size: 14px; }
-.scene .pk.is-ghost,
-.scene .pk0.is-ghost { opacity: 0.35; }
-.scene .big { font-family: var(--font-mono); font-weight: 700; font-size: 27px; fill: var(--ink); }
-.scene .it.big2 { font-family: var(--font-mono); font-weight: 600; font-size: 15px; fill: var(--ink); }
-.scene .it.done { fill: var(--muted); }
-.scene .it.now { fill: var(--or-ink); font-weight: 600; font-size: 14px; }
+:is(.scene, .scene-paint) .roadb.off,
+:is(.scene, .scene-paint) .off { stroke: var(--line); stroke-width: 3; stroke-dasharray: 2 8; }
+:is(.scene, .scene-paint) .pk0 { offset-rotate: 0deg; }
+:is(.scene, .scene-paint) .pawn.is-hi { fill: var(--or); }
+:is(.scene, .scene-paint) .pawn.is-dim { fill: var(--line2); }
+:is(.scene, .scene-paint) .later { stroke: var(--line2); stroke-width: 3; stroke-dasharray: 3 8; }
+:is(.scene, .scene-paint) .wire { stroke: var(--line2); stroke-width: 1.3; }
+:is(.scene, .scene-paint) .wire.is-on { stroke: var(--or-line); stroke-width: 1.7; }
+:is(.scene, .scene-paint) .pad.is-lit { fill: var(--or-soft); stroke: var(--or-line); stroke-width: 2; }
+:is(.scene, .scene-paint) .cur { stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 3 3; }
+:is(.scene, .scene-paint) .cell { stroke: var(--line2); stroke-width: 1.2; }
+:is(.scene, .scene-paint) .zone { fill: var(--pad); stroke: var(--line2); stroke-width: 1.4; stroke-dasharray: 6 5; }
+:is(.scene, .scene-paint) .zone.is-off { fill: none; stroke: var(--line); }
+:is(.scene, .scene-paint) .p.is-bad.qt,
+:is(.scene, .scene-paint) .p.is-bad.ql { fill: var(--ink); }
+:is(.scene, .scene-paint) .p.is-bad.qr { fill: var(--ink2); }
+:is(.scene, .scene-paint) .p.is-old.qt { fill: var(--panel); }
+:is(.scene, .scene-paint) .p.is-old.ql { fill: var(--panel2); }
+:is(.scene, .scene-paint) .p.is-old.qr { fill: var(--line); }
+:is(.scene, .scene-paint) .no.is-sm { font-size: 14px; }
+:is(.scene, .scene-paint) .pk.is-ghost,
+:is(.scene, .scene-paint) .pk0.is-ghost { opacity: 0.35; }
+:is(.scene, .scene-paint) .big { font-family: var(--font-mono); font-weight: 700; font-size: 27px; fill: var(--ink); }
+:is(.scene, .scene-paint) .it.big2 { font-family: var(--font-mono); font-weight: 600; font-size: 15px; fill: var(--ink); }
+:is(.scene, .scene-paint) .it.done { fill: var(--muted); }
+:is(.scene, .scene-paint) .it.now { fill: var(--or-ink); font-weight: 600; font-size: 14px; }
 
 @container (max-width: 600px) {
   .scene.sc .no.is-sm { font-size: 16px; }
 
   /* Phones: rows of buttons wrap instead of widening the page. */
-  .scene .sg,
-  .scene .sp,
-  .scene .inst { flex-wrap: wrap; }
-  .scene .sp > .sg { flex: 0 1 auto; }
-  .scene .sg .bt { border-left-width: 1px; margin: 0 -1px -1px 0; }
-  .scene .sg { padding: 0 1px 1px 0; }
+  :is(.scene, .scene-paint) .sg,
+  :is(.scene, .scene-paint) .sp,
+  :is(.scene, .scene-paint) .inst { flex-wrap: wrap; }
+  :is(.scene, .scene-paint) .sp > .sg { flex: 0 1 auto; }
+  :is(.scene, .scene-paint) .sg .bt { border-left-width: 1px; margin: 0 -1px -1px 0; }
+  :is(.scene, .scene-paint) .sg { padding: 0 1px 1px 0; }
   .scene.sc .sp:not(.sq) .sg .bt { min-width: 44px; padding: 0 10px; }
+}
+
+/* ---------- The Module map (src/visuals/scene/scalingMap.tsx) ---------- */
+
+.module-map {
+  margin: 0;
+}
+
+.module-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.module-map .pt {
+  cursor: pointer;
+}
+
+/* Parts outside the Topic being pointed at fade back. */
+.module-map .pt.is-dim {
+  --edge: var(--line2);
+  --ml: var(--panel);
+  --mr: var(--panel2);
+  --or: var(--panel2);
+  --or-d: var(--line);
+  --or-l: var(--panel2);
+  --lt: var(--line2);
+  --ll: var(--line2);
+  --lr: var(--line2);
+  --ink: var(--line2);
+}
+
+.module-map .mkb { fill: var(--ink); }
+.module-map .mkt { font-family: var(--font-mono); font-weight: 700; font-size: 15px; fill: var(--panel); }
+.module-map .mk { transition: opacity 0.25s; }
+.module-map .mk.is-dim { opacity: 0.24; }
+.module-map .mk.is-on .mkb { fill: var(--or); }
+.module-map .mk.is-on .mkt { fill: #121212; }
+
+.module-map__caption {
+  min-height: 48px;
+  margin: 6px 0 0;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--ink2);
+}
+
+.module-map__caption b {
+  color: var(--ink);
 }

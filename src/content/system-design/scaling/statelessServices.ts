@@ -1,4 +1,5 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { scalingArt } from '../../../visuals/scene/scalingMap'
 import { statelessScene } from '../../../visuals/scene/scalingScenes'
 
 /**
@@ -17,6 +18,7 @@ export const statelessServices: TechnicalTopic = {
   id: 'stateless-services',
   title: 'Stateless Services',
   summary: 'The state hiding in your app tier, where to move it, and why sticky sessions are a stopgap.',
+  art: scalingArt.stateless,
   steps: [
     {
       id: 'any-instance',

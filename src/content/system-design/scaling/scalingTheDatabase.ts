@@ -1,4 +1,5 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { scalingArt } from '../../../visuals/scene/scalingMap'
 import { databaseScene } from '../../../visuals/scene/scalingScenes'
 
 /**
@@ -17,6 +18,7 @@ export const scalingTheDatabase: TechnicalTopic = {
   id: 'scaling-the-database',
   title: 'Scaling the Database',
   summary: 'The cheapest fix first: queries, pools, replicas, then sharding and its hot keys.',
+  art: scalingArt.database,
   steps: [
     {
       id: 'scaling-ladder',

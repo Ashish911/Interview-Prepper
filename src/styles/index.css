@@ -920,8 +920,7 @@ code {
 
 /* A card per Section: its scene, an index, a mono title and an arrow. */
 .section-card,
-.module-card,
-.topic-card {
+.module-card {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -939,8 +938,7 @@ code {
 }
 
 .section-card:hover,
-.module-card:hover,
-.topic-card:hover {
+.module-card:hover {
   border-color: var(--ink);
 }
 
@@ -969,8 +967,7 @@ code {
 }
 
 .section-card h2,
-.module-card__title,
-.topic-card__title {
+.module-card__title {
   font-family: var(--font-mono);
   font-size: 1.1875rem;
   line-height: 1.3;
@@ -978,8 +975,7 @@ code {
 }
 
 .section-card p,
-.module-card__summary,
-.topic-card__summary {
+.module-card__summary {
   color: var(--ink-2);
 }
 
@@ -1075,42 +1071,86 @@ code {
 
 /* ---------- Module page ---------- */
 
-.module-page__header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
-  align-items: end;
-  gap: 24px;
-}
-
-.module-page__progress {
-  display: grid;
-  gap: 8px;
-  max-width: 360px;
-}
-
-.module-page__art .skyline {
-  height: 170px;
+/* The hero: the Module's title, progress and way in, beside a map of what it covers. */
+.module-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 32px;
+  padding: 28px 32px;
+  background: var(--panel);
   border: 1px solid var(--line);
 }
 
-@media (max-width: 720px) {
-  .module-page__header {
-    grid-template-columns: 1fr;
-  }
-
-  .module-page__art {
-    order: -1;
-  }
-
-  .module-page__art .skyline {
-    height: 130px;
-  }
+.module-hero__text {
+  flex: 1 1 300px;
+  min-width: 0;
 }
 
-.topic-card__index {
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
+.module-hero__title {
+  margin-top: 4px;
+  font-size: clamp(2.2rem, 1.6rem + 2vw, 3.25rem);
+  line-height: 1.12;
+}
+
+.module-hero__lede {
+  margin-top: 10px;
+  font-size: 1.1875rem;
+  line-height: 1.53;
+  color: var(--ink-2);
+}
+
+.module-hero__progress {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 26px;
+  font-size: 0.9375rem;
   color: var(--muted);
+}
+
+.module-hero__progress .meter {
+  flex: 1 0 100%;
+}
+
+.module-hero__reset {
+  min-height: 44px;
+  margin: -12px 0;
+  padding: 0;
+  font: inherit;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.module-hero__reset:hover {
+  color: var(--accent-ink);
+}
+
+.module-hero__go {
+  min-height: 50px;
+  margin-top: 22px;
+  padding: 0 20px;
+}
+
+.module-hero__art {
+  flex: 1.9 1 480px;
+  min-width: 0;
+}
+
+.module-hero__art .skyline {
+  height: 260px;
+}
+
+@media (max-width: 760px) {
+  .module-hero {
+    padding: 20px 16px;
+  }
 }
 
 .module-pager {
@@ -1130,10 +1170,60 @@ code {
   margin-left: auto;
 }
 
+/* ---------- Topic cards ---------- */
+
 .topic-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
   gap: 16px;
+}
+
+/* Text on the left, the Topic's picture on the right. Inked in when the map points at it. */
+.topic-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 20px 22px 24px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  transition: border-color 0.2s;
+}
+
+.topic-card:hover,
+.topic-card[data-lit='true'] {
+  border-color: var(--ink);
+}
+
+.topic-card__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-self: stretch;
+  min-width: 0;
+}
+
+.topic-card__title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  line-height: 1.35;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.topic-card__index {
+  margin-right: 10px;
+  font-style: normal;
+  color: var(--accent-ink);
+}
+
+.topic-card__summary {
+  margin: 8px 0 16px;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+  text-wrap: pretty;
 }
 
 /* The title link stretches over the card, so the card shows its focus
@@ -1160,72 +1250,98 @@ code {
   inset: 0;
 }
 
-.topic-card__progress {
-  display: grid;
-  gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-}
-
-.topic-card__meta {
+.topic-card__foot {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
   margin-top: auto;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  color: var(--muted);
 }
 
-/* Start / Continue / Review: a small button, inked in once the Topic is done. */
+/* Start / Continue / Review: a small button, inked in when the card is lit or the Topic done. */
 .topic-card__action {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 36px;
-  padding: 0 12px;
-  font-size: 0.875rem;
+  min-height: 44px;
+  padding: 0 16px;
   font-weight: 600;
   color: var(--ink);
+  text-decoration: none;
   border: 1px solid var(--ink);
   border-radius: var(--radius-sm);
   background: var(--panel);
+  transition:
+    background-color var(--dur-fast),
+    color var(--dur-fast),
+    border-color var(--dur-fast);
 }
 
 /* Sits above the title link's stretched hit area. */
-.topic-card__continue {
+.topic-card__continue,
+.topic-card--bank .topic-card__action {
   position: relative;
   z-index: 1;
-  text-decoration: none;
-  transition: background-color var(--dur-fast);
 }
 
-.topic-card__continue:hover {
-  background: var(--panel-2);
-}
-
-.topic-card__action .icon {
-  transition: transform var(--dur) var(--ease-out);
-}
-
-.topic-card:hover .topic-card__action .icon {
-  transform: translateX(3px);
-}
-
+.topic-card[data-lit='true'] .topic-card__action,
 .topic-card[data-complete='true'] .topic-card__action {
   color: var(--panel);
   background: var(--ink);
 }
 
-.topic-card__status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--muted);
+.topic-card .topic-card__continue:hover,
+.topic-card--bank .topic-card__action:hover {
+  color: #121212;
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .topic-card__status[data-complete='true'] {
   color: var(--ink);
   font-weight: 600;
+}
+
+.topic-card__art {
+  flex: none;
+  width: 176px;
+  height: auto;
+  overflow: visible;
+}
+
+/* A Topic with no drawing of its own shows its first Step's glyph. */
+.topic-card__art--glyph {
+  --g1: var(--ink);
+  --g2: var(--panel);
+}
+
+.bank-art__line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bank-art__tick {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 760px) {
+  .topic-card {
+    flex-wrap: wrap;
+  }
+
+  .topic-card__art {
+    width: 150px;
+  }
 }
 
 /* A thin bar, filled in the accent. */

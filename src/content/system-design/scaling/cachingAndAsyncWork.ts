@@ -1,4 +1,5 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { scalingArt } from '../../../visuals/scene/scalingMap'
 import { cachingScene } from '../../../visuals/scene/scalingScenes'
 
 /**
@@ -17,6 +18,7 @@ export const cachingAndAsyncWork: TechnicalTopic = {
   id: 'caching-and-async-work',
   title: 'Caching and Async Work',
   summary: 'Trading freshness for load, and taking work off the request path with queues.',
+  art: scalingArt.caching,
   steps: [
     {
       id: 'cache-trade',

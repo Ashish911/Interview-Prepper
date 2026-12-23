@@ -37,6 +37,24 @@ export interface Module {
   /** One line saying what the Module covers, shown on its card and page. */
   readonly summary: string
   readonly topics: readonly TechnicalTopic[]
+  /**
+   * A drawing of the system the Module covers, with its Topics marked on it,
+   * for the top of the Module page. Without one, the page shows the Module's
+   * skyline.
+   */
+  readonly map?: ComponentType<ModuleMapProps>
+}
+
+export interface ModuleMapProps {
+  /** The Topic being pointed at, 1-based in study order, or 0 for none. */
+  readonly active: number
+  readonly onActive: (topic: number) => void
+}
+
+/** One path of an isometric drawing, painted like the scenes (e.g. "p ml"). */
+export interface ArtPath {
+  readonly paint: string
+  readonly d: string
 }
 
 interface TopicBase {
@@ -50,6 +68,8 @@ interface TopicBase {
 export interface TechnicalTopic extends TopicBase {
   readonly kind: 'technical'
   readonly questions: readonly Question[]
+  /** The picture on the Topic's card, in a 200 × 170 box. Without one, the card shows its first Step's glyph. */
+  readonly art?: readonly ArtPath[]
 }
 
 /** A Behavioural Topic: points to Stories, never has Questions. */

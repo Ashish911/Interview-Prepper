@@ -1,4 +1,5 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
+import { scalingArt } from '../../../visuals/scene/scalingMap'
 import { scalingScene } from '../../../visuals/ScalingScene'
 
 /**
@@ -18,6 +19,7 @@ export const scalingFundamentals: TechnicalTopic = {
   id: 'scaling-fundamentals',
   title: 'Scaling Fundamentals',
   summary: 'Throughput, percentiles and bottlenecks, and when to scale up or out.',
+  art: scalingArt.fundamentals,
   steps: [
     {
       id: 'scalable',
