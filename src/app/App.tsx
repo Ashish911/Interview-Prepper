@@ -1,13 +1,13 @@
 import { MotionConfig, motion } from 'motion/react'
 import { useEffect, useMemo } from 'react'
 import { moduleBankItems, topicBankItems } from '../catalogue/questionBanks'
-import type { Catalogue, Story, Topic } from '../catalogue/types'
+import type { Catalogue, Story, TechnicalTopic, Topic, TopicPlace } from '../catalogue/types'
 import { visibleCatalogue } from '../catalogue/visible'
 import { ProgressProvider } from '../progress/ProgressContext'
 import { useHashPath } from '../routing/hashRoute'
 import { Link } from '../routing/Link'
 import { openPageOf } from '../routing/openPage'
-import { modulePath, sectionPath } from '../routing/paths'
+import { modulePath, sectionPath, stepPath } from '../routing/paths'
 import { resolveRoute, type View } from '../routing/resolveRoute'
 import { Layout } from '../views/Layout'
 import { enter } from '../views/motion'
@@ -90,6 +90,7 @@ function ViewContent({ view, catalogue }: { view: View; catalogue: Catalogue }) 
           }
           items={topicBankItems({ ...place, topic: place.topic })}
           footer={<TopicStrip place={place} current="bank" />}
+          onward={topicBankOnward(place)}
         />
       )
     }
@@ -121,6 +122,15 @@ function ViewContent({ view, catalogue }: { view: View; catalogue: Catalogue }) 
  */
 function viewKey(view: View, path: string) {
   return view.kind === 'step' ? `step:${view.place.section.id}:${view.place.topic.id}` : path
+}
+
+/** In a Module with Topic banks, a Topic's bank leads on to the next Topic, or back to the Module. */
+function topicBankOnward({ section, module, topic }: TopicPlace) {
+  if (!module?.topicBanks) return undefined
+  const next = module.topics[module.topics.indexOf(topic as TechnicalTopic) + 1]
+  return next
+    ? { to: stepPath({ section, module, topic: next }, 1), label: `Next: ${next.title}` }
+    : { to: modulePath(section, module), label: `Back to ${module.title}` }
 }
 
 /** A Behavioural Topic's Stories, in the order it lists them. */

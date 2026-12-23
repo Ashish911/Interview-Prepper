@@ -1,4 +1,3 @@
-import '../../styles/step-scene.css'
 import { SceneArt, SceneControl, type Bag } from './engine'
 import { StepSceneLogic } from './stepSceneLogic'
 

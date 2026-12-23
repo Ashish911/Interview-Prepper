@@ -13,6 +13,7 @@ export const SYSTEM_DESIGN: Readonly<Record<string, ModuleDesign>> = {
   scaling: { scene: 'scale', topics: {} },
   'load-balancing': {
     scene: 'lb',
+    topicBanks: true,
     topics: {
       'what-a-load-balancer-does': {
         card: 'request-path',
@@ -39,6 +40,7 @@ export const SYSTEM_DESIGN: Readonly<Record<string, ModuleDesign>> = {
   },
   'databases': {
     scene: 'db',
+    topicBanks: true,
     usedIn: ['sharding', 'unique-ids', 'search-autocomplete', 'multi-region'],
     topics: {
       'database-scaling-ladder': {
@@ -82,6 +84,7 @@ export const SYSTEM_DESIGN: Readonly<Record<string, ModuleDesign>> = {
   },
   'caching': {
     scene: 'cache',
+    topicBanks: true,
     usedIn: ['url-shortener', 'url-shortener-launch-day', 'game-leaderboard', 'rate-limiter'],
     topics: {
       'caching-fundamentals': {
@@ -124,6 +127,7 @@ export const SYSTEM_DESIGN: Readonly<Record<string, ModuleDesign>> = {
   },
   'cdn': {
     scene: 'cdn',
+    topicBanks: true,
     usedIn: ['video-streaming', 'url-shortener-launch-day', 'pastebin'],
     topics: {
       'how-a-cdn-works': {
@@ -150,6 +154,7 @@ export const SYSTEM_DESIGN: Readonly<Record<string, ModuleDesign>> = {
   },
   'cap-theorem': {
     scene: 'cap',
+    topicBanks: true,
     usedIn: ['ticket-flash-sale', 'hotel-booking', 'file-sync'],
     topics: {
       'cap-theorem': {
@@ -172,6 +177,7 @@ export const SYSTEM_DESIGN: Readonly<Record<string, ModuleDesign>> = {
   },
   'monolith-vs-microservices': {
     scene: 'mono',
+    topicBanks: true,
     topics: {
       'architecture-spectrum': {
         card: 'strengths',
@@ -203,6 +209,7 @@ export const SYSTEM_DESIGN: Readonly<Record<string, ModuleDesign>> = {
   },
   'service-discovery': {
     scene: 'disc',
+    topicBanks: true,
     usedIn: ['chat-messaging', 'job-scheduler'],
     topics: {
       'how-discovery-works': {
@@ -230,6 +237,7 @@ export const SYSTEM_DESIGN: Readonly<Record<string, ModuleDesign>> = {
   },
   'api-communication': {
     scene: 'api',
+    topicBanks: true,
     usedIn: ['social-news-feed', 'ride-sharing', 'url-shortener'],
     topics: {
       'rest-apis': {
@@ -256,6 +264,7 @@ export const SYSTEM_DESIGN: Readonly<Record<string, ModuleDesign>> = {
   },
   'message-queues': {
     scene: 'queue',
+    topicBanks: true,
     usedIn: ['notifications', 'job-scheduler', 'ticket-flash-sale'],
     topics: {
       'how-message-queues-work': {
@@ -282,6 +291,7 @@ export const SYSTEM_DESIGN: Readonly<Record<string, ModuleDesign>> = {
   },
   'events-pub-sub': {
     scene: 'pubsub',
+    topicBanks: true,
     usedIn: ['package-tracking', 'social-news-feed', 'live-stream-chat'],
     topics: {
       'events-and-pub-sub': {
@@ -302,6 +312,7 @@ export const SYSTEM_DESIGN: Readonly<Record<string, ModuleDesign>> = {
   },
   'batch-and-stream': {
     scene: 'batch',
+    topicBanks: true,
     usedIn: ['package-tracking', 'metrics-pipeline', 'url-shortener'],
     topics: {
       'batch-processing': { card: 'mapreduce' },
@@ -321,6 +332,7 @@ export const SYSTEM_DESIGN: Readonly<Record<string, ModuleDesign>> = {
   },
   'real-time': {
     scene: 'rt',
+    topicBanks: true,
     usedIn: ['chat-messaging', 'live-stream-chat', 'new-years-countdown'],
     topics: {
       'real-time-techniques': {
@@ -342,6 +354,7 @@ export const SYSTEM_DESIGN: Readonly<Record<string, ModuleDesign>> = {
   },
   'serverless': {
     scene: 'less',
+    topicBanks: true,
     topics: {
       'what-serverless-means': { card: 'sync' },
       'how-lambda-scales': {
@@ -367,6 +380,7 @@ export const SYSTEM_DESIGN: Readonly<Record<string, ModuleDesign>> = {
   },
   'failover': {
     scene: 'fail',
+    topicBanks: true,
     usedIn: ['multi-region', 'famous-outages'],
     topics: {
       'availability-and-nines': {
@@ -393,6 +407,7 @@ export const SYSTEM_DESIGN: Readonly<Record<string, ModuleDesign>> = {
   },
   'rate-limiting': {
     scene: 'rate',
+    topicBanks: true,
     usedIn: ['rate-limiter', 'serving-an-ai-app', 'url-shortener-launch-day'],
     topics: {
       'rate-limiting-algorithms': {
@@ -414,6 +429,7 @@ export const SYSTEM_DESIGN: Readonly<Record<string, ModuleDesign>> = {
   },
   'timeouts-and-retries': {
     scene: 'retry',
+    topicBanks: true,
     usedIn: ['payments', 'job-scheduler', 'notifications'],
     topics: {
       'timeouts': {
@@ -438,6 +454,7 @@ export const SYSTEM_DESIGN: Readonly<Record<string, ModuleDesign>> = {
   },
   'observability': {
     scene: 'obs',
+    topicBanks: true,
     usedIn: ['metrics-pipeline', 'url-shortener-launch-day', 'design-review'],
     topics: {
       'observability-and-logs': {
@@ -463,6 +480,7 @@ export const SYSTEM_DESIGN: Readonly<Record<string, ModuleDesign>> = {
   },
   'authentication': {
     scene: 'authn',
+    topicBanks: true,
     topics: {
       'passwords-and-mfa': {
         card: 'passkeys',
@@ -478,6 +496,7 @@ export const SYSTEM_DESIGN: Readonly<Record<string, ModuleDesign>> = {
   },
   'authorization': {
     scene: 'authz',
+    topicBanks: true,
     usedIn: ['serving-an-ai-app', 'collaborative-docs'],
     topics: {
       'authorization-models': {
@@ -498,6 +517,7 @@ export const SYSTEM_DESIGN: Readonly<Record<string, ModuleDesign>> = {
   },
   'encryption-and-secrets': {
     scene: 'enc',
+    topicBanks: true,
     usedIn: ['payments', 'chat-messaging', 'file-sync'],
     topics: {
       'encryption-in-transit': { card: 'keys' },
@@ -513,6 +533,7 @@ export const SYSTEM_DESIGN: Readonly<Record<string, ModuleDesign>> = {
   },
   'testing': {
     scene: 'test',
+    topicBanks: true,
     usedIn: ['url-shortener-launch-day', 'new-years-countdown', 'holiday-checkout'],
     topics: {
       'test-strategy': {
@@ -529,6 +550,7 @@ export const SYSTEM_DESIGN: Readonly<Record<string, ModuleDesign>> = {
   },
   'ci-cd': {
     scene: 'cicd',
+    topicBanks: true,
     usedIn: ['sharding', 'famous-outages'],
     topics: {
       'pipeline-and-ci': { card: 'pipeline' },
@@ -551,6 +573,7 @@ export const SYSTEM_DESIGN: Readonly<Record<string, ModuleDesign>> = {
   },
   'design-interviews': {
     scene: 'iv',
+    topicBanks: true,
     topics: {
       'url-shortener': {
         card: 'read-path',

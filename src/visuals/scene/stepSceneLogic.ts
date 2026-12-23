@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars, no-dupe-keys */
 // @ts-nocheck -- generated from docs/Design by a script: the design's own JavaScript, kept verbatim
 // so the next design drop diffs cleanly. StepScene.tsx draws what vals() returns.
 import { codeLines } from '../../views/CodeSample'

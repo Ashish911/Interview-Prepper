@@ -1,5 +1,5 @@
-import type { ModuleSceneProps, SceneSetup, Step, Visual, VisualProps } from '../../catalogue/types'
-import { SceneView, type SceneStep } from './engine'
+import type { ModuleSceneProps, Step, Visual, VisualProps } from '../../catalogue/types'
+import { SceneView, type Bag, type SceneStep } from './engine'
 import { ModuleScene } from './ModuleScene'
 import { cachingSteps, databaseSteps } from './scalingTopics'
 
@@ -8,8 +8,8 @@ const SCALING: Readonly<Record<string, () => readonly SceneStep[]>> = { caching:
 
 /** Where a Step's playable scene comes from: a Module's scene, or one of the Scaling Topics' scenes. */
 export type TryIt =
-  | { readonly module: string; readonly set: SceneSetup }
-  | { readonly scaling: string; readonly step: number; readonly setup?: SceneSetup }
+  | { readonly module: string; readonly set: Readonly<Bag> }
+  | { readonly scaling: string; readonly step: number; readonly setup?: Readonly<Bag> }
 
 const presets = new WeakMap<Step, TryIt>()
 const visuals = new Map<string, Visual>()

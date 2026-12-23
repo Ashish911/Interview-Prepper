@@ -47,6 +47,12 @@ export interface Module {
   readonly scene?: ComponentType<ModuleSceneProps>
   /** The ids of the Design Interview Topics that use this Module. */
   readonly usedIn?: readonly string[]
+  /**
+   * Each Topic's last Step leads to that Topic's own Question Bank, and the
+   * bank on to the next Topic (docs/Design, Modules 02 to 24). Otherwise the
+   * last Step leads straight to the next Topic.
+   */
+  readonly topicBanks?: boolean
 }
 
 export interface ModuleSceneProps {

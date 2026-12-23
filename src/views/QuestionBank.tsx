@@ -15,6 +15,8 @@ interface QuestionBankProps {
   readonly items: readonly BankItem[]
   /** Shown under the bank: a Topic's Step strip. */
   readonly footer?: ReactNode
+  /** Where to go once the run is over, e.g. the Module's next Topic. */
+  readonly onward?: { readonly to: string; readonly label: string }
 }
 
 /**
@@ -24,7 +26,7 @@ interface QuestionBankProps {
  * along the top, a tile per Topic along the bottom, and the score at the end.
  * The run decides everything; this shows it.
  */
-export function QuestionBank({ title, breadcrumb, items, footer }: QuestionBankProps) {
+export function QuestionBank({ title, breadcrumb, items, footer, onward }: QuestionBankProps) {
   const run = useQuestionBankRun(items)
   const { question: current, previous, missed } = run
   const topics = topicsOf(items)
@@ -60,7 +62,7 @@ export function QuestionBank({ title, breadcrumb, items, footer }: QuestionBankP
           <BankStage question={current} />
         </div>
       ) : (
-        <Score run={run} topics={topics} />
+        <Score run={run} topics={topics} onward={onward} />
       )}
 
       {topics.length > 1 && <TopicTiles run={run} topics={topics} />}
@@ -210,10 +212,11 @@ function Ticks({ marks }: { marks: readonly MarkState[] }) {
 interface ScoreProps {
   readonly run: QuestionBankRun
   readonly topics: readonly BankItem['place'][]
+  readonly onward?: QuestionBankProps['onward']
 }
 
 /** The end of a run: the score, a word on it, the weakest Topic, and the ways to go again. */
-function Score({ run, topics }: ScoreProps) {
+function Score({ run, topics, onward }: ScoreProps) {
   const { score, missed } = run
   const progress = useProgress()
   const heading = useRef<HTMLHeadingElement>(null)
@@ -261,9 +264,14 @@ function Score({ run, topics }: ScoreProps) {
             Retry missed ({missed.length})
           </button>
         )}
-        <button type="button" className="pop-button pop-button--primary" onClick={run.retakeAll}>
+        <button type="button" className={onward ? 'pop-button' : 'pop-button pop-button--primary'} onClick={run.retakeAll}>
           Start again
         </button>
+        {onward && (
+          <Link className="pop-button pop-button--primary" to={onward.to}>
+            {onward.label}
+          </Link>
+        )}
       </div>
     </section>
   )

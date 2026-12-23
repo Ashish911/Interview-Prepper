@@ -4,6 +4,8 @@ import { useProgress } from '../progress/ProgressContext'
 import { stepPath } from '../routing/paths'
 import { Link } from '../routing/Link'
 import { STOCK_GLYPHS } from '../visuals/glyphs'
+import { designOf } from '../visuals/scene/designedVisual'
+import { StepScene } from '../visuals/scene/StepScene'
 
 interface TopicCardProps {
   readonly place: TopicPlace
@@ -84,9 +86,18 @@ const GLYPH_CLASS: Record<GlyphTone, string> = {
   dashed: 'glyph__dashed',
 }
 
-/** The Topic's own drawing, or else its first Step's tile glyph, larger. */
+/** The Topic's own drawing, or a still of its card Step's picture, or else its first Step's tile glyph, larger. */
 function TopicArt({ place }: { place: TopicPlace }) {
   const { topic } = place
+  const card = topic.kind === 'technical' && topic.card ? topic.steps.find((step) => step.id === topic.card) : undefined
+  const v = card && designOf(card)
+  if (v && v.k !== 'code') {
+    return (
+      <div className="topic-card__scene" aria-hidden="true">
+        <StepScene v={v} sid={`card:${topic.id}`} mini still />
+      </div>
+    )
+  }
   if (topic.kind === 'technical' && topic.art) {
     return (
       <svg className="topic-card__art scene-paint" viewBox="0 0 200 170" aria-hidden="true">

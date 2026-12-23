@@ -34,6 +34,10 @@ export function ModuleView({ section, module }: { section: TechnicalSection; mod
   const questions = module.topics.flatMap((topic) => topic.questions)
   const answered = questions.filter((question) => progress.resultOf(question.id) !== undefined).length
   const Map = module.map
+  const Scene = module.scene
+  // The Design Interviews that use this Module, and their Module.
+  const interviews = section.modules.find((m) => m.topics.some((t) => module.usedIn?.includes(t.id)))
+  const usedIn = interviews ? interviews.topics.filter((t) => module.usedIn?.includes(t.id)) : []
   const go = unfinished
     ? { to: stepPath(unfinished, progress.topic(unfinished.topic).continueAt ?? 1), text: `${started ? 'Continue with' : 'Start with'} ${unfinished.topic.title}` }
     : { to: moduleBankPath(section, module), text: 'Go to the Question Bank' }
@@ -41,7 +45,7 @@ export function ModuleView({ section, module }: { section: TechnicalSection; mod
 
   return (
     <div className="page page--module">
-      <section className="module-hero" aria-labelledby="module-title">
+      <section className={Scene && !Map ? 'module-hero module-hero--scene' : 'module-hero'} aria-labelledby="module-title">
         <div className="module-hero__text">
           <p className="breadcrumb">
             <Link to={sectionPath(section)}>{section.title}</Link> / Module {String(at + 1).padStart(2, '0')}
@@ -74,11 +78,17 @@ export function ModuleView({ section, module }: { section: TechnicalSection; mod
           </Link>
         </div>
         <div className="module-hero__art">
-          {Map ? <Map active={active} onActive={setActive} /> : <ModuleSkyline module={module} id={`page-${module.id}`} />}
+          {Map ? (
+            <Map active={active} onActive={setActive} />
+          ) : Scene ? (
+            <Scene />
+          ) : (
+            <ModuleSkyline module={module} id={`page-${module.id}`} />
+          )}
         </div>
       </section>
 
-      <section aria-label="Topics" className="topic-grid">
+      <section aria-label="Topics" className={places.length > 10 ? 'topic-grid topic-grid--compact' : 'topic-grid'}>
         {places.map((place, i) => (
           <TopicCard
             key={place.topic.id}
@@ -110,6 +120,18 @@ export function ModuleView({ section, module }: { section: TechnicalSection; mod
           </article>
         )}
       </section>
+
+      {interviews && usedIn.length > 0 && (
+        <section className="used-in" aria-labelledby="used-in-title">
+          <h2 id="used-in-title">You will use this in</h2>
+          <div className="used-in__list">
+            {usedIn.map((topic) => (
+              <span key={topic.id}>{topic.title}</span>
+            ))}
+            <Link to={modulePath(section, interviews)}>Open the interviews</Link>
+          </div>
+        </section>
+      )}
 
       {(previous || next) && (
         <nav className="module-pager" aria-label="Other Modules">

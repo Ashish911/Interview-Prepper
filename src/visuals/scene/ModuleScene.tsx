@@ -1,4 +1,3 @@
-import '../../styles/step-scene.css'
 import { Eased, Inset, paint, Reads, SceneArt, SceneControl, type Bag } from './engine'
 import { MODULE_SCENES } from './moduleScenes'
 

@@ -1,5 +1,6 @@
 import { Component, type CSSProperties, type KeyboardEvent } from 'react'
 import '../../styles/scaling-scene.css'
+import '../../styles/step-scene.css'
 
 /*
  * The shared isometric scene from docs/Design ("Interview-Prepper": the

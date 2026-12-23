@@ -7,6 +7,8 @@ export interface ModuleDesign {
   readonly scene: string
   /** The Design Interview Topics that use the Module. */
   readonly usedIn?: readonly string[]
+  /** Each Topic leads to its own Question Bank. */
+  readonly topicBanks?: boolean
   readonly topics: Readonly<
     Record<
       string,
@@ -30,6 +32,7 @@ export function designed(module: Module, design: ModuleDesign | undefined): Modu
     ...module,
     scene: moduleScenePicture(design.scene),
     usedIn: design.usedIn,
+    topicBanks: design.topicBanks,
     topics: module.topics.map((topic) => {
       const d = design.topics[topic.id]
       if (!d) return topic
