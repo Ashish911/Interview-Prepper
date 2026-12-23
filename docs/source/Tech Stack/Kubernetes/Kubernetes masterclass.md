@@ -2,7 +2,7 @@
 
 Dec 21, 2026 · @Ashish Dongol
 
-Source Document for the Kubernetes Module (Tech Stack → Kubernetes). Its Topics are built from it and may never contradict it, and any fact a Topic adds is written back here (ADR-0001). Parts 1–9 each have a Topic of their own, in order. Its companion, `Kubernetes interview questions (60).md`, is the Module’s other Source Document: the Topics’ Questions draw on it. The playbook’s “Your own story” prompt, if any, stays out of the site.
+Source Document for the Kubernetes Module (Tech Stack → Kubernetes). Its Topics are built from it and may never contradict it, and any fact a Topic adds is written back here (ADR-0001). Parts 1–9 each have a Topic of their own, in order. The closing “Interview playbook” joins the last Topic, Part 9’s. Its companion, `Kubernetes interview questions (60).md`, is the Module’s other Source Document: the Topics’ Questions draw on it. The playbook’s “Your own story” prompt, if any, stays out of the site.
 
 ## How to use this masterclass
 
@@ -350,7 +350,7 @@ The HPA needs metrics-server (or a Prometheus adapter for custom metrics such as
 | Scaler | Scales | Notes |
 | --- | --- | --- |
 | HPA | Pod count | CPU, memory, custom and external metrics |
-| VPA | Pod requests/limits | Recommends or applies right-sizing; don’t combine with HPA on the same metric |
+| VPA | Pod requests/limits | Recommends or applies right-sizing; don’t combine with HPA on the same metric: they fight, because VPA changes the requests that HPA’s utilisation is measured against |
 | KEDA | Pod count, including to zero | Event-driven: SQS, Kafka lag, Pub/Sub, cron; builds on HPA |
 | Cluster Autoscaler | Nodes in node groups | Adds nodes for pending pods, removes underused ones |
 | Karpenter | Nodes, choosing instance types | Fast, picks cheapest fitting instance, consolidates; default on EKS Auto Mode |

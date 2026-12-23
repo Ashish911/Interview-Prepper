@@ -325,7 +325,7 @@ A `String` is an immutable sequence of characters. Since Java 9 it stores its ch
 
 **Building strings.** Because each change creates a new `String`, repeated `+=` in a loop copies the whole string every time, which is O(n²). A single expression like `a + ":" + b` is fine: since Java 9 the compiler emits an `invokedynamic` call to `StringConcatFactory`, which sizes the result once. For loops, use `StringBuilder` (fast, not thread-safe), or `String.join` and `Collectors.joining`. `StringBuffer` is the old synchronised version and is rarely the right choice.
 
-**The modern API** saves a lot of hand-written helpers: `isBlank()`, `strip()` (Unicode-aware, unlike `trim()`), `repeat(n)`, `lines()`, `formatted(...)`, and **text blocks** (`"""`) for multi-line literals such as JSON or SQL.
+**The modern API** saves a lot of hand-written helpers: `isBlank()`, `strip()` (Unicode-aware, unlike `trim()`, which removes only characters up to U+0020, the space), `repeat(n)`, `lines()`, `formatted(...)`, and **text blocks** (`"""`) for multi-line literals such as JSON or SQL.
 
 **Security note.** A password held in a `String` stays in memory until garbage collection and might appear in a heap dump. APIs such as `Console.readPassword()` return a `char[]` so you can wipe it with `Arrays.fill` straight after use.
 

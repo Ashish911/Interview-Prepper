@@ -2,7 +2,7 @@
 
 Dec 21, 2026 · @Ashish Dongol
 
-Source Document for the Node.js Module (Tech Stack → Node.js). Its Topics are built from it and may never contradict it, and any fact a Topic adds is written back here (ADR-0001). Parts 1–11 each have a Topic of their own, in order. Its companion, `Node.js interview questions (150).md`, is the Module’s other Source Document: the Topics’ Questions draw on it. The playbook’s “Your own story” prompt, if any, stays out of the site.
+Source Document for the Node.js Module (Tech Stack → Node.js). Its Topics are built from it and may never contradict it, and any fact a Topic adds is written back here (ADR-0001). Parts 1–11 each have a Topic of their own, in order. The closing “Interview playbook” joins the last Topic, Part 11’s. Its companion, `Node.js interview questions (150).md`, is the Module’s other Source Document: the Topics’ Questions draw on it. The playbook’s “Your own story” prompt, if any, stays out of the site.
 
 ## How to use this masterclass
 

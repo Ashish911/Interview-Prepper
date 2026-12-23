@@ -2,7 +2,7 @@
 
 Dec 21, 2026 · @Ashish Dongol
 
-Source Document for the AWS Module (Tech Stack → AWS). Its Topics are built from it and may never contradict it, and any fact a Topic adds is written back here (ADR-0001). Parts 1–5 each have a Topic of their own, in order. Its references to your own certification and portfolio stay out of the site too. Its companion, `AWS on a budget interview questions (40).md`, is the Module’s other Source Document: the Topics’ Questions draw on it. The playbook’s “Your own story” prompt, if any, stays out of the site.
+Source Document for the AWS Module (Tech Stack → AWS). Its Topics are built from it and may never contradict it, and any fact a Topic adds is written back here (ADR-0001). Parts 1–5 each have a Topic of their own, in order. Its references to your own certification and portfolio stay out of the site too. The closing “Interview playbook” joins the last Topic, Part 5’s. Its companion, `AWS on a budget interview questions (40).md`, is the Module’s other Source Document: the Topics’ Questions draw on it. The playbook’s “Your own story” prompt, if any, stays out of the site.
 
 ## How to use this masterclass
 

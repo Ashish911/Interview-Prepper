@@ -2,7 +2,7 @@
 
 Dec 21, 2026 · @Ashish Dongol
 
-Source Document for the Docker Module (Tech Stack → Docker). Its Topics are built from it and may never contradict it, and any fact a Topic adds is written back here (ADR-0001). Parts 1–8 each have a Topic of their own, in order. Its companion, `Docker interview questions (60).md`, is the Module’s other Source Document: the Topics’ Questions draw on it. The playbook’s “Your own story” prompt, if any, stays out of the site.
+Source Document for the Docker Module (Tech Stack → Docker). Its Topics are built from it and may never contradict it, and any fact a Topic adds is written back here (ADR-0001). Parts 1–8 each have a Topic of their own, in order. The closing “Interview playbook” joins the last Topic, Part 8’s. Its companion, `Docker interview questions (60).md`, is the Module’s other Source Document: the Topics’ Questions draw on it. The playbook’s “Your own story” prompt, if any, stays out of the site.
 
 ## How to use this masterclass
 

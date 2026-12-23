@@ -2,7 +2,7 @@
 
 Dec 21, 2026 · @Ashish Dongol
 
-Source Document for the GCP Module (Tech Stack → GCP). Its Topics are built from it and may never contradict it, and any fact a Topic adds is written back here (ADR-0001). Parts 1–5 each have a Topic of their own, in order; the opening’s AWS-to-GCP map and free tier join Part 1’s. Its companion, `GCP on a budget interview questions (40).md`, is the Module’s other Source Document: the Topics’ Questions draw on it. The playbook’s “Your own story” prompt, if any, stays out of the site.
+Source Document for the GCP Module (Tech Stack → GCP). Its Topics are built from it and may never contradict it, and any fact a Topic adds is written back here (ADR-0001). Parts 1–5 each have a Topic of their own, in order; the opening’s AWS-to-GCP map and free tier join Part 1’s. The closing “Interview playbook” joins the last Topic, Part 5’s. Its companion, `GCP on a budget interview questions (40).md`, is the Module’s other Source Document: the Topics’ Questions draw on it. The playbook’s “Your own story” prompt, if any, stays out of the site.
 
 ## How to use this masterclass
 
@@ -165,7 +165,7 @@ The GCP traps rhyme with AWS’s: anything that runs or reserves capacity all th
 
 | Trap | Why it costs | Avoid it |
 | --- | --- | --- |
-| Cloud SQL left running | Bills every hour; HA and large disks multiply it | Smallest tier, stop when idle (`gcloud sql instances patch NAME --activation-policy=NEVER`), or Firestore / Neon |
+| Cloud SQL left running | Bills every hour; HA and large disks multiply it | Smallest tier, stop when idle (`gcloud sql instances patch NAME --activation-policy=NEVER`, and `ALWAYS` to start it again), or Firestore / Neon |
 | Cloud Run min instances | Idle instances are billed | Keep min instances at 0 unless cold starts truly matter; use start-up CPU boost instead |
 | Instance-based billing | Billing CPU for the whole instance lifetime, not just requests | Keep request-based billing for HTTP APIs |
 | Load balancer for one service | \~$18/month minimum for forwarding rules | Use the Cloud Run URL, domain mapping or Firebase Hosting rewrites |

@@ -2,7 +2,7 @@
 
 Dec 21, 2026 · @Ashish Dongol
 
-Source Document for the JavaScript Module (Tech Stack → JavaScript). Its Topics are built from it and may never contradict it, and any fact a Topic adds is written back here (ADR-0001). Parts 1–11 each have a Topic of their own, in order, except Part 5, which has two: Event Loop (its first half, plus “One turn of the loop, in detail” below) and Promises and async/await. Its companion, `JavaScript interview questions (150).md`, is the Module’s other Source Document: the Topics’ Questions draw on it. The playbook’s “Your own story” prompt stays out of the site.
+Source Document for the JavaScript Module (Tech Stack → JavaScript). Its Topics are built from it and may never contradict it, and any fact a Topic adds is written back here (ADR-0001). Parts 1–11 each have a Topic of their own, in order, except Part 5, which has two: Event Loop (its first half, plus “One turn of the loop, in detail” below) and Promises and async/await. The closing “Interview playbook” joins the last Topic, Part 11’s. Its companion, `JavaScript interview questions (150).md`, is the Module’s other Source Document: the Topics’ Questions draw on it. The playbook’s “Your own story” prompt stays out of the site.
 
 ## How to use this masterclass
 
@@ -335,13 +335,26 @@ Synchronous code finishes first (it is the current task), then microtasks in the
 
 ### One turn of the loop, in detail
 
-These details back the Event Loop Topic. They come from the retired Event Loop Source Document; the numbers refer to the sources at the end of this masterclass.
+These details back the Event Loop Topic. They come from the retired Event Loop Source Document; the numbers refer to the sources at the end of this masterclass. **Not yet checked against sources:** tick this off in #14 once every claim below has been checked against the link that backs it.
 
 - **Tasks and microtasks.** A task is a unit of work such as running a script, firing a timer callback or dispatching an event; the loop runs one task to completion. Promise reactions, `queueMicrotask` callbacks and `MutationObserver` callbacks are microtasks. After each task, once the call stack is empty, the browser performs a microtask checkpoint: it runs microtasks until the queue is empty, including any queued while it drains. [1][4][5]
 - **Chained `then`.** In `p.then(a).then(b)`, `b` is queued only after `a` has run, behind any microtasks already waiting. [3][4]
 - **Rendering.** Between tasks, once microtasks are drained, the browser *may* update the rendering, typically around the display’s refresh rate: `requestAnimationFrame` callbacks, then style, layout and paint. Not every turn renders, and nothing paints while the stack is busy. To yield so the browser can paint, schedule a task such as `setTimeout`, not a microtask. [1][9]
 - **Timers are minimums.** The `setTimeout` delay is the minimum wait before the callback is queued; it then waits for the stack, pending microtasks and earlier tasks. After 5 levels of nested `setTimeout` calls, browsers clamp the delay to at least 4 ms. [8]
 - **Starvation.** Code that keeps queueing microtasks never lets the loop reach the next task or a render, so the page freezes. It doesn’t overflow the stack, because each microtask starts on an empty stack. [1][4][5]
+- **`async`/`await`.** An `async` function runs synchronously until its first `await`. `await value` then suspends the function, and when the awaited promise settles the rest of it resumes as a microtask, so code after an `await` always runs later, even if the awaited value was already resolved. [6]
+
+  ```js
+  async function run() {
+    console.log('A')
+    await null
+    console.log('B')
+  }
+  run()
+  console.log('C')
+  ```
+
+  Prints **A, C, B**: code before the first `await` runs synchronously, and the rest resumes as a microtask. [6]
 - **Node.js.** Node’s loop (libuv) runs in phases: timers → pending callbacks → idle/prepare → poll (I/O) → check (`setImmediate`) → close callbacks. `process.nextTick` callbacks run after the current operation completes, before the loop continues. In the main module, `setTimeout(cb, 0)` against `setImmediate(cb)` is non-deterministic; inside an I/O callback, `setImmediate` always runs first. [10][11]
 
 ### From callbacks to promises to async/await
