@@ -1385,6 +1385,23 @@ code {
   font-weight: 600;
 }
 
+/* A numbered list in a Step, as in the design: mono numbers in the accent. */
+.prose ol {
+  margin: 0;
+  padding-left: 26px;
+}
+
+.prose li {
+  padding-left: 4px;
+  margin-bottom: 3px;
+}
+
+.prose li::marker {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--accent-ink);
+}
+
 .player__controls {
   display: flex;
   gap: 10px;
@@ -1447,11 +1464,13 @@ kbd {
     gap: 16px;
   }
 
+  /* Never shorter than the design's stage: interactive scenes need the room,
+     so a short screen scrolls a little instead of squeezing them. */
   .player--fit .player__body {
     grid-template-columns: minmax(0, 1.85fr) clamp(300px, 30vw, 420px);
     align-items: stretch;
     gap: 16px;
-    min-height: 0;
+    min-height: 620px;
   }
 
   .player--fit .player__stage {

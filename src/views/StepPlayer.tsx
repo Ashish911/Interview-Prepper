@@ -133,11 +133,21 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
                   {step.heading}
                 </motion.h2>
                 <div className="prose">
-                  {paragraphs(step.explanation).map((text, i) => (
-                    <motion.p key={i} variants={rise}>
-                      <RichText text={text} />
-                    </motion.p>
-                  ))}
+                  {paragraphs(step.explanation).map((text, i) =>
+                    isList(text) ? (
+                      <motion.ol key={i} variants={rise}>
+                        {text.split('\n').map((item, j) => (
+                          <li key={j}>
+                            <RichText text={item.replace(/^\d+\.\s*/, '')} />
+                          </li>
+                        ))}
+                      </motion.ol>
+                    ) : (
+                      <motion.p key={i} variants={rise}>
+                        <RichText text={text} />
+                      </motion.p>
+                    ),
+                  )}
                 </div>
                 {step.callout && (
                   <motion.div variants={rise}>
@@ -219,6 +229,11 @@ function illustrationKey(step: Step) {
   if (illustration?.kind !== 'visual') return `step:${step.id}`
   if (!visualIds.has(illustration.visual)) visualIds.set(illustration.visual, nextVisualId++)
   return `visual:${visualIds.get(illustration.visual)}`
+}
+
+/** A paragraph whose every line starts "1. ", "2. " and so on is a numbered list. */
+function isList(text: string) {
+  return text.split('\n').every((line) => /^\d+\.\s/.test(line))
 }
 
 /** Explanations separate paragraphs with a blank line. */

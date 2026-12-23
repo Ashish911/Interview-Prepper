@@ -140,7 +140,14 @@ export interface VisualProps {
   /** 0-based index of the current Step. */
   readonly index: number
   readonly total: number
+  /** Settings to open an interactive visual in, such as a Question's situation. */
+  readonly setup?: SceneSetup
+  /** Keeps an interactive visual's settings apart from the lesson's, e.g. per Question. */
+  readonly tag?: string
 }
+
+/** Starting settings for an interactive scene: named numbers, flags and choices. */
+export type SceneSetup = Readonly<Record<string, string | number | boolean>>
 
 /**
  * A self-contained, hand-built SVG component that owns its own animation. One
@@ -159,6 +166,8 @@ export interface Question {
   readonly explanation: string
   /** The id of the Step in the same Topic that teaches this. */
   readonly stepId: string
+  /** Settings to open the teaching Step's interactive scene in, showing this Question's situation. */
+  readonly setup?: SceneSetup
 }
 
 export interface Story {
