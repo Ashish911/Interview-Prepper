@@ -79,7 +79,7 @@ describe('Answering a Question', () => {
     await next(user)
     await answer(user, 'Yes')
 
-    await user.click(screen.getByRole('link', { name: 'Revise this Step: A counter factory' }))
+    await user.click(screen.getByRole('link', { name: 'Open the lesson: A counter factory' }))
 
     expect(window.location.hash).toBe('#/tech-stack/javascript/closures/2')
     expect(screen.getByRole('heading', { level: 2, name: 'A counter factory' })).toBeInTheDocument()
@@ -104,14 +104,14 @@ describe('The end of a Question Bank', () => {
     await answerAll(user, ['Its lexical scope', 'Yes', 'As long as the function'])
 
     expect(screen.getByRole('heading', { level: 2, name: 'Your score' })).toBeInTheDocument()
-    expect(screen.getByText('2/3')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Your score' })).toHaveTextContent('2 of 3')
   })
 
-  it('restarts the whole bank with “Retake all”', async () => {
+  it('restarts the whole bank with “Start again”', async () => {
     const { user } = renderApp(closuresBank)
     await answerAll(user, ['Its lexical scope', 'Yes', 'As long as the function'])
 
-    await user.click(screen.getByRole('button', { name: /Retake all/ }))
+    await user.click(screen.getByRole('button', { name: /Start again/ }))
 
     expect(screen.getByText('Question 1 of 3')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Its lexical scope' })).toBeEnabled()

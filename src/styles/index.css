@@ -2284,6 +2284,10 @@ code {
 
 /* ---------- Question Bank ---------- */
 
+.page--bank {
+  max-width: 1320px;
+}
+
 .bank-banner {
   display: flex;
   flex-wrap: wrap;
@@ -2292,89 +2296,114 @@ code {
   gap: 12px;
   padding: 14px 18px;
   background: var(--accent-soft);
-  border: 0;
 }
 
 .bank-banner__score {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
   font-weight: 600;
 }
 
-.bank-banner__score .icon {
-  color: var(--accent-ink);
-}
-
-/* One segment per Question. */
-.run-track {
+/* One tick per Question: right in the accent, wrong in ink, the current one ringed. */
+.ticks {
   display: flex;
-  gap: 4px;
+  gap: 3px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.run-track__mark {
-  flex: 1;
-  height: 5px;
-  background: var(--panel-2);
-  transition: background-color var(--dur);
+.ticks__mark {
+  flex: 1 1 0;
+  height: 9px;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
 }
 
-.run-track__mark[data-state='current'] {
+.ticks__mark[data-state='right'] {
   background: var(--accent);
+  border-color: var(--accent);
 }
 
-.run-track__mark[data-state='right'] {
-  background: var(--ok);
+.ticks__mark[data-state='wrong'] {
+  background: var(--ink);
+  border-color: var(--ink);
 }
 
-.run-track__mark[data-state='wrong'] {
-  background: var(--bad);
+.ticks__mark[data-state='current'] {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
-.question {
-  display: grid;
-  gap: 18px;
+/* The Question beside the stage that teaches it. */
+.bank-play {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 16px;
+}
+
+.bank-question {
+  display: flex;
+  flex: 1.12 1 420px;
+  flex-direction: column;
+  min-width: 0;
   padding: 24px 26px;
+  background: var(--panel);
+  border: 1px solid var(--line);
   animation: rise var(--dur) var(--ease-out);
 }
 
-.question__meta {
+.bank-question__meta {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 16px;
   font-family: var(--font-mono);
   font-size: 0.9375rem;
+  line-height: 1.35;
   color: var(--muted);
 }
 
-.question__prompt {
+.bank-question__meta span:first-child {
+  flex: none;
+  white-space: nowrap;
+}
+
+.bank-question__meta span:last-child {
+  text-align: right;
+}
+
+.bank-question__prompt {
+  margin: 16px 0 18px;
   font-family: var(--font-mono);
-  font-size: 1.25rem;
-  line-height: 1.4;
+  font-size: 1.375rem;
+  line-height: 1.41;
   font-weight: 700;
+  text-wrap: pretty;
+}
+
+.bank-question__prompt:focus {
+  outline: none;
 }
 
 .options {
-  display: grid;
-  gap: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .option {
-  display: flex;
+  display: grid;
+  grid-template-columns: 30px 1fr auto;
+  gap: 12px;
   align-items: center;
-  gap: 14px;
   width: 100%;
-  min-height: 52px;
-  padding: 10px 14px;
+  min-height: 56px;
+  padding: 9px 14px 9px 10px;
   font: inherit;
+  font-size: 1rem;
+  line-height: 1.45;
   text-align: left;
   color: var(--ink);
   background: var(--panel);
@@ -2382,13 +2411,13 @@ code {
   border-radius: var(--radius-sm);
   cursor: pointer;
   transition:
-    border-color var(--dur-fast),
-    background-color var(--dur-fast);
+    background-color var(--dur-fast),
+    border-color var(--dur-fast);
 }
 
 .option:hover:not(:disabled) {
   border-color: var(--ink);
-  background: var(--panel-2);
+  background: var(--bg);
 }
 
 .option:disabled {
@@ -2398,156 +2427,289 @@ code {
 .option__key {
   display: grid;
   place-items: center;
-  flex: none;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   font-family: var(--font-mono);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 600;
-  color: var(--ink);
-  border: 1px solid var(--ink);
+  border: 1px solid var(--line-strong);
 }
 
-.option__text {
-  flex: 1;
-  font-size: 1rem;
+.option:hover:not(:disabled) .option__key {
+  color: var(--panel);
+  background: var(--ink);
+  border-color: var(--ink);
 }
 
 .option__mark {
-  width: 22px;
-  height: 22px;
+  font-size: 0.875rem;
+  font-style: normal;
+  font-weight: 600;
 }
 
 .option[data-state='right'] {
-  border-color: var(--ok);
-  background: var(--ok-soft);
+  padding: 8px 13px 8px 9px;
+  background: var(--accent-soft);
+  border: 2px solid var(--accent);
 }
 
-.option[data-state='right'] .option__key,
+.option[data-state='right'] .option__key {
+  color: #121212;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
 .option[data-state='right'] .option__mark {
-  color: var(--ok-ink);
-  border-color: var(--ok);
+  color: var(--accent-ink);
 }
 
 .option[data-state='wrong'] {
-  border-color: var(--bad);
-  background: var(--bad-soft);
+  padding: 8px 13px 8px 9px;
+  border: 2px dashed var(--ink);
 }
 
-.option[data-state='wrong'] .option__key,
-.option[data-state='wrong'] .option__mark {
-  color: var(--bad-ink);
-  border-color: var(--bad);
+.option[data-state='wrong'] .option__key {
+  color: var(--panel);
+  background: var(--ink);
+  border-color: var(--ink);
 }
 
 .option[data-state='locked'] {
   color: var(--muted);
-  border-color: var(--line);
 }
 
-.option[data-state='locked'] .option__key {
-  color: var(--muted);
-  border-color: var(--line);
-}
-
+/* The verdict and why, tinted like a callout. */
 .feedback {
-  display: grid;
-  gap: 8px;
+  margin-top: 14px;
   padding: 14px 16px;
-  background: var(--panel-2);
-  border-left: 3px solid var(--ink);
+  font-size: 1rem;
+  line-height: 1.5;
+  background: var(--accent-soft);
   animation: rise var(--dur) var(--ease-out);
 }
 
 .feedback__verdict {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 600;
-}
-
-.feedback[data-right='true'] {
-  background: var(--ok-soft);
-  border-left-color: var(--ok);
-}
-
-.feedback[data-right='false'] {
-  background: var(--bad-soft);
-  border-left-color: var(--bad);
-}
-
-.feedback[data-right='true'] .feedback__verdict {
-  color: var(--ok-ink);
-}
-
-.feedback[data-right='false'] .feedback__verdict {
-  color: var(--bad-ink);
-}
-
-.feedback__answer,
-.feedback__why {
-  color: var(--ink-2);
-}
-
-.feedback__answer strong {
-  color: var(--ink);
-}
-
-.feedback__revise {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  justify-self: start;
-  min-height: 44px;
-  font-weight: 600;
-  color: var(--ink);
-  text-underline-offset: 4px;
-}
-
-.feedback__revise:hover {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 0.9375rem;
   color: var(--accent-ink);
 }
 
-.question__controls {
+.bank-question__controls {
   display: flex;
-  justify-content: flex-end;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 16px;
 }
 
-.score {
-  display: grid;
-  justify-items: start;
-  gap: 16px;
-  padding: 28px;
+/* The stage: "Answer first", then the Step that teaches the Question. */
+.bank-stage {
+  position: relative;
+  display: flex;
+  flex: 1.4 1 480px;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 560px;
+}
+
+.bank-stage::after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  pointer-events: none;
+  --c: var(--ink);
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 14px 2px,
+    linear-gradient(var(--c), var(--c)) top left / 2px 14px,
+    linear-gradient(var(--c), var(--c)) top right / 14px 2px,
+    linear-gradient(var(--c), var(--c)) top right / 2px 14px,
+    linear-gradient(var(--c), var(--c)) bottom left / 14px 2px,
+    linear-gradient(var(--c), var(--c)) bottom left / 2px 14px,
+    linear-gradient(var(--c), var(--c)) bottom right / 14px 2px,
+    linear-gradient(var(--c), var(--c)) bottom right / 2px 14px;
+  background-repeat: no-repeat;
+}
+
+.bank-stage .stage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.bank-stage--waiting {
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 24px;
+  text-align: center;
+}
+
+.bank-stage--waiting svg {
+  width: 72%;
+  height: auto;
+}
+
+.bank-stage__ghost {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 5;
+}
+
+.bank-stage--waiting b {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 1.1875rem;
+  line-height: 1.37;
+}
+
+.bank-stage--waiting p {
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 760px) {
+  .bank-stage {
+    min-height: 300px;
+  }
+}
+
+/* The end of a run. */
+.bank-finish {
+  max-width: 900px;
+  padding: 44px 48px 40px;
+  background: var(--panel);
+  border: 1px solid var(--line);
   animation: rise var(--dur) var(--ease-out);
 }
 
-.score h2 {
+.bank-finish__label {
   font-family: var(--font-mono);
   font-size: 0.9375rem;
   font-weight: 400;
   color: var(--muted);
 }
 
-.score h2:focus {
+.bank-finish__label:focus {
   outline: none;
 }
 
-/* A big mono readout. */
-.score__value {
+.bank-finish__score {
+  margin-top: 6px;
   font-family: var(--font-mono);
-  font-size: clamp(2.6rem, 2rem + 3vw, 3.6rem);
+  font-size: clamp(4rem, 3rem + 4vw, 5.75rem);
+  line-height: 1.04;
   font-weight: 700;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  padding: 14px 20px;
-  color: var(--ink);
-  border: 1px solid var(--ink);
-  border-left: 6px solid var(--accent);
-  background: var(--panel);
+  color: var(--accent-ink);
 }
 
-.score__note {
-  color: var(--muted);
+.bank-finish__score small {
+  font-size: 1.875rem;
+  color: var(--ink);
+}
+
+.bank-finish__verdict {
+  margin: 14px 0 6px;
+  font-family: var(--font-mono);
+  font-size: 1.75rem;
+  line-height: 1.29;
+  font-weight: 700;
+}
+
+.bank-finish__note {
+  color: var(--ink-2);
+}
+
+.bank-finish .button-row {
+  margin-top: 26px;
+}
+
+@media (max-width: 760px) {
+  .bank-finish {
+    padding: 28px 20px;
+  }
+}
+
+/* A tile per Topic, with how many of its Questions are right. */
+.bank-topics ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(112px, 100%), 1fr));
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+.bank-topics__item {
+  background: var(--panel);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.bank-topics__item button {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  min-height: 104px;
+  padding: 14px 14px 12px;
+  font: inherit;
+  text-align: left;
+  color: var(--ink-2);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: background-color var(--dur-fast);
+}
+
+.bank-topics__item button:hover {
+  background: var(--panel-2);
+}
+
+.bank-topics__title {
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.bank-topics__title i {
+  margin-right: 7px;
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.bank-topics__item strong {
+  margin-top: auto;
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.bank-topics__bar {
+  display: block;
+  height: 5px;
+  background: var(--panel-2);
+}
+
+.bank-topics__bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.bank-topics__item[data-state='current'] button {
+  color: var(--panel);
+  background: var(--ink);
+}
+
+.bank-topics__item[data-state='current'] .bank-topics__title i,
+.bank-topics__item[data-state='current'] strong {
+  color: var(--panel);
 }
 
 /* ---------- Motion ---------- */
