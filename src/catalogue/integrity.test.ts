@@ -150,6 +150,14 @@ describe('Content integrity checks', () => {
   })
 })
 
+/** A real technical Section's Modules, and a Module's Topic titles in order. */
+function realModules(sectionId: string) {
+  const section = realCatalogue.sections.find((s) => s.id === sectionId)
+  const modules = section?.kind === 'technical' ? section.modules : []
+  const topicsOf = (moduleId: string) => modules.find((m) => m.id === moduleId)?.topics.map((t) => t.title)
+  return { modules, topicsOf }
+}
+
 describe('The real catalogue', () => {
   it('passes every integrity check', () => {
     expect(checkCatalogue(realCatalogue)).toEqual([])
@@ -167,9 +175,7 @@ describe('The real catalogue', () => {
   })
 
   it('has a System Design Module per masterclass, each with its Topics in study order', () => {
-    const systemDesign = realCatalogue.sections.find((section) => section.id === 'system-design')
-    const modules = systemDesign?.kind === 'technical' ? systemDesign.modules : []
-    const topicsOf = (id: string) => modules.find((m) => m.id === id)?.topics.map((t) => t.title)
+    const { modules, topicsOf } = realModules('system-design')
 
     expect(modules.map((m) => m.title)).toEqual([
       'Scaling',
@@ -351,9 +357,7 @@ describe('The real catalogue', () => {
   })
 
   it('has a Tech Stack Module per masterclass, each with its Topics in study order', () => {
-    const techStack = realCatalogue.sections.find((section) => section.id === 'tech-stack')
-    const modules = techStack?.kind === 'technical' ? techStack.modules : []
-    const topicsOf = (id: string) => modules.find((m) => m.id === id)?.topics.map((t) => t.title)
+    const { modules, topicsOf } = realModules('tech-stack')
 
     expect(modules.map((m) => m.title)).toEqual([
       'JavaScript',
@@ -474,10 +478,7 @@ describe('The real catalogue', () => {
   })
 
   it('has the Caching Masterclass’s Topics in the Caching Module, in study order', () => {
-    const systemDesign = realCatalogue.sections.find((section) => section.id === 'system-design')
-    const caching = systemDesign?.kind === 'technical' ? systemDesign.modules.find((m) => m.id === 'caching') : undefined
-
-    expect(caching?.topics.map((t) => t.title)).toEqual([
+    expect(realModules('system-design').topicsOf('caching')).toEqual([
       'Caching Fundamentals',
       'Caching Strategies',
       'Eviction Policies',
