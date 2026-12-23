@@ -71,6 +71,7 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
     if (isTyping(event.target)) return
     if (event.key === 'ArrowRight' && index < steps.length - 1) goTo(index + 1)
+    else if (event.key === 'ArrowRight' && topicBank) navigate(topicBankPath(place))
     if (event.key === 'ArrowLeft' && index > 0) goTo(index - 1)
   })
   useEffect(() => {

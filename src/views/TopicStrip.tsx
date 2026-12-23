@@ -33,7 +33,8 @@ export function TopicStrip({ place, current }: TopicStripProps) {
   const { topic } = place
   const { reached } = useProgress().topic(topic)
   const banked = hasTopicBank(place)
-  const many = topic.steps.length > 8
+  // As in the design, only Modules with Topic banks trade glyphs for names on long Topics.
+  const many = Boolean(place.module?.topicBanks) && topic.steps.length > 8
   const stops: Stop[] = topic.steps.map((step, i) => ({
     key: step.id,
     to: stepPath(place, i + 1),

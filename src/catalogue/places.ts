@@ -27,3 +27,10 @@ export function nextTopic({ module, topic }: TopicPlace): TechnicalTopic | undef
  */
 export const hasTopicBank = ({ module, topic }: TopicPlace) =>
   Boolean(module?.topicBanks) && topic.kind === 'technical' && topic.questions.length > 0
+
+/**
+ * Whether the Module holds the worked interviews the others are used in (the
+ * Design Interviews), which the design counts in interviews, not Topics.
+ */
+export const isInterviews = (section: TechnicalSection, module: Module) =>
+  section.modules.some((other) => other.usedIn?.some((id) => module.topics.some((topic) => topic.id === id)))

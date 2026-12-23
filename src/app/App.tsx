@@ -108,6 +108,7 @@ function ViewContent({ view, catalogue }: { view: View; catalogue: Catalogue }) 
             </>
           }
           items={moduleBankItems(view.section, view.module)}
+          onward={view.module.topicBanks ? { to: modulePath(view.section, view.module), label: `Back to ${view.module.title}` } : undefined}
         />
       )
     case 'not-found':

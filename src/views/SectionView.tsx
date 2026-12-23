@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { sectionPlaces } from '../catalogue/places'
+import { isInterviews, sectionPlaces } from '../catalogue/places'
 import type { Module, Section, TechnicalSection } from '../catalogue/types'
 import { useProgress } from '../progress/ProgressContext'
 import { modulePath } from '../routing/paths'
@@ -68,6 +68,7 @@ function ModuleCard({ section, module, number }: ModuleCardProps) {
   const { done, total } = useProgress().completed(module)
   const steps = module.topics.reduce((sum, topic) => sum + topic.steps.length, 0)
   const Scene = module.scene
+  const unit = isInterviews(section, module) ? 'interviews' : total === 1 ? 'Topic' : 'Topics'
 
   return (
     <Link to={modulePath(section, module)} className="module-card" data-complete={done === total}>
@@ -84,7 +85,7 @@ function ModuleCard({ section, module, number }: ModuleCardProps) {
       </h2>
       <p className="module-card__summary">{module.summary}</p>
       <span className="module-card__status">
-        {done ? `${done} of ${total} Topics done` : `${total} ${total === 1 ? 'Topic' : 'Topics'}, ${steps} Steps`}
+        {done ? `${done} of ${total} ${unit} done` : `${total} ${unit}, ${steps} Steps`}
       </span>
     </Link>
   )

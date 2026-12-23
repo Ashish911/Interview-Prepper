@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { modulePlaces } from '../catalogue/places'
+import { isInterviews, modulePlaces } from '../catalogue/places'
 import { hasQuestions } from '../catalogue/questionBanks'
 import type { Module, TechnicalSection } from '../catalogue/types'
 import { useProgress } from '../progress/ProgressContext'
@@ -38,6 +38,9 @@ export function ModuleView({ section, module }: { section: TechnicalSection; mod
   // The Design Interviews that use this Module, and their Module.
   const interviews = section.modules.find((m) => m.topics.some((t) => module.usedIn?.includes(t.id)))
   const usedIn = interviews ? interviews.topics.filter((t) => module.usedIn?.includes(t.id)) : []
+  // The Design Interviews count in interviews, in smaller cards.
+  const worked = isInterviews(section, module)
+  const unit = worked ? 'interviews' : 'Topics'
   const go = unfinished
     ? { to: stepPath(unfinished, progress.topic(unfinished.topic).continueAt ?? 1), text: `${started ? 'Continue with' : 'Start with'} ${unfinished.topic.title}` }
     : { to: moduleBankPath(section, module), text: 'Go to the Question Bank' }
@@ -56,7 +59,7 @@ export function ModuleView({ section, module }: { section: TechnicalSection; mod
           <p className="module-hero__lede">{module.summary}</p>
           <div className="module-hero__progress">
             <span>
-              {done} of {total} Topics completed
+              {done} of {total} {unit} completed
             </span>
             {(started || answered > 0) && (
               <button
@@ -88,7 +91,7 @@ export function ModuleView({ section, module }: { section: TechnicalSection; mod
         </div>
       </section>
 
-      <section aria-label="Topics" className={places.length > 10 ? 'topic-grid topic-grid--compact' : 'topic-grid'}>
+      <section aria-label="Topics" className={worked ? 'topic-grid topic-grid--compact' : 'topic-grid'}>
         {places.map((place, i) => (
           <TopicCard
             key={place.topic.id}
@@ -104,7 +107,7 @@ export function ModuleView({ section, module }: { section: TechnicalSection; mod
               <h2 id="module-bank-title" className="topic-card__title">
                 Module Question Bank
               </h2>
-              <p className="topic-card__summary">Interview Questions across all {places.length} Topics.</p>
+              <p className="topic-card__summary">{worked ? `Questions from all ${places.length} interviews.` : `Interview Questions across all ${places.length} Topics.`}</p>
               <div className="topic-card__foot">
                 <ModuleBankLink section={section} module={module} className="topic-card__action" label="Open the Questions" />
                 <span className="topic-card__status">
