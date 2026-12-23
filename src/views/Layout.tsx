@@ -37,7 +37,7 @@ export function Layout({ openPage, path, children }: LayoutProps) {
             aria-controls="sidebar"
             onClick={() => setMenuOpenOn(menuOpen ? null : path)}
           >
-            <Icon name={menuOpen ? 'close' : 'menu'} />
+            <Icon name={menuOpen ? 'close' : 'sidebar'} />
             <span className="visually-hidden">{menuOpen ? 'Close menu' : 'Open menu'}</span>
           </button>
         )}
@@ -50,7 +50,7 @@ export function Layout({ openPage, path, children }: LayoutProps) {
             title={sidebarHidden ? 'Show Topics' : 'Hide Topics'}
             onClick={() => setSidebarHidden(!sidebarHidden)}
           >
-            <Icon name={sidebarHidden ? 'panel-left-open' : 'panel-left-close'} />
+            <Icon name="sidebar" />
             <span className="visually-hidden">{sidebarHidden ? 'Show Topics' : 'Hide Topics'}</span>
           </button>
         )}

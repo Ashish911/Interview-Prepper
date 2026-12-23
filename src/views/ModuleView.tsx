@@ -114,13 +114,13 @@ export function ModuleView({ section, module }: { section: TechnicalSection; mod
       {(previous || next) && (
         <nav className="module-pager" aria-label="Other Modules">
           {previous && (
-            <Link className="pop-button" to={modulePath(section, previous)}>
+            <Link className="module-pager__link" to={modulePath(section, previous)}>
               <Icon name="arrow-left" />
               <span className="truncate">{previous.title}</span>
             </Link>
           )}
           {next && (
-            <Link className="pop-button pop-button--primary module-pager__next" to={modulePath(section, next)}>
+            <Link className="module-pager__link module-pager__next" to={modulePath(section, next)}>
               <span className="truncate">Next: {next.title}</span>
               <Icon name="arrow-right" />
             </Link>

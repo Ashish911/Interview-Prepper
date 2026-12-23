@@ -247,12 +247,11 @@
   border-radius: 2px;
 }
 
+/* A button keeps the text size and weight around it (`.scene button` above),
+   as the design's do: "Send the next request" reads at 17px, not 15px. */
 :is(.scene, .scene-paint) .bt {
   min-height: 44px;
   padding: 0 16px;
-  font-weight: 600;
-  font-size: 15px;
-  line-height: 20px;
   background: var(--panel);
   border: 1px solid var(--ink);
   border-radius: 2px;
@@ -306,8 +305,6 @@
   gap: 12px;
   min-height: 44px;
   padding: 0;
-  font-size: 15px;
-  line-height: 20px;
   text-align: left;
   background: none;
   border: 0;
