@@ -53,10 +53,8 @@ export function Layout({ openPage, path, children }: LayoutProps) {
           </button>
         )}
         <Link className="brand" to={pickerPath()}>
-          <Icon name="book" className="brand__mark" />
-          <span className="brand__name">
-            Interview-<span className="brand__accent">Prepper</span>
-          </span>
+          <BrandMark />
+          <span className="brand__name">Interview-Prepper</span>
         </Link>
         {!openPage.isPicker && (
           <Link className="topbar__sections" to={pickerPath()}>
@@ -75,6 +73,17 @@ export function Layout({ openPage, path, children }: LayoutProps) {
         {children}
       </main>
     </div>
+  )
+}
+
+/** Three stacked slabs, the top one in the accent: the Topics of a Module, one lit. */
+function BrandMark() {
+  return (
+    <svg className="brand__mark" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+      <path d="M15 3L26 9L15 15L4 9Z" fill="var(--accent)" />
+      <path d="M4 12.5L15 18.5L26 12.5V15.5L15 21.5L4 15.5Z" fill="currentColor" />
+      <path d="M4 19L15 25L26 19V22L15 28L4 22Z" fill="currentColor" />
+    </svg>
   )
 }
 

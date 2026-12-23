@@ -1,11 +1,10 @@
 /* Cache-flow visual (src/visuals/CacheFlow.tsx). Kept apart from index.css and
-   built only on tokens every theme defines; the -edge accents fall back to ink. */
+   built only on tokens every theme defines; the -edge tones fall back to ink. */
 
 .flow-node__name {
   font-family: var(--font-mono);
   font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.04em;
   fill: var(--ink);
 }
 
@@ -52,10 +51,11 @@
   pointer-events: none;
 }
 
-/* A packet on its way along an arrow, glowing in the arrow's colour. */
+/* A packet on its way along an arrow, in the arrow's colour. */
 .flow-packet {
   fill: var(--flow-stroke);
-  filter: drop-shadow(0 0 4px var(--flow-stroke));
+  stroke: var(--panel);
+  stroke-width: 1.5;
 }
 
 .flow-arrow[data-tone='blue'] { --flow-stroke: var(--tone-blue-edge, var(--ink-2)); }
@@ -68,7 +68,7 @@
 .flow-arrow__head {
   fill: none;
   stroke: var(--flow-stroke);
-  stroke-width: 1.8;
+  stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }

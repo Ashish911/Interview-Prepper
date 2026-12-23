@@ -6,7 +6,6 @@ import { navigate } from '../routing/hashRoute'
 import { modulePath, sectionPath, stepPath, topicBankPath } from '../routing/paths'
 import { Link } from '../routing/Link'
 import { Callout } from './Callout'
-import { Icon } from './Icon'
 import { Meter } from './Meter'
 import { enter, leave } from './motion'
 import { RichText } from './RichText'
@@ -156,29 +155,29 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
               disabled={isFirst}
               onClick={() => goTo(index - 1)}
             >
-              <Icon name="arrow-left" />
               Back
             </button>
             {!isLast && (
               <button
                 type="button"
-                className="pop-button pop-button--primary pop-button--grow"
+                className="pop-button pop-button--primary pop-button--next"
+                aria-label={`Next: ${next.heading}`}
                 onClick={() => goTo(index + 1)}
               >
-                <span className="truncate">Next: {next.heading}</span>
-                <Icon name="arrow-right" />
+                <span className="pop-button__kicker">Next step</span>
+                <span className="pop-button__title">{next.heading}</span>
               </button>
             )}
             {isLast && topic.kind === 'technical' && (
-              <Link className="pop-button pop-button--primary pop-button--grow" to={topicBankPath(place)}>
-                <Icon name="list-checks" />
-                <span className="truncate">Start the Question Bank</span>
+              <Link className="pop-button pop-button--primary pop-button--next" to={topicBankPath(place)}>
+                <span className="pop-button__kicker">Finished</span>
+                <span className="pop-button__title">Start the Question Bank</span>
               </Link>
             )}
             {isLast && topic.kind === 'behavioural' && (
-              <Link className="pop-button pop-button--primary pop-button--grow" to={sectionPath(section)}>
-                <span className="truncate">Back to {section.title}</span>
-                <Icon name="arrow-right" />
+              <Link className="pop-button pop-button--primary pop-button--next" to={sectionPath(section)}>
+                <span className="pop-button__kicker">Finished</span>
+                <span className="pop-button__title">Back to {section.title}</span>
               </Link>
             )}
           </div>
