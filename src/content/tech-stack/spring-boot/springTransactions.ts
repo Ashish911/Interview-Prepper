@@ -66,7 +66,7 @@ export const springTransactions: TechnicalTopic = {
   kind: 'technical',
   id: 'spring-transactions',
   title: 'Transactions, Locking and the Database in Production',
-  summary: 'How @Transactional works, propagation and rollback, isolation, locking, pools, migrations and open-in-view.',
+  summary: 'How @Transactional works, propagation and rollback, isolation, locking, pools, migrations, auditing and open-in-view.',
   steps: [
     {
       id: 'how',
@@ -132,6 +132,27 @@ public void importFile(Path p) throws IOException {
         'Bigger pools aren’t faster: the database can only run so many queries in parallel. With virtual threads, the pool becomes the intended limit on database concurrency.\n\nBoot enables **open-in-view** by default and warns: it keeps the persistence context open through the response, hiding N+1 and holding a connection per request. Most teams turn it off.',
       illustration: { kind: 'visual', visual: board },
     },
+    {
+      id: 'migrations',
+      heading: 'Migrations, auditing and soft delete',
+      explanation:
+        'Use **Flyway** (versioned SQL files) or **Liquibase** (changesets with rollback) so every environment’s schema comes from the same reviewed scripts, and never edit a migration that has already run. In production set `ddl-auto=validate`: `update` only ever adds, has no history or review, and can lock large tables at startup.\n\n**Auditing** (`@CreatedDate`, `@LastModifiedBy`, fed by an `AuditorAware` bean) records who changed what. For **soft delete**, `@SQLDelete` turns a delete into setting `deleted_at`, and `@SQLRestriction` hides deleted rows from every query.',
+      callout: { kind: 'watch-out', text: 'Soft-deleted rows are still there: unique constraints must ignore them, and privacy rules may still require a real delete.' },
+      illustration: {
+        kind: 'code',
+        language: 'java',
+        source: `// Production: spring.jpa.hibernate.ddl-auto=validate; Flyway owns the schema.
+@Entity
+@EntityListeners(AuditingEntityListener.class)   // with @EnableJpaAuditing
+@SQLDelete(sql = "UPDATE orders SET deleted_at = now() WHERE id = ?")
+@SQLRestriction("deleted_at IS NULL")
+class Order {
+    @CreatedDate Instant createdAt;
+    @LastModifiedBy String lastModifiedBy;      // from an AuditorAware bean
+    Instant deletedAt;
+}`,
+      },
+    },
   ],
   questions: [
     {
@@ -140,14 +161,6 @@ public void importFile(Path p) throws IOException {
       options: ['The connection and EntityManager are bound to the calling thread', 'Threads can’t use databases', 'The proxy blocks it', 'It doesn’t'],
       answer: 'The connection and EntityManager are bound to the calling thread',
       explanation: 'An @Async method runs in its own transaction, if any.',
-      stepId: 'how',
-    },
-    {
-      id: 'spring-tx-where',
-      prompt: 'Which layer should carry @Transactional?',
-      options: ['Service methods: a business unit of work', 'Controllers', 'Repositories only', 'Entities'],
-      answer: 'Service methods: a business unit of work',
-      explanation: 'One service call should commit or roll back as a whole.',
       stepId: 'how',
     },
     {
@@ -183,14 +196,6 @@ public void importFile(Path p) throws IOException {
       stepId: 'isolation',
     },
     {
-      id: 'spring-tx-remote',
-      prompt: 'Why not call a payment provider inside a database transaction?',
-      options: ['You hold a connection and its locks while waiting on the network', 'HTTP isn’t allowed in transactions', 'It rolls back automatically', 'It’s faster outside'],
-      answer: 'You hold a connection and its locks while waiting on the network',
-      explanation: 'Keep transactions short.',
-      stepId: 'isolation',
-    },
-    {
       id: 'spring-tx-optimistic',
       prompt: 'Two agents save the same order; the second save has a stale @Version. What should the API return?',
       options: ['409 Conflict', '200', '404', '500'],
@@ -213,6 +218,22 @@ public void importFile(Path p) throws IOException {
       answer: 'It hides N+1 problems and holds a connection for the whole request',
       explanation: 'Fetch inside service transactions and return DTOs instead.',
       stepId: 'production',
+    },
+    {
+      id: 'spring-tx-ddl-auto',
+      prompt: 'What should spring.jpa.hibernate.ddl-auto be in production?',
+      options: ['validate, with Flyway or Liquibase owning the schema', 'update', 'create-drop', 'create'],
+      answer: 'validate, with Flyway or Liquibase owning the schema',
+      explanation: '`update` only ever adds, has no history or review, and can lock large tables at startup.',
+      stepId: 'migrations',
+    },
+    {
+      id: 'spring-tx-soft-delete',
+      prompt: 'Users are soft-deleted with @SQLDelete and @SQLRestriction. What must a unique constraint on email do?',
+      options: ['Ignore soft-deleted rows', 'Nothing: deleted rows are gone', 'Cover deleted_at too', 'Be dropped'],
+      answer: 'Ignore soft-deleted rows',
+      explanation: 'The row is still there with deleted_at set, so the same email signing up again would clash.',
+      stepId: 'migrations',
     },
   ],
 }

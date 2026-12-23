@@ -743,7 +743,7 @@ Two customer-service agents edit the same order at once. **Optimistic locking** 
 
 **Open Session in View.** Boot enables `spring.jpa.open-in-view` by default and logs a warning. It keeps the persistence context open until the response is written, so lazy loading “works” in controllers and serialisation. It also hides N+1 problems and holds a database connection for the whole request. Most teams set it to `false`, fetch what they need inside service transactions, and return DTOs.
 
-**Auditing and soft delete.** `@EnableJpaAuditing` with `@CreatedDate`, `@LastModifiedDate`, `@CreatedBy` and `@LastModifiedBy` (backed by an `AuditorAware` bean reading the current user) records who changed what. Hibernate Envers keeps a full history table. For soft delete, `@SQLDelete` turns deletes into an update of a `deleted_at` column, and `@SQLRestriction` filters deleted rows out of every query (Hibernate 6.4+ also provides `@SoftDelete`). Mind unique constraints, which must ignore deleted rows, and privacy obligations that may require real deletion.
+**Auditing and soft delete.** `@EnableJpaAuditing` with `@CreatedDate`, `@LastModifiedDate`, `@CreatedBy` and `@LastModifiedBy` (backed by an `AuditorAware` bean reading the current user) records who changed what, on each entity that registers `@EntityListeners(AuditingEntityListener.class)`. Hibernate Envers keeps a full history table. For soft delete, `@SQLDelete` turns deletes into an update of a `deleted_at` column, and `@SQLRestriction` filters deleted rows out of every query (Hibernate 6.4+ also provides `@SoftDelete`). Mind unique constraints, which must ignore deleted rows, and privacy obligations that may require real deletion.
 
 **Connects to:** Q76, Q77, Q78, Q80
 
