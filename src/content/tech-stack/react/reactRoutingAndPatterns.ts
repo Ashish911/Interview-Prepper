@@ -47,7 +47,7 @@ const stack = stackVisual({
 
 export const reactRoutingAndPatterns: TechnicalTopic = {
   kind: 'technical',
-  id: 'react-routing-patterns',
+  id: 'react-routing-and-patterns',
   title: 'Routing, Error Boundaries, Patterns and Internals',
   summary: 'Client-side routing, error boundaries and portals, styling, component patterns, and Fiber.',
   steps: [

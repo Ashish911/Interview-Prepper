@@ -156,17 +156,17 @@ import { javaModernPlatform } from './tech-stack/java/javaModernPlatform'
 import { javaObjects } from './tech-stack/java/javaObjects'
 import { javaStringsAndWrappers } from './tech-stack/java/javaStringsAndWrappers'
 import { javaThreadsAndLocks } from './tech-stack/java/javaThreadsAndLocks'
-import { errorsAndPerformance } from './tech-stack/javascript/errorsAndPerformance'
-import { functionsAndData } from './tech-stack/javascript/functionsAndData'
+import { jsErrorsMemoryPerformance } from './tech-stack/javascript/jsErrorsMemoryPerformance'
+import { jsFunctionsArraysObjects } from './tech-stack/javascript/jsFunctionsArraysObjects'
 import { jsCodingChallenges } from './tech-stack/javascript/jsCodingChallenges'
-import { modernJavaScript } from './tech-stack/javascript/modernJavaScript'
-import { modulesAndTooling } from './tech-stack/javascript/modulesAndTooling'
-import { promisesAndAsync } from './tech-stack/javascript/promisesAndAsync'
-import { scopeAndClosures } from './tech-stack/javascript/scopeAndClosures'
-import { theBrowser } from './tech-stack/javascript/theBrowser'
-import { thisAndPrototypes } from './tech-stack/javascript/thisAndPrototypes'
-import { typescriptBridge } from './tech-stack/javascript/typescriptBridge'
-import { valuesAndTypes } from './tech-stack/javascript/valuesAndTypes'
+import { jsModernJavascript } from './tech-stack/javascript/jsModernJavascript'
+import { jsModulesAndTooling } from './tech-stack/javascript/jsModulesAndTooling'
+import { jsPromisesAndAsync } from './tech-stack/javascript/jsPromisesAndAsync'
+import { jsScopeAndClosures } from './tech-stack/javascript/jsScopeAndClosures'
+import { jsBrowser } from './tech-stack/javascript/jsBrowser'
+import { jsThisAndPrototypes } from './tech-stack/javascript/jsThisAndPrototypes'
+import { jsTypescriptBridge } from './tech-stack/javascript/jsTypescriptBridge'
+import { jsValuesAndTypes } from './tech-stack/javascript/jsValuesAndTypes'
 import { k8sArchitecture } from './tech-stack/kubernetes/k8sArchitecture'
 import { k8sConfiguration } from './tech-stack/kubernetes/k8sConfiguration'
 import { k8sDeployments } from './tech-stack/kubernetes/k8sDeployments'
@@ -228,17 +228,17 @@ const techStack: Section = {
       // Each Topic follows a part of the JavaScript masterclass, the Module's
       // Source Document; Part 5 has two, the event loop and then promises.
       topics: [
-        valuesAndTypes,
-        scopeAndClosures,
-        thisAndPrototypes,
-        functionsAndData,
+        jsValuesAndTypes,
+        jsScopeAndClosures,
+        jsThisAndPrototypes,
+        jsFunctionsArraysObjects,
         eventLoop,
-        promisesAndAsync,
-        modulesAndTooling,
-        modernJavaScript,
-        errorsAndPerformance,
-        typescriptBridge,
-        theBrowser,
+        jsPromisesAndAsync,
+        jsModulesAndTooling,
+        jsModernJavascript,
+        jsErrorsMemoryPerformance,
+        jsTypescriptBridge,
+        jsBrowser,
         jsCodingChallenges,
       ],
     },

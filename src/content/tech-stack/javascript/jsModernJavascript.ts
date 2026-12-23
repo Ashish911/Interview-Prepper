@@ -37,9 +37,9 @@ const timeline = timelineVisual({
   },
 })
 
-export const modernJavaScript: TechnicalTopic = {
+export const jsModernJavascript: TechnicalTopic = {
   kind: 'technical',
-  id: 'modern-javascript',
+  id: 'js-modern-javascript',
   title: 'Modern JavaScript',
   summary: 'Map, Set and weak collections, iterators and generators, and the features of recent editions.',
   steps: [

@@ -61,9 +61,9 @@ const timeline = timelineVisual({
   },
 })
 
-export const scopeAndClosures: TechnicalTopic = {
+export const jsScopeAndClosures: TechnicalTopic = {
   kind: 'technical',
-  id: 'scope-and-closures',
+  id: 'js-scope-and-closures',
   title: 'Scope, Hoisting and Closures',
   summary: 'var, let and const, hoisting and the TDZ, lexical scope, closures and the loop bug.',
   steps: [

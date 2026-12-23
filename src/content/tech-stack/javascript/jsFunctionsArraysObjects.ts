@@ -79,9 +79,9 @@ const timeline = timelineVisual({
   },
 })
 
-export const functionsAndData: TechnicalTopic = {
+export const jsFunctionsArraysObjects: TechnicalTopic = {
   kind: 'technical',
-  id: 'functions-arrays-objects',
+  id: 'js-functions-arrays-objects',
   title: 'Functions, Arrays and Objects',
   summary: 'Functions as values, array methods, destructuring and copies, and higher-order helpers.',
   steps: [

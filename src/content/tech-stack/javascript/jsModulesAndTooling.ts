@@ -57,9 +57,9 @@ const board = boardVisual({
   },
 })
 
-export const modulesAndTooling: TechnicalTopic = {
+export const jsModulesAndTooling: TechnicalTopic = {
   kind: 'technical',
-  id: 'modules-and-tooling',
+  id: 'js-modules-and-tooling',
   title: 'Modules, Tooling and Runtimes',
   summary: 'ES modules against CommonJS, the toolchain, lockfiles and semver, and where JavaScript runs.',
   steps: [

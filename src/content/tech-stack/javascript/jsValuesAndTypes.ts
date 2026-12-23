@@ -59,9 +59,9 @@ const compare = compareVisual({
   },
 })
 
-export const valuesAndTypes: TechnicalTopic = {
+export const jsValuesAndTypes: TechnicalTopic = {
   kind: 'technical',
-  id: 'values-and-types',
+  id: 'js-values-and-types',
   title: 'Values, Types and Coercion',
   summary: 'The seven primitives, equality, truthiness, floating-point numbers and type coercion.',
   steps: [

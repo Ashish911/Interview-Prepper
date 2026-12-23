@@ -44,9 +44,9 @@ const stack = stackVisual({
   },
 })
 
-export const errorsAndPerformance: TechnicalTopic = {
+export const jsErrorsMemoryPerformance: TechnicalTopic = {
   kind: 'technical',
-  id: 'errors-memory-performance',
+  id: 'js-errors-memory-performance',
   title: 'Errors, Memory and Performance',
   summary: 'Custom errors and causes, immutability, garbage collection and leaks, and performance fixes.',
   steps: [

@@ -55,9 +55,9 @@ const stack = stackVisual({
   },
 })
 
-export const thisAndPrototypes: TechnicalTopic = {
+export const jsThisAndPrototypes: TechnicalTopic = {
   kind: 'technical',
-  id: 'this-and-prototypes',
+  id: 'js-this-and-prototypes',
   title: 'this, Prototypes and Classes',
   summary: 'How this is decided at call time, prototype chains, and what classes really are.',
   steps: [

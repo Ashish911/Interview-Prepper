@@ -52,7 +52,7 @@ const flow = cacheFlowVisual({
 
 export const javaStringsAndWrappers: TechnicalTopic = {
   kind: 'technical',
-  id: 'java-strings-wrappers',
+  id: 'java-strings-and-wrappers',
   title: 'Strings and Wrappers',
   summary: 'Why String is immutable, the string pool, building strings efficiently, and boxing traps.',
   steps: [

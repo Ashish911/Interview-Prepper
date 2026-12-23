@@ -64,9 +64,9 @@ const timeline = timelineVisual({
   },
 })
 
-export const promisesAndAsync: TechnicalTopic = {
+export const jsPromisesAndAsync: TechnicalTopic = {
   kind: 'technical',
-  id: 'promises-and-async',
+  id: 'js-promises-and-async',
   title: 'Promises and async/await',
   summary: 'From callbacks to promises and async/await, running work in parallel, and the classic mistakes.',
   steps: [

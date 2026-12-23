@@ -60,7 +60,7 @@ const board = boardVisual({
 
 export const reactStateAndRendering: TechnicalTopic = {
   kind: 'technical',
-  id: 'react-state-rendering',
+  id: 'react-state-and-rendering',
   title: 'State and Rendering',
   summary: 'Why components re-render, state as a snapshot, batching, immutable updates, keys and lifting state.',
   steps: [

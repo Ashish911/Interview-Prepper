@@ -47,9 +47,9 @@ const timeline = timelineVisual({
   },
 })
 
-export const typescriptBridge: TechnicalTopic = {
+export const jsTypescriptBridge: TechnicalTopic = {
   kind: 'technical',
-  id: 'typescript-bridge',
+  id: 'js-typescript-bridge',
   title: 'The TypeScript Bridge',
   summary: 'Structural typing, unions and narrowing, generics and utility types, and erasure.',
   steps: [

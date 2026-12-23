@@ -81,9 +81,9 @@ const timeline = timelineVisual({
   },
 })
 
-export const theBrowser: TechnicalTopic = {
+export const jsBrowser: TechnicalTopic = {
   kind: 'technical',
-  id: 'the-browser',
+  id: 'js-browser',
   title: 'The Browser',
   summary: 'The DOM and events, storage, web security, from URL to pixels, caching and workers.',
   steps: [

@@ -52,7 +52,7 @@ const timeline = timelineVisual({
 
 export const reactEventsAndForms: TechnicalTopic = {
   kind: 'technical',
-  id: 'react-events-forms',
+  id: 'react-events-and-forms',
   title: 'Events, Forms and Actions',
   summary: 'Event handlers, controlled and uncontrolled inputs, and React 19 Actions with optimistic updates.',
   steps: [
