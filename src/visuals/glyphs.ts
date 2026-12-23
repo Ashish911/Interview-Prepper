@@ -23,5 +23,4 @@ export const STOCK_GLYPHS = {
   visual: [...slab(22, 30), ...slab(56, 30), ...slab(56, 21, true)],
   text: [...slab(42, 30), ...slab(42, 21)],
   code: [line('M28 12L17 23L28 34'), line('M56 12L67 23L56 34'), line('M47 10L37 36', true)],
-  bank: [line('M14 15l4 4l7 -8', true), line('M34 15h36'), line('M15 28h9v9h-9Z'), line('M34 32h36')],
 } satisfies Record<string, readonly GlyphPath[]>

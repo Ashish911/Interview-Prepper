@@ -479,6 +479,15 @@ code {
   text-decoration: none;
 }
 
+.topbar__overview {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+.topbar__overview:hover,
 .topbar__sections:hover span {
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -579,7 +588,8 @@ code {
     display: inline-flex;
   }
 
-  .topbar__sections span {
+  .topbar__sections span,
+  .topbar__overview {
     display: none;
   }
 
@@ -1408,33 +1418,7 @@ code {
   margin-top: 4px;
 }
 
-.key-hint {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.8125rem;
-  color: var(--muted);
-}
-
-kbd {
-  display: inline-grid;
-  place-items: center;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 5px;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--ink-2);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--panel);
-}
-
 @media (max-width: 899px) {
-  .key-hint {
-    display: none;
-  }
-
   /* Back and Next stay in reach while a long Step is read. */
   .player__controls {
     position: sticky;
@@ -1534,11 +1518,9 @@ kbd {
   }
 }
 
-/* A short screen gives the Step's text the room: the Topic summary and the
-   arrow-key hint step aside. */
+/* A short screen gives the Step's text the room: the Topic summary steps aside. */
 @media (min-width: 1024px) and (min-height: 600px) and (max-height: 760px) {
-  .player--fit .player__summary,
-  .player--fit .key-hint {
+  .player--fit .player__summary {
     display: none;
   }
 }
@@ -2101,15 +2083,6 @@ kbd {
   color: var(--panel);
 }
 
-/* The Question Bank tile: the finish line. */
-.step-strip__item[data-bank='true'] .step-strip__title {
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.step-strip__item[data-bank='true'][data-state='current'] .step-strip__title {
-  color: var(--panel);
-}
 
 /* ---------- Stories ---------- */
 

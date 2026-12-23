@@ -1,5 +1,5 @@
 import type { GlyphPath, GlyphTone, Step, TopicPlace } from '../catalogue/types'
-import { stepPath, topicBankPath } from '../routing/paths'
+import { stepPath } from '../routing/paths'
 import { Link } from '../routing/Link'
 import { STOCK_GLYPHS } from '../visuals/glyphs'
 
@@ -12,16 +12,16 @@ interface TopicStripProps {
 interface Stop {
   readonly key: string
   readonly to: string
-  readonly number: string | null
+  readonly number: string
   readonly title: string
   readonly glyph: readonly GlyphPath[]
 }
 
 /**
- * Every stop of a Topic as a row of tiles: its Steps, then its Question Bank
- * when it has one, so the bank reads as the Topic's last slide. Each tile
- * shows the Step's own glyph, or a stock one for what it illustrates; the
- * current tile is inked in. Tiles wrap onto more rows on a narrow screen.
+ * A Topic's Steps as a row of tiles, as in docs/Design. Each tile shows the
+ * Step's own glyph, or a stock one for what it illustrates; the current tile
+ * is inked in. Tiles wrap onto more rows on a narrow screen. On the Topic's
+ * Question Bank no tile is current.
  */
 export function TopicStrip({ place, current }: TopicStripProps) {
   const { topic } = place
@@ -32,16 +32,13 @@ export function TopicStrip({ place, current }: TopicStripProps) {
     title: step.heading,
     glyph: step.glyph ?? stockGlyph(step),
   }))
-  if (topic.kind === 'technical' && topic.questions.length > 0) {
-    stops.push({ key: 'question-bank', to: topicBankPath(place), number: null, title: 'Question Bank', glyph: STOCK_GLYPHS.bank })
-  }
-  const at = current === 'bank' ? stops.length - 1 : current
+  const at = current === 'bank' ? -1 : current
 
   return (
     <nav className="step-strip" aria-label="Steps">
       <ol className="step-strip__list">
         {stops.map((stop, i) => (
-          <li key={stop.key} className="step-strip__item" data-state={stopState(i, at)} data-bank={stop.number === null}>
+          <li key={stop.key} className="step-strip__item" data-state={stopState(i, at)}>
             <Link to={stop.to} aria-current={i === at ? 'step' : undefined}>
               <svg className="step-strip__glyph" viewBox="0 0 84 46" aria-hidden="true">
                 {stop.glyph.map((path, j) => (
@@ -49,7 +46,7 @@ export function TopicStrip({ place, current }: TopicStripProps) {
                 ))}
               </svg>
               <span className="step-strip__title">
-                {stop.number && <i className="step-strip__number">{stop.number}</i>}
+                <i className="step-strip__number">{stop.number}</i>
                 {stop.title}
               </span>
             </Link>

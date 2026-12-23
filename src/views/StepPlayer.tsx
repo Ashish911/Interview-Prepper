@@ -3,7 +3,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { Step, Story, TopicPlace } from '../catalogue/types'
 import { useProgress } from '../progress/ProgressContext'
 import { navigate } from '../routing/hashRoute'
-import { modulePath, sectionPath, stepPath, topicBankPath } from '../routing/paths'
+import { moduleBankPath, modulePath, sectionPath, stepPath } from '../routing/paths'
 import { Link } from '../routing/Link'
 import { Callout } from './Callout'
 import { Meter } from './Meter'
@@ -32,7 +32,9 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
   const storiesOnStage = stories.length > 0 && !step.illustration
   // Stories under the player make the page longer than a screen, so only fit it without them.
   const fits = !(stories.length > 0 && !storiesOnStage)
-  const hasBank = topic.kind === 'technical' && topic.questions.length > 0
+  // After the last Step comes the Module's next Topic, and after its last Topic, the Module's Question Bank.
+  const nextTopic = module && topic.kind === 'technical' ? module.topics[module.topics.indexOf(topic) + 1] : undefined
+  const hasModuleBank = module !== null && module.topics.some((t) => t.questions.length > 0)
 
   const goTo = (target: number) => navigate(stepPath(place, target + 1))
 
@@ -61,7 +63,6 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
     if (isTyping(event.target)) return
     if (event.key === 'ArrowRight' && index < steps.length - 1) goTo(index + 1)
-    else if (event.key === 'ArrowRight' && hasBank) navigate(topicBankPath(place))
     if (event.key === 'ArrowLeft' && index > 0) goTo(index - 1)
   })
   useEffect(() => {
@@ -178,8 +179,14 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
                 <span className="pop-button__title">{next.heading}</span>
               </button>
             )}
-            {isLast && topic.kind === 'technical' && (
-              <Link className="pop-button pop-button--primary pop-button--next" to={topicBankPath(place)}>
+            {isLast && module && nextTopic && (
+              <Link className="pop-button pop-button--primary pop-button--next" to={stepPath({ section, module, topic: nextTopic }, 1)}>
+                <span className="pop-button__kicker">Next topic</span>
+                <span className="pop-button__title">{nextTopic.title}</span>
+              </Link>
+            )}
+            {isLast && module && !nextTopic && hasModuleBank && (
+              <Link className="pop-button pop-button--primary pop-button--next" to={moduleBankPath(section, module)}>
                 <span className="pop-button__kicker">Finished</span>
                 <span className="pop-button__title">Start the Question Bank</span>
               </Link>
@@ -191,9 +198,6 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
               </Link>
             )}
           </div>
-          <p className="key-hint" aria-hidden="true">
-            <kbd>←</kbd> <kbd>→</kbd> to move between Steps
-          </p>
         </section>
       </div>
 

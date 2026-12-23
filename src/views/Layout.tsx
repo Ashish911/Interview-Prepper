@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import type { OpenPage } from '../routing/openPage'
-import { pickerPath } from '../routing/paths'
+import { modulePath, pickerPath } from '../routing/paths'
 import { Link } from '../routing/Link'
 import { Sidebar } from './Sidebar'
 import { Icon } from './Icon'
@@ -14,7 +14,9 @@ interface LayoutProps {
 }
 
 export function Layout({ openPage, path, children }: LayoutProps) {
-  const { section } = openPage
+  const { section, module } = openPage
+  // On a Topic or a Module's bank, the header leads back to the Module's overview too, as in docs/Design.
+  const insideModule = section && module && !openPage.isModulePage(module) ? { section, module } : null
   // The phone menu is open for the page it was opened on, so navigating closes it.
   const [menuOpenOn, setMenuOpenOn] = useState<string | null>(null)
   const menuOpen = menuOpenOn === path
@@ -56,6 +58,11 @@ export function Layout({ openPage, path, children }: LayoutProps) {
           <BrandMark />
           <span className="brand__name">Interview-Prepper</span>
         </Link>
+        {insideModule && (
+          <Link className="topbar__overview" to={modulePath(insideModule.section, insideModule.module)}>
+            Module overview
+          </Link>
+        )}
         {!openPage.isPicker && (
           <Link className="topbar__sections" to={pickerPath()}>
             <Icon name="grid" />

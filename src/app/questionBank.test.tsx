@@ -5,15 +5,24 @@ import { renderApp } from '../../test/renderApp'
 
 const closuresBank = '/tech-stack/javascript/closures/question-bank'
 
-describe('Getting to a Topic’s Question Bank', () => {
-  it('is offered on the last Step of a technical Topic', async () => {
+describe('Getting to a Question Bank from a lesson', () => {
+  it('leads on from the last Step to the Module’s next Topic', async () => {
     const { user } = renderApp('/tech-stack/javascript/closures/3')
     const panel = screen.getByRole('region', { name: 'Closures and memory' })
 
+    await user.click(within(panel).getByRole('link', { name: /Next topic\s*Promises/ }))
+
+    expect(window.location.hash).toBe('#/tech-stack/javascript/promises/1')
+  })
+
+  it('offers the Module’s Question Bank on the last Step of its last Topic', async () => {
+    const { user } = renderApp('/tech-stack/javascript/promises/2')
+    const panel = screen.getByRole('region', { name: 'Chaining' })
+
     await user.click(within(panel).getByRole('link', { name: /Start the Question Bank/ }))
 
-    expect(window.location.hash).toBe(`#${closuresBank}`)
-    expect(screen.getByRole('heading', { level: 1, name: 'Closures: Question Bank' })).toBeInTheDocument()
+    expect(window.location.hash).toBe('#/tech-stack/javascript/question-bank')
+    expect(screen.getByRole('heading', { level: 1, name: 'JavaScript: Question Bank' })).toBeInTheDocument()
   })
 
   it('is not offered before the last Step', () => {
@@ -23,17 +32,11 @@ describe('Getting to a Topic’s Question Bank', () => {
     expect(within(panel).queryByRole('link', { name: /Question Bank/ })).not.toBeInTheDocument()
   })
 
-  it('is the last stop in the Step list of each technical Topic', async () => {
-    const { user } = renderApp('/system-design/caching/invalidation/1')
+  it('is not a stop in the Step list, which holds only the Topic’s Steps', () => {
+    renderApp('/system-design/caching/invalidation/1')
     const stepList = screen.getByRole('navigation', { name: 'Steps' })
 
-    await user.click(within(stepList).getByRole('link', { name: 'Question Bank' }))
-
-    expect(currentPrompt()).toBe('When do you evict on write?')
-    expect(within(screen.getByRole('navigation', { name: 'Steps' })).getByRole('link', { name: 'Question Bank' })).toHaveAttribute(
-      'aria-current',
-      'step',
-    )
+    expect(within(stepList).queryByRole('link', { name: /Question Bank/ })).not.toBeInTheDocument()
   })
 })
 

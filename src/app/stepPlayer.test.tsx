@@ -49,13 +49,12 @@ describe('Step player navigation', () => {
     expect(window.location.hash).toBe('#/tech-stack/javascript/closures/1')
   })
 
-  it('goes on from the last Step into the Topic’s Question Bank with the right arrow', async () => {
+  it('stays on the last Step with the right arrow', async () => {
     const { user } = renderApp('/tech-stack/javascript/closures/3')
 
     await user.keyboard('{ArrowRight}')
 
-    expect(window.location.hash).toBe('#/tech-stack/javascript/closures/question-bank')
-    expect(screen.getByRole('heading', { level: 1, name: 'Closures: Question Bank' })).toBeInTheDocument()
+    expect(window.location.hash).toBe('#/tech-stack/javascript/closures/3')
   })
 
   it('goes nowhere with the right arrow past the last Step of a Topic with no Question Bank', async () => {
@@ -77,12 +76,10 @@ describe('Step player navigation', () => {
     const { user } = renderApp('/tech-stack/javascript/closures/1')
     const stepList = screen.getByRole('navigation', { name: 'Steps' })
 
-    // The Topic's Question Bank is its last stop.
     expect(within(stepList).getAllByRole('link').map((link) => link.textContent)).toEqual([
       '1What a closure is',
       '2A counter factory',
       '3Closures and memory',
-      'Question Bank',
     ])
     await user.click(within(stepList).getByRole('link', { name: /Closures and memory/ }))
 
