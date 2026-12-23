@@ -26,6 +26,10 @@ _Avoid_: Slide, part
 The reference material for one **Topic**, or for several **Topics** of one **Module**, gathered from the internet with AI assistants and checked by the learner against its cited sources. A **Topic's** content is built from it; any fact a **Topic** adds is written back into it, so it never knows less than its **Topics** do.
 _Avoid_: Notes, content file, article
 
+**Interview Bank**:
+A **Source Document** of numbered interview questions, tagged by level, that a Tech Stack **Module** has beside its masterclass, each question naming the masterclass part that answers it. The **Module's** masterclass is its other **Source Document**; each **Topic's** **Questions** are drawn from the range of the bank its part covers.
+_Avoid_: Question bank (that is the **Questions** on the site), question list
+
 **Story**:
 One real experience of the learner's, written once in Situation–Task–Action–Result form. A Behavioural **Topic** points to the **Stories** that answer it; one **Story** can serve many **Topics**.
 _Avoid_: Example, anecdote, answer
