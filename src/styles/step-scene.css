@@ -1,0 +1,159 @@
+/* The design's Module scenes and Step scenes (src/visuals/scene/ModuleScene.tsx
+   and StepScene.tsx), from docs/Design's "mods" and "steps" styles. Scoped like
+   scaling-scene.css, on whose tokens they build. Generated from the design by a
+   script, so the next design drop diffs cleanly. */
+
+:is(.scene, .scene-paint) .gl0 { fill:var(--panel2); stroke:var(--edge); stroke-width:.9; }
+:is(.scene, .scene-paint) .gr0 { fill:var(--mr); stroke:var(--edge); stroke-width:.9; }
+:is(.scene, .scene-paint) .gt0 { fill:var(--mt); stroke:var(--edge); stroke-width:.9; }
+:is(.scene, .scene-paint) .su { fill:var(--pad); stroke:var(--edge); stroke-width:1.4; }
+:is(.scene, .scene-paint) .sl { fill:var(--panel2); stroke:var(--edge); stroke-width:1.4; }
+:is(.scene, .scene-paint) .sr { fill:var(--mr); stroke:var(--edge); stroke-width:1.4; }
+:is(.scene, .scene-paint) .so { fill:var(--panel); stroke:var(--line2); stroke-width:1.4; stroke-dasharray:4 4; }
+:is(.scene, .scene-paint) .wl { fill-rule:evenodd; }
+:is(.scene, .scene-paint) .sc0 { fill:var(--panel2); stroke:var(--edge); stroke-width:1.2; }
+:is(.scene, .scene-paint) .sc1 { fill:var(--or); stroke:var(--edge); stroke-width:1.2; }
+:is(.scene, .scene-paint) .land { fill:var(--line2); }
+:is(.scene, .scene-paint) .arc { stroke:var(--or-line); stroke-width:2.6; }
+:is(.scene, .scene-paint) .arc.is-old { stroke:var(--line2); stroke-dasharray:4 5; stroke-width:2; }
+:is(.scene, .scene-paint) .arc.is-ink { stroke:var(--ink); stroke-width:1.8; }
+.ms { width:100%; }
+.ms>svg { display:block; width:100%; height:auto; overflow:visible; }
+.ms .mt, .ms .ml, .ms .mr, .ms .eg, .ms .ot, .ms .su, .ms .sl, .ms .sr { stroke-width:2.6; }
+.ms .vent { stroke-width:2.6; }
+.ms .dd, .ms .so { stroke-width:2.4; }
+.sc .fld { flex:1 1 270px; min-width:min(100%,270px); }
+.sc .fld output { white-space:nowrap; }
+@container (max-width:600px) {
+  .sc .sg, .sc .sp { flex-wrap:wrap; }
+  .sc .sg .bt { border-left-width:1px; margin:0 -1px -1px 0; }
+  .sc .sp:not(.sq) .sg .bt { min-width:44px; padding:0 10px; }
+}
+:is(.scene, .scene-paint) .dm { opacity:.28; }
+:is(.scene, .scene-paint) .tapme:focus-visible { outline:none; }
+:is(.scene, .scene-paint) .tapme:focus-visible .eg, :is(.scene, .scene-paint) .tapme:focus-visible .lt, :is(.scene, .scene-paint) .tapme:focus-visible .mt { stroke:var(--or-line); stroke-width:3.4; }
+.sx .mk { cursor:pointer; }
+.sx .mk path { fill:var(--panel); stroke:var(--ink); stroke-width:1.5; }
+.sx .mk text, :is(.scene, .scene-paint) .nb text { font-family:var(--font-mono); font-weight:700; font-size:14px; fill:var(--ink); }
+.sx .mk.is-bad path { fill:var(--ink); }
+.sx .mk.is-bad text { fill:var(--panel); }
+.sx .mk.is-on path { fill:var(--or); }
+.sx .mk.is-on text { fill:#121212; }
+.sx .mk.dm, :is(.scene, .scene-paint) .cp.dm, :is(.scene, .scene-paint) .nb.dm { opacity:.28; }
+:is(.scene, .scene-paint) .nb path { fill:var(--ink); }
+:is(.scene, .scene-paint) .nb text { fill:var(--panel); font-size:13px; }
+:is(.scene, .scene-paint) .nb.is-on path { fill:var(--or); stroke:var(--ink); stroke-width:1.4; }
+:is(.scene, .scene-paint) .nb.is-on text { fill:#121212; }
+:is(.scene, .scene-paint) .cp path { fill:var(--panel); stroke:var(--ink); stroke-width:1.4; stroke-linejoin:round; }
+:is(.scene, .scene-paint) .cp text { font-family:var(--font-mono); font-weight:600; font-size:13.500px; fill:var(--ink); }
+:is(.scene, .scene-paint) .cp.is-bad path { fill:var(--ink); }
+:is(.scene, .scene-paint) .cp.is-bad text { fill:var(--panel); }
+:is(.scene, .scene-paint) .cp.is-on path { fill:var(--or); }
+:is(.scene, .scene-paint) .cp.is-on text { fill:#121212; }
+:is(.scene, .scene-paint) .tg path { fill:var(--panel); stroke:var(--ink); stroke-width:1.6; stroke-linejoin:round; }
+:is(.scene, .scene-paint) .tg text { font-weight:600; font-size:15px; fill:var(--ink); }
+:is(.scene, .scene-paint) .tg.is-bad path { fill:var(--ink); }
+:is(.scene, .scene-paint) .tg.is-bad text { fill:var(--panel); }
+:is(.scene, .scene-paint) .tg.is-good path { fill:var(--or); }
+:is(.scene, .scene-paint) .tg.is-good text { fill:#121212; }
+:is(.scene, .scene-paint) .hotb { stroke:var(--ink); stroke-width:16; }
+:is(.scene, .scene-paint) .hotr { stroke:var(--or-l); stroke-width:12.5; }
+:is(.scene, .scene-paint) .hotr.is-bad { stroke:var(--ink); }
+:is(.scene, .scene-paint) .loop { stroke:var(--line2); stroke-width:2.6; }
+:is(.scene, .scene-paint) .loop.is-on { stroke:var(--or-line); stroke-width:4; }
+:is(.scene, .scene-paint) .pk.is-bad .qt, :is(.scene, .scene-paint) .pk0.is-bad .qt { fill:var(--ink); }
+:is(.scene, .scene-paint) .pk.is-bad .ql, :is(.scene, .scene-paint) .pk0.is-bad .ql { fill:var(--ink); }
+:is(.scene, .scene-paint) .pk.is-bad .qr, :is(.scene, .scene-paint) .pk0.is-bad .qr { fill:var(--ink2); }
+:is(.scene, .scene-paint) .pk.is-pale .qt, :is(.scene, .scene-paint) .pk0.is-pale .qt { fill:var(--panel); }
+:is(.scene, .scene-paint) .pk.is-pale .ql, :is(.scene, .scene-paint) .pk0.is-pale .ql { fill:var(--panel2); }
+:is(.scene, .scene-paint) .pk.is-pale .qr, :is(.scene, .scene-paint) .pk0.is-pale .qr { fill:var(--line); }
+:is(.scene, .scene-paint) .trk { fill:var(--mt); stroke:var(--edge); stroke-width:1.5; }
+:is(.scene, .scene-paint) .trs { fill:var(--ml); stroke:var(--edge); stroke-width:1.5; }
+:is(.scene, .scene-paint) .trs2 { fill:var(--mr); stroke:var(--edge); stroke-width:1.5; }
+:is(.scene, .scene-paint) .rng { fill:var(--or-soft); stroke:var(--or-line); stroke-width:1.6; stroke-dasharray:5 4; }
+:is(.scene, .scene-paint) .rng.is-on { fill:var(--or-l); stroke-dasharray:none; }
+:is(.scene, .scene-paint) .is-ink .ol, :is(.scene, .scene-paint) .is-ink .or { fill:var(--ink); }
+:is(.scene, .scene-paint) .is-ink .ot { fill:var(--ink); }
+:is(.scene, .scene-paint) .gnd { stroke:var(--line2); stroke-width:1.6; }
+.sx .st-pic { display:flex; flex-direction:column; justify-content:center; min-width:0; flex:1 1 auto; }
+.sx .st-pic>svg { display:block; width:100%; height:auto; overflow:visible; }
+.sx .st-scene.is-split { flex-direction:row; align-items:center; gap:22px; min-height:352px; }
+.sx .is-split .st-pic { flex:1 1 45%; }
+.sx .is-split .st-pic>svg { max-height:352px; }
+.sx .rw { flex:1 1 55%; min-width:0; }
+.sx .is-wide .st-pic { flex-basis:41%; }
+.sx .is-wide .rw { flex-basis:59%; }
+:is(.scene, .scene-paint) .rw { display:flex; flex-direction:column; }
+:is(.scene, .scene-paint) .rw-b { display:grid; grid-template-columns:22px 1fr auto; gap:2px 10px; align-items:center; min-height:50px; padding:7px 10px 7px 8px; background:none; border:0; border-top:1px solid var(--line); text-align:left; }
+:is(.scene, .scene-paint) .rw-b:last-child { border-bottom:1px solid var(--line); }
+:is(.scene, .scene-paint) .rw-b i { font-style:normal; font-family:var(--font-mono); font-weight:700; font-size:15px; color:var(--or-ink); }
+:is(.scene, .scene-paint) .rw-b b { display:block; font-weight:600; font-size:16px; line-height:21px; }
+:is(.scene, .scene-paint) .rw-b small { display:block; font-size:14.500px; line-height:20px; color:var(--ink2); }
+:is(.scene, .scene-paint) .rw-b:hover, :is(.scene, .scene-paint) .vr:hover { background:var(--panel2); }
+:is(.scene, .scene-paint) .rw-b[aria-pressed="true"], :is(.scene, .scene-paint) .rw-b.is-now { background:var(--or-soft); box-shadow:inset 4px 0 0 var(--or-line); }
+:is(.scene, .scene-paint) .rw-b[aria-pressed="true"]:hover { background:var(--or-soft); }
+:is(.scene, .scene-paint) .rw-b.is-dim b, :is(.scene, .scene-paint) .rw-b.is-dim small { color:var(--muted); }
+:is(.scene, .scene-paint) em.vd { display:block; font-style:normal; align-self:center; padding:2px 8px; border:1px solid var(--ink); font-family:var(--font-mono); font-weight:600; font-size:13px; line-height:18px; white-space:nowrap; }
+:is(.scene, .scene-paint) em.vd.is-good { background:var(--or); color:#121212; }
+:is(.scene, .scene-paint) em.vd.is-bad { background:var(--ink); color:var(--panel); }
+:is(.scene, .scene-paint) .vh, :is(.scene, .scene-paint) .vr { display:grid; grid-template-columns:minmax(74px,.8fr) 1fr 1fr; gap:4px 12px; padding:0 10px; }
+:is(.scene, .scene-paint) .vh b { font-family:var(--font-mono); font-weight:600; font-size:14.500px; line-height:19px; padding-bottom:7px; align-self:end; }
+:is(.scene, .scene-paint) .vr { align-items:center; min-height:52px; padding:7px 10px; background:none; border:0; border-top:1px solid var(--line); text-align:left; }
+:is(.scene, .scene-paint) .vr:last-child { border-bottom:1px solid var(--line); }
+:is(.scene, .scene-paint) .vr i { font-style:normal; font-weight:600; font-size:15px; line-height:20px; overflow-wrap:anywhere; }
+:is(.scene, .scene-paint) .vc { font-size:15px; line-height:20px; color:var(--ink2); overflow-wrap:break-word; }
+:is(.scene, .scene-paint) .vc.is-win { color:var(--ink); font-weight:600; text-decoration:underline; text-decoration-color:var(--or-line); text-decoration-thickness:2px; text-underline-offset:4px; }
+:is(.scene, .scene-paint) .vr[aria-pressed="true"], :is(.scene, .scene-paint) .vr.is-now { background:var(--or-soft); box-shadow:inset 4px 0 0 var(--or-line); }
+:is(.scene, .scene-paint) .hps { flex:1 1 380px; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(204px,100%),1fr)); gap:6px; }
+:is(.scene, .scene-paint) .hp { display:grid; grid-template-columns:26px 1fr; gap:10px; align-items:center; min-height:50px; padding:5px 10px 5px 6px; background:var(--panel); border:1px solid var(--line2); border-radius:2px; text-align:left; transition:border-color .15s; }
+:is(.scene, .scene-paint) .hp i { display:grid; place-items:center; width:26px; height:26px; border:1px solid var(--ink); font-style:normal; font-family:var(--font-mono); font-weight:700; font-size:14px; }
+:is(.scene, .scene-paint) .hp.is-bad i { background:var(--ink); color:var(--panel); }
+:is(.scene, .scene-paint) .hp small { display:block; font-size:13px; line-height:17px; color:var(--muted); }
+:is(.scene, .scene-paint) .hp b { display:block; font-weight:600; font-size:15px; line-height:19px; }
+:is(.scene, .scene-paint) .hp:hover { border-color:var(--ink); }
+:is(.scene, .scene-paint) .hp[aria-pressed="true"] { border-color:var(--ink); background:var(--or-soft); }
+:is(.scene, .scene-paint) .hp[aria-pressed="true"] i { background:var(--or); color:#121212; border-color:var(--ink); }
+:is(.scene, .scene-paint) .hp.is-cut b, :is(.scene, .scene-paint) .hp.is-cut small { text-decoration:line-through; color:var(--muted); }
+:is(.scene, .scene-paint) .cx { flex:1 1 auto; margin-top:14px; overflow:auto; background:var(--bg); border:1px solid var(--line); min-height:300px; }
+:is(.scene, .scene-paint) .cx-i { min-width:max-content; padding:12px 0; }
+:is(.scene, .scene-paint) .cl { display:grid; grid-template-columns:44px 1fr; padding-right:18px; font-family:var(--font-mono); font-size:14.500px; line-height:23px; cursor:pointer; }
+:is(.scene, .scene-paint) .cl i { font-style:normal; text-align:right; padding-right:14px; color:var(--muted); font-size:13px; user-select:none; }
+:is(.scene, .scene-paint) .cl code { font:inherit; white-space:pre; }
+:is(.scene, .scene-paint) .cl:hover { background:var(--panel2); }
+:is(.scene, .scene-paint) .cl.is-on { background:var(--or-soft); box-shadow:inset 4px 0 0 var(--or-line); }
+:is(.scene, .scene-paint) .cc { color:var(--muted); }
+:is(.scene, .scene-paint) .cs { color:var(--or-ink); }
+:is(.scene, .scene-paint) .ck { font-weight:600; }
+.sx .st-ctl { min-height:0; padding-top:12px; margin-top:8px; }
+.sx .st-cap { margin-top:12px; }
+.sx .is-none { display:none; }
+.sx .st-ctl>.bt { margin-left:auto; }
+:is(.scene, .scene-paint) .is-split .nm { font-size:21px; stroke-width:7px; }
+:is(.scene, .scene-paint) .is-split .sb { font-size:20px; stroke-width:7px; }
+:is(.scene, .scene-paint) .is-split .nb text { font-size:19px; }
+:is(.scene, .scene-paint) .is-split .cp text { font-size:19.500px; }
+@container (max-width:600px) {
+  .sx .nm { font-size:15px; }
+  .sx .sb { font-size:14px; }
+  .sx .is-split .nm { font-size:21px; }
+  .sx .is-split .sb { font-size:20px; }
+}
+@container (max-width:520px) {
+  .sx .st-scene.is-split { flex-direction:column; align-items:stretch; gap:12px; }
+  .sx .is-split .st-pic>svg { max-height:250px; }
+  :is(.scene, .scene-paint) .vh, :is(.scene, .scene-paint) .vr { grid-template-columns:1fr 1fr; }
+  :is(.scene, .scene-paint) .vh span { display:none; }
+  :is(.scene, .scene-paint) .vr i { grid-column:1/-1; }
+  .sx .st-ctl>.bt { margin-left:0; }
+  .sx .mk text, :is(.scene, .scene-paint) .nb text, :is(.scene, .scene-paint) .cp text { font-size:19px; }
+  :is(.scene, .scene-paint) .tg text { font-size:21px; }
+}
+@container (max-width:520px) {
+  .sx .nm { font-size:23px; }
+  .sx .sb { font-size:21px; }
+  .sx .is-split .nm { font-size:21px; }
+  .sx .is-split .sb { font-size:20px; }
+  .sx .is-split .nb text { font-size:19px; }
+  .sx .is-split .cp text { font-size:19.500px; }
+}
+.sx .rw, .sx .cx { scrollbar-width:thin; scrollbar-color:var(--line2) transparent; }

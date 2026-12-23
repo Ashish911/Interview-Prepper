@@ -1,26 +1,31 @@
-import { Component, type CSSProperties } from 'react'
+import { Component, type CSSProperties, type KeyboardEvent } from 'react'
 import '../../styles/scaling-scene.css'
 
 /*
- * The shared isometric scene from docs/Design ("Interview-Prepper Scaling",
- * class Scene), ported to React. A Topic describes each Step as a plain spec:
- * the objects on stage (people, server units, database drums, appliances,
- * buckets, trays, screens, tokens, stairs), the roads between them, requests
- * flowing along the roads, queues, zones, flags, an inset chart, readouts,
- * controls and a caption. The scene draws the spec, and every object keeps its
- * identity from one Step to the next, so it eases to its new place instead of
- * popping. The code stays close to the design's so later design drops diff
- * cleanly. The accent always means load.
+ * The shared isometric scene from docs/Design ("Interview-Prepper": the
+ * engine its Scene, ModuleScene and StepScene classes each carry a copy of),
+ * ported to React. A scene describes what it shows as a plain spec: the
+ * objects on stage (people, server units, database drums, appliances,
+ * buckets, trays, screens, tokens, stairs, blocks, slabs, grids, walls,
+ * bridges, phones, documents), the roads between them, requests flowing along
+ * the roads, queues, zones, flags, an inset chart, readouts, controls and a
+ * caption. The engine draws the spec, and every object keeps its identity
+ * from one spec to the next, so it eases to its new place instead of popping.
+ * The code stays close to the design's so later design drops diff cleanly.
+ * The accent always means load.
  */
 
-/** A Step's own settings: the numbers, flags and choices its controls change. */
+/** A scene's own settings: the numbers, flags and choices its controls change. */
 export type Bag = Record<string, any>
 export type Pt = readonly [number, number]
 type Anchor = string
 
-/** users, unit, cyl, box, dark, bucket, tray, screen, tok, step or floor. */
+/**
+ * users, unit, cyl, box, dark, bucket, tray, screen, tok, step, floor, block,
+ * span, slab, grid, wall, bridge, phone, doc, or none (a label only).
+ */
 export type NodeKind = string
-/** The mark on a dark appliance: split, merge, fan, clock, list, relay or filter. */
+/** The mark on a dark appliance: split, merge, fan, clock, list, relay, filter, key, lock, check, search or tree. */
 export type GlyphKind = string
 
 /** One object on stage. Which fields matter depends on its kind. */
@@ -32,23 +37,33 @@ export interface SceneNode {
   z?: number
   /** How full of load it is, 0–1, drawn in the accent. */
   f?: number
-  /** How many: people, stacked units, database units, or a step's height. */
+  /** How many: people, stacked units, database units, or a step's or block's height. */
   n?: number
   /** Scale. */
   s?: number
-  /** Items waiting in a tray, or cubes on a floor. */
+  /** Items waiting in a tray, cubes on a floor, a block's half-width, lit cells in a grid. */
   q?: number
   label?: string
   sub?: string
   lab?: string | readonly (number | string)[]
+  /** Line height between the label and its second line. */
+  lh?: number
+  /** Raises the label off the ground by this much. */
+  lz?: number
   hot?: boolean
   ring?: boolean
+  /** The ring's size, when it isn't the kind's own. */
+  rs?: number
   lit?: boolean
   dead?: boolean
   ghost?: boolean
   pad?: boolean
-  no?: number | string
+  no?: number | string | null
   tap?: () => void
+  /** The name a tappable object is announced by. */
+  al?: string
+  /** Extra classes on the object, e.g. 'dm' to dim it. */
+  cls?: string
   up?: number
   from?: readonly number[]
   g?: GlyphKind
@@ -64,6 +79,11 @@ export interface SceneNode {
   grid?: readonly number[]
   ax?: number
   ay?: number
+  /** A block's depth over its width. */
+  ratio?: number
+  /** A block in ink, with a glyph on top. */
+  ink?: boolean
+  [more: string]: any
 }
 
 export interface Road {
@@ -104,6 +124,18 @@ export interface FlagSpec {
   up?: number
 }
 
+/** A path drawn on the ground under everything, given directly or worked out from the geometry. */
+export interface BaseSpec {
+  c: string
+  d: string | ((k: Geometry) => string)
+}
+
+/** A line drawn in the air over the objects, through scene points. */
+export interface AirSpec {
+  c?: string
+  p: readonly (readonly number[])[]
+}
+
 export interface Control {
   range?: boolean
   sw?: boolean
@@ -129,21 +161,26 @@ export interface Chart {
   axes: () => Chart
 }
 
-/** What a Step draws: worked out afresh from its settings on every render. */
+type Maybe<T> = T | null | undefined | false
+
+/** What a scene draws: worked out afresh from its settings on every render. */
 export interface Spec {
   title: string
   cam?: readonly number[]
-  nodes: SceneNode[]
-  roads?: Road[]
-  flows?: Flow[]
+  nodes: Maybe<SceneNode>[]
+  roads?: Maybe<Road>[]
+  flows?: Maybe<Flow>[]
   queues?: QueueSpec[]
   zones?: Zone[]
   flags?: FlagSpec[]
+  base?: BaseSpec[]
+  air?: AirSpec[]
   inset?: Chart
   reads: readonly (readonly [string, string, boolean?])[]
   cap: string
   note?: string
-  ctl: Control[]
+  ctl: Maybe<Control>[]
+  [more: string]: any
 }
 
 export interface Controls {
@@ -168,7 +205,7 @@ const S = U * 0.5
 const f = (n: number) => n.toFixed(1)
 const p = (c: string, d: string) => ({ c: 'p ' + c, d })
 
-/** The camera: where ground (0, 0) lands in the 720 × 384 view. Panned per Step. */
+/** The camera: where ground (0, 0) lands in the 720 × 384 view. Panned per spec. */
 const o: [number, number] = [170, 104]
 const P = (x: number, y: number, z = 0): Pt => [o[0] + (x - y) * C, o[1] + (x + y) * S - z]
 const pl = (a: readonly (readonly number[])[]) => 'M' + a.map((q) => f(q[0]) + ' ' + f(q[1])).join(' L')
@@ -231,14 +268,37 @@ function pawn(sx: number, sy: number, k: number, c = '') {
   ]
 }
 
-// ---------- Helpers the Topics' Steps use ----------
+/** Many small cubes as three paths, lit (in the accent) or plain. */
+function many(cells: readonly (readonly number[])[], a: number, h: number, z: number, k: boolean | number) {
+  if (!cells.length) return []
+  const L: string[] = []
+  const R: string[] = []
+  const T: string[] = []
+  cells.forEach(([x, y]) => {
+    const b = box(x, y, z, a, a, h)
+    L.push(b.l(0, h))
+    R.push(b.r(0, h))
+    T.push(b.t)
+  })
+  return [p(k ? 'ql' : 'gl0', L.join('')), p(k ? 'qr' : 'gr0', R.join('')), p(k ? 'qt' : 'gt0', T.join(''))]
+}
+
+/** The geometry, for specs that work out their own ground paths. */
+export const K = { P, f, pl, p, box, dia, solid, cube, cyl, pawn, o, many }
+export type Geometry = typeof K
+
+// ---------- Helpers the scenes use ----------
 
 export const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 export const pc = (r: number) => Math.round(clamp(r, 0, 1) * 100) + '%'
 export const queue = (r: number) => (r < 0.7 ? 0 : r < 0.8 ? 1 : r < 0.9 ? 2 : r < 1 ? 4 : 6)
 export const num = (n: number) => Math.round(n).toLocaleString('en-US')
 /** n positions side by side, centred on 0. */
-export const rows = (n: number, gap = 1.6) => Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * gap)
+export const rows = (n: number, gap = 1.6) => Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * (gap || 1.6))
+/** "a, b and c". */
+export const words = (a: readonly (string | number)[]) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1])
+/** A node of kind t, with its id and place, and anything else it needs. */
+export const nd = (t: NodeKind, id: string, x: number, y: number, more?: Partial<SceneNode> | Bag): SceneNode => ({ t, id, x, y, ...more })
 
 /** A small chart for the corner, built up by chaining. */
 export function chart(title: string, wide = false): Chart {
@@ -293,18 +353,28 @@ export function bars(title: string, list: readonly { v: number; l: string; t: st
 function glyph(kind: GlyphKind | undefined, x: number, y: number, z: number) {
   const T = (a: number, b: number) => P(x + a, y + b, z)
   const L = (...q: (readonly Pt[])[]) => p('lg', q.map((s) => pl(s.map((v) => T(v[0], v[1])))).join(' '))
+  const ring = (n: number, fn: (i: number) => Pt) => Array.from({ length: n }, (_, i) => fn(i))
   if (kind === 'split') return [L([[-0.38, 0], [-0.05, 0], [0.32, -0.33]], [[-0.05, 0], [0.36, 0]], [[-0.05, 0], [0.32, 0.33]])]
   if (kind === 'merge') return [L([[-0.34, -0.33], [0.05, 0], [0.38, 0]], [[-0.36, 0], [0.05, 0]], [[-0.34, 0.33], [0.05, 0]])]
   if (kind === 'fan')
     return [L([[0, 0], [0.36, -0.36]], [[0, 0], [0.4, 0]], [[0, 0], [0.36, 0.36]], [[0, 0], [-0.36, 0.36]], [[0, 0], [-0.36, -0.36]])]
   if (kind === 'clock') {
     const r = 0.38
-    const c = Array.from({ length: 25 }, (_, i): Pt => [r * Math.cos((i * Math.PI) / 12), r * Math.sin((i * Math.PI) / 12)])
-    return [L(c, [[0, -0.22], [0, 0], [0.2, 0.06]])]
+    return [L(ring(25, (i) => [r * Math.cos((i * Math.PI) / 12), r * Math.sin((i * Math.PI) / 12)]), [[0, -0.22], [0, 0], [0.2, 0.06]])]
   }
   if (kind === 'list') return [L([[-0.36, -0.26], [0.36, -0.26]], [[-0.36, 0], [0.36, 0]], [[-0.36, 0.26], [0.36, 0.26]])]
   if (kind === 'relay') return [L([[-0.36, 0], [0.32, 0]], [[0.08, -0.24], [0.34, 0], [0.08, 0.24]])]
   if (kind === 'filter') return [L([[-0.36, -0.34], [0, -0.06], [0.36, -0.34]], [[-0.36, 0.1], [0, 0.36], [0.36, 0.1]])]
+  if (kind === 'key') {
+    const r = 0.17
+    return [L(ring(17, (i) => [-0.22 + r * Math.cos((i * Math.PI) / 8), r * Math.sin((i * Math.PI) / 8)]), [[-0.05, 0], [0.4, 0], [0.4, 0.17]], [[0.24, 0], [0.24, 0.14]])]
+  }
+  if (kind === 'lock')
+    return [L([[-0.04, -0.3], [0.36, -0.3], [0.36, 0.3], [-0.04, 0.3], [-0.04, -0.3]], ring(9, (i) => [-0.04 - 0.24 * Math.sin((i * Math.PI) / 8), 0.2 * Math.cos((i * Math.PI) / 8)]))]
+  if (kind === 'check') return [L([[-0.1, 0.3], [0.26, 0.12], [-0.22, -0.34]])]
+  if (kind === 'search')
+    return [L(ring(17, (i) => [-0.08 + 0.24 * Math.cos((i * Math.PI) / 8), -0.04 + 0.24 * Math.sin((i * Math.PI) / 8)]), [[0.1, 0.13], [0.36, 0.38]])]
+  if (kind === 'tree') return [L([[-0.36, 0], [0, 0]], [[0, -0.32], [0, 0.32]], [[0, -0.32], [0.36, -0.32]], [[0, 0], [0.36, 0]], [[0, 0.32], [0.36, 0.32]])]
   return []
 }
 
@@ -359,8 +429,8 @@ function body(n: SceneNode, v: readonly number[]) {
     }
   }
   if (n.t === 'box') {
-    const a = (n.a ?? 0.55) * s
-    const h = (n.h ?? 30) * s
+    const a = (n.a || 0.55) * s
+    const h = (n.h || 30) * s
     const b = box(x, y, z, a, a, h)
     return { p: dead || n.ghost ? dash(b, h).concat(dead ? [cross(h)] : []) : solid(b, h, fl), h }
   }
@@ -393,8 +463,8 @@ function body(n: SceneNode, v: readonly number[]) {
     }
   }
   if (n.t === 'tray') {
-    const len = n.len ?? 1.3
-    const c = n.cells ?? 6
+    const len = n.len || 1.3
+    const c = n.cells || 6
     const h = 9
     const b = box(x, y, z, len, 0.42, h)
     const out = [p('ml', b.l(0, h)), p('mr', b.r(0, h)), p('mt', b.t)]
@@ -424,7 +494,7 @@ function body(n: SceneNode, v: readonly number[]) {
     return { p: c, h: 19 * s }
   }
   if (n.t === 'step') {
-    const b = box(x, y, 0, n.ax ?? 0.95, n.ay ?? 0.95, nn)
+    const b = box(x, y, 0, n.ax || 0.95, n.ay || 0.95, nn)
     return { p: n.ghost ? dash(b, nn) : solid(b, nn, fl), h: nn }
   }
   if (n.t === 'floor') {
@@ -435,29 +505,102 @@ function body(n: SceneNode, v: readonly number[]) {
     for (let i = 0; i < gx; i++) for (let j = 0; j < gy; j++) if (i * gy + j < tot) out.push(...cube(x + (i - (gx - 1) / 2) * 0.5, y + (j - (gy - 1) / 2) * 0.5, 8, 0.15, 10))
     return { p: out, h: 18 }
   }
+  if (n.t === 'block') {
+    const b = box(x, y, z, q, q * (n.ratio || 1), nn)
+    return {
+      p: dead || n.ghost ? dash(b, nn).concat(dead ? [cross(nn)] : []) : n.ink ? [p('ll', b.l(0, nn)), p('lr', b.r(0, nn)), p('lt', b.t), ...glyph(n.g, x, y, z + nn)] : solid(b, nn, fl),
+      h: nn,
+    }
+  }
+  if (n.t === 'span') {
+    const b = box(x + q / 2, y, z, q / 2, 0.3, 13)
+    return { p: solid(b, 13, fl), h: 13 }
+  }
+  if (n.t === 'slab') {
+    const h = n.h || 10
+    const b = box(x, y, -h, n.ax ?? 1, n.ay ?? 1, h)
+    return { p: [p(n.lit ? 'ol' : 'sl', b.l(0, h)), p(n.lit ? 'or' : 'sr', b.r(0, h)), p(dead ? 'so' : 'su', b.t)], h: 0 }
+  }
+  if (n.t === 'grid') {
+    const [gx, gy] = n.grid ?? [1, 1]
+    const g = n.gap || 0.5
+    const a = g * 0.26
+    const ch = n.ch || 8
+    const ax = (gx * g) / 2 + 0.08
+    const ay = (gy * g) / 2 + 0.08
+    const b = box(x, y, z, ax, ay, 7)
+    const hot: number[][] = []
+    const cold: number[][] = []
+    const tot = n.show == null ? gx * gy : Math.round(nn)
+    const hs = Math.round(q)
+    for (let i = 0; i < gx * gy; i++) {
+      const c = n.byRow ? [i % gx, Math.floor(i / gx)] : [Math.floor(i / gy), i % gy]
+      const at = [x + (c[0] - (gx - 1) / 2) * g, y + (c[1] - (gy - 1) / 2) * g]
+      if (n.pick ? n.pick.includes(i) : i < hs) hot.push(at)
+      else if (i < tot) cold.push(at)
+    }
+    return { p: [p('ml', b.l(0, 7)), p('mr', b.r(0, 7)), p('mt', b.t), ...many(cold, a, ch, z + 7, 0), ...many(hot, a, n.pick ? ch + 5 : ch, z + 7, 1)], h: 7 + ch }
+  }
+  if (n.t === 'wall') {
+    const a = n.a || 0.8
+    const h = n.h || 66
+    const d = 0.34
+    const dh = 42
+    const b = box(x, y, z, 0.09, a, h)
+    const T = (yy: number, zz: number) => P(x + 0.09, y + yy, z + zz)
+    const C2 = (yy: number, zz: number) => P(x - 0.09, y + yy, z + zz)
+    const face = pl([T(a, 0), T(a, h), T(-a, h), T(-a, 0)]) + 'Z ' + pl([T(d, 0), T(d, dh), T(-d, dh), T(-d, 0)]) + 'Z'
+    const r = [p('ml', b.l(0, h)), p('mr wl', face), p('eg', pl([T(-d, 0), C2(-d, 0), C2(-d, dh), T(-d, dh)])), p('mt', b.t)]
+    if (fl <= 0.5) {
+      r.push(p('ll', pl([T(d, 0), T(d, dh), T(-d, dh), T(-d, 0)]) + 'Z'))
+      const m = (yy: number, zz: number) => T(yy, 20 + zz)
+      r.push(p('lg', pl([m(0.13, -7), m(0.13, 4), m(-0.13, 4), m(-0.13, -7)]) + 'Z ' + pl([m(0.08, 4), m(0.07, 10), m(-0.07, 10), m(-0.08, 4)])))
+    }
+    return { p: r, h }
+  }
+  if (n.t === 'bridge') {
+    const L = n.len || 1.5
+    const a = n.a || 0.42
+    const an = fl * 1.15
+    const c = Math.cos(an) * L
+    const s2 = Math.sin(an) * L * 44
+    const Q = (k: number, yy: number, u = 0) => P(x + k * c, y + yy, z + k * s2 + u)
+    return {
+      p: [
+        p(fl > 0.3 ? 'or' : 'mr', pl([Q(0, a, -5), Q(1, a, -5), Q(1, a), Q(0, a)]) + 'Z'),
+        p('mr', pl([Q(1, a, -5), Q(1, -a, -5), Q(1, -a), Q(1, a)]) + 'Z'),
+        p(fl > 0.3 ? 'ot' : 'mt', pl([Q(0, a), Q(1, a), Q(1, -a), Q(0, -a)]) + 'Z'),
+        p('eg', [0.25, 0.5, 0.75].map((k) => pl([Q(k, a), Q(k, -a)])).join(' ')),
+      ],
+      h: s2 / 2,
+    }
+  }
+  if (n.t === 'phone' || n.t === 'doc') {
+    const ph = n.t === 'phone'
+    const a = (ph ? 0.3 : 0.4) * s
+    const h = (ph ? 56 : 46) * s
+    const b = box(x, y, z, 0.06, a, h)
+    const T = (k: number, t: number) => P(x + 0.06, y + k * a, z + t * h)
+    const r = [...solid(b, h, 0)]
+    if (ph) r.push(p(fl > 0.5 ? 'sc1' : 'sc0', pl([T(0.78, 0.13), T(-0.78, 0.13), T(-0.78, 0.9), T(0.78, 0.9)]) + 'Z'))
+    else {
+      if (fl > 0.5) r.push(p('ol', pl([T(1, 0), T(-1, 0), T(-1, 1), T(1, 1)]) + 'Z'), p('eg', b.r(0, h)))
+      r.push(p('vent', [0.78, 0.6, 0.42, 0.24].map((t, i) => pl([T(0.7, t), T(i === 3 ? 0 : -0.7, t)])).join(' ')))
+    }
+    return { p: r, h }
+  }
   return { p: [] as { c: string; d: string }[], h: 0 }
 }
 
-// ---------- The component ----------
+// ---------- Motion: every object keeps its identity between specs ----------
 
-export interface SceneProps {
-  /** The Topic's Steps, in order. */
-  readonly steps: readonly SceneStep[]
-  /** 1-based Step to draw. */
-  readonly step: number
-  /** Settings to start this Step from instead of its defaults, e.g. a Question's situation. */
-  readonly setup?: Bag
-  /** Keeps a separate set of settings, so a Question's scene doesn't change the lesson's. */
-  readonly tag?: string
-}
-
-type Values = Record<string, number[]>
+export type Values = Record<string, number[]>
 
 /** Each object's animated values: x, y, z, fill, count, scale, queue, opacity. Queues: length. */
 function goals(sp: Spec): Values {
   const g: Values = { cam: [170 + (sp.cam ? sp.cam[0] : 0), 104 + (sp.cam ? sp.cam[1] : 0)] }
-  sp.nodes.forEach((n) => {
-    g['n:' + n.id] = [n.x, n.y, n.z ?? 0, clamp(n.f ?? 0, 0, 1), n.n ?? 1, n.s ?? 1, n.q ?? 0, 1]
+  liveNodes(sp).forEach((n) => {
+    g['n:' + n.id] = [n.x, n.y, n.z ?? 0, clamp(n.f ?? 0, 0, 1), n.n ?? 1, n.s || 1, n.q ?? 0, 1]
   })
   ;(sp.queues ?? []).forEach((q) => {
     g['q:' + q.id] = [q.q]
@@ -465,63 +608,28 @@ function goals(sp: Spec): Values {
   return g
 }
 
-const PAD: Partial<Record<NodeKind, number>> = { users: 1.15, unit: 0.76, cyl: 1.12, box: 0.7, dark: 0.82, bucket: 0.95 }
-const LABEL_SPOT: Record<string, readonly [number, number, Anchor]> = {
-  b: [0, 54, 'middle'],
-  bl: [-42, 56, 'middle'],
-  u: [-34, 54, 'middle'],
-  r: [58, -8, 'start'],
-  rt: [62, -46, 'start'],
-  t: [0, -64, 'middle'],
-  tr: [10, -64, 'start'],
-  l: [-58, -4, 'end'],
-}
-const DEFAULT_SPOT: Partial<Record<NodeKind, string>> = { users: 'u', unit: 'bl', cyl: 'rt', dark: 'tr', step: 's' }
+const liveNodes = (sp: Spec) => sp.nodes.filter(Boolean) as SceneNode[]
 
-interface SceneState {
-  readonly bags: Readonly<Record<string, Bag>>
+interface EasedProps {
+  /** Draws every change at once, with no easing and no moving packets. */
+  readonly still?: boolean
 }
 
-export class SceneView extends Component<SceneProps, SceneState> {
-  state: SceneState = { bags: {} }
-  private cur: Values | null = null
-  private goal: Values = {}
-  private meta: Record<string, SceneNode | QueueSpec> = {}
+/**
+ * The easing every scene shares: it remembers each object's drawn values and
+ * eases them towards the latest spec's, one animation frame at a time.
+ */
+export abstract class Eased<Props extends EasedProps, State> extends Component<Props, State> {
+  protected cur: Values | null = null
+  protected goal: Values = {}
+  protected meta: Record<string, SceneNode | QueueSpec> = {}
   private running = false
-  private mounted = false
+  protected mounted = false
   private raf = 0
-  private bagId = ''
 
-  private put = (patch: Bag) => {
-    const id = this.bagId
-    this.setState((st) => ({ bags: { ...st.bags, [id]: { ...st.bags[id], ...patch } } }))
-  }
-
-  private controls(s: Bag): Controls {
-    const set = this.put
-    const pct = (v: number, a: number, b: number) => (((v - a) / (b - a)) * 100).toFixed(1) + '%'
-    return {
-      range: (t, k, lo, hi, st, fmt) => ({ range: true, t, lo, hi, st, v: s[k], pct: pct(s[k], lo, hi), out: fmt ? fmt(s[k]) : String(s[k]), set: (v: number) => set({ [k]: v }) }),
-      sw: (t, k, also) => ({ sw: true, t, on: Boolean(s[k]), tap: () => set({ [k]: !s[k], ...also }) }),
-      step: (t, k, lo, hi, one) => ({
-        step: true,
-        t,
-        out: String(s[k]),
-        less: () => set({ [k]: clamp(s[k] - 1, lo, hi) }),
-        more: () => set({ [k]: clamp(s[k] + 1, lo, hi) }),
-        atLo: s[k] <= lo,
-        atHi: s[k] >= hi,
-        la: 'Remove ' + one,
-        lb: 'Add ' + one,
-      }),
-      seg: (t, k, opts, show) => ({ seg: true, t: show ? t : '', al: t, items: opts.map(([v, l]) => ({ t: l, on: s[k] === v, pick: () => set({ [k]: v }) })) }),
-      btn: (t, fn, main) => ({ btn: true, t, tap: fn, cls: main ? 'bt is-main' : 'bt' }),
-    }
-  }
-
-  private sync(sp: Spec) {
+  protected sync(sp: Spec) {
     const g = goals(sp)
-    sp.nodes.forEach((n) => (this.meta['n:' + n.id] = n))
+    liveNodes(sp).forEach((n) => (this.meta['n:' + n.id] = n))
     ;(sp.queues ?? []).forEach((q) => (this.meta['q:' + q.id] = q))
     if (!this.cur) this.cur = Object.fromEntries(Object.entries(g).map(([k, v]) => [k, v.slice()]))
     const cur = this.cur
@@ -584,7 +692,7 @@ export class SceneView extends Component<SceneProps, SceneState> {
     const snap = () => {
       for (const k in this.goal) if (this.cur) this.cur[k] = this.goal[k].slice()
     }
-    if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (this.props.still || (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
       snap()
       this.forceUpdate()
       return
@@ -613,102 +721,360 @@ export class SceneView extends Component<SceneProps, SceneState> {
     this.raf = requestAnimationFrame(tick)
   }
 
-  private paint(sp: Spec) {
-    const cur = this.cur!
-    o[0] = cur.cam[0]
-    o[1] = cur.cam[1]
-    const ground: { c: string; d: string; o: number }[] = []
-    const packets: { cls: string; path: string; at: string; dur: string; delay: string }[] = []
-    const items: { key: number; cls: string; tap?: () => void; o: number; paths: { c: string; d: string }[]; no: string; noc: string; nt: string }[] = []
-    const labels: { x: string; y: string; y2: string; a: Anchor; t: string; s: string; sc: string }[] = []
-    const flags: { t: string; x: string; y: string; d: string }[] = []
-    const G = (c: string, d: string, a = 1) => ground.push({ c: 'p ' + c, d, o: a })
+  /** The controls of a scene, bound to its settings. */
+  protected controls(s: Bag, set: (o: Bag) => void): Controls {
+    const pct = (v: number, a: number, b: number) => (((v - a) / (b - a)) * 100).toFixed(1) + '%'
+    return {
+      range: (t, k, lo, hi, st, fmt) => ({ range: true, t, lo, hi, st, v: s[k], pct: pct(s[k], lo, hi), out: fmt ? fmt(s[k]) : String(s[k]), set: (v: number) => set({ [k]: v }) }),
+      sw: (t, k, also) => ({ sw: true, t, on: Boolean(s[k]), tap: () => set({ [k]: !s[k], ...also }) }),
+      step: (t, k, lo, hi, one) => ({
+        step: true,
+        t,
+        out: String(s[k]),
+        less: () => set({ [k]: clamp(s[k] - 1, lo, hi) }),
+        more: () => set({ [k]: clamp(s[k] + 1, lo, hi) }),
+        atLo: s[k] <= lo,
+        atHi: s[k] >= hi,
+        la: 'Remove ' + one,
+        lb: 'Add ' + one,
+      }),
+      seg: (t, k, opts, show) => ({ seg: true, t: show ? t : '', al: t, items: opts.map(([v, l]) => ({ t: l, on: s[k] === v, pick: () => set({ [k]: v }) })) }),
+      btn: (t, fn, main) => ({ btn: true, t, tap: fn, cls: main ? 'bt is-main' : 'bt' }),
+    }
+  }
+}
 
-    ;(sp.zones ?? []).forEach((z) => {
-      G('zone' + (z.dead ? ' is-off' : ''), dia((z.b[0] + z.b[2]) / 2, (z.b[1] + z.b[3]) / 2, (z.b[2] - z.b[0]) / 2, (z.b[3] - z.b[1]) / 2))
-      const q = P(z.at[0], z.at[1])
-      labels.push({ x: f(q[0]), y: f(q[1]), y2: '0', a: z.a ?? 'start', t: z.t, s: '', sc: 'sb' })
-    })
-    const ns = Object.keys(cur)
-      .filter((k) => k[0] === 'n')
-      .map((k) => ({ k, n: this.meta[k] as SceneNode, v: cur[k], live: sp.nodes.includes(this.meta[k] as SceneNode) }))
-    ns.forEach(({ n, v }) => {
-      const a = n.pad === false || n.t === 'step' ? 0 : PAD[n.t]
-      if (a) G('pad' + (n.lit ? ' is-lit' : ''), dia(v[0], v[1], n.t === 'users' ? (v[4] < 1.5 ? 0.85 : a) : a * v[5]), v[7])
-    })
-    const rd = (sp.roads ?? []).map((r) => ({ d: pl(r.p.map((q) => P(q[0], q[1], q[2] ?? 0))), k: r.k }))
-    rd.filter((r) => !r.k).forEach((r) => G('roadb', r.d))
-    rd.filter((r) => !r.k).forEach((r) => G('road', r.d))
-    rd.filter((r) => r.k).forEach((r) => G(r.k!, r.d))
-    ns.forEach(({ n, v }) => {
-      if (n.ring) G('ring', dia(v[0], v[1], (PAD[n.t] ?? 0.8) * v[5] * 1.1 + 0.06), v[7])
-    })
-    ;(sp.flows ?? []).forEach((w, wi) => {
-      const s = w.p.map((q) => P(q[0], q[1]))
-      let len = 0
-      for (let i = 1; i < s.length; i++) len += Math.hypot(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1])
-      if (len < 14) return
-      const cnt = clamp(Math.round((len * (w.load ?? 1)) / 190), 1, 14)
-      const dur = len / (w.slow ? 46 : 78)
-      const off = (wi * 0.37) % 1
-      for (let i = 0; i < cnt; i++) {
-        const at = ((i + off) / cnt) % 1
-        packets.push({ cls: 'pk' + (w.k ? ' ' + w.k : ''), path: `path('${pl(s)}')`, at: (at * 100).toFixed(1) + '%', dur: dur.toFixed(2) + 's', delay: (-at * dur).toFixed(2) + 's' })
-      }
-    })
-    const put = (key: number, paths: { c: string; d: string }[], a: number, x: Partial<(typeof items)[number]> = {}) =>
-      items.push({ key, cls: '', o: a, paths, no: '', noc: '', nt: '', ...x })
-    const top: Record<string, Pt> = {}
-    ns.forEach(({ k, n, v, live }) => {
-      const b = body(n, v)
-      const c = P(v[0], v[1], v[2] + b.h)
-      const flat = n.t === 'unit' || n.t === 'step' || n.t === 'box'
-      const full = v[3] > 0.97
-      const showNo = n.no != null && v[7] > 0.7 && !n.dead
-      top[k.slice(2)] = c
+const PAD: Partial<Record<NodeKind, number>> = { users: 1.15, unit: 0.76, cyl: 1.12, box: 0.7, dark: 0.82, bucket: 0.95 }
+const LABEL_SPOT: Record<string, readonly [number, number, Anchor]> = {
+  b: [0, 54, 'middle'],
+  bl: [-42, 56, 'middle'],
+  u: [-34, 54, 'middle'],
+  r: [58, -8, 'start'],
+  rt: [62, -46, 'start'],
+  t: [0, -64, 'middle'],
+  tr: [10, -64, 'start'],
+  l: [-58, -4, 'end'],
+}
+const DEFAULT_SPOT: Partial<Record<NodeKind, string>> = { users: 'u', unit: 'bl', cyl: 'rt', dark: 'tr', step: 's' }
+
+export interface Item {
+  key: number
+  cls: string
+  tap?: () => void
+  kd?: (e: KeyboardEvent) => void
+  ti?: number
+  rl?: string
+  al?: string
+  o: number
+  paths: { c: string; d: string }[]
+  no: string
+  noc: string
+  nt: string
+}
+
+export interface Painted {
+  ground: { c: string; d: string; o: number }[]
+  packets: { cls: string; path: string; at: string; dur: string; delay: string }[]
+  items: Item[]
+  labels: { x: string; y: string; y2: string; a: Anchor; t: string; s: string; sc: string }[]
+  flags: { t: string; x: string; y: string; d: string }[]
+  air: { c: string; d: string }[]
+  /** Where each object's top lands on screen, by id. */
+  top: Record<string, Pt>
+}
+
+interface PaintOptions {
+  /** Packets stand still. */
+  readonly still?: boolean
+  /** A small copy: no labels or flags. */
+  readonly mini?: boolean
+  /** On a phone, slide labels back inside the picture (the Module scenes do). */
+  readonly fit?: boolean
+}
+
+/** Draws a spec from the objects' current (eased) values. */
+export function paint(cur: Values, meta: Record<string, SceneNode | QueueSpec>, sp: Spec, opt: PaintOptions = {}): Painted {
+  o[0] = cur.cam[0]
+  o[1] = cur.cam[1]
+  const live = liveNodes(sp)
+  const ground: Painted['ground'] = []
+  const packets: Painted['packets'] = []
+  const items: Item[] = []
+  const labels: Painted['labels'] = []
+  const flags: Painted['flags'] = []
+  const G = (c: string, d: string, a = 1) => ground.push({ c: 'p ' + c, d, o: a })
+
+  ;(sp.zones ?? []).forEach((z) => {
+    G('zone' + (z.dead ? ' is-off' : ''), dia((z.b[0] + z.b[2]) / 2, (z.b[1] + z.b[3]) / 2, (z.b[2] - z.b[0]) / 2, (z.b[3] - z.b[1]) / 2))
+    const q = P(z.at[0], z.at[1])
+    labels.push({ x: f(q[0]), y: f(q[1]), y2: '0', a: z.a ?? 'start', t: z.t, s: '', sc: 'sb' })
+  })
+  ;(sp.base ?? []).forEach((b) => G(b.c, typeof b.d === 'function' ? b.d(K) : b.d))
+  const air = (sp.air ?? []).map((l) => ({ c: 'p ' + (l.c || 'arc'), d: pl(l.p.map((q) => P(q[0], q[1], q[2] || 0))) }))
+  const ns = Object.keys(cur)
+    .filter((k) => k[0] === 'n')
+    .map((k) => ({ k, n: meta[k] as SceneNode, v: cur[k], live: live.includes(meta[k] as SceneNode) }))
+  ns.filter(({ n }) => n.t === 'slab')
+    .sort((a, b) => a.v[0] + a.v[1] - b.v[0] - b.v[1])
+    .forEach(({ n, v }) => body(n, v).p.forEach((q) => G(q.c.slice(2), q.d, v[7])))
+  ns.forEach(({ n, v }) => {
+    const a = n.pad === false || n.t === 'step' ? 0 : PAD[n.t]
+    if (a) G('pad' + (n.lit ? ' is-lit' : ''), dia(v[0], v[1], n.t === 'users' ? (v[4] < 1.5 ? 0.85 : a) : a * v[5]), v[7])
+  })
+  const rd = (sp.roads ?? []).filter((r): r is Road => Boolean(r)).map((r) => ({ d: pl(r.p.map((q) => P(q[0], q[1], q[2] ?? 0))), k: r.k }))
+  rd.filter((r) => !r.k).forEach((r) => G('roadb', r.d))
+  rd.filter((r) => !r.k).forEach((r) => G('road', r.d))
+  rd.filter((r) => r.k).forEach((r) => G(r.k!, r.d))
+  ns.forEach(({ n, v }) => {
+    if (n.ring) G('ring', dia(v[0], v[1], (n.rs || PAD[n.t] || 0.8) * v[5] * 1.1 + 0.06), v[7])
+  })
+  ;(sp.flows ?? []).forEach((w, wi) => {
+    if (!w) return
+    const s = w.p.map((q) => P(q[0], q[1], q[2] || 0))
+    let len = 0
+    for (let i = 1; i < s.length; i++) len += Math.hypot(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1])
+    if (len < 14) return
+    const cnt = clamp(Math.round((len * (w.load || 1)) / 190), 1, 14)
+    const dur = len / (w.slow ? 46 : 78)
+    const off = (wi * 0.37) % 1
+    for (let i = 0; i < cnt; i++) {
+      const at = ((i + off) / cnt) % 1
+      packets.push({ cls: (opt.still ? 'pk0' : 'pk') + (w.k ? ' ' + w.k : ''), path: `path('${pl(s)}')`, at: (at * 100).toFixed(1) + '%', dur: dur.toFixed(2) + 's', delay: (-at * dur).toFixed(2) + 's' })
+    }
+  })
+  const put = (key: number, paths: { c: string; d: string }[], a: number, x: Partial<Item> = {}) => items.push({ key, cls: '', o: a, paths, no: '', noc: '', nt: '', ...x })
+  const top: Record<string, Pt> = {}
+  const narrow = opt.fit && typeof window !== 'undefined' && window.innerWidth < 760
+  ns.forEach(({ k, n, v, live: here }) => {
+    const b = body(n, v)
+    const c = P(v[0], v[1], v[2] + b.h)
+    const flat = n.t === 'unit' || n.t === 'step' || n.t === 'box' || n.t === 'block'
+    const full = v[3] > 0.97
+    const showNo = n.no != null && v[7] > 0.7 && !n.dead
+    const tap = n.tap
+    top[k.slice(2)] = c
+    if (n.t !== 'slab')
       put(v[0] + v[1] + (n.t === 'tok' ? 0.35 : 0) + v[2] * 0.0005 + (n.up ?? 0), b.p, v[7], {
-        cls: (n.tap ? 'tapme' : '') + (n.old ? ' is-old' : ''),
-        tap: n.tap,
+        cls: (tap ? 'tapme' : '') + (n.old ? ' is-old' : '') + (n.cls ? ' ' + n.cls : ''),
+        tap,
+        kd:
+          tap && here
+            ? (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  tap()
+                }
+              }
+            : undefined,
+        ti: tap && here ? 0 : undefined,
+        rl: tap && here ? 'button' : undefined,
+        al: tap && here ? n.al : undefined,
         no: showNo ? String(n.no) : '',
         noc: 'no' + (full ? ' is-full' : '') + (String(n.no).length > 2 ? ' is-sm' : ''),
         nt: flat ? `matrix(0.866 0.5 -0.866 0.5 ${f(c[0])} ${f(c[1])})` : `translate(${f(c[0])} ${f(c[1])})`,
       })
-      if (!live || v[7] < 0.35 || !n.label) return
-      const g = P(v[0], v[1], n.t === 'step' ? 0 : v[2])
-      const named = typeof n.lab === 'string' ? n.lab : DEFAULT_SPOT[n.t] || 'b'
-      const spot = Array.isArray(n.lab)
-        ? (n.lab as unknown as readonly [number, number, string])
-        : named === 's'
-          ? ([n.t === 'step' ? 46 : 40, 30, 'start'] as const)
-          : (LABEL_SPOT[named] ?? LABEL_SPOT.b)
-      labels.push({ x: f(g[0] + spot[0]), y: f(g[1] + spot[1]), y2: f(g[1] + spot[1] + 17), a: spot[2], t: n.label, s: n.sub ?? '', sc: n.hot ? 'sb is-hot' : 'sb' })
+    if (!here || v[7] < 0.35 || !n.label) return
+    const g = P(v[0], v[1], n.t === 'step' ? 0 : n.lz ? v[2] + n.lz : v[2])
+    const named = typeof n.lab === 'string' ? n.lab : DEFAULT_SPOT[n.t] || 'b'
+    const spot = Array.isArray(n.lab)
+      ? (n.lab as unknown as readonly [number, number, string])
+      : named === 's'
+        ? ([n.t === 'step' ? 46 : 40, 30, 'start'] as const)
+        : (LABEL_SPOT[named] ?? LABEL_SPOT.b)
+    let lx = g[0] + spot[0]
+    let ly = g[1] + spot[1]
+    let lh = n.lh || 17
+    if (narrow) {
+      const w = Math.max(n.label.length * 13.9, (n.sub || '').length * 10.4)
+      const l = spot[2] === 'start' ? lx : spot[2] === 'end' ? lx - w : lx - w / 2
+      const by = l < 2 ? 2 - l : l + w > 718 ? 718 - l - w : 0
+      lx += by
+      lh = 23
+      if (Math.abs(by) > 18) ly = Math.max(ly, g[1] + 54)
+    }
+    labels.push({ x: f(lx), y: f(ly), y2: f(ly + lh), a: spot[2], t: n.label, s: n.sub ?? '', sc: n.hot ? 'sb is-hot' : 'sb' })
+  })
+  ;(sp.queues ?? [])
+    .concat(
+      Object.keys(cur)
+        .filter((k) => k[0] === 'q' && !(sp.queues ?? []).some((q) => 'q:' + q.id === k))
+        .map((k) => meta[k] as QueueSpec),
+    )
+    .forEach((q) => {
+      const v = cur['q:' + q.id]
+      if (!v) return
+      for (let i = 5; i >= 0; i--) {
+        const a = clamp(v[0] - i, 0, 1)
+        const x = q.x - i * 0.3 * (q.dx ?? 1)
+        const y = q.y - i * 0.3 * (q.dy ?? 0)
+        if (a > 0.02) put(x + y - 0.2, cube(x, y, 0, 0.115, 10), a)
+      }
     })
-    ;(sp.queues ?? [])
-      .concat(
-        Object.keys(cur)
-          .filter((k) => k[0] === 'q' && !(sp.queues ?? []).some((q) => 'q:' + q.id === k))
-          .map((k) => this.meta[k] as QueueSpec),
-      )
-      .forEach((q) => {
-        const v = cur['q:' + q.id]
-        if (!v) return
-        for (let i = 5; i >= 0; i--) {
-          const a = clamp(v[0] - i, 0, 1)
-          const x = q.x - i * 0.3 * (q.dx ?? 1)
-          const y = q.y - i * 0.3 * (q.dy ?? 0)
-          if (a > 0.02) put(x + y - 0.2, cube(x, y, 0, 0.115, 10), a)
-        }
-      })
-    items.sort((a, b) => a.key - b.key)
-    ;(sp.flags ?? []).forEach((q) => {
-      const c = q.at ? top[q.at] : q.p ? P(q.p[0], q.p[1], q.p[2]) : undefined
-      if (!c) return
-      const w = q.t.length * 7.7 + 20
-      const x = c[0] + (q.dx ?? 0)
-      const y = c[1] - 8 - (q.up ?? 0)
-      flags.push({ t: q.t, x: f(x), y: f(y - 16), d: `M${f(x - w / 2)} ${f(y - 34)}h${f(w)}v26h${f(-w / 2 + 6)}l-6 7l-6 -7h${f(-w / 2 + 6)}Z` })
-    })
-    return { ground, packets, items, labels, flags }
+  items.sort((a, b) => a.key - b.key)
+  ;(sp.flags ?? []).forEach((q) => {
+    const c = q.at ? top[q.at] : q.p ? P(q.p[0], q.p[1], q.p[2]) : undefined
+    if (!c) return
+    const w = q.t.length * 7.7 + 20
+    const x = c[0] + (q.dx ?? 0)
+    const y = c[1] - 8 - (q.up ?? 0)
+    flags.push({ t: q.t, x: f(x), y: f(y - 16), d: `M${f(x - w / 2)} ${f(y - 34)}h${f(w)}v26h${f(-w / 2 + 6)}l-6 7l-6 -7h${f(-w / 2 + 6)}Z` })
+  })
+  return { ground, packets, items, labels: opt.mini ? [] : labels, flags: opt.mini ? [] : flags, air, top }
+}
+
+/** A numbered square, a chip of text or a speech tag, drawn over a scene. */
+export interface Badge {
+  x: string
+  y: string
+  d: string
+  t: string
+  c: string
+  tap?: () => void
+}
+
+interface ArtProps {
+  readonly d: Partial<Painted>
+  readonly marks?: readonly Badge[]
+  readonly chips?: readonly Badge[]
+  readonly tags?: readonly Badge[]
+}
+
+/** Everything a scene draws inside its SVG, in the design's order. */
+export function SceneArt({ d, marks = [], chips = [], tags = [] }: ArtProps) {
+  const badge = (m: Badge, i: number, k: string) => (
+    <g key={k + i} className={m.c} onClick={m.tap}>
+      <path d={m.d} />
+      <text x={m.x} y={m.y} textAnchor="middle" dominantBaseline="central">
+        {m.t}
+      </text>
+    </g>
+  )
+  return (
+    <>
+      {(d.ground ?? []).map((g, i) => (
+        <path key={`g${i}`} className={g.c} d={g.d} style={{ opacity: g.o }} />
+      ))}
+      {(d.packets ?? []).map((k2, i) => (
+        <g
+          key={`k${i}`}
+          className={k2.cls}
+          style={{ offsetPath: k2.path, offsetDistance: k2.at, animationDuration: k2.dur, animationDelay: k2.delay } as CSSProperties}
+        >
+          <path className="p qt" d="M0 -14 L8.4 -9 L0 -4 L-8.4 -9 Z" />
+          <path className="p ql" d="M-8.4 -9 L0 -4 L0 5 L-8.4 0 Z" />
+          <path className="p qr" d="M8.4 -9 L0 -4 L0 5 L8.4 0 Z" />
+        </g>
+      ))}
+      {(d.items ?? []).map((it, i) => (
+        <g
+          key={`i${i}`}
+          className={it.cls.trim() || undefined}
+          onClick={it.tap}
+          onKeyDown={it.kd}
+          tabIndex={it.ti}
+          role={it.rl}
+          aria-label={it.al}
+          style={{ opacity: it.o }}
+        >
+          {it.paths.map((q, j) => (
+            <path key={j} className={q.c} d={q.d} />
+          ))}
+          {it.no && (
+            <text className={it.noc} transform={it.nt} textAnchor="middle" dominantBaseline="central">
+              {it.no}
+            </text>
+          )}
+        </g>
+      ))}
+      {(d.air ?? []).map((g, i) => (
+        <path key={`a${i}`} className={g.c} d={g.d} />
+      ))}
+      {marks.map((m, i) => badge(m, i, 'm'))}
+      {(d.labels ?? []).map((l, i) => (
+        <g key={`l${i}`}>
+          <text className="nm" x={l.x} y={l.y} textAnchor={anchor(l.a)}>
+            {l.t}
+          </text>
+          {l.s && (
+            <text className={l.sc} x={l.x} y={l.y2} textAnchor={anchor(l.a)}>
+              {l.s}
+            </text>
+          )}
+        </g>
+      ))}
+      {chips.map((m, i) => badge(m, i, 'c'))}
+      {tags.map((m, i) => badge(m, i, 't'))}
+      {(d.flags ?? []).map((fl, i) => (
+        <g key={`f${i}`}>
+          <path className="flag" d={fl.d} />
+          <text className="flagt" x={fl.x} y={fl.y} textAnchor="middle">
+            {fl.t}
+          </text>
+        </g>
+      ))}
+    </>
+  )
+}
+
+/** The readouts over a scene. */
+export function Reads({ reads }: { reads: Spec['reads'] }) {
+  return (
+    <dl className="st-read">
+      {reads.map(([key, v, hot]) => (
+        <div key={key} className={hot ? 'is-hot' : undefined}>
+          <dt>{key}</dt>
+          <dd>{v}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+/** The small chart in a scene's corner. */
+export function Inset({ ins }: { ins?: Chart }) {
+  if (!ins) return null
+  return (
+    <div className={ins.cls}>
+      <svg viewBox={ins.vb} role="img" aria-label={ins.label}>
+        {ins.paths.map((q, i) => (
+          <path key={i} className={q.c} d={q.d} />
+        ))}
+        {ins.texts.map((q, i) => (
+          <text key={i} className={q.c} x={q.x} y={q.y} textAnchor={anchor(q.a)}>
+            {q.t}
+          </text>
+        ))}
+      </svg>
+    </div>
+  )
+}
+
+// ---------- The Topic scene ----------
+
+export interface SceneProps extends EasedProps {
+  /** The Topic's Steps, in order. */
+  readonly steps: readonly SceneStep[]
+  /** 1-based Step to draw. */
+  readonly step: number
+  /** Settings to start this Step from instead of its defaults, e.g. a Question's situation. */
+  readonly setup?: Bag
+  /** Keeps a separate set of settings, so a Question's scene doesn't change the lesson's. */
+  readonly tag?: string
+}
+
+interface SceneState {
+  readonly bags: Readonly<Record<string, Bag>>
+}
+
+/** A Topic's scene: one spec per Step, easing from one Step's to the next. */
+export class SceneView extends Eased<SceneProps, SceneState> {
+  state: SceneState = { bags: {} }
+  private bagId = ''
+
+  private put = (patch: Bag) => {
+    const id = this.bagId
+    this.setState((st) => ({ bags: { ...st.bags, [id]: { ...st.bags[id], ...patch } } }))
   }
 
   render() {
@@ -717,92 +1083,24 @@ export class SceneView extends Component<SceneProps, SceneState> {
     const def = steps[k - 1]
     this.bagId = k + tag
     const s = { ...def.s, ...setup, ...this.state.bags[this.bagId] }
-    const sp = def.f(s, this.controls(s), this.put)
+    const sp = def.f(s, this.controls(s, this.put), this.put)
     this.sync(sp)
-    const d = this.paint(sp)
-    const ins = sp.inset
+    const d = paint(this.cur!, this.meta, sp)
 
     return (
       <div className="scene sc">
         <div className="st-top">
           <div className="st-tag">{sp.title}</div>
-          <dl className="st-read">
-            {sp.reads.map(([key, v, hot]) => (
-              <div key={key} className={hot ? 'is-hot' : undefined}>
-                <dt>{key}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))}
-          </dl>
+          <Reads reads={sp.reads} />
         </div>
         <div className="st-scene">
           <svg viewBox="0 0 720 384" role="img" aria-label={`${sp.title}. ${sp.cap}`}>
-            {d.ground.map((g, i) => (
-              <path key={`g${i}`} className={g.c} d={g.d} style={{ opacity: g.o }} />
-            ))}
-            {d.packets.map((k2, i) => (
-              <g
-                key={`k${i}`}
-                className={k2.cls}
-                style={{ offsetPath: k2.path, offsetDistance: k2.at, animationDuration: k2.dur, animationDelay: k2.delay } as CSSProperties}
-              >
-                <path className="p qt" d="M0 -14 L8.4 -9 L0 -4 L-8.4 -9 Z" />
-                <path className="p ql" d="M-8.4 -9 L0 -4 L0 5 L-8.4 0 Z" />
-                <path className="p qr" d="M8.4 -9 L0 -4 L0 5 L8.4 0 Z" />
-              </g>
-            ))}
-            {d.items.map((it, i) => (
-              <g key={`i${i}`} className={it.cls || undefined} onClick={it.tap} style={{ opacity: it.o }}>
-                {it.paths.map((q, j) => (
-                  <path key={j} className={q.c} d={q.d} />
-                ))}
-                {it.no && (
-                  <text className={it.noc} transform={it.nt} textAnchor="middle" dominantBaseline="central">
-                    {it.no}
-                  </text>
-                )}
-              </g>
-            ))}
-            {d.labels.map((l, i) => (
-              <g key={`l${i}`}>
-                <text className="nm" x={l.x} y={l.y} textAnchor={anchor(l.a)}>
-                  {l.t}
-                </text>
-                {l.s && (
-                  <text className={l.sc} x={l.x} y={l.y2} textAnchor={anchor(l.a)}>
-                    {l.s}
-                  </text>
-                )}
-              </g>
-            ))}
-            {d.flags.map((fl, i) => (
-              <g key={`f${i}`}>
-                <path className="flag" d={fl.d} />
-                <text className="flagt" x={fl.x} y={fl.y} textAnchor="middle">
-                  {fl.t}
-                </text>
-              </g>
-            ))}
+            <SceneArt d={d} />
           </svg>
-          {ins && (
-            <div className={ins.cls}>
-              <svg viewBox={ins.vb} role="img" aria-label={ins.label}>
-                {ins.paths.map((q, i) => (
-                  <path key={i} className={q.c} d={q.d} />
-                ))}
-                {ins.texts.map((q, i) => (
-                  <text key={i} className={q.c} x={q.x} y={q.y} textAnchor={anchor(q.a)}>
-                    {q.t}
-                  </text>
-                ))}
-              </svg>
-            </div>
-          )}
+          <Inset ins={sp.inset} />
         </div>
         <div className="st-ctl">
-          {sp.ctl.map((c, i) => (
-            <SceneControl key={i} c={c} />
-          ))}
+          {sp.ctl.map((c, i) => c && <SceneControl key={i} c={c} />)}
         </div>
         <p className="st-cap" aria-live="polite">
           {sp.cap}
@@ -816,7 +1114,7 @@ export class SceneView extends Component<SceneProps, SceneState> {
 /** SVG's text-anchor, from the design's plain strings. */
 const anchor = (a: string) => a as 'start' | 'middle' | 'end'
 
-function SceneControl({ c }: { c: Control & Record<string, any> }) {
+export function SceneControl({ c, label }: { c: Control & Record<string, any>; label?: string }) {
   if (c.range) {
     return (
       <label className="fld">
@@ -828,6 +1126,7 @@ function SceneControl({ c }: { c: Control & Record<string, any> }) {
           max={c.hi}
           step={c.st}
           value={c.v}
+          aria-label={label}
           onChange={(e) => c.set(Number(e.target.value))}
           style={{ '--v': c.pct } as CSSProperties}
         />

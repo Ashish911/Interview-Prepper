@@ -132,6 +132,24 @@ function tokenize(source: string, language: CodeLanguage) {
   return tokens
 }
 
+/** The design's class for each kind of token: comments, strings and keywords stand out, numbers don't. */
+const LINE_CLASS: Record<TokenKind, string> = { comment: 'cc', string: 'cs', keyword: 'ck', annotation: 'ck', number: '', plain: '' }
+
+/**
+ * The source as numbered lines of classed runs, for the design's code panel.
+ * Highlighted as a whole first, so a comment or string that spans lines stays one.
+ */
+export function codeLines(source: string, language: CodeLanguage): { t: string; c: string }[][] {
+  const lines: { t: string; c: string }[][] = [[]]
+  for (const token of tokenize(source.replace(/\n+$/, ''), language)) {
+    token.text.split('\n').forEach((part, i) => {
+      if (i) lines.push([])
+      if (part) lines[lines.length - 1].push({ t: part, c: LINE_CLASS[token.kind] })
+    })
+  }
+  return lines.map((line) => (line.length ? line : [{ t: ' ', c: '' }]))
+}
+
 export function CodeSample({ language, source }: { language: CodeLanguage; source: string }) {
   const lines = source.split('\n').length
   return (

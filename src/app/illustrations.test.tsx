@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { FakeScopeVisual } from '../../test/fakeCatalogue'
 import { renderApp } from '../../test/renderApp'
@@ -16,11 +16,10 @@ describe('Step illustrations', () => {
   it('renders a Step’s code sample as code, labelled with its language', () => {
     renderApp('/tech-stack/javascript/closures/2')
 
-    const sample = screen.getByRole('figure', { name: /javascript/i })
-    expect(within(sample).getByText(/javascript/i)).toBeInTheDocument()
-    expect(sample).toHaveTextContent('function makeCounter() { let count = 0 return () => ++count }', {
-      normalizeWhitespace: true,
-    })
+    const sample = screen.getByRole('group', { name: 'Code sample' })
+    expect(sample.closest('.scene')?.querySelector('.st-tag')).toHaveTextContent('JavaScript')
+    const lines = [...sample.querySelectorAll('code')].map((line) => line.textContent)
+    expect(lines).toEqual(['function makeCounter() {', '  let count = 0', '  return () => ++count', '}'])
     expect(screen.queryByRole('figure', { name: 'Scope chain visual' })).not.toBeInTheDocument()
   })
 

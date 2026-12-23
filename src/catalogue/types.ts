@@ -43,6 +43,17 @@ export interface Module {
    * skyline.
    */
   readonly map?: ComponentType<ModuleMapProps>
+  /** The Module's playable scene (docs/Design): the head of its page, and the picture on its card. */
+  readonly scene?: ComponentType<ModuleSceneProps>
+  /** The ids of the Design Interview Topics that use this Module. */
+  readonly usedIn?: readonly string[]
+}
+
+export interface ModuleSceneProps {
+  /** A small, unlabelled copy for a card. */
+  readonly mini?: boolean
+  /** Draws at once, with no easing and no moving packets. */
+  readonly still?: boolean
 }
 
 export interface ModuleMapProps {
@@ -70,6 +81,8 @@ export interface TechnicalTopic extends TopicBase {
   readonly questions: readonly Question[]
   /** The picture on the Topic's card, in a 200 × 170 box. Without one, the card shows its first Step's glyph. */
   readonly art?: readonly ArtPath[]
+  /** The id of the Step whose illustration goes on the Topic's card, when not the first's. */
+  readonly card?: string
 }
 
 /** A Behavioural Topic: points to Stories, never has Questions. */
@@ -94,6 +107,11 @@ export interface Step {
    * one, the tile shows a stock glyph for what the Step illustrates.
    */
   readonly glyph?: readonly GlyphPath[]
+  /**
+   * A playable scene the Step opens in, with its illustration a toggle away
+   * ("Try it" and "Diagram"). Steps sharing one keep it on stage as they change.
+   */
+  readonly tryIt?: Visual
 }
 
 /**
