@@ -11,7 +11,7 @@ A system is scalable when adding resources raises its capacity roughly in propor
 | Term | What it means | Why it matters |
 | --- | --- | --- |
 | Throughput | Work completed per second (RPS, QPS, messages per second) | Capacity planning starts here |
-| Latency | Time for one request, measured as percentiles: p50, p95, p99 | Averages hide pain. With 50 backend calls per page, almost every user hits a backend’s p99. |
+| Latency | Time for one request, measured as percentiles: p50, p95, p99 | Averages hide pain. With 50 backend calls per page, about 4 in 10 page loads hit a backend’s p99 (1 − 0.99⁵⁰ ≈ 40%); at 300 calls it is 19 in 20. |
 | Load parameters | What actually grows: requests per second, read/write ratio, active users, fan-out, data size | You can’t scale “the system”, only a specific bottleneck |
 | Bottleneck | The first resource to saturate: CPU, memory, disk IOPS, network, connections, locks | Scaling anything else does nothing |
 | Utilisation | How busy a resource is | Queueing latency climbs steeply past about 70–80% utilisation |

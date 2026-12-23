@@ -2053,6 +2053,14 @@ kbd {
   stroke: var(--accent);
 }
 
+.glyph__dashed {
+  fill: none;
+  stroke: var(--g1);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+  stroke-linejoin: round;
+}
+
 .step-strip__title {
   font-size: 0.875rem;
   line-height: 1.35;

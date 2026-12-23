@@ -1,109 +1,15 @@
 import type { TechnicalTopic } from '../../../catalogue/types'
-import { barsVisual } from '../../../visuals/Bars'
-import { boardVisual } from '../../../visuals/Board'
-import { cacheFlowVisual, type FlowFrame, type FlowNode } from '../../../visuals/CacheFlow'
-import { compareVisual } from '../../../visuals/Compare'
+import { bar, chip, drum, line, slab } from '../../../visuals/glyphs'
+import { scalingScene } from '../../../visuals/ScalingScene'
 
 /**
  * Built from docs/source/System Design/Scaling/Scaling masterclass.md, sections
  * "Core vocabulary" and "Vertical vs horizontal scaling" (ADR-0001). Nothing
- * here may contradict it; new facts go back into it.
+ * here may contradict it; new facts go back into it. Its scene and tile glyphs
+ * follow docs/Design's "Scaling visuals - 1 Scaling Fundamentals".
  */
 
-const users: FlowNode = { id: 'users', name: 'Users', tone: 'violet' }
-const app = (n: number): FlowNode => ({ id: `app${n}`, name: `App ${n}`, sub: 'stateless', tone: 'blue' })
-
-const frames: Record<string, FlowFrame> = {
-  bottleneck: {
-    title: 'Find the bottleneck',
-    nodes: [
-      users,
-      { id: 'app', name: 'App tier', sub: 'CPU 20%', tone: 'blue' },
-      { id: 'db', name: 'Database', sub: 'CPU 95%', holds: 'hot', tone: 'rose' },
-    ],
-    arrows: [
-      { from: 'users', to: 'app', label: 'requests' },
-      { from: 'app', to: 'db', label: 'queries wait', tone: 'rose' },
-    ],
-    caption: 'The database saturates first. Adding app instances does nothing for it.',
-  },
-  'scale-up': {
-    title: 'Vertical: scale up',
-    nodes: [
-      users,
-      { id: 'app', name: 'One big box', sub: 'more vCPU, RAM', holds: '1 box', tone: 'blue' },
-      { id: 'db', name: 'Database', tone: 'green' },
-    ],
-    arrows: [
-      { from: 'users', to: 'app', label: 'all traffic' },
-      { from: 'app', to: 'db', label: 'queries' },
-    ],
-    caption: 'No code changes, but one box is one point of failure, with a ceiling at the largest size.',
-  },
-  'scale-out': {
-    title: 'Horizontal: scale out',
-    nodes: [users, { id: 'lb', name: 'Load balancer', tone: 'orange' }, app(1), app(2), app(3)],
-    arrows: [
-      { from: 'users', to: 'lb', label: 'requests' },
-      { from: 'lb', to: 'app1', label: 'request 1' },
-      { from: 'lb', to: 'app2', label: 'request 2' },
-      { from: 'lb', to: 'app3', label: 'request 3' },
-    ],
-    caption: 'Losing one instance removes a third of the capacity, not the service.',
-  },
-}
-
-const flow = cacheFlowVisual(frames)
-
-const compare = compareVisual({
-  scalable: {
-    title: 'Two problems',
-    sides: [{ name: 'Performance', holds: 'ms' }, { name: 'Scalability', holds: 'N×' }],
-    rows: [
-      { id: 'question', label: 'The question', values: ['How fast is one request?', 'Does it stay fast as requests multiply?'] },
-      { id: 'measure', label: 'Measured by', values: ['Latency of a request', 'Capacity per resource added'] },
-      { id: 'good', label: 'Good looks like', values: ['A quick code path', 'Capacity grows in proportion'] },
-    ],
-    caption: 'Scalable means more resources buy roughly proportional capacity, at acceptable latency and cost.',
-  },
-})
-
-const bars = barsVisual({
-  percentiles: {
-    title: 'One endpoint’s latency',
-    bars: [
-      { id: 'avg', name: 'Average', value: 70, label: '70 ms', tone: 'muted' },
-      { id: 'p50', name: 'p50', value: 40, label: '40 ms', tone: 'green' },
-      { id: 'p95', name: 'p95', value: 120, label: '120 ms', tone: 'orange' },
-      { id: 'p99', name: 'p99', value: 450, label: '450 ms', tone: 'rose' },
-    ],
-    caption: 'Illustrative numbers: the average looks fine while 1 in 100 requests is slow, and a page making 50 calls almost always hits one.',
-  },
-})
-
-const board = boardVisual({
-  'scaling-loop': {
-    title: 'The scaling loop',
-    items: [
-      { id: 'measure', name: 'Measure', detail: 'Latency, traffic, errors, saturation', holds: '1', tone: 'blue' },
-      { id: 'find', name: 'Find the bottleneck', detail: 'The one thing saturating first', holds: '2', tone: 'orange' },
-      { id: 'fix', name: 'Fix that one', detail: 'Not everything at once', holds: '3', tone: 'green' },
-      { id: 'again', name: 'Measure again', detail: 'The bottleneck has moved: go round', holds: '4', tone: 'violet', mark: 'REPEAT' },
-    ],
-    caption: 'Scaling is a loop, not a design you finish once. The four golden signals say where to look.',
-  },
-  'bigger-instance': {
-    title: 'Bigger instance?',
-    items: [
-      { id: 'cpu', name: 'CPU or memory on one box', detail: 'And far from the largest size', mark: 'SCALE UP', markTone: 'green', tone: 'green' },
-      { id: 'week', name: 'Need relief this week', detail: 'Vertical is the quick, simple move', mark: 'SCALE UP', markTone: 'green', tone: 'green' },
-      { id: 'elsewhere', name: 'Bottleneck elsewhere', detail: 'A database, a lock, a downstream API', mark: 'NO', markTone: 'rose', tone: 'rose' },
-      { id: 'spof', name: 'Single point of failure', detail: 'One bigger box is still one box', mark: 'NO', markTone: 'rose', tone: 'rose' },
-      { id: 'spiky', name: 'Spiky load', detail: 'You’d pay for peak capacity all day', mark: 'NO', markTone: 'rose', tone: 'rose' },
-    ],
-    caption: 'Start vertical because it’s simple; go horizontal at the ceiling, for fault tolerance, or when cost turns.',
-  },
-})
+const scene = { kind: 'visual', visual: scalingScene } as const
 
 export const scalingFundamentals: TechnicalTopic = {
   kind: 'technical',
@@ -116,51 +22,68 @@ export const scalingFundamentals: TechnicalTopic = {
       heading: 'What scalable means',
       explanation:
         'A system is **scalable** when adding resources raises its capacity roughly in proportion, while latency and cost per request stay acceptable.\n\n**Performance** and **scalability** are different problems. Performance is how fast one request is. Scalability is whether the system stays fast as requests multiply.',
-      illustration: { kind: 'visual', visual: compare },
+      illustration: scene,
+      glyph: [...slab(22, 30), ...slab(58, 30), ...slab(58, 21), ...slab(58, 12)],
     },
     {
       id: 'percentiles',
       heading: 'Throughput and percentiles',
       explanation:
-        '**Throughput** is work completed per second (RPS, QPS, messages per second), and capacity planning starts there.\n\n**Latency** is the time for one request, measured as percentiles: p50, p95, p99. Averages hide pain: with 50 backend calls per page, almost every user hits a backend’s p99.',
+        '**Throughput** is work completed per second (RPS, QPS, messages per second), and capacity planning starts there.\n\n**Latency** is the time for one request, measured as percentiles: p50, p95, p99. Averages hide pain: with 50 backend calls per page, about 4 in 10 page loads hit a backend’s p99. At 300 calls it is 19 in 20.',
       callout: { kind: 'watch-out', text: 'Quote p99, not the average. The average hides the users who are suffering.' },
-      illustration: { kind: 'visual', visual: bars },
+      illustration: scene,
+      glyph: [bar(10, 6), bar(21, 8), bar(32, 10), bar(43, 14), bar(54, 22), bar(65, 34, true)],
     },
     {
       id: 'bottleneck',
       heading: 'The bottleneck',
       explanation:
         'You can’t scale “the system”, only a specific bottleneck. **Load parameters** are what actually grows: requests per second, read/write ratio, active users, fan-out, data size.\n\nThe **bottleneck** is the first resource to saturate: CPU, memory, disk IOPS, network, connections, locks. Scaling anything else does nothing. Queueing latency climbs steeply past about **70–80% utilisation**.',
-      illustration: { kind: 'visual', visual: flow },
+      illustration: scene,
+      glyph: [...chip(10, 24), ...chip(22, 24), ...chip(34, 24), ...drum(60)],
     },
     {
       id: 'scaling-loop',
       heading: 'Scaling is a loop',
       explanation:
         'The method, always: **measure, find the bottleneck, fix that one bottleneck, measure again**. Scaling is a loop, not a design you finish once.\n\nThe four golden signals tell you where to look: **latency, traffic, errors, saturation**. **Elasticity**, adding and removing capacity automatically as load changes, is what separates scalable from cost-efficient.',
-      callout: { kind: 'key-idea', text: 'Measure → find the bottleneck → fix that one → measure again.' },
-      illustration: { kind: 'visual', visual: board },
+      callout: { kind: 'key-idea', text: 'Measure, find the bottleneck, fix that one, measure again.' },
+      illustration: scene,
+      glyph: [
+        line('M29.5 14.5A15 15 0 0 1 56.6 19'),
+        line('M54.8 31A15 15 0 0 1 30.4 32.6', true),
+        line('M50 19.5l7 .2l1.6 -6.8'),
+        line('M37.4 32.2l-7.4 .2l-.8 7', true),
+      ],
     },
     {
       id: 'scale-up',
       heading: 'Vertical: a bigger machine',
       explanation:
-        '**Scale up** means a bigger EC2 or RDS instance: more vCPU, RAM, IOPS. It needs no code changes, and it suits databases before sharding, quick relief, and licence-bound software.\n\nThe costs: the ceiling is the largest instance type, one box is one point of failure, the cost curve gets steeper toward the largest sizes, and resizing usually means a restart or failover.',
-      illustration: { kind: 'visual', visual: flow },
+        '**Scale up** means a bigger EC2 or RDS instance: more vCPU, RAM, IOPS. It needs no code changes, and it suits databases before sharding, quick relief, and licence-bound software.\n\nThe costs: the ceiling is the largest instance type, one box is **one point of failure**, the cost curve gets steeper toward the largest sizes, and resizing usually means a restart or failover.',
+      illustration: scene,
+      glyph: [...slab(42, 33), ...slab(42, 25), ...slab(42, 17), ...slab(42, 9, true)],
     },
     {
       id: 'scale-out',
       heading: 'Horizontal: more machines',
       explanation:
         '**Scale out** means more instances behind a load balancer, or more shards. The app must be **stateless**, and data must be partitioned or replicated.\n\nIn return the ceiling is practically unlimited for stateless tiers, losing one node removes only 1/N of capacity, cost grows roughly linearly (plus coordination overhead), and you add nodes live with no downtime.',
-      illustration: { kind: 'visual', visual: flow },
+      illustration: scene,
+      glyph: [...slab(17, 13), ...slab(42, 21, true), ...slab(67, 29)],
     },
     {
       id: 'bigger-instance',
       heading: '“Just get a bigger instance”?',
       explanation:
         'Start vertical because it’s simple, and move horizontal when you hit the ceiling, need fault tolerance, or the cost curve turns against you.\n\nA bigger instance is **right** when the bottleneck is clearly CPU or memory on one box, you’re far from the largest size, and you need relief this week. It’s **wrong** when the bottleneck is elsewhere (a database, a lock, a downstream API), you need to remove a single point of failure, or load is spiky and you’d pay for peak capacity all day.',
-      illustration: { kind: 'visual', visual: board },
+      illustration: scene,
+      glyph: [
+        line('M42 42V28L22 14'),
+        line('M20.5 21l.7 -7.6l7.6 .6'),
+        line('M42 28L62 14', true),
+        line('M63.5 21l-.7 -7.6l-7.6 .6', true),
+      ],
     },
   ],
   questions: [
@@ -181,13 +104,13 @@ export const scalingFundamentals: TechnicalTopic = {
       id: 'scal-p99',
       prompt: 'A page makes 50 backend calls. Why watch each backend’s p99 rather than its average?',
       options: [
-        'Almost every page load hits at least one backend’s p99, and the average hides that',
+        'About 4 in 10 page loads hit at least one backend’s p99, and the average hides that',
         'p99 is cheaper to compute than an average',
         'Averages only work for databases',
         'p99 measures throughput, not latency',
       ],
-      answer: 'Almost every page load hits at least one backend’s p99, and the average hides that',
-      explanation: 'With that much fan-out, the slow tail becomes the typical experience.',
+      answer: 'About 4 in 10 page loads hit at least one backend’s p99, and the average hides that',
+      explanation: 'Each call has a 1 in 100 chance of being that slow, so 50 calls hit one about 40% of the time. With more fan-out the slow tail becomes the typical experience.',
       stepId: 'percentiles',
     },
     {

@@ -1,0 +1,550 @@
+/* The Scaling scene (src/visuals/ScalingScene.tsx), from docs/Design's
+   Stage.dc.html. Scoped under .scene and built on the app's tokens, so it
+   follows day and night. In the scene the accent always means load. */
+
+.scene {
+  --or: var(--accent);
+  --or-d: var(--accent-strong);
+  --or-l: var(--accent-light);
+  --or-ink: var(--accent-ink);
+  --or-soft: var(--accent-soft);
+  --or-line: var(--accent);
+  --line2: var(--line-strong);
+  --panel2: var(--panel-2);
+  --ink2: var(--ink-2);
+  --road: #e4e4df;
+  --pad: #f2f2ef;
+  --mt: var(--mono-top);
+  --ml: var(--mono-left);
+  --mr: var(--mono-right);
+  --lt: #121212;
+  --ll: #343432;
+  --lr: #000000;
+  --lg: #ffffff;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+  padding: 22px 24px 18px;
+  container-type: inline-size;
+  color: var(--ink);
+}
+
+:root[data-theme='dark'] .scene {
+  --road: #2a2a28;
+  --pad: #1b1b1a;
+  --lt: #f5f5f3;
+  --ll: #c9c9c4;
+  --lr: #9d9d98;
+  --lg: #121212;
+}
+
+.scene button,
+.scene input {
+  font: inherit;
+  color: inherit;
+}
+
+.scene button {
+  cursor: pointer;
+}
+
+.scene :focus-visible {
+  outline: 3px solid var(--or-line);
+  outline-offset: 2px;
+}
+
+/* ---------- Title and readouts ---------- */
+
+.scene .st-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px 24px;
+}
+
+.scene .st-tag {
+  padding-top: 2px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 24px;
+}
+
+.scene .st-read {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  margin: 0;
+}
+
+.scene .st-read dt {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+}
+
+.scene .st-read dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 21px;
+  line-height: 26px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.scene .st-read .is-hot dd {
+  color: var(--or-ink);
+}
+
+/* ---------- Scene and inset ---------- */
+
+.scene .st-scene {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+}
+
+.scene .st-scene > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  min-height: 0;
+  overflow: visible;
+}
+
+.scene .st-inset {
+  position: absolute;
+  left: 0;
+  bottom: 4px;
+  width: 32%;
+}
+
+.scene .st-inset.is-wide {
+  width: 43%;
+}
+
+.scene .st-inset svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* ---------- Controls ---------- */
+
+.scene .st-ctl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 28px;
+  min-height: 86px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.scene .st-cap {
+  min-height: 50px;
+  margin: 8px 0 0;
+  font-size: 17px;
+  line-height: 25px;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.scene .st-note {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+}
+
+.scene .st-round {
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.scene .st-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.scene .fld {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1 1 190px;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.scene .fld > span {
+  flex: none;
+}
+
+.scene .fld output {
+  min-width: 44px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  text-align: right;
+}
+
+.scene .rg {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1 1 90px;
+  min-width: 80px;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.scene .rg::-webkit-slider-runnable-track {
+  height: 8px;
+  border: 1px solid var(--ink);
+  background: linear-gradient(to right, var(--or) var(--v, 50%), var(--panel) var(--v, 50%));
+}
+
+.scene .rg::-moz-range-track {
+  height: 8px;
+  border: 1px solid var(--ink);
+  background: linear-gradient(to right, var(--or) var(--v, 50%), var(--panel) var(--v, 50%));
+}
+
+.scene .rg::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  background: var(--ink);
+  border: 4px solid var(--panel);
+  outline: 2px solid var(--ink);
+  outline-offset: -1px;
+  border-radius: 2px;
+}
+
+.scene .rg::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  background: var(--ink);
+  border: 3px solid var(--panel);
+  outline: 2px solid var(--ink);
+  border-radius: 2px;
+}
+
+.scene .bt {
+  min-height: 44px;
+  padding: 0 16px;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 20px;
+  background: var(--panel);
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.scene .bt:hover {
+  background: var(--panel2);
+}
+
+.scene .bt.is-main {
+  color: var(--panel);
+  background: var(--ink);
+}
+
+.scene .bt.is-main:hover {
+  color: #121212;
+  background: var(--or);
+  border-color: var(--or);
+}
+
+.scene .bt:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.scene .bt[aria-pressed='true'] {
+  color: var(--panel);
+  background: var(--ink);
+}
+
+.scene .sg {
+  display: flex;
+}
+
+.scene .sg .bt {
+  min-width: 58px;
+  padding: 0 13px;
+  border-left-width: 0;
+}
+
+.scene .sg .bt:first-child {
+  border-left-width: 1px;
+}
+
+.scene .sw {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 15px;
+  line-height: 20px;
+  text-align: left;
+  background: none;
+  border: 0;
+}
+
+.scene .sw i {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 26px;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  background: var(--panel);
+  transition: background-color 0.18s;
+}
+
+.scene .sw i::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 18px;
+  height: 18px;
+  background: var(--ink);
+  transition: transform 0.18s;
+}
+
+.scene .sw[aria-pressed='true'] i {
+  background: var(--or);
+}
+
+.scene .sw[aria-pressed='true'] i::after {
+  transform: translateX(20px);
+}
+
+.scene .sp {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.scene .sp .bt {
+  width: 44px;
+  padding: 0;
+  font-size: 20px;
+}
+
+.scene .sp output {
+  min-width: 20px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  text-align: center;
+}
+
+.scene .inst {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.scene .inst .bt {
+  width: 44px;
+  padding: 0;
+}
+
+.scene .inst .bt[aria-pressed='false'] {
+  color: var(--muted);
+  text-decoration: line-through;
+  border-style: dashed;
+}
+
+.scene .sit {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.scene .sit b {
+  display: block;
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.scene .sit span {
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--ink2);
+}
+
+/* ---------- Scene paint ---------- */
+
+.scene .p {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.scene .roadb { stroke: var(--line2); stroke-width: 15; }
+.scene .road { stroke: var(--road); stroke-width: 12.5; }
+.scene .pad { fill: var(--pad); stroke: var(--line); }
+.scene .mt { fill: var(--mt); stroke: var(--edge); stroke-width: 1.6; }
+.scene .ml { fill: var(--ml); stroke: var(--edge); stroke-width: 1.6; }
+.scene .mr { fill: var(--mr); stroke: var(--edge); stroke-width: 1.6; }
+.scene .ol { fill: var(--or); }
+.scene .or { fill: var(--or-d); }
+.scene .ot { fill: var(--or-l); stroke: var(--edge); stroke-width: 1.6; }
+.scene .eg { stroke: var(--edge); stroke-width: 1.6; }
+.scene .vent { stroke: var(--edge); stroke-width: 1.7; }
+.scene .shade { fill: #000000; opacity: 0.09; }
+.scene .lt { fill: var(--lt); stroke: var(--lt); }
+.scene .ll { fill: var(--ll); stroke: var(--ll); }
+.scene .lr { fill: var(--lr); stroke: var(--lr); }
+.scene .lg { stroke: var(--lg); stroke-width: 2.6; }
+.scene .dd { fill: var(--panel); stroke: var(--line2); stroke-width: 1.6; stroke-dasharray: 4 4; }
+.scene .dx { stroke: var(--or-line); stroke-width: 4; }
+.scene .pawn { fill: var(--ink); stroke: var(--panel); stroke-width: 1.6; }
+.scene .ring { stroke: var(--or-line); stroke-width: 3.5; }
+.scene .ceil { stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 6 5; }
+.scene .ghost { stroke: var(--line2); stroke-width: 1.4; stroke-dasharray: 4 5; }
+.scene .qt { fill: var(--or-l); stroke: var(--edge); stroke-width: 1.1; }
+.scene .ql { fill: var(--or); stroke: var(--edge); stroke-width: 1.1; }
+.scene .qr { fill: var(--or-d); stroke: var(--edge); stroke-width: 1.1; }
+
+/* App units and the database can be tapped as a shortcut for the controls. */
+.scene .tapme {
+  cursor: pointer;
+}
+
+.scene .tapme:hover .mt {
+  fill: var(--or-soft);
+}
+
+.scene .nm {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 15px;
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--panel);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.scene .sb {
+  font-size: 14px;
+  fill: var(--muted);
+  paint-order: stroke;
+  stroke: var(--panel);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.scene .sb.is-hot {
+  fill: var(--or-ink);
+  font-weight: 600;
+}
+
+.scene .flag {
+  fill: var(--ink);
+}
+
+.scene .flagt {
+  font-weight: 600;
+  font-size: 14px;
+  fill: var(--panel);
+}
+
+.scene .no {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 21px;
+  fill: var(--ink);
+}
+
+.scene .no.is-full {
+  fill: #121212;
+}
+
+/* ---------- Inset charts ---------- */
+
+.scene .it { font-size: 12.5px; fill: var(--muted); }
+.scene .it.k { fill: var(--ink); font-weight: 600; }
+.scene .it.h { fill: var(--or-ink); font-weight: 600; }
+.scene .ax { stroke: var(--line2); stroke-width: 1.2; }
+.scene .ln { stroke: var(--line2); stroke-width: 2; }
+.scene .ln.k { stroke: var(--ink); stroke-width: 2.6; }
+.scene .ln.h { stroke: var(--or-line); stroke-width: 3; }
+.scene .bar { fill: var(--line2); }
+.scene .bar.h { fill: var(--or); }
+.scene .band { fill: var(--or-soft); }
+.scene .dot { fill: var(--ink); stroke: var(--panel); stroke-width: 2; }
+.scene .dot.h { fill: var(--or); stroke: var(--ink); stroke-width: 1.6; }
+
+/* ---------- Requests in motion ---------- */
+
+.scene .pk {
+  offset-rotate: 0deg;
+  animation: scene-packet 4s linear infinite;
+}
+
+@keyframes scene-packet {
+  from {
+    offset-distance: 0%;
+  }
+
+  to {
+    offset-distance: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene .pk {
+    animation: none;
+  }
+}
+
+/* ---------- Narrow stages ---------- */
+
+@container (max-width: 600px) {
+  .scene .nm { font-size: 18px; }
+  .scene .sb { font-size: 17px; }
+  .scene .flagt { font-size: 16px; }
+  .scene .st-inset { width: 36%; }
+  .scene .st-inset.is-wide { width: 44%; }
+  .scene .it { font-size: 14px; }
+}
+
+@container (max-width: 520px) {
+  .scene .st-inset,
+  .scene .st-inset.is-wide {
+    position: static;
+    width: 100%;
+    max-width: 340px;
+    margin: 10px auto 14px;
+  }
+
+  .scene .nm { font-size: 23px; }
+  .scene .sb { font-size: 21px; }
+  .scene .flagt { font-size: 20px; }
+  .scene .it { font-size: 12.5px; }
+  .scene .st-read { gap: 8px 20px; }
+}

@@ -69,6 +69,24 @@ export interface Step {
   readonly callout?: Callout
   /** At most one illustration: a single optional field makes two unrepresentable. */
   readonly illustration?: Illustration
+  /**
+   * The small picture on the Step's tile, drawn in an 84 × 46 box. Without
+   * one, the tile shows a stock glyph for what the Step illustrates.
+   */
+  readonly glyph?: readonly GlyphPath[]
+}
+
+/**
+ * How one path of a tile glyph is painted: an ink side, a paper top, the
+ * accent (lit), or a line, in ink or the accent. Tiles swap ink and paper
+ * when they are the current one.
+ */
+export type GlyphTone = 'side' | 'top' | 'lit' | 'top-lit' | 'line' | 'line-lit' | 'dashed'
+
+export interface GlyphPath {
+  readonly tone: GlyphTone
+  /** SVG path data in the glyph's 84 × 46 box. */
+  readonly d: string
 }
 
 export type CalloutKind = 'key-idea' | 'watch-out'
