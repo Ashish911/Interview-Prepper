@@ -30,10 +30,11 @@ export interface BoardFrame {
 }
 
 /**
- * Builds the board visual for a Topic: a few labelled rows, each a block with
- * a name, a short detail and an optional verdict, for Steps that teach a list
- * (problems and their fixes, options, rules). Frames are keyed by Step id;
- * Steps sharing the board animate from one frame to the next.
+ * Builds the board visual for a Topic: a few named items, each with a short
+ * detail and an optional verdict, for Steps that teach a list (problems and
+ * their fixes, options, rules). The design's StepScene draws it ("items"): a
+ * block per item beside its row, grouped by verdict, with a "Test yourself"
+ * mode. Frames are keyed by Step id; Steps sharing the board ease between them.
  */
 export function boardVisual(frames: Readonly<Record<string, BoardFrame>>): Visual {
   return designedVisual('items', frames)

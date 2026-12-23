@@ -1,5 +1,5 @@
 import type { Module } from '../catalogue/types'
-import { moduleScenePicture, tryItVisual, type TryIt } from '../visuals/scene/tryIt'
+import { moduleScenePicture, withTryIt, type TryIt } from '../visuals/scene/tryIt'
 
 /** What docs/Design adds to one Module, by Topic and Step id. */
 export interface ModuleDesign {
@@ -41,9 +41,7 @@ export function designed(module: Module, design: ModuleDesign | undefined): Modu
         card: d.card,
         steps: topic.steps.map((step) => {
           const t = d.tryIt?.[step.id]
-          if (!t) return step
-          const withScene = { ...step }
-          return Object.assign(withScene, { tryIt: tryItVisual(withScene, t) })
+          return t ? withTryIt(step, t) : step
         }),
       }
     }),

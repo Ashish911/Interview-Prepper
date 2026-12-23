@@ -28,8 +28,10 @@ export interface ShelfFrame {
 
 /**
  * Builds the cache-shelf visual for a Topic: a row of cache entries ranked by
- * the policy, keep-most on the left and next-to-evict on the right. Frames are
- * keyed by Step id; Steps sharing the visual animate from one frame to the next.
+ * the policy, keep-most on the left and next-to-evict on the right. The
+ * design's StepScene draws it ("evict"), letting the learner let the eviction
+ * happen or choose the victim. Frames are keyed by Step id; Steps sharing the
+ * visual ease from one frame to the next.
  */
 export function cacheShelfVisual(frames: Readonly<Record<string, ShelfFrame>>): Visual {
   return designedVisual('evict', frames)

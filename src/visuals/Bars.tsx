@@ -28,8 +28,9 @@ export interface BarsFrame {
 /**
  * Builds the bar-chart visual for a Topic: a column per quantity, as tall as
  * its value against the others, for Steps that turn on numbers (latencies,
- * estimates, costs, error budgets). Frames are keyed by Step id; Steps sharing
- * the chart animate from one frame to the next, columns growing and shrinking.
+ * estimates, costs, error budgets). The design's StepScene draws it ("bars"),
+ * and picking a bar shows every other one as a ratio of it. Frames are keyed
+ * by Step id; Steps sharing the chart ease from one frame to the next.
  */
 export function barsVisual(frames: Readonly<Record<string, BarsFrame>>): Visual {
   return designedVisual('bars', frames)

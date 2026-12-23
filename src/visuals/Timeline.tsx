@@ -38,11 +38,11 @@ export interface TimelineFrame {
 }
 
 /**
- * Builds the timeline visual for a Topic: a line through time with pinned
+ * Builds the timeline visual for a Topic: a track through time with pinned
  * moments and bands for what lasts, for Steps that teach a sequence (retries
- * and their backoff, a rollout, a window's reset). Wide stages run it left to
- * right; narrow ones top to bottom, so the labels keep their width. Frames are
- * keyed by Step id; Steps sharing it animate from one frame to the next.
+ * and their backoff, a rollout, a window's reset). The design's StepScene
+ * draws it ("lane"), with a slider to move through time. Frames are keyed by
+ * Step id; Steps sharing it ease from one frame to the next.
  */
 export function timelineVisual(frames: Readonly<Record<string, TimelineFrame>>): Visual {
   return designedVisual('lane', frames)

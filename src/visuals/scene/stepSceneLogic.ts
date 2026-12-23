@@ -1,11 +1,11 @@
 /* eslint-disable no-unused-vars, no-dupe-keys */
-// @ts-nocheck -- generated from docs/Design by a script: the design's own JavaScript, kept verbatim
+// @ts-nocheck -- generated from docs/Design by scripts/design/port.mjs: the design's own JavaScript, kept verbatim
 // so the next design drop diffs cleanly. StepScene.tsx draws what vals() returns.
 import { codeLines } from '../../views/CodeSample'
 import { clamp, Eased, K, num, paint } from './engine'
 
 /*
- * Any lesson Step, drawn from its data, from docs/Design's StepScene: a
+ * Any Step, drawn from its data, from docs/Design's StepScene: a
  * request and the parts it touches (nodes), lists (items, layers), a
  * comparison (versus), amounts (bars), time (lane), a cache choosing what to
  * throw out (evict), and code. Where each part goes, what it looks like and

@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion, type Variants } from 'motion/react'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { hasTopicBank, nextTopic as nextTopicOf } from '../catalogue/places'
 import type { Step, Story, TopicPlace } from '../catalogue/types'
 import { useProgress } from '../progress/ProgressContext'
 import { navigate } from '../routing/hashRoute'
@@ -33,10 +34,10 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
   // Stories under the player make the page longer than a screen, so only fit it without them.
   const fits = !(stories.length > 0 && !storiesOnStage)
   // After the last Step comes the Module's next Topic, and after its last Topic, the Module's Question Bank.
-  const nextTopic = module && topic.kind === 'technical' ? module.topics[module.topics.indexOf(topic) + 1] : undefined
+  const nextTopic = nextTopicOf(place)
   const hasModuleBank = module !== null && module.topics.some((t) => t.questions.length > 0)
   // In a Module with Topic banks, the last Step leads to this Topic's own Question Bank instead.
-  const topicBank = Boolean(module?.topicBanks) && topic.kind === 'technical' && topic.questions.length > 0
+  const topicBank = hasTopicBank(place)
 
   // A Step with a playable scene opens on it; "Diagram" swaps in its illustration, per Step.
   const [diagrams, setDiagrams] = useState<Readonly<Record<string, boolean>>>({})
@@ -207,7 +208,7 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
             {isLast && module && topicBank && (
               <Link className="pop-button pop-button--primary pop-button--next" to={topicBankPath(place)}>
                 <span className="pop-button__kicker">Finished</span>
-                <span className="pop-button__title">Start the question bank</span>
+                <span className="pop-button__title">Start the Question Bank</span>
               </Link>
             )}
             {isLast && module && !topicBank && nextTopic && (

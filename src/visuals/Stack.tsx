@@ -28,10 +28,11 @@ export interface StackFrame {
 }
 
 /**
- * Builds the stack visual for a Topic: layers piled bottom to top, each named
- * beside it, for Steps that teach tiers, ladders and pyramids (the test
- * pyramid, the database scaling ladder, defence in depth). Frames are keyed by
- * Step id; Steps sharing the stack animate from one frame to the next.
+ * Builds the stack visual for a Topic: layers piled bottom to top, for Steps
+ * that teach tiers, ladders and pyramids (the test pyramid, the database
+ * scaling ladder, defence in depth). The design's StepScene draws it
+ * ("layers"): a tower of blocks beside its rows, with a "Test yourself" mode.
+ * Frames are keyed by Step id; Steps sharing the stack ease between them.
  */
 export function stackVisual(frames: Readonly<Record<string, StackFrame>>): Visual {
   return designedVisual('layers', frames)

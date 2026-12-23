@@ -1,5 +1,5 @@
-// @ts-nocheck -- the design's own JavaScript (docs/Design, ModulePage.thumb), kept verbatim so the
-// next design drop diffs cleanly. stepGlyph() below is its typed way in.
+// @ts-nocheck -- generated from docs/Design by scripts/design/port.mjs: the design's own JavaScript
+// (ModulePage.thumb), kept verbatim so the next design drop diffs cleanly. stepGlyph() below is its typed way in.
 import type { GlyphPath, GlyphTone } from '../../catalogue/types'
 import type { DesignVisual } from './StepScene'
 

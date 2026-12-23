@@ -37,10 +37,13 @@ export interface FlowFrame {
 }
 
 /**
- * Builds the cache-flow visual for a Topic: the parties to a request in a row,
- * each showing what it holds, with numbered arrows for the messages between
- * them. Solid arrows happen in the request; dashed ones happen later. Frames
- * are keyed by Step id; Steps sharing the visual animate from one to the next.
+ * Builds the flow visual for a Topic: the parties to a request, each showing
+ * what it holds, with numbered messages between them; solid ones happen in
+ * the request, dashed ones later. The design's StepScene draws it (in the
+ * design's terms, "nodes"): it lays the parties out from the arrows, picks
+ * each one's look from its name, and lets the learner step through the
+ * messages or switch a part off. Frames are keyed by Step id; Steps sharing
+ * the visual ease from one frame to the next.
  */
 export function cacheFlowVisual(frames: Readonly<Record<string, FlowFrame>>): Visual {
   return designedVisual('nodes', frames)

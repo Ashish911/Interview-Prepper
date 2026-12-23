@@ -1,3 +1,4 @@
+import { hasTopicBank } from '../catalogue/places'
 import type { GlyphPath, GlyphTone, Step, TopicPlace } from '../catalogue/types'
 import { useProgress } from '../progress/ProgressContext'
 import { stepPath, topicBankPath } from '../routing/paths'
@@ -29,9 +30,9 @@ interface Stop {
  * last tile; elsewhere no tile is current on the bank.
  */
 export function TopicStrip({ place, current }: TopicStripProps) {
-  const { topic, module } = place
+  const { topic } = place
   const { reached } = useProgress().topic(topic)
-  const banked = Boolean(module?.topicBanks) && topic.kind === 'technical' && topic.questions.length > 0
+  const banked = hasTopicBank(place)
   const many = topic.steps.length > 8
   const stops: Stop[] = topic.steps.map((step, i) => ({
     key: step.id,
@@ -41,7 +42,7 @@ export function TopicStrip({ place, current }: TopicStripProps) {
     glyph: many ? [] : (step.glyph ?? drawnGlyph(step)),
   }))
   if (banked)
-    stops.push({ key: 'bank', to: topicBankPath(place), number: '', title: 'Question bank', glyph: many ? [] : BANK_GLYPH })
+    stops.push({ key: 'bank', to: topicBankPath(place), number: '', title: 'Question Bank', glyph: many ? [] : BANK_GLYPH })
   const at = current === 'bank' ? (banked ? stops.length - 1 : -1) : current
   const past = banked ? reached : 0
 

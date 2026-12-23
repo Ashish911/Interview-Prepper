@@ -31,7 +31,8 @@ export class ModuleScene extends Eased<ModuleSceneProps, ModuleSceneState> {
 
   render() {
     const { scene, moment = 0, set, tag = '', mini = false, still } = this.props
-    const def = MODULE_SCENES[scene] ?? MODULE_SCENES.lb
+    const def = MODULE_SCENES[scene]
+    if (!def) throw new Error(`No Module scene called "${scene}"`)
     const mo = Math.round(moment)
     const key = scene + '-' + (set ? 's' + tag : mo)
     const pre = def.tp?.[mo - 1] ?? {}

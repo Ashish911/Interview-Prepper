@@ -1,7 +1,7 @@
 /* The design's Module scenes and Step scenes (src/visuals/scene/ModuleScene.tsx
    and StepScene.tsx), from docs/Design's "mods" and "steps" styles. Scoped like
-   scaling-scene.css, on whose tokens they build. Generated from the design by a
-   script, so the next design drop diffs cleanly. */
+   scaling-scene.css, on whose tokens they build. Generated from the design by
+   scripts/design/port.mjs, so the next design drop diffs cleanly. */
 
 :is(.scene, .scene-paint) .gl0 { fill:var(--panel2); stroke:var(--edge); stroke-width:.9; }
 :is(.scene, .scene-paint) .gr0 { fill:var(--mr); stroke:var(--edge); stroke-width:.9; }

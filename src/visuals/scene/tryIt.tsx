@@ -1,4 +1,4 @@
-import type { ModuleSceneProps, Step, Visual, VisualProps } from '../../catalogue/types'
+import type { ModulePictureProps, Step, Visual, VisualProps } from '../../catalogue/types'
 import { SceneView, type Bag, type SceneStep } from './engine'
 import { ModuleScene } from './ModuleScene'
 import { cachingSteps, databaseSteps } from './scalingTopics'
@@ -16,12 +16,17 @@ const visuals = new Map<string, Visual>()
 const scaling = new Map<string, readonly SceneStep[]>()
 
 /**
- * The visual a Step opens as its "Try it" scene. Every Step that opens the
- * same scene shares one visual, so the scene stays on stage and eases from
- * one Step's settings to the next; each Step keeps its own settings.
+ * The Step, opening in the given scene. Every Step that opens the same scene
+ * shares one visual, so the scene stays on stage and eases from one Step's
+ * settings to the next; each Step's own settings are found by the Step itself.
  */
-export function tryItVisual(step: Step, tryIt: TryIt): Visual {
-  presets.set(step, tryIt)
+export function withTryIt(step: Step, tryIt: TryIt): Step {
+  const opened: Step = { ...step, tryIt: sharedVisual(tryIt) }
+  presets.set(opened, tryIt)
+  return opened
+}
+
+function sharedVisual(tryIt: TryIt): Visual {
   const key = 'module' in tryIt ? 'm:' + tryIt.module : 's:' + tryIt.scaling
   let visual = visuals.get(key)
   if (!visual) {
@@ -53,7 +58,7 @@ function scalingTry(topic: string): Visual {
 
 /** A Module's scene as a picture for its page and card. */
 export function moduleScenePicture(scene: string) {
-  function Picture({ mini, still }: ModuleSceneProps) {
+  function Picture({ mini, still }: ModulePictureProps) {
     return <ModuleScene scene={scene} mini={mini} still={still} />
   }
   return Picture

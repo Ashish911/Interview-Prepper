@@ -33,10 +33,12 @@ export interface CompareFrame {
 }
 
 /**
- * Builds the comparison visual for a Topic: two things side by side under
- * their blocks, row by row, with the better answer in each row lit. For Steps
- * that weigh one option against another (layer 4 against layer 7, CP against
- * AP). Frames are keyed by Step id; Steps sharing it animate between frames.
+ * Builds the comparison visual for a Topic: two things side by side, row by
+ * row, with the better answer in each row marked. For Steps that weigh one
+ * option against another (layer 4 against layer 7, CP against AP). The
+ * design's StepScene draws it ("versus"): two towers beside a table, with a
+ * "Pick the winners yourself" mode. Frames are keyed by Step id; Steps sharing
+ * it ease between frames.
  */
 export function compareVisual(frames: Readonly<Record<string, CompareFrame>>): Visual {
   return designedVisual('versus', frames)

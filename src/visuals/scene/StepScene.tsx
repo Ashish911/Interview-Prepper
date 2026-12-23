@@ -5,7 +5,10 @@ import { StepSceneLogic } from './stepSceneLogic'
  * A Step's illustration in the design's terms: its kind ("nodes", "layers",
  * "versus", "items", "bars", "lane", "evict" or "code") and that kind's frame.
  */
-export type DesignVisual = Bag & { readonly k: string }
+export type DesignVisual = Bag & { readonly k: DesignKind | 'code' }
+
+/** The kinds of picture StepScene draws from a frame. */
+export type DesignKind = 'nodes' | 'layers' | 'versus' | 'items' | 'bars' | 'lane' | 'evict'
 
 export interface StepSceneProps {
   readonly v: DesignVisual
@@ -23,7 +26,7 @@ type Hop = { n: number; a: string; b: string; t: string; on: boolean; cls: strin
 type Line = { n: number; p: { t: string; c: string }[]; cls: string; pick: () => void }
 
 /**
- * Any lesson Step, drawn from its data, from docs/Design's StepScene: the
+ * Any Step, drawn from its data, from docs/Design's StepScene: the
  * parts a request touches, a list, a comparison, amounts, time, a cache's
  * eviction, or code. Each is playable: switch parts off, step through the
  * messages, test yourself, or scrub through time.

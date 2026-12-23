@@ -1,7 +1,8 @@
 import { MotionConfig, motion } from 'motion/react'
 import { useEffect, useMemo } from 'react'
+import { hasTopicBank, nextTopic } from '../catalogue/places'
 import { moduleBankItems, topicBankItems } from '../catalogue/questionBanks'
-import type { Catalogue, Story, TechnicalTopic, Topic, TopicPlace } from '../catalogue/types'
+import type { Catalogue, Story, Topic, TopicPlace } from '../catalogue/types'
 import { visibleCatalogue } from '../catalogue/visible'
 import { ProgressProvider } from '../progress/ProgressContext'
 import { useHashPath } from '../routing/hashRoute'
@@ -125,9 +126,10 @@ function viewKey(view: View, path: string) {
 }
 
 /** In a Module with Topic banks, a Topic's bank leads on to the next Topic, or back to the Module. */
-function topicBankOnward({ section, module, topic }: TopicPlace) {
-  if (!module?.topicBanks) return undefined
-  const next = module.topics[module.topics.indexOf(topic as TechnicalTopic) + 1]
+function topicBankOnward(place: TopicPlace) {
+  const { section, module } = place
+  if (!module || !hasTopicBank(place)) return undefined
+  const next = nextTopic(place)
   return next
     ? { to: stepPath({ section, module, topic: next }, 1), label: `Next: ${next.title}` }
     : { to: modulePath(section, module), label: `Back to ${module.title}` }

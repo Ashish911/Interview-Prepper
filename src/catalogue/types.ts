@@ -44,7 +44,7 @@ export interface Module {
    */
   readonly map?: ComponentType<ModuleMapProps>
   /** The Module's playable scene (docs/Design): the head of its page, and the picture on its card. */
-  readonly scene?: ComponentType<ModuleSceneProps>
+  readonly scene?: ComponentType<ModulePictureProps>
   /** The ids of the Design Interview Topics that use this Module. */
   readonly usedIn?: readonly string[]
   /**
@@ -55,7 +55,8 @@ export interface Module {
   readonly topicBanks?: boolean
 }
 
-export interface ModuleSceneProps {
+/** How a Module's Scene is shown: full size on its page, or as a small still on its card. */
+export interface ModulePictureProps {
   /** A small, unlabelled copy for a card. */
   readonly mini?: boolean
   /** Draws at once, with no easing and no moving packets. */

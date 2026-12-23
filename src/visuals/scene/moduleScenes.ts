@@ -1,5 +1,5 @@
 /* eslint-disable no-unused-vars */
-// @ts-nocheck -- generated from docs/Design by a script: the design's own JavaScript, kept verbatim
+// @ts-nocheck -- generated from docs/Design by scripts/design/port.mjs: the design's own JavaScript, kept verbatim
 // so the next design drop diffs cleanly. Its exports below are typed.
 import { bars, chart, clamp, nd, num, pc, rows, words, type Bag, type Controls, type Spec } from './engine'
 

@@ -1,8 +1,5 @@
 import type { Step, Visual, VisualProps } from '../../catalogue/types'
-import { StepScene, type DesignVisual } from './StepScene'
-
-/** The kinds of picture StepScene draws from a frame. */
-export type DesignKind = 'nodes' | 'layers' | 'versus' | 'items' | 'bars' | 'lane' | 'evict'
+import { StepScene, type DesignKind, type DesignVisual } from './StepScene'
 
 /** A visual drawn by StepScene, which knows its kind and its frames. */
 type Designed = Visual & { readonly kind: DesignKind; readonly frames: Readonly<Record<string, object>> }
