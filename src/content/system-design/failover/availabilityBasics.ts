@@ -146,7 +146,7 @@ export const availabilityBasics: TechnicalTopic = {
     {
       id: 'av-999',
       prompt: 'About how much downtime a year does 99.9% availability allow?',
-      options: ['About 8.8 hours', 'About 53 minutes', 'About 3.65 days', 'About 5 minutes'],
+      options: ['About 3.65 days', 'About 8.8 hours', 'About 53 minutes', 'About 5 minutes'],
       answer: 'About 8.8 hours',
       explanation: 'About 43.8 minutes a month. 99.99% allows about 53 minutes a year.',
       stepId: 'nines',
@@ -154,7 +154,7 @@ export const availabilityBasics: TechnicalTopic = {
     {
       id: 'av-cost',
       prompt: 'Roughly what does each extra nine cost?',
-      options: ['About an order of magnitude more effort', 'About 10% more', 'Nothing, with the cloud', 'Double'],
+      options: ['About an order of magnitude more effort', 'Double', 'Nothing, with the cloud', 'About 10% more'],
       answer: 'About an order of magnitude more effort',
       explanation: 'So choose the target the business actually needs.',
       stepId: 'nines',
@@ -162,7 +162,7 @@ export const availabilityBasics: TechnicalTopic = {
     {
       id: 'av-series',
       prompt: 'An app at 99.9% depends on a database at 99.9%. What’s the combined availability?',
-      options: ['About 99.8%', '99.9%', '99.99%', '99.95%'],
+      options: ['99.99%', '99.95%', '99.9%', 'About 99.8%'],
       answer: 'About 99.8%',
       explanation: 'Components in series multiply.',
       stepId: 'series',
@@ -194,7 +194,7 @@ export const availabilityBasics: TechnicalTopic = {
     {
       id: 'av-rpo',
       prompt: 'What does RPO 0 mean?',
-      options: ['No committed write may be lost', 'Recovery takes zero time', 'Zero downtime', 'No backups are needed'],
+      options: ['No backups are needed', 'Zero downtime', 'No committed write may be lost', 'Recovery takes zero time'],
       answer: 'No committed write may be lost',
       explanation: 'RPO is how much data you can lose; RTO is how long recovery may take.',
       stepId: 'rpo-rto',
@@ -203,10 +203,10 @@ export const availabilityBasics: TechnicalTopic = {
       id: 'av-ha-dr',
       prompt: 'How does high availability differ from disaster recovery?',
       options: [
-        'HA handles small, frequent failures automatically in a region; DR handles rare, large ones like losing a region',
-        'They’re the same',
-        'HA is for databases, DR for apps',
         'DR is always automatic',
+        'HA handles small, frequent failures automatically in a region; DR handles rare, large ones like losing a region',
+        'HA is for databases, DR for apps',
+        'They’re the same',
       ],
       answer: 'HA handles small, frequent failures automatically in a region; DR handles rare, large ones like losing a region',
       explanation: 'DR may involve a human decision.',

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import type { OpenPage } from '../routing/openPage'
-import { pickerPath } from '../routing/paths'
+import { modulePath, pickerPath } from '../routing/paths'
 import { Link } from '../routing/Link'
 import { Sidebar } from './Sidebar'
 import { Icon } from './Icon'
@@ -14,7 +14,9 @@ interface LayoutProps {
 }
 
 export function Layout({ openPage, path, children }: LayoutProps) {
-  const { section } = openPage
+  const { section, module } = openPage
+  // On a Topic or a Module's bank, the header leads back to the Module's overview too, as in docs/Design.
+  const insideModule = section && module && !openPage.isModulePage(module) ? { section, module } : null
   // The phone menu is open for the page it was opened on, so navigating closes it.
   const [menuOpenOn, setMenuOpenOn] = useState<string | null>(null)
   const menuOpen = menuOpenOn === path
@@ -35,7 +37,7 @@ export function Layout({ openPage, path, children }: LayoutProps) {
             aria-controls="sidebar"
             onClick={() => setMenuOpenOn(menuOpen ? null : path)}
           >
-            <Icon name={menuOpen ? 'close' : 'menu'} />
+            <Icon name={menuOpen ? 'close' : 'sidebar'} />
             <span className="visually-hidden">{menuOpen ? 'Close menu' : 'Open menu'}</span>
           </button>
         )}
@@ -48,16 +50,19 @@ export function Layout({ openPage, path, children }: LayoutProps) {
             title={sidebarHidden ? 'Show Topics' : 'Hide Topics'}
             onClick={() => setSidebarHidden(!sidebarHidden)}
           >
-            <Icon name={sidebarHidden ? 'panel-left-open' : 'panel-left-close'} />
+            <Icon name="sidebar" />
             <span className="visually-hidden">{sidebarHidden ? 'Show Topics' : 'Hide Topics'}</span>
           </button>
         )}
         <Link className="brand" to={pickerPath()}>
-          <Icon name="book" className="brand__mark" />
-          <span className="brand__name">
-            Interview-<span className="brand__accent">Prepper</span>
-          </span>
+          <BrandMark />
+          <span className="brand__name">Interview-Prepper</span>
         </Link>
+        {insideModule && (
+          <Link className="topbar__overview" to={modulePath(insideModule.section, insideModule.module)}>
+            Module overview
+          </Link>
+        )}
         {!openPage.isPicker && (
           <Link className="topbar__sections" to={pickerPath()}>
             <Icon name="grid" />
@@ -75,6 +80,17 @@ export function Layout({ openPage, path, children }: LayoutProps) {
         {children}
       </main>
     </div>
+  )
+}
+
+/** Three stacked slabs, the top one in the accent: the Topics of a Module, one lit. */
+function BrandMark() {
+  return (
+    <svg className="brand__mark" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+      <path d="M15 3L26 9L15 15L4 9Z" fill="var(--accent)" />
+      <path d="M4 12.5L15 18.5L26 12.5V15.5L15 21.5L4 15.5Z" fill="currentColor" />
+      <path d="M4 19L15 25L26 19V22L15 28L4 22Z" fill="currentColor" />
+    </svg>
   )
 }
 

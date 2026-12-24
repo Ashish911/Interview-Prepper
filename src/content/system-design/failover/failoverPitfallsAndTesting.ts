@@ -137,7 +137,7 @@ export const failoverPitfallsAndTesting: TechnicalTopic = {
     {
       id: 'fot-cascade',
       prompt: 'One of three nodes dies, and the other two overload and die too. What prevents this?',
-      options: ['N+1 headroom, load shedding and rate limits', 'A shorter DNS TTL', 'More retries', 'Deeper health checks'],
+      options: ['N+1 headroom, load shedding and rate limits', 'A shorter DNS TTL', 'Deeper health checks', 'More retries'],
       answer: 'N+1 headroom, load shedding and rate limits',
       explanation: 'That’s a cascading failure.',
       stepId: 'cascade',
@@ -145,7 +145,7 @@ export const failoverPitfallsAndTesting: TechnicalTopic = {
     {
       id: 'fot-retry-storm',
       prompt: 'During failover, every client retries at once against the new primary. What helps?',
-      options: ['Backoff, jitter and retry budgets', 'Retrying faster', 'Sticky sessions', 'A larger standby'],
+      options: ['Sticky sessions', 'Backoff, jitter and retry budgets', 'A larger standby', 'Retrying faster'],
       answer: 'Backoff, jitter and retry budgets',
       explanation: 'The Timeouts and Retries Module covers this in depth.',
       stepId: 'cascade',
@@ -153,7 +153,7 @@ export const failoverPitfallsAndTesting: TechnicalTopic = {
     {
       id: 'fot-shared-dep',
       prompt: 'Both “redundant” paths fail together because they share one auth service. What is this?',
-      options: ['A hidden shared dependency', 'Split brain', 'A cold standby', 'Replication lag'],
+      options: ['Replication lag', 'Split brain', 'A hidden shared dependency', 'A cold standby'],
       answer: 'A hidden shared dependency',
       explanation: 'Look for shared config, DNS, certificates and credentials too.',
       stepId: 'hidden-pitfalls',
@@ -171,9 +171,9 @@ export const failoverPitfallsAndTesting: TechnicalTopic = {
       prompt: 'Why prefer designs where the failure path runs constantly, as in active–active?',
       options: [
         'A rarely executed cold path is the one most likely to be broken when you need it',
-        'They’re cheaper',
-        'They need no monitoring',
         'They have no SPOFs by definition',
+        'They need no monitoring',
+        'They’re cheaper',
       ],
       answer: 'A rarely executed cold path is the one most likely to be broken when you need it',
       explanation: 'That’s bimodal behaviour.',
@@ -184,9 +184,9 @@ export const failoverPitfallsAndTesting: TechnicalTopic = {
       prompt: 'How do you find the real RTO of an RDS failover?',
       options: [
         'Run a “reboot with failover” drill and measure what the app sees, including reconnects',
+        'Wait for a real outage',
         'Read the AWS documentation',
         'Assume 30 seconds',
-        'Wait for a real outage',
       ],
       answer: 'Run a “reboot with failover” drill and measure what the app sees, including reconnects',
       explanation: 'Record the measured RTO and RPO against the targets.',
@@ -196,10 +196,10 @@ export const failoverPitfallsAndTesting: TechnicalTopic = {
       id: 'fot-chaos',
       prompt: 'What is chaos engineering?',
       options: [
-        'Injecting failures in a controlled way, ideally in production with a small blast radius',
         'Deploying without tests',
-        'Randomly deleting backups',
         'Load testing at 10x traffic',
+        'Injecting failures in a controlled way, ideally in production with a small blast radius',
+        'Randomly deleting backups',
       ],
       answer: 'Injecting failures in a controlled way, ideally in production with a small blast radius',
       explanation: 'AWS Fault Injection Service, Chaos Monkey, Gremlin, LitmusChaos.',

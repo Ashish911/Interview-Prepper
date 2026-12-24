@@ -55,7 +55,7 @@ export function Sidebar({ openPage }: SidebarProps) {
                     aria-current={openPage.isModulePage(module) ? 'page' : undefined}
                     aria-label={`${module.title}, ${done} of ${total} Topics completed`}
                   >
-                    <span className="sidebar__index" aria-hidden="true">{String(i + 1).padStart(2, '0')}.</span>
+                    <span className="sidebar__index" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                     <span className="sidebar__module-name">{module.title}</span>
                     <span className="sidebar__count">
                       {done}/{total}

@@ -155,7 +155,7 @@ export const multiAzAndMultiRegion: TechnicalTopic = {
     {
       id: 'mr-nat',
       prompt: 'Which networking piece is a classic hidden SPOF?',
-      options: ['A single NAT gateway', 'An ALB', 'Route 53', 'An S3 bucket'],
+      options: ['A single NAT gateway', 'An ALB', 'An S3 bucket', 'Route 53'],
       answer: 'A single NAT gateway',
       explanation: 'Run one NAT gateway per AZ.',
       stepId: 'layer-by-layer',
@@ -165,8 +165,8 @@ export const multiAzAndMultiRegion: TechnicalTopic = {
       prompt: 'What does RDS Multi-AZ give a relational database?',
       options: [
         'A synchronous standby in another AZ, promoted automatically',
-        'Read replicas in other regions',
         'Sharding across AZs',
+        'Read replicas in other regions',
         'Zero-latency writes',
       ],
       answer: 'A synchronous standby in another AZ, promoted automatically',
@@ -176,7 +176,7 @@ export const multiAzAndMultiRegion: TechnicalTopic = {
     {
       id: 'mr-defaults',
       prompt: 'Which services replicate across AZs by default?',
-      options: ['DynamoDB, S3 and SQS', 'EC2 instances', 'A single RDS instance', 'ElastiCache without replicas'],
+      options: ['ElastiCache without replicas', 'A single RDS instance', 'DynamoDB, S3 and SQS', 'EC2 instances'],
       answer: 'DynamoDB, S3 and SQS',
       explanation: 'Others need you to configure replicas or Multi-AZ.',
       stepId: 'multi-az',
@@ -185,10 +185,10 @@ export const multiAzAndMultiRegion: TechnicalTopic = {
       id: 'mr-degrade',
       prompt: 'The recommendations service is down. What does graceful degradation look like?',
       options: [
-        'Show cached recommendations, or hide the widget, and keep checkout working',
-        'Return 503 for the whole site',
-        'Retry until it’s back',
         'Fail over the whole region',
+        'Show cached recommendations, or hide the widget, and keep checkout working',
+        'Retry until it’s back',
+        'Return 503 for the whole site',
       ],
       answer: 'Show cached recommendations, or hide the widget, and keep checkout working',
       explanation: 'Decide in advance which features are critical.',
@@ -197,7 +197,7 @@ export const multiAzAndMultiRegion: TechnicalTopic = {
     {
       id: 'mr-pilot',
       prompt: 'Which DR strategy replicates data but keeps core infrastructure off or minimal?',
-      options: ['Pilot light', 'Warm standby', 'Multi-site active–active', 'Backup and restore'],
+      options: ['Backup and restore', 'Pilot light', 'Multi-site active–active', 'Warm standby'],
       answer: 'Pilot light',
       explanation: 'RPO minutes, RTO tens of minutes to hours.',
       stepId: 'dr-strategies',
@@ -205,7 +205,7 @@ export const multiAzAndMultiRegion: TechnicalTopic = {
     {
       id: 'mr-async-rpo',
       prompt: 'With async cross-region replication, what can losing a region cost?',
-      options: ['The last second or so of writes', 'Nothing', 'All data since the last backup', 'Read availability only'],
+      options: ['All data since the last backup', 'Read availability only', 'The last second or so of writes', 'Nothing'],
       answer: 'The last second or so of writes',
       explanation: 'RPO > 0. Synchronous replication gives RPO 0 at a latency cost.',
       stepId: 'cross-region-data',
@@ -213,7 +213,7 @@ export const multiAzAndMultiRegion: TechnicalTopic = {
     {
       id: 'mr-homing',
       prompt: 'How can active–active regions avoid write conflicts?',
-      options: ['Home each user or tenant to one write region', 'Disable writes', 'Use one AZ', 'Use longer TTLs'],
+      options: ['Disable writes', 'Use longer TTLs', 'Use one AZ', 'Home each user or tenant to one write region'],
       answer: 'Home each user or tenant to one write region',
       explanation: 'Or resolve conflicts with last-writer-wins or CRDTs.',
       stepId: 'cross-region-data',
@@ -221,7 +221,7 @@ export const multiAzAndMultiRegion: TechnicalTopic = {
     {
       id: 'mr-cells',
       prompt: 'What do cells limit that redundancy alone can’t?',
-      options: ['The blast radius of a bad deploy or overload', 'Write latency', 'Storage cost', 'DNS TTLs'],
+      options: ['The blast radius of a bad deploy or overload', 'DNS TTLs', 'Storage cost', 'Write latency'],
       answer: 'The blast radius of a bad deploy or overload',
       explanation: 'A bad change hits every redundant copy at once, but only one cell.',
       stepId: 'cells',
@@ -230,10 +230,10 @@ export const multiAzAndMultiRegion: TechnicalTopic = {
       id: 'mr-backup',
       prompt: 'Why do you still need backups when data is replicated?',
       options: [
+        'Backups are faster to query',
+        'Replication is slow',
         'Replication copies mistakes too, like a DELETE without a WHERE',
         'Replicas are read-only',
-        'Replication is slow',
-        'Backups are faster to query',
       ],
       answer: 'Replication copies mistakes too, like a DELETE without a WHERE',
       explanation: 'Point-in-time recovery and immutable cross-account backups, with restore tests.',

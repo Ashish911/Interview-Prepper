@@ -140,7 +140,7 @@ export const sessionsAndTokens: TechnicalTopic = {
     {
       id: 'tok-revoke',
       prompt: 'Which is easiest to revoke instantly?',
-      options: ['A server-side session', 'A JWT access token', 'An ID token', 'A signed URL'],
+      options: ['A JWT access token', 'An ID token', 'A server-side session', 'A signed URL'],
       answer: 'A server-side session',
       explanation: 'Delete it from the store and the next request fails.',
       stepId: 'session',
@@ -148,7 +148,7 @@ export const sessionsAndTokens: TechnicalTopic = {
     {
       id: 'tok-secret',
       prompt: 'Why must you never put secrets in a JWT payload?',
-      options: ['It’s signed, not encrypted, so anyone can read it', 'It makes the token too long', 'Claims are hashed', 'The signature would break'],
+      options: ['It’s signed, not encrypted, so anyone can read it', 'The signature would break', 'It makes the token too long', 'Claims are hashed'],
       answer: 'It’s signed, not encrypted, so anyone can read it',
       explanation: 'Base64URL is an encoding, not encryption.',
       stepId: 'jwt',
@@ -157,10 +157,10 @@ export const sessionsAndTokens: TechnicalTopic = {
       id: 'tok-asym',
       prompt: 'Why prefer RS256 or ES256 for JWTs?',
       options: [
-        'Services verify with public keys from JWKS; only the issuer holds the private key',
-        'They produce shorter tokens',
         'They encrypt the payload',
+        'Services verify with public keys from JWKS; only the issuer holds the private key',
         'They don’t expire',
+        'They produce shorter tokens',
       ],
       answer: 'Services verify with public keys from JWKS; only the issuer holds the private key',
       explanation: 'JWKS also allows key rotation.',
@@ -169,7 +169,7 @@ export const sessionsAndTokens: TechnicalTopic = {
     {
       id: 'tok-validate',
       prompt: 'Which should a service reject outright?',
-      options: ['A token with alg: none', 'A token with an aud claim', 'A token signed with ES256', 'A token with a kid header'],
+      options: ['A token with alg: none', 'A token signed with ES256', 'A token with an aud claim', 'A token with a kid header'],
       answer: 'A token with alg: none',
       explanation: 'Never let the token choose its own algorithm.',
       stepId: 'jwt-rules',
@@ -177,7 +177,7 @@ export const sessionsAndTokens: TechnicalTopic = {
     {
       id: 'tok-lifetime',
       prompt: 'How long should JWT access tokens live?',
-      options: ['5–15 minutes', '30 days', 'Forever', '1 second'],
+      options: ['1 second', '5–15 minutes', 'Forever', '30 days'],
       answer: '5–15 minutes',
       explanation: 'Refresh tokens handle longer sessions.',
       stepId: 'jwt-rules',
@@ -185,7 +185,7 @@ export const sessionsAndTokens: TechnicalTopic = {
     {
       id: 'tok-reuse',
       prompt: 'An old, already-rotated refresh token is presented again. What should happen?',
-      options: ['Assume theft and revoke the whole token family', 'Accept it once', 'Issue a new access token', 'Ignore it'],
+      options: ['Assume theft and revoke the whole token family', 'Ignore it', 'Accept it once', 'Issue a new access token'],
       answer: 'Assume theft and revoke the whole token family',
       explanation: 'Rotation makes reuse a theft signal.',
       stepId: 'refresh',
@@ -193,7 +193,7 @@ export const sessionsAndTokens: TechnicalTopic = {
     {
       id: 'tok-storage',
       prompt: 'Where should a browser app keep its tokens?',
-      options: ['HttpOnly, Secure, SameSite cookies, or behind a BFF', 'localStorage', 'sessionStorage', 'A global JavaScript variable'],
+      options: ['localStorage', 'sessionStorage', 'HttpOnly, Secure, SameSite cookies, or behind a BFF', 'A global JavaScript variable'],
       answer: 'HttpOnly, Secure, SameSite cookies, or behind a BFF',
       explanation: 'JavaScript can’t read HttpOnly cookies, so XSS can’t steal them.',
       stepId: 'browser',
@@ -202,10 +202,10 @@ export const sessionsAndTokens: TechnicalTopic = {
       id: 'tok-logout',
       prompt: 'How can you log a user out everywhere when using JWTs?',
       options: [
-        'A per-user “issued before X is invalid” timestamp, or a jti deny-list',
-        'Delete the JWT from the database',
         'Change the user’s password hash only',
         'You can’t',
+        'Delete the JWT from the database',
+        'A per-user “issued before X is invalid” timestamp, or a jti deny-list',
       ],
       answer: 'A per-user “issued before X is invalid” timestamp, or a jti deny-list',
       explanation: 'Plus short expiry so stale tokens die quickly.',

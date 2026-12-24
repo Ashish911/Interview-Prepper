@@ -17,8 +17,12 @@ The unit of learning: one subject walked through as an ordered series of **Steps
 _Avoid_: Lesson, subtopic, page
 
 **Step**:
-One small, ordered chunk of a **Topic**: a heading, a short explanation, and at most one illustration — either an animated visual or a code sample.
+One small, ordered chunk of a **Topic**: a heading, a short explanation, and at most one illustration — either an animated visual or a code sample. A **Step** may also open in a **Scene**, with its illustration a switch away ("Try it" and "Diagram"); the **Scene** is something to play with, not a second illustration.
 _Avoid_: Slide, part
+
+**Scene**:
+A playable simulation from the design: objects on an isometric stage with controls, readouts and a caption. Each System Design **Module** has one, which heads its page and appears on its card; some **Steps** open in one, set up for what they teach.
+_Avoid_: Simulator, demo, widget
 
 ## Content
 

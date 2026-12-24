@@ -1,24 +1,44 @@
-import { sectionPlaces } from '../catalogue/places'
+import { useState } from 'react'
+import { isInterviews, sectionPlaces } from '../catalogue/places'
 import type { Module, Section, TechnicalSection } from '../catalogue/types'
 import { useProgress } from '../progress/ProgressContext'
 import { modulePath } from '../routing/paths'
 import { Link } from '../routing/Link'
-import { Icon } from './Icon'
-import { Meter } from './Meter'
 import { ModuleSkyline } from './ModuleSkyline'
 import { TopicCard } from './TopicCard'
 
 /**
  * A technical Section opens on its Modules, one card each, so a learner picks
  * a Module before its Topics; Behavioural has no Modules, so lists its Topics.
+ * After docs/Design's home page: the Section's name, what it covers, a way to
+ * clear all progress once there is some, and a card per Module with its scene.
  */
 export function SectionView({ section }: { section: Section }) {
+  const progress = useProgress()
+  // Reset asks twice: the first press arms it, the second clears everything.
+  const [armed, setArmed] = useState(false)
+  const started =
+    section.kind === 'technical' &&
+    section.modules.some((module) => module.topics.some((topic) => progress.topic(topic).reached > 0 || topic.questions.some((q) => progress.resultOf(q.id) !== undefined)))
+
   return (
     <div className="page">
-      <header className="page__header">
-        <p className="eyebrow">Section</p>
+      <header className="page__header section-head">
         <h1>{section.title}</h1>
         <p className="page__lede">{section.description}</p>
+        {started && (
+          <button
+            type="button"
+            className="section-head__reset"
+            onClick={() => {
+              if (!armed) return setArmed(true)
+              progress.reset()
+              setArmed(false)
+            }}
+          >
+            {armed ? 'Press again to clear all progress' : 'Reset all progress'}
+          </button>
+        )}
       </header>
 
       {section.kind === 'technical' ? (
@@ -47,30 +67,25 @@ interface ModuleCardProps {
 function ModuleCard({ section, module, number }: ModuleCardProps) {
   const { done, total } = useProgress().completed(module)
   const steps = module.topics.reduce((sum, topic) => sum + topic.steps.length, 0)
+  const Scene = module.scene
+  const unit = isInterviews(section, module) ? 'interviews' : total === 1 ? 'Topic' : 'Topics'
 
   return (
     <Link to={modulePath(section, module)} className="module-card" data-complete={done === total}>
-      <ModuleSkyline module={module} id={module.id} />
-      <span className="module-card__index" aria-hidden="true">
-        {String(number).padStart(2, '0')}
-      </span>
-      <h2 className="module-card__title">{module.title}</h2>
+      {Scene ? (
+        <span className="module-card__scene" aria-hidden="true">
+          <Scene mini still />
+        </span>
+      ) : (
+        <ModuleSkyline module={module} id={module.id} />
+      )}
+      <h2 className="module-card__title">
+        <i aria-hidden="true">{String(number).padStart(2, '0')}</i>
+        {module.title}
+      </h2>
       <p className="module-card__summary">{module.summary}</p>
-      <span className="module-card__progress">
-        <span className="module-card__status">
-          {done === total && <Icon name="circle-check" />}
-          {done} of {total} Topics completed
-        </span>
-        <Meter value={done} total={total} />
-      </span>
-      <span className="module-card__meta">
-        <span className="badge badge--soft">
-          {total} {total === 1 ? 'Topic' : 'Topics'}
-        </span>
-        <span className="badge badge--soft">{steps} Steps</span>
-      </span>
-      <span className="section-card__go" aria-hidden="true">
-        <Icon name="arrow-right" />
+      <span className="module-card__status">
+        {done ? `${done} of ${total} ${unit} done` : `${total} ${unit}, ${steps} Steps`}
       </span>
     </Link>
   )

@@ -87,7 +87,6 @@ const paths = {
       <path d="M13 18h8" />
     </>
   ),
-  menu: <path d="M4 6h16M4 12h16M4 18h16" />,
   message: <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />,
   moon: <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />,
   network: (
@@ -99,20 +98,8 @@ const paths = {
       <path d="M12 12V8" />
     </>
   ),
-  'panel-left-close': (
-    <>
-      <rect width="18" height="18" x="3" y="3" rx="2" />
-      <path d="M9 3v18" />
-      <path d="m16 15-3-3 3-3" />
-    </>
-  ),
-  'panel-left-open': (
-    <>
-      <rect width="18" height="18" x="3" y="3" rx="2" />
-      <path d="M9 3v18" />
-      <path d="m14 9 3 3-3 3" />
-    </>
-  ),
+  /** The design's sidebar button: a square frame with the sidebar's edge. */
+  sidebar: <path d="M4 4h16v16H4zM10 4v16" strokeLinecap="butt" strokeLinejoin="miter" />,
   rotate: (
     <>
       <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />

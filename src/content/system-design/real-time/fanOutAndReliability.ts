@@ -172,7 +172,7 @@ export const fanOutAndReliability: TechnicalTopic = {
     {
       id: 'rtf-cost',
       prompt: 'What sets the cost of a real-time system?',
-      options: ['Fan-out: how many connections one update must reach', 'Message size', 'The programming language', 'TLS version'],
+      options: ['Message size', 'The programming language', 'Fan-out: how many connections one update must reach', 'TLS version'],
       answer: 'Fan-out: how many connections one update must reach',
       explanation: 'One-to-one chat is cheap; a live score to a million viewers isn’t.',
       stepId: 'fan-out-shapes',
@@ -181,10 +181,10 @@ export const fanOutAndReliability: TechnicalTopic = {
       id: 'rtf-hybrid',
       prompt: 'How do Twitter-style feeds handle accounts with millions of followers?',
       options: [
+        'Limit followers to 10,000',
         'Hybrid: push for normal accounts, pull for huge ones, merged at read time',
         'Push to every follower’s inbox',
         'Pull for everyone',
-        'Limit followers to 10,000',
       ],
       answer: 'Hybrid: push for normal accounts, pull for huge ones, merged at read time',
       explanation: 'Fan-out on write would cost O(followers) per post.',
@@ -193,7 +193,7 @@ export const fanOutAndReliability: TechnicalTopic = {
     {
       id: 'rtf-coalesce',
       prompt: 'A price changes 50 times a second. What should you send viewers?',
-      options: ['The latest state every 100–500 ms', 'All 50 updates', 'One update a minute', 'Nothing until it stops changing'],
+      options: ['All 50 updates', 'The latest state every 100–500 ms', 'Nothing until it stops changing', 'One update a minute'],
       answer: 'The latest state every 100–500 ms',
       explanation: 'Coalescing, ideally as deltas.',
       stepId: 'taming',
@@ -202,10 +202,10 @@ export const fanOutAndReliability: TechnicalTopic = {
       id: 'rtf-presence',
       prompt: 'How do you show who’s online without broadcasting every change to everyone?',
       options: [
-        'Heartbeats with TTL keys, sharing changes only with friends or the current room, batched',
         'Broadcast every change globally',
-        'Store presence in Postgres',
         'Poll every user every second',
+        'Store presence in Postgres',
+        'Heartbeats with TTL keys, sharing changes only with friends or the current room, batched',
       ],
       answer: 'Heartbeats with TTL keys, sharing changes only with friends or the current room, batched',
       explanation: 'presence:42 expires 60 s after the last heartbeat.',
@@ -214,7 +214,7 @@ export const fanOutAndReliability: TechnicalTopic = {
     {
       id: 'rtf-typing',
       prompt: 'How should typing indicators be handled?',
-      options: ['Never stored, throttled on the client, sent fire-and-forget', 'Persisted with sequence numbers', 'Sent by mobile push', 'Queued for guaranteed delivery'],
+      options: ['Persisted with sequence numbers', 'Sent by mobile push', 'Never stored, throttled on the client, sent fire-and-forget', 'Queued for guaranteed delivery'],
       answer: 'Never stored, throttled on the client, sent fire-and-forget',
       explanation: 'They’re ephemeral, high-frequency and droppable.',
       stepId: 'presence',
@@ -222,7 +222,7 @@ export const fanOutAndReliability: TechnicalTopic = {
     {
       id: 'rtf-persist',
       prompt: 'In chat, which comes first: storing the message or pushing it?',
-      options: ['Store first, then push', 'Push first, then store', 'Push only', 'Store only'],
+      options: ['Push only', 'Store only', 'Push first, then store', 'Store first, then push'],
       answer: 'Store first, then push',
       explanation: 'The socket is a fast path, not a source of truth.',
       stepId: 'persist-then-push',
@@ -231,8 +231,8 @@ export const fanOutAndReliability: TechnicalTopic = {
       id: 'rtf-catch-up',
       prompt: 'A client reconnects after being offline. How does it get what it missed?',
       options: [
-        'It sends the last sequence it has (since=1042) and fetches the gap over REST',
         'The server re-sends everything',
+        'It sends the last sequence it has (since=1042) and fetches the gap over REST',
         'It can’t',
         'Mobile push carries the full history',
       ],
@@ -243,7 +243,7 @@ export const fanOutAndReliability: TechnicalTopic = {
     {
       id: 'rtf-idempotent-send',
       prompt: 'What makes a resent chat message idempotent?',
-      options: ['The client-generated message ID', 'The server timestamp', 'The room ID', 'The JWT'],
+      options: ['The JWT', 'The server timestamp', 'The client-generated message ID', 'The room ID'],
       answer: 'The client-generated message ID',
       explanation: 'Clients and the server dedup on it.',
       stepId: 'catch-up',
@@ -251,7 +251,7 @@ export const fanOutAndReliability: TechnicalTopic = {
     {
       id: 'rtf-origin',
       prompt: 'How do you block cross-site WebSocket hijacking?',
-      options: ['Check the Origin header', 'Use ws:// instead of wss://', 'Turn off heartbeats', 'Use sticky sessions'],
+      options: ['Use ws:// instead of wss://', 'Use sticky sessions', 'Check the Origin header', 'Turn off heartbeats'],
       answer: 'Check the Origin header',
       explanation: 'And use wss:// only, re-checking authorisation on each room join.',
       stepId: 'client-checklist',

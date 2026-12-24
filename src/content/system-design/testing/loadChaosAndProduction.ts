@@ -135,7 +135,7 @@ export const loadChaosAndProduction: TechnicalTopic = {
     {
       id: 'perf-soak',
       prompt: 'Which test finds a memory or connection leak?',
-      options: ['Soak test: moderate load for 8–24 hours', 'Spike test', 'Unit test', 'Capacity test'],
+      options: ['Capacity test', 'Unit test', 'Spike test', 'Soak test: moderate load for 8–24 hours'],
       answer: 'Soak test: moderate load for 8–24 hours',
       explanation: 'Leaks only show up over time.',
       stepId: 'kinds',
@@ -143,7 +143,7 @@ export const loadChaosAndProduction: TechnicalTopic = {
     {
       id: 'perf-target',
       prompt: 'What must a performance test have before it starts?',
-      options: ['A clear target such as p99 under 300 ms at 2,000 rps', 'An empty database', 'A production outage', 'Average latency only'],
+      options: ['An empty database', 'A clear target such as p99 under 300 ms at 2,000 rps', 'A production outage', 'Average latency only'],
       answer: 'A clear target such as p99 under 300 ms at 2,000 rps',
       explanation: 'Without one, results can’t be judged.',
       stepId: 'kinds',
@@ -151,7 +151,7 @@ export const loadChaosAndProduction: TechnicalTopic = {
     {
       id: 'perf-avg',
       prompt: 'What should a load test report?',
-      options: ['Percentiles and error rates, alongside server-side metrics', 'Average latency only', 'Requests sent only', 'CPU of the load generator only'],
+      options: ['Percentiles and error rates, alongside server-side metrics', 'Requests sent only', 'Average latency only', 'CPU of the load generator only'],
       answer: 'Percentiles and error rates, alongside server-side metrics',
       explanation: 'Server metrics locate the bottleneck.',
       stepId: 'doing-well',
@@ -160,9 +160,9 @@ export const loadChaosAndProduction: TechnicalTopic = {
       id: 'perf-co',
       prompt: 'What is coordinated omission?',
       options: [
+        'Skipping tests in CI',
         'A tool waiting for slow responses before sending more, so it under-reports latency',
         'Two tests sharing data',
-        'Skipping tests in CI',
         'Dropping errors from reports',
       ],
       answer: 'A tool waiting for slow responses before sending more, so it under-reports latency',
@@ -172,7 +172,7 @@ export const loadChaosAndProduction: TechnicalTopic = {
     {
       id: 'perf-chaos',
       prompt: 'What does a chaos experiment start with?',
-      options: ['A hypothesis about how the system behaves under a fault', 'Turning off production', 'A load test', 'A rollback'],
+      options: ['Turning off production', 'A rollback', 'A load test', 'A hypothesis about how the system behaves under a fault'],
       answer: 'A hypothesis about how the system behaves under a fault',
       explanation: 'Then inject the fault, observe, and limit the blast radius.',
       stepId: 'chaos',
@@ -180,7 +180,7 @@ export const loadChaosAndProduction: TechnicalTopic = {
     {
       id: 'perf-shadow',
       prompt: 'Shadow traffic is used to test a rewritten payments service. What must be stubbed?',
-      options: ['Side effects like charging cards or sending emails', 'The load balancer', 'Read queries', 'Logging'],
+      options: ['The load balancer', 'Logging', 'Read queries', 'Side effects like charging cards or sending emails'],
       answer: 'Side effects like charging cards or sending emails',
       explanation: 'Otherwise every shadow request would charge the customer twice.',
       stepId: 'shadow',
@@ -188,7 +188,7 @@ export const loadChaosAndProduction: TechnicalTopic = {
     {
       id: 'perf-tag',
       prompt: 'Why tag test traffic and test accounts in production?',
-      options: ['So analytics and billing exclude them', 'To make them faster', 'So they skip authentication', 'To bypass rate limits'],
+      options: ['To make them faster', 'To bypass rate limits', 'So they skip authentication', 'So analytics and billing exclude them'],
       answer: 'So analytics and billing exclude them',
       explanation: 'And never let tests touch real customers’ money or data.',
       stepId: 'guardrails',

@@ -147,7 +147,7 @@ export const packageTracking: TechnicalTopic = {
     {
       id: 'di-pkg-partition',
       prompt: 'Why partition Kafka by tracking number?',
-      options: ['Each parcel’s events stay in order', 'It’s the shortest key', 'To spread a parcel across partitions', 'Kafka requires it'],
+      options: ['Kafka requires it', 'Each parcel’s events stay in order', 'To spread a parcel across partitions', 'It’s the shortest key'],
       answer: 'Each parcel’s events stay in order',
       explanation: 'Per-key ordering comes from one partition per key.',
       stepId: 'ingest',
@@ -156,10 +156,10 @@ export const packageTracking: TechnicalTopic = {
       id: 'di-pkg-late-source',
       prompt: 'What is the main source of late and out-of-order scans?',
       options: [
-        'Offline scanners uploading buffered scans in batches later',
         'Kafka reordering messages',
-        'Customers refreshing',
         'The CDN',
+        'Offline scanners uploading buffered scans in batches later',
+        'Customers refreshing',
       ],
       answer: 'Offline scanners uploading buffered scans in batches later',
       explanation: 'Trucks and rural areas often lose signal.',
@@ -168,7 +168,7 @@ export const packageTracking: TechnicalTopic = {
     {
       id: 'di-pkg-sort',
       prompt: 'How should the timeline be ordered?',
-      options: ['By occurredAt', 'By arrival at the server', 'Alphabetically by location', 'By event ID'],
+      options: ['Alphabetically by location', 'By event ID', 'By arrival at the server', 'By occurredAt'],
       answer: 'By occurredAt',
       explanation: 'Both occurred_at and received_at are stored.',
       stepId: 'out-of-order',
@@ -191,9 +191,9 @@ export const packageTracking: TechnicalTopic = {
       prompt: 'A partner sends no event IDs. How do you dedupe their scans?',
       options: [
         'A hash of tracking number + type + location + timestamp',
-        'You can’t',
-        'Accept every duplicate',
         'By arrival time only',
+        'Accept every duplicate',
+        'You can’t',
       ],
       answer: 'A hash of tracking number + type + location + timestamp',
       explanation: 'Enforced by a unique constraint or a dedup cache.',
@@ -202,7 +202,7 @@ export const packageTracking: TechnicalTopic = {
     {
       id: 'di-pkg-eta',
       prompt: 'How should delivery estimates be presented?',
-      options: ['As a window, updated as scans arrive', 'As an exact minute', 'Not at all', 'Only after delivery'],
+      options: ['Only after delivery', 'As a window, updated as scans arrive', 'Not at all', 'As an exact minute'],
       answer: 'As a window, updated as scans arrive',
       explanation: 'Honest uncertainty beats false precision.',
       stepId: 'dedup-eta',
@@ -210,7 +210,7 @@ export const packageTracking: TechnicalTopic = {
     {
       id: 'di-pkg-bug',
       prompt: 'A bug showed 2 million parcels wrongly as “delivered”. How do you fix it?',
-      options: ['Fix the projection rule and replay the events to rebuild the view', 'Edit 2M rows by hand', 'Delete the events', 'Wait for new scans'],
+      options: ['Fix the projection rule and replay the events to rebuild the view', 'Wait for new scans', 'Edit 2M rows by hand', 'Delete the events'],
       answer: 'Fix the projection rule and replay the events to rebuild the view',
       explanation: 'That’s the payoff of keeping immutable events.',
       stepId: 'trade-offs',

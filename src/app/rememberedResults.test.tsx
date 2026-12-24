@@ -32,7 +32,7 @@ describe('Retry missed', () => {
 
     await answerAll(user, ['No', 'Until the outer call returns'])
 
-    expect(screen.getByText('1/2')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Your score' })).toHaveTextContent('1 of 2')
     await user.click(screen.getByRole('button', { name: 'Retry missed (1)' }))
     expect(screen.getByText('Question 1 of 1')).toBeInTheDocument()
     expect(currentPrompt()).toBe('How long do captured variables live?')
@@ -66,7 +66,7 @@ describe('Previous score', () => {
 
     remount()
 
-    expect(screen.getByText('Previous score: 2/3')).toBeInTheDocument()
+    expect(screen.getByText('Previous score: 2 of 3')).toBeInTheDocument()
   })
 
   it('is not shown before any Question has been answered', () => {

@@ -149,7 +149,7 @@ export const videoStreaming: TechnicalTopic = {
     {
       id: 'di-video-cost',
       prompt: 'What dominates the cost of a video platform?',
-      options: ['Bandwidth (egress)', 'Database CPU', 'Metadata storage', 'Authentication'],
+      options: ['Database CPU', 'Bandwidth (egress)', 'Metadata storage', 'Authentication'],
       answer: 'Bandwidth (egress)',
       explanation: 'So the design revolves around a CDN with a high hit ratio.',
       stepId: 'requirements',
@@ -158,8 +158,8 @@ export const videoStreaming: TechnicalTopic = {
       id: 'di-video-upload',
       prompt: 'How should a 10 GB upload reach storage?',
       options: [
-        'Direct to S3 via pre-signed multipart URLs, retrying failed parts',
         'Streamed through the API servers',
+        'Direct to S3 via pre-signed multipart URLs, retrying failed parts',
         'Emailed',
         'Stored in the metadata database',
       ],
@@ -170,7 +170,7 @@ export const videoStreaming: TechnicalTopic = {
     {
       id: 'di-video-originals',
       prompt: 'Why keep the original upload after transcoding?',
-      options: ['To re-encode later with better codecs', 'For legal reasons only', 'To stream it directly', 'It’s required by HLS'],
+      options: ['To stream it directly', 'It’s required by HLS', 'For legal reasons only', 'To re-encode later with better codecs'],
       answer: 'To re-encode later with better codecs',
       explanation: 'Originals live in their own bucket.',
       stepId: 'api',
@@ -179,9 +179,9 @@ export const videoStreaming: TechnicalTopic = {
       id: 'di-video-fast',
       prompt: 'A 3-hour 4K upload must be watchable within 10 minutes. How?',
       options: [
-        'Split it into keyframe-aligned chunks and transcode every chunk × rendition in parallel',
         'Use a faster single machine',
         'Skip transcoding',
+        'Split it into keyframe-aligned chunks and transcode every chunk × rendition in parallel',
         'Upload it at lower quality',
       ],
       answer: 'Split it into keyframe-aligned chunks and transcode every chunk × rendition in parallel',
@@ -192,10 +192,10 @@ export const videoStreaming: TechnicalTopic = {
       id: 'di-video-abr',
       prompt: 'How does the player decide which quality to play?',
       options: [
-        'It measures throughput and buffer level and picks a rendition per segment',
         'The server decides once at start',
-        'Always the highest',
+        'It measures throughput and buffer level and picks a rendition per segment',
         'The user must choose',
+        'Always the highest',
       ],
       answer: 'It measures throughput and buffer level and picks a rendition per segment',
       explanation: 'That’s why quality drops instead of the stream freezing.',
@@ -204,7 +204,7 @@ export const videoStreaming: TechnicalTopic = {
     {
       id: 'di-video-cmaf',
       prompt: 'What does CMAF allow?',
-      options: ['One set of segments to serve both HLS and DASH', 'Live streaming without a CDN', 'DRM-free playback', 'Smaller manifests only'],
+      options: ['One set of segments to serve both HLS and DASH', 'Smaller manifests only', 'DRM-free playback', 'Live streaming without a CDN'],
       answer: 'One set of segments to serve both HLS and DASH',
       explanation: 'It avoids storing everything twice.',
       stepId: 'abr',
@@ -213,9 +213,9 @@ export const videoStreaming: TechnicalTopic = {
       id: 'di-video-per-title',
       prompt: 'What is per-title encoding?',
       options: [
-        'Bitrate ladders tuned to each video’s complexity',
         'One file per title',
         'Encoding only titles, not videos',
+        'Bitrate ladders tuned to each video’s complexity',
         'Encoding each title twice',
       ],
       answer: 'Bitrate ladders tuned to each video’s complexity',
@@ -227,9 +227,9 @@ export const videoStreaming: TechnicalTopic = {
       prompt: 'A transcode worker crashes mid-chunk. What happens?',
       options: [
         'The idempotent chunk job reruns; assembly waits for all chunks',
-        'The whole video restarts from scratch',
-        'The video is published with a gap',
         'The upload is deleted',
+        'The video is published with a gap',
+        'The whole video restarts from scratch',
       ],
       answer: 'The idempotent chunk job reruns; assembly waits for all chunks',
       explanation: 'Which is also why spot instances are safe here.',

@@ -1,12 +1,12 @@
 import { AnimatePresence, motion, useReducedMotion, type Variants } from 'motion/react'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { hasTopicBank, nextTopic as nextTopicOf } from '../catalogue/places'
 import type { Step, Story, TopicPlace } from '../catalogue/types'
 import { useProgress } from '../progress/ProgressContext'
 import { navigate } from '../routing/hashRoute'
-import { modulePath, sectionPath, stepPath, topicBankPath } from '../routing/paths'
+import { moduleBankPath, modulePath, sectionPath, stepPath, topicBankPath } from '../routing/paths'
 import { Link } from '../routing/Link'
 import { Callout } from './Callout'
-import { Icon } from './Icon'
 import { Meter } from './Meter'
 import { enter, leave } from './motion'
 import { RichText } from './RichText'
@@ -33,7 +33,16 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
   const storiesOnStage = stories.length > 0 && !step.illustration
   // Stories under the player make the page longer than a screen, so only fit it without them.
   const fits = !(stories.length > 0 && !storiesOnStage)
-  const hasBank = topic.kind === 'technical' && topic.questions.length > 0
+  // After the last Step comes the Module's next Topic, and after its last Topic, the Module's Question Bank.
+  const nextTopic = nextTopicOf(place)
+  const hasModuleBank = module !== null && module.topics.some((t) => t.questions.length > 0)
+  // In a Module with Topic banks, the last Step leads to this Topic's own Question Bank instead.
+  const topicBank = hasTopicBank(place)
+
+  // A Step with a playable scene opens on it; "Diagram" swaps in its illustration, per Step.
+  const [diagrams, setDiagrams] = useState<Readonly<Record<string, boolean>>>({})
+  const diagram = Boolean(diagrams[step.id])
+  const TryIt = !diagram ? step.tryIt : undefined
 
   const goTo = (target: number) => navigate(stepPath(place, target + 1))
 
@@ -62,7 +71,7 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
     if (isTyping(event.target)) return
     if (event.key === 'ArrowRight' && index < steps.length - 1) goTo(index + 1)
-    else if (event.key === 'ArrowRight' && hasBank) navigate(topicBankPath(place))
+    else if (event.key === 'ArrowRight' && topicBank) navigate(topicBankPath(place))
     if (event.key === 'ArrowLeft' && index > 0) goTo(index - 1)
   })
   useEffect(() => {
@@ -100,22 +109,40 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
                 down, and arrows drawn into a visual later would skip drawing. */}
             <AnimatePresence mode="wait">
               <motion.div
-                key={illustrationKey(step)}
+                key={TryIt ? `try:${visualKey(TryIt)}` : illustrationKey(step)}
                 className="player__stage-inner"
                 initial={{ opacity: 0, scale: 0.985 }}
                 animate={{ opacity: 1, scale: 1, transition: enter }}
                 exit={{ opacity: 0, transition: leave }}
               >
-                <Stage step={step} index={index} total={steps.length} />
+                {TryIt ? (
+                  <div className="stage stage--visual">
+                    <TryIt step={step} index={index} total={steps.length} />
+                  </div>
+                ) : (
+                  <Stage step={step} index={index} total={steps.length} />
+                )}
               </motion.div>
             </AnimatePresence>
           </div>
         )}
         <section className="player__panel card" aria-labelledby="step-heading">
           <div className="step-progress">
-            <p className="step-count">
-              Step {index + 1} of {steps.length}
-            </p>
+            <div className="step-progress__row">
+              <p className="step-count">
+                Step {index + 1} of {steps.length}
+              </p>
+              {step.tryIt && (
+                <span className="view-switch" role="group" aria-label="What to show">
+                  <button type="button" aria-pressed={!diagram} onClick={() => setDiagrams({ ...diagrams, [step.id]: false })}>
+                    Try it
+                  </button>
+                  <button type="button" aria-pressed={diagram} onClick={() => setDiagrams({ ...diagrams, [step.id]: true })}>
+                    Diagram
+                  </button>
+                </span>
+              )}
+            </div>
             <Meter value={index + 1} total={steps.length} />
           </div>
           {/* A fixed window: long text scrolls inside it rather than resizing the panel. */}
@@ -134,11 +161,21 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
                   {step.heading}
                 </motion.h2>
                 <div className="prose">
-                  {paragraphs(step.explanation).map((text, i) => (
-                    <motion.p key={i} variants={rise}>
-                      <RichText text={text} />
-                    </motion.p>
-                  ))}
+                  {paragraphs(step.explanation).map((text, i) =>
+                    isList(text) ? (
+                      <motion.ol key={i} variants={rise}>
+                        {text.split('\n').map((item, j) => (
+                          <li key={j}>
+                            <RichText text={item.replace(/^\d+\.\s*/, '')} />
+                          </li>
+                        ))}
+                      </motion.ol>
+                    ) : (
+                      <motion.p key={i} variants={rise}>
+                        <RichText text={text} />
+                      </motion.p>
+                    ),
+                  )}
                 </div>
                 {step.callout && (
                   <motion.div variants={rise}>
@@ -156,35 +193,44 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
               disabled={isFirst}
               onClick={() => goTo(index - 1)}
             >
-              <Icon name="arrow-left" />
               Back
             </button>
             {!isLast && (
               <button
                 type="button"
-                className="pop-button pop-button--primary pop-button--grow"
+                className="pop-button pop-button--primary pop-button--next"
+                aria-label={`Next: ${next.heading}`}
                 onClick={() => goTo(index + 1)}
               >
-                <span className="truncate">Next: {next.heading}</span>
-                <Icon name="arrow-right" />
+                <span className="pop-button__kicker">Next step</span>
+                <span className="pop-button__title">{next.heading}</span>
               </button>
             )}
-            {isLast && topic.kind === 'technical' && (
-              <Link className="pop-button pop-button--primary pop-button--grow" to={topicBankPath(place)}>
-                <Icon name="list-checks" />
-                <span className="truncate">Start the Question Bank</span>
+            {isLast && module && topicBank && (
+              <Link className="pop-button pop-button--primary pop-button--next" to={topicBankPath(place)}>
+                <span className="pop-button__kicker">Finished</span>
+                <span className="pop-button__title">Start the Question Bank</span>
+              </Link>
+            )}
+            {isLast && module && !topicBank && nextTopic && (
+              <Link className="pop-button pop-button--primary pop-button--next" to={stepPath({ section, module, topic: nextTopic }, 1)}>
+                <span className="pop-button__kicker">Next topic</span>
+                <span className="pop-button__title">{nextTopic.title}</span>
+              </Link>
+            )}
+            {isLast && module && !topicBank && !nextTopic && hasModuleBank && (
+              <Link className="pop-button pop-button--primary pop-button--next" to={moduleBankPath(section, module)}>
+                <span className="pop-button__kicker">Finished</span>
+                <span className="pop-button__title">Start the Question Bank</span>
               </Link>
             )}
             {isLast && topic.kind === 'behavioural' && (
-              <Link className="pop-button pop-button--primary pop-button--grow" to={sectionPath(section)}>
-                <span className="truncate">Back to {section.title}</span>
-                <Icon name="arrow-right" />
+              <Link className="pop-button pop-button--primary pop-button--next" to={sectionPath(section)}>
+                <span className="pop-button__kicker">Finished</span>
+                <span className="pop-button__title">Back to {section.title}</span>
               </Link>
             )}
           </div>
-          <p className="key-hint" aria-hidden="true">
-            <kbd>←</kbd> <kbd>→</kbd> to move between Steps
-          </p>
         </section>
       </div>
 
@@ -218,8 +264,18 @@ let nextVisualId = 1
 function illustrationKey(step: Step) {
   const { illustration } = step
   if (illustration?.kind !== 'visual') return `step:${step.id}`
-  if (!visualIds.has(illustration.visual)) visualIds.set(illustration.visual, nextVisualId++)
-  return `visual:${visualIds.get(illustration.visual)}`
+  return `visual:${visualKey(illustration.visual)}`
+}
+
+/** One number per visual, the same for every Step it draws. */
+function visualKey(visual: object) {
+  if (!visualIds.has(visual)) visualIds.set(visual, nextVisualId++)
+  return visualIds.get(visual)
+}
+
+/** A paragraph whose every line starts "1. ", "2. " and so on is a numbered list. */
+function isList(text: string) {
+  return text.split('\n').every((line) => /^\d+\.\s/.test(line))
 }
 
 /** Explanations separate paragraphs with a blank line. */

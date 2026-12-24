@@ -164,8 +164,8 @@ export const pastebin: TechnicalTopic = {
       id: 'di-paste-split',
       prompt: 'What is the key storage insight in Pastebin?',
       options: [
-        'Metadata in a database, content in object storage',
         'Everything in one Postgres table',
+        'Metadata in a database, content in object storage',
         'Everything in Redis',
         'Content in the CDN only',
       ],
@@ -176,7 +176,7 @@ export const pastebin: TechnicalTopic = {
     {
       id: 'di-paste-presigned',
       prompt: 'How should a client upload a very large paste?',
-      options: ['Directly to S3 via a pre-signed upload URL', 'Through the API in one request', 'By email', 'In many API calls of 1 KB'],
+      options: ['By email', 'Through the API in one request', 'In many API calls of 1 KB', 'Directly to S3 via a pre-signed upload URL'],
       answer: 'Directly to S3 via a pre-signed upload URL',
       explanation: 'API servers stay small; size limits go in the signed policy.',
       stepId: 'api',
@@ -184,7 +184,7 @@ export const pastebin: TechnicalTopic = {
     {
       id: 'di-paste-orphan',
       prompt: 'The S3 upload succeeded but the metadata write failed. What cleans up?',
-      options: ['A lifecycle rule or sweeper removing orphaned objects', 'Nothing; it’s harmless', 'The client', 'A manual monthly job'],
+      options: ['A lifecycle rule or sweeper removing orphaned objects', 'A manual monthly job', 'The client', 'Nothing; it’s harmless'],
       answer: 'A lifecycle rule or sweeper removing orphaned objects',
       explanation: 'Content is written first, so orphans are possible and expected.',
       stepId: 'create',
@@ -192,7 +192,7 @@ export const pastebin: TechnicalTopic = {
     {
       id: 'di-paste-expiry',
       prompt: 'DynamoDB TTL can take a day or two to delete items. How do you avoid serving expired pastes?',
-      options: ['Check expires_at on every read', 'Scan the table hourly', 'Lower the TTL', 'Trust the TTL'],
+      options: ['Check expires_at on every read', 'Trust the TTL', 'Scan the table hourly', 'Lower the TTL'],
       answer: 'Check expires_at on every read',
       explanation: 'Physical deletion can lag; enforcement must not.',
       stepId: 'expiry',
@@ -200,7 +200,7 @@ export const pastebin: TechnicalTopic = {
     {
       id: 'di-paste-private',
       prompt: 'How should private paste content be served?',
-      options: ['Auth on read, through short-lived pre-signed URLs, not publicly cached', 'From the public CDN cache', 'Embedded in the HTML for everyone', 'Via a guessable URL'],
+      options: ['Auth on read, through short-lived pre-signed URLs, not publicly cached', 'Embedded in the HTML for everyone', 'From the public CDN cache', 'Via a guessable URL'],
       answer: 'Auth on read, through short-lived pre-signed URLs, not publicly cached',
       explanation: 'Cache privately or not at all.',
       stepId: 'expiry',
@@ -209,10 +209,10 @@ export const pastebin: TechnicalTopic = {
       id: 'di-paste-burn',
       prompt: 'How do you guarantee a burn-after-reading paste is shown exactly once?',
       options: [
-        'An atomic conditional update; only the winning request gets the content',
         'Cache it at the CDN for one second',
-        'Delete it before reading',
         'Ask the client to promise',
+        'Delete it before reading',
+        'An atomic conditional update; only the winning request gets the content',
       ],
       answer: 'An atomic conditional update; only the winning request gets the content',
       explanation: 'UPDATE … WHERE burned = false, or a DynamoDB condition expression.',
@@ -222,10 +222,10 @@ export const pastebin: TechnicalTopic = {
       id: 'di-paste-dedup',
       prompt: 'Why is content deduplication often not worth it?',
       options: [
-        'It complicates deletion and leaks whether content already exists',
-        'S3 can’t store duplicates',
-        'Hashing is too slow',
         'It increases storage',
+        'It complicates deletion and leaks whether content already exists',
+        'Hashing is too slow',
+        'S3 can’t store duplicates',
       ],
       answer: 'It complicates deletion and leaks whether content already exists',
       explanation: 'Reference counting and a privacy leak, for modest savings.',

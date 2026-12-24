@@ -204,10 +204,10 @@ const save = useMutation({
       id: 'http-no-cache',
       prompt: 'What does Cache-Control: no-cache mean?',
       options: [
-        'A cache may store the response but must revalidate it with the server before each reuse',
         'The response must never be stored',
-        'The response is fresh forever',
         'Only shared caches may store it',
+        'A cache may store the response but must revalidate it with the server before each reuse',
+        'The response is fresh forever',
       ],
       answer: 'A cache may store the response but must revalidate it with the server before each reuse',
       explanation: 'no-cache still caches. no-store is the directive that forbids storing at all.',
@@ -216,7 +216,7 @@ const save = useMutation({
     {
       id: 'http-no-store',
       prompt: 'Which directive suits a banking page that must never be kept by any cache?',
-      options: ['no-store', 'no-cache', 'private', 'max-age=0'],
+      options: ['private', 'no-store', 'no-cache', 'max-age=0'],
       answer: 'no-store',
       explanation: 'no-store means the response must not be stored at all. no-cache would still allow storing it.',
       stepId: 'no-cache-no-store',
@@ -224,7 +224,7 @@ const save = useMutation({
     {
       id: 'http-private',
       prompt: 'An API returns a user’s personalised dashboard. Which directive stops a CDN from storing it?',
-      options: ['private', 'public', 'immutable', 's-maxage=60'],
+      options: ['public', 'immutable', 's-maxage=60', 'private'],
       answer: 'private',
       explanation: 'private means only the user’s browser may store it. public lets any cache, including a CDN, store it.',
       stepId: 'max-age',
@@ -232,7 +232,7 @@ const save = useMutation({
     {
       id: 'http-s-maxage',
       prompt: 'A response carries max-age=60, s-maxage=600. How long does a CDN treat it as fresh?',
-      options: ['600 seconds', '60 seconds', '660 seconds', 'It must revalidate every time'],
+      options: ['60 seconds', 'It must revalidate every time', '600 seconds', '660 seconds'],
       answer: '600 seconds',
       explanation: 's-maxage applies only to shared caches such as CDNs and proxies, and overrides max-age there.',
       stepId: 'max-age',
@@ -241,10 +241,10 @@ const save = useMutation({
       id: 'http-immutable',
       prompt: 'Why is public, max-age=31536000, immutable safe for app.3f9a1c.js?',
       options: [
-        'The fingerprint changes on every deploy, so a changed file gets a new URL',
-        'Browsers ignore max-age on JavaScript files',
         'The CDN revalidates it every minute anyway',
         'immutable makes the browser check the ETag first',
+        'Browsers ignore max-age on JavaScript files',
+        'The fingerprint changes on every deploy, so a changed file gets a new URL',
       ],
       answer: 'The fingerprint changes on every deploy, so a changed file gets a new URL',
       explanation: 'The content at that URL never changes. index.html stays on no-cache, so it always points at the current names.',
@@ -253,7 +253,7 @@ const save = useMutation({
     {
       id: 'http-304',
       prompt: 'The browser sends If-None-Match with the ETag it has, and the content hasn’t changed. What does the server reply?',
-      options: ['304 Not Modified, with no body', '200 OK with the full body', '404 Not Found', '412 Precondition Failed'],
+      options: ['200 OK with the full body', '404 Not Found', '304 Not Modified, with no body', '412 Precondition Failed'],
       answer: '304 Not Modified, with no body',
       explanation: 'The browser keeps using its copy, and no body is sent, which saves bandwidth.',
       stepId: 'etag-304',
@@ -262,10 +262,10 @@ const save = useMutation({
       id: 'http-cdn-key',
       prompt: 'What happens if a CDN’s cache key includes too little, for example the path but not the user’s session cookie on a personalised page?',
       options: [
-        'Users can see each other’s data',
-        'The hit ratio collapses',
         'Every request goes to the origin',
         'The CDN rejects the request',
+        'The hit ratio collapses',
+        'Users can see each other’s data',
       ],
       answer: 'Users can see each other’s data',
       explanation: 'Two different users’ requests count as “the same”, so one gets the other’s cached response. Too much in the key collapses the hit ratio instead.',
@@ -274,7 +274,7 @@ const save = useMutation({
     {
       id: 'http-stale-time',
       prompt: 'In TanStack Query, which option plays the role of a TTL, and what is its default?',
-      options: ['staleTime, default 0', 'gcTime, default 0', 'staleTime, default 5 minutes', 'queryKey, no default'],
+      options: ['queryKey, no default', 'gcTime, default 0', 'staleTime, default 0', 'staleTime, default 5 minutes'],
       answer: 'staleTime, default 0',
       explanation: 'staleTime is how long data counts as fresh. gcTime is how long unused data stays in memory, its eviction.',
       stepId: 'tanstack-query',

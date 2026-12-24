@@ -167,7 +167,7 @@ export const howACdnWorks: TechnicalTopic = {
     {
       id: 'cdn-fibre',
       prompt: 'Roughly how far does light travel in fibre per millisecond?',
-      options: ['About 200 km', 'About 2,000 km', 'About 20 km', 'About 300,000 km'],
+      options: ['About 20 km', 'About 300,000 km', 'About 200 km', 'About 2,000 km'],
       answer: 'About 200 km',
       explanation: 'That’s why a Melbourne to US East round trip takes about 200 ms.',
       stepId: 'distance',
@@ -178,8 +178,8 @@ export const howACdnWorks: TechnicalTopic = {
       options: [
         'It needs several round trips: TCP, then TLS, then the request',
         'HTTPS packets travel slower than HTTP ones',
-        'Each asset needs a new DNS lookup at the origin',
         'TLS encrypts every byte twice',
+        'Each asset needs a new DNS lookup at the origin',
       ],
       answer: 'It needs several round trips: TCP, then TLS, then the request',
       explanation: 'A page with dozens of assets pays that cost many times over, unless the connection ends at a nearby edge.',
@@ -191,8 +191,8 @@ export const howACdnWorks: TechnicalTopic = {
       options: [
         'TCP and TLS end at the edge, and long-haul connections to the origin are kept open and reused',
         'It compresses the origin’s database',
-        'It sends requests over UDP',
         'It skips TLS for long-haul traffic',
+        'It sends requests over UDP',
       ],
       answer: 'TCP and TLS end at the edge, and long-haul connections to the origin are kept open and reused',
       explanation: 'The expensive handshakes happen close to the viewer.',
@@ -209,7 +209,7 @@ export const howACdnWorks: TechnicalTopic = {
     {
       id: 'cdn-metric',
       prompt: 'Which metric do cache keys, headers and versioning all aim to improve?',
-      options: ['The cache hit ratio', 'Origin CPU', 'DNS TTL', 'TLS handshake time'],
+      options: ['DNS TTL', 'TLS handshake time', 'The cache hit ratio', 'Origin CPU'],
       answer: 'The cache hit ratio',
       explanation: 'Push it up without serving stale or wrong content.',
       stepId: 'hit-ratio',
@@ -218,8 +218,8 @@ export const howACdnWorks: TechnicalTopic = {
       id: 'cdn-path',
       prompt: 'On CloudFront, where does a miss at the edge go next?',
       options: [
-        'A regional edge cache, then optionally Origin Shield, then the origin',
         'Straight to the origin',
+        'A regional edge cache, then optionally Origin Shield, then the origin',
         'Another POP in the same city',
         'Origin Shield, then a regional edge cache',
       ],
@@ -231,8 +231,8 @@ export const howACdnWorks: TechnicalTopic = {
       id: 'cdn-shield',
       prompt: 'What does Origin Shield add?',
       options: [
-        'One extra cache layer shared by every regional cache, so a popular object is fetched about once',
         'A firewall in front of the origin',
+        'One extra cache layer shared by every regional cache, so a popular object is fetched about once',
         'A second origin for failover',
         'Faster DNS resolution',
       ],

@@ -1,0 +1,72 @@
+import { cleanup, render } from '@testing-library/react'
+import { afterEach, describe, expect, it } from 'vitest'
+import type { Step } from '../../catalogue/types'
+import { catalogue } from '../../content'
+import { designOf } from './designedVisual'
+import { MODULE_SCENES } from './moduleScenes'
+import { ModuleScene } from './ModuleScene'
+import { StepScene } from './StepScene'
+
+afterEach(cleanup)
+
+/** Every technical Step in the real catalogue, with where it lives. */
+const steps = catalogue.sections.flatMap((section) =>
+  section.kind === 'technical'
+    ? section.modules.flatMap((module) => module.topics.flatMap((topic) => topic.steps.map((step) => ({ where: `${module.id}/${topic.id}/${step.id}`, step }))))
+    : [],
+)
+
+const drawn = (container: HTMLElement) => container.querySelectorAll('svg path, .cl').length
+
+describe('the design’s scenes draw all the real content', () => {
+  it('draws every Step’s picture, full size and (but code) as a still', () => {
+    const failed: string[] = []
+    for (const { where, step } of steps) {
+      const v = designOf(step)
+      if (!v) continue
+      for (const mini of v.k === 'code' ? [false] : [false, true]) {
+        try {
+          const { container, unmount } = render(<StepScene v={v} sid={step.id} mini={mini} still />)
+          if (!drawn(container)) failed.push(`${where}${mini ? ' (still)' : ''}: drew nothing`)
+          unmount()
+        } catch (e) {
+          failed.push(`${where}${mini ? ' (still)' : ''}: ${(e as Error).message}`)
+        }
+      }
+    }
+    expect(failed).toEqual([])
+  })
+
+  it('draws every Module’s scene, in every Topic’s settings', () => {
+    const failed: string[] = []
+    for (const [id, def] of Object.entries(MODULE_SCENES)) {
+      for (let moment = 0; moment <= (def.tp?.length ?? 0); moment++) {
+        try {
+          const { container, unmount } = render(<ModuleScene scene={id} moment={moment} still />)
+          if (!drawn(container)) failed.push(`${id} @${moment}: drew nothing`)
+          unmount()
+        } catch (e) {
+          failed.push(`${id} @${moment}: ${(e as Error).message}`)
+        }
+      }
+    }
+    expect(failed).toEqual([])
+  })
+
+  it('opens every Step that has a playable scene', () => {
+    const failed: string[] = []
+    const withScene = steps.filter(({ step }) => step.tryIt)
+    expect(withScene.length).toBeGreaterThan(90)
+    for (const { where, step } of withScene) {
+      const TryIt = step.tryIt!
+      try {
+        const { container, unmount } = render(<TryIt step={step as Step} index={0} total={1} />)
+        if (!drawn(container)) failed.push(`${where}: drew nothing`)
+        unmount()
+      } catch (e) {
+        failed.push(`${where}: ${(e as Error).message}`)
+      }
+    }
+    expect(failed).toEqual([])
+  })
+})
