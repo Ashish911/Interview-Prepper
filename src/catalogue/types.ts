@@ -187,7 +187,7 @@ export interface VisualProps {
   readonly total: number
   /** Settings to open an interactive visual in, such as a Question's situation. */
   readonly setup?: SceneSetup
-  /** Keeps an interactive visual's settings apart from the lesson's, e.g. per Question. */
+  /** Keeps an interactive visual's settings apart from the Step's own, e.g. per Question. */
   readonly tag?: string
 }
 

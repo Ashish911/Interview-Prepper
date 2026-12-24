@@ -1060,7 +1060,7 @@ export interface SceneProps extends EasedProps {
   readonly step: number
   /** Settings to start this Step from instead of its defaults, e.g. a Question's situation. */
   readonly setup?: Bag
-  /** Keeps a separate set of settings, so a Question's scene doesn't change the lesson's. */
+  /** Keeps a separate set of settings, so a Question's scene doesn't change the Step's. */
   readonly tag?: string
 }
 

@@ -153,7 +153,7 @@ function QuestionCard({ question: current, onChoose, onNext }: QuestionCardProps
         <div className="bank-question__controls">
           {teachingStep && (
             <Link className="pop-button" to={stepPath(place, teachingStep.number)}>
-              Open the lesson<span className="visually-hidden">: {teachingStep.heading}</span>
+              Open the Step<span className="visually-hidden">: {teachingStep.heading}</span>
             </Link>
           )}
           <button ref={nextButton} type="button" className="pop-button pop-button--primary pop-button--next" onClick={onNext}>

@@ -5,7 +5,7 @@ import { renderApp } from '../../test/renderApp'
 
 const closuresBank = '/tech-stack/javascript/closures/question-bank'
 
-describe('Getting to a Question Bank from a lesson', () => {
+describe('Getting to a Question Bank from a Topic', () => {
   it('leads on from the last Step to the Module’s next Topic', async () => {
     const { user } = renderApp('/tech-stack/javascript/closures/3')
     const panel = screen.getByRole('region', { name: 'Closures and memory' })
@@ -79,7 +79,7 @@ describe('Answering a Question', () => {
     await next(user)
     await answer(user, 'Yes')
 
-    await user.click(screen.getByRole('link', { name: 'Open the lesson: A counter factory' }))
+    await user.click(screen.getByRole('link', { name: 'Open the Step: A counter factory' }))
 
     expect(window.location.hash).toBe('#/tech-stack/javascript/closures/2')
     expect(screen.getByRole('heading', { level: 2, name: 'A counter factory' })).toBeInTheDocument()

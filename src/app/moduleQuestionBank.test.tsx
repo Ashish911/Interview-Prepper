@@ -66,7 +66,7 @@ describe('A Module Question Bank', () => {
 
     await answer(user, 'Before reading')
 
-    expect(screen.getByRole('link', { name: 'Open the lesson: Evict on write' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Open the Step: Evict on write' })).toHaveAttribute(
       'href',
       '#/system-design/caching/invalidation/2',
     )
