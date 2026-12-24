@@ -57,7 +57,7 @@ describe('A Module Question Bank', () => {
       'How many states does a promise have?',
       'What does then return?',
     ])
-    expect(screen.getByText('5/5')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Your score' })).toHaveTextContent('5 of 5')
   })
 
   it('links each Question to the teaching Step in its own Topic', async () => {
@@ -66,7 +66,7 @@ describe('A Module Question Bank', () => {
 
     await answer(user, 'Before reading')
 
-    expect(screen.getByRole('link', { name: 'Revise this Step: Evict on write' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Open the Step: Evict on write' })).toHaveAttribute(
       'href',
       '#/system-design/caching/invalidation/2',
     )

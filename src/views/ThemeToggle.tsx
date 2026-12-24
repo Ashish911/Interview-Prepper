@@ -4,9 +4,9 @@ import { DEFAULT_THEME, type Theme } from './theme'
 const MODE: Record<Theme, string> = { dark: 'night', light: 'day' }
 
 /**
- * Switches between night and day for this visit, shown as the portfolio's
- * `mode: night`. It isn't remembered: the progress store is the only code that
- * writes to browser storage (spec #1).
+ * Switches between day and night for this visit, shown as `Mode: day`. It
+ * isn't remembered: the progress store is the only code that writes to
+ * browser storage (spec #1).
  */
 export function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>(DEFAULT_THEME)
@@ -18,9 +18,8 @@ export function ThemeToggle() {
   }
 
   return (
-    <button type="button" className="theme-toggle" onClick={toggle}>
-      <span className="theme-toggle__key">mode:</span>{' '}
-      <span className="theme-toggle__value">{MODE[theme]}</span>
+    <button type="button" className="pop-button theme-toggle" onClick={toggle}>
+      Mode: {MODE[theme]}
       <span className="visually-hidden">, switch to {MODE[next]}</span>
     </button>
   )

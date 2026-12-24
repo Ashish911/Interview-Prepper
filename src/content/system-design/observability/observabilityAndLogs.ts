@@ -135,10 +135,10 @@ export const observabilityAndLogs: TechnicalTopic = {
       id: 'obs-vs',
       prompt: 'How does observability differ from monitoring?',
       options: [
+        'It replaces alerts',
         'It lets you work out why, even for failures nobody predicted',
         'It’s just more dashboards',
         'It only uses logs',
-        'It replaces alerts',
       ],
       answer: 'It lets you work out why, even for failures nobody predicted',
       explanation: 'Monitoring tells you that something you chose to watch went wrong.',
@@ -147,7 +147,7 @@ export const observabilityAndLogs: TechnicalTopic = {
     {
       id: 'obs-where',
       prompt: 'Which signal answers “where did the time go across services?”',
-      options: ['Traces', 'Metrics', 'Logs', 'Profiles'],
+      options: ['Logs', 'Metrics', 'Profiles', 'Traces'],
       answer: 'Traces',
       explanation: 'A trace shows each hop as a timed span.',
       stepId: 'pillars',
@@ -155,7 +155,7 @@ export const observabilityAndLogs: TechnicalTopic = {
     {
       id: 'obs-cheap',
       prompt: 'Which pillar is the cheapest, with a fixed cost per series?',
-      options: ['Metrics', 'Logs', 'Traces', 'They cost the same'],
+      options: ['Metrics', 'Logs', 'They cost the same', 'Traces'],
       answer: 'Metrics',
       explanation: 'Logs grow with traffic; traces are usually sampled.',
       stepId: 'pillars',
@@ -163,7 +163,7 @@ export const observabilityAndLogs: TechnicalTopic = {
     {
       id: 'obs-glue',
       prompt: 'What ties metrics, traces and logs together in an incident?',
-      options: ['Correlation: the same trace ID everywhere, plus exemplars', 'Timestamps alone', 'Host names', 'Log levels'],
+      options: ['Host names', 'Log levels', 'Correlation: the same trace ID everywhere, plus exemplars', 'Timestamps alone'],
       answer: 'Correlation: the same trace ID everywhere, plus exemplars',
       explanation: 'Without it, a request’s story is lost across 40 services.',
       stepId: 'incident',
@@ -173,9 +173,9 @@ export const observabilityAndLogs: TechnicalTopic = {
       prompt: 'Why log structured JSON instead of free text?',
       options: [
         'You can query fields like event and provider and group by tenant',
+        'Free text can’t include timestamps',
         'It’s smaller',
         'It’s encrypted',
-        'Free text can’t include timestamps',
       ],
       answer: 'You can query fields like event and provider and group by tenant',
       explanation: 'No regular expressions at 3 am.',
@@ -184,7 +184,7 @@ export const observabilityAndLogs: TechnicalTopic = {
     {
       id: 'obs-warn',
       prompt: 'A retry succeeded after one failure. Which log level?',
-      options: ['WARN', 'ERROR', 'INFO', 'DEBUG'],
+      options: ['INFO', 'DEBUG', 'WARN', 'ERROR'],
       answer: 'WARN',
       explanation: 'Unexpected but handled.',
       stepId: 'levels',
@@ -192,7 +192,7 @@ export const observabilityAndLogs: TechnicalTopic = {
     {
       id: 'obs-once',
       prompt: 'Where should an error be logged?',
-      options: ['Once, where it’s handled, with the stack trace', 'At every layer it passes through', 'Only in the browser', 'Nowhere; metrics are enough'],
+      options: ['Only in the browser', 'Once, where it’s handled, with the stack trace', 'At every layer it passes through', 'Nowhere; metrics are enough'],
       answer: 'Once, where it’s handled, with the stack trace',
       explanation: 'Logging at every layer multiplies noise and cost.',
       stepId: 'hygiene',
@@ -200,7 +200,7 @@ export const observabilityAndLogs: TechnicalTopic = {
     {
       id: 'obs-bill',
       prompt: 'Which signal is usually the largest observability bill?',
-      options: ['Logs', 'Metrics', 'Traces', 'Dashboards'],
+      options: ['Traces', 'Logs', 'Dashboards', 'Metrics'],
       answer: 'Logs',
       explanation: 'Sample noisy success logs, tier retention, and drop health-check logs.',
       stepId: 'hygiene',

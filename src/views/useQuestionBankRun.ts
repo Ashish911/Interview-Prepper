@@ -32,6 +32,8 @@ export interface CurrentQuestion {
 export interface QuestionBankRun {
   /** The Question on screen, or null once the run is finished. */
   readonly question: CurrentQuestion | null
+  /** The run's Questions, in order; marks and positions refer to these. */
+  readonly items: readonly BankItem[]
   /** One mark per Question in the run, in order. */
   readonly marks: readonly MarkState[]
   /** Right answers in this run, out of its Questions. */
@@ -50,6 +52,8 @@ export interface QuestionBankRun {
   choose(option: string): void
   /** Move past the answered Question, to the next one or to the score. */
   next(): void
+  /** Show the run's Question at this 0-based position, answered or not. */
+  goTo(position: number): void
   /** Start a run of just the missed Questions. */
   retryMissed(): void
   /** Start a run of all the bank's Questions. */
@@ -120,7 +124,8 @@ export function useQuestionBankRun(items: readonly BankItem[]): QuestionBankRun 
           },
           teachingStep: teachingStepOf(item),
         },
-    marks: verdicts.map((verdict, i) => verdict ?? (i === run.position ? 'current' : 'upcoming')),
+    items: run.items,
+    marks: verdicts.map((verdict, i) => verdict ?? (i === run.position && !run.finished ? 'current' : 'upcoming')),
     score: { right: verdicts.filter((v) => v === 'right').length, total: run.items.length },
     previous,
     missed,
@@ -131,6 +136,7 @@ export function useQuestionBankRun(items: readonly BankItem[]): QuestionBankRun 
       recordResult(item.question.id, verdictOf(item, option) === 'right')
     },
     next: () => setRun(isLast ? { ...run, finished: true } : { ...run, position: run.position + 1 }),
+    goTo: (position) => setRun({ ...run, position, finished: false }),
     retryMissed: () => restart(missed),
     retakeAll: () => restart(items),
   }

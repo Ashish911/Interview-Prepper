@@ -126,9 +126,9 @@ export const contractAndE2eTests: TechnicalTopic = {
       id: 'ct-why',
       prompt: 'Why prefer contract tests over a big shared E2E environment for microservices?',
       options: [
-        'Each service is checked against the agreed API on its own, without a slow, flaky shared environment',
-        'Contract tests cover the UI',
         'They replace unit tests',
+        'Contract tests cover the UI',
+        'Each service is checked against the agreed API on its own, without a slow, flaky shared environment',
         'They need no CI',
       ],
       answer: 'Each service is checked against the agreed API on its own, without a slow, flaky shared environment',
@@ -138,7 +138,7 @@ export const contractAndE2eTests: TechnicalTopic = {
     {
       id: 'ct-who-writes',
       prompt: 'In consumer-driven contract testing, who writes the contract?',
-      options: ['The consumer, from the requests it makes and responses it relies on', 'The provider', 'A QA team', 'The API gateway'],
+      options: ['The consumer, from the requests it makes and responses it relies on', 'A QA team', 'The provider', 'The API gateway'],
       answer: 'The consumer, from the requests it makes and responses it relies on',
       explanation: 'The provider then verifies it against its real code.',
       stepId: 'pact',
@@ -147,9 +147,9 @@ export const contractAndE2eTests: TechnicalTopic = {
       id: 'ct-can-i-deploy',
       prompt: 'What does can-i-deploy check?',
       options: [
+        'That load tests pass',
         'That the versions about to go live are compatible',
         'That the build compiles',
-        'That load tests pass',
         'That the team approved the PR',
       ],
       answer: 'That the versions about to go live are compatible',
@@ -162,8 +162,8 @@ export const contractAndE2eTests: TechnicalTopic = {
       options: [
         'It knows exactly which fields consumers use, so it can change everything else freely',
         'It no longer needs tests',
-        'It can break any field',
         'It controls the consumers’ code',
+        'It can break any field',
       ],
       answer: 'It knows exactly which fields consumers use, so it can change everything else freely',
       explanation: 'Unused fields can be changed or removed safely.',
@@ -172,7 +172,7 @@ export const contractAndE2eTests: TechnicalTopic = {
     {
       id: 'ct-events',
       prompt: 'How do you contract-test events rather than HTTP?',
-      options: ['Schema-registry compatibility checks or Pact message contracts', 'You can’t', 'Playwright', 'Load tests'],
+      options: ['You can’t', 'Schema-registry compatibility checks or Pact message contracts', 'Load tests', 'Playwright'],
       answer: 'Schema-registry compatibility checks or Pact message contracts',
       explanation: 'Both catch breaking changes to the event shape.',
       stepId: 'can-i-deploy',
@@ -181,10 +181,10 @@ export const contractAndE2eTests: TechnicalTopic = {
       id: 'ct-e2e',
       prompt: 'An E2E suite takes 90 minutes and fails randomly. Which change helps most?',
       options: [
-        'Cut it to critical journeys, use stable selectors and auto-waiting, and quarantine flaky tests',
-        'Add more sleeps',
-        'Run it less often and ignore failures',
         'Add E2E tests for every feature',
+        'Run it less often and ignore failures',
+        'Add more sleeps',
+        'Cut it to critical journeys, use stable selectors and auto-waiting, and quarantine flaky tests',
       ],
       answer: 'Cut it to critical journeys, use stable selectors and auto-waiting, and quarantine flaky tests',
       explanation: 'Push the rest of the coverage down to contract and integration tests.',
@@ -193,7 +193,7 @@ export const contractAndE2eTests: TechnicalTopic = {
     {
       id: 'ct-sast',
       prompt: 'Which is a SAST tool?',
-      options: ['Semgrep', 'OWASP ZAP', 'k6', 'Playwright'],
+      options: ['Semgrep', 'k6', 'OWASP ZAP', 'Playwright'],
       answer: 'Semgrep',
       explanation: 'CodeQL too; ZAP is DAST.',
       stepId: 'other',

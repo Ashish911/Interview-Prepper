@@ -167,9 +167,9 @@ export const realTimeTechniques: TechnicalTopic = {
       prompt: 'What’s the core architectural challenge of real-time systems?',
       options: [
         'A message is produced on one server while the user is connected to another',
-        'HTTP is too slow',
-        'Browsers can’t open connections',
         'Databases can’t store messages',
+        'Browsers can’t open connections',
+        'HTTP is too slow',
       ],
       answer: 'A message is produced on one server while the user is connected to another',
       explanation: 'Long-lived, stateful connections break the stateless-server model.',
@@ -178,7 +178,7 @@ export const realTimeTechniques: TechnicalTopic = {
     {
       id: 'rt-constraint',
       prompt: 'What is often the binding scale constraint for real-time?',
-      options: ['Concurrent connections', 'Requests per second', 'Database size', 'CPU clock speed'],
+      options: ['CPU clock speed', 'Database size', 'Requests per second', 'Concurrent connections'],
       answer: 'Concurrent connections',
       explanation: 'Each user holds a connection open, whether or not anything is happening.',
       stepId: 'questions',
@@ -186,7 +186,7 @@ export const realTimeTechniques: TechnicalTopic = {
     {
       id: 'rt-short-poll-latency',
       prompt: 'A client short-polls every 10 seconds. What is the average delay before it sees an update?',
-      options: ['About 5 seconds', 'About 10 seconds', 'Near zero', 'About 20 seconds'],
+      options: ['About 10 seconds', 'About 5 seconds', 'Near zero', 'About 20 seconds'],
       answer: 'About 5 seconds',
       explanation: 'Latency averages N/2.',
       stepId: 'short-polling',
@@ -197,8 +197,8 @@ export const realTimeTechniques: TechnicalTopic = {
       options: [
         'EventSource reconnects and sends Last-Event-ID so the server replays what was missed',
         'It can’t; messages are lost',
-        'The server opens a WebSocket instead',
         'The user must refresh the page',
+        'The server opens a WebSocket instead',
       ],
       answer: 'EventSource reconnects and sends Last-Event-ID so the server replays what was missed',
       explanation: 'Reconnect and resume are built in.',
@@ -207,7 +207,7 @@ export const realTimeTechniques: TechnicalTopic = {
     {
       id: 'rt-bell',
       prompt: 'SSE or WebSockets for a notifications bell?',
-      options: ['SSE: it’s server-to-client only', 'WebSockets: it needs full duplex', 'WebRTC', 'Long polling'],
+      options: ['WebSockets: it needs full duplex', 'SSE: it’s server-to-client only', 'WebRTC', 'Long polling'],
       answer: 'SSE: it’s server-to-client only',
       explanation: 'It’s one-way, with built-in reconnect and resume.',
       stepId: 'choose',
@@ -215,7 +215,7 @@ export const realTimeTechniques: TechnicalTopic = {
     {
       id: 'rt-websocket',
       prompt: 'Which technique suits chat and multiplayer games?',
-      options: ['WebSockets', 'Short polling', 'SSE', 'Mobile push'],
+      options: ['Mobile push', 'Short polling', 'WebSockets', 'SSE'],
       answer: 'WebSockets',
       explanation: 'Full-duplex, low overhead, binary or text frames either way.',
       stepId: 'websocket',
@@ -225,9 +225,9 @@ export const realTimeTechniques: TechnicalTopic = {
       prompt: 'How should you treat APNs and FCM push notifications?',
       options: [
         'As a best-effort nudge to open the app and sync',
+        'As a replacement for WebSockets',
         'As the main data channel',
         'As guaranteed, ordered delivery',
-        'As a replacement for WebSockets',
       ],
       answer: 'As a best-effort nudge to open the app and sync',
       explanation: 'Delivery is best-effort and may be delayed.',

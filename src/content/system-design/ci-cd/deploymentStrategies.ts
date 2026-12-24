@@ -106,7 +106,7 @@ export const deploymentStrategies: TechnicalTopic = {
     {
       id: 'deploy-recreate',
       prompt: 'Which strategy causes downtime?',
-      options: ['Recreate', 'Rolling', 'Canary', 'Blue/green'],
+      options: ['Blue/green', 'Canary', 'Recreate', 'Rolling'],
       answer: 'Recreate',
       explanation: 'It stops the old version before the new one starts.',
       stepId: 'options',
@@ -114,7 +114,7 @@ export const deploymentStrategies: TechnicalTopic = {
     {
       id: 'deploy-bg-cost',
       prompt: 'What does blue/green cost you?',
-      options: ['Double capacity during the switch', 'Slow rollback', 'Mixed versions live together', 'Downtime'],
+      options: ['Slow rollback', 'Mixed versions live together', 'Downtime', 'Double capacity during the switch'],
       answer: 'Double capacity during the switch',
       explanation: 'In return, rollback is an instant switch back.',
       stepId: 'blue-green',
@@ -123,9 +123,9 @@ export const deploymentStrategies: TechnicalTopic = {
       id: 'deploy-bg-when',
       prompt: 'When would you choose blue/green over canary?',
       options: [
-        'When you need an instant, all-at-once switch',
-        'When you want to limit exposure to 5% of users',
         'When you can’t afford extra capacity',
+        'When you want to limit exposure to 5% of users',
+        'When you need an instant, all-at-once switch',
         'Never',
       ],
       answer: 'When you need an instant, all-at-once switch',
@@ -137,9 +137,9 @@ export const deploymentStrategies: TechnicalTopic = {
       prompt: 'What does canary analysis compare?',
       options: [
         'Canary vs baseline: error rate, p99, saturation, business metrics',
+        'The number of instances',
         'Canary vs last week',
         'Only CPU',
-        'The number of instances',
       ],
       answer: 'Canary vs baseline: error rate, p99, saturation, business metrics',
       explanation: 'Automatically, with rollback on any breached guardrail.',
@@ -148,7 +148,7 @@ export const deploymentStrategies: TechnicalTopic = {
     {
       id: 'deploy-canary-start',
       prompt: 'What share of traffic does a canary usually start with?',
-      options: ['1–5%', '50%', '100%', '0%, forever'],
+      options: ['100%', '0%, forever', '1–5%', '50%'],
       answer: '1–5%',
       explanation: 'Then 5% → 25% → 50% → 100% with bake time between steps.',
       stepId: 'canary',
@@ -158,8 +158,8 @@ export const deploymentStrategies: TechnicalTopic = {
       prompt: 'What does a rolling or canary deploy demand of your APIs and schemas?',
       options: [
         'Backward and forward compatibility across one version',
-        'Nothing',
         'A new database per version',
+        'Nothing',
         'Downtime for migrations',
       ],
       answer: 'Backward and forward compatibility across one version',
@@ -169,7 +169,7 @@ export const deploymentStrategies: TechnicalTopic = {
     {
       id: 'deploy-waves',
       prompt: 'Why deploy in waves across cells and regions?',
-      options: ['A bad change hits the smallest blast radius first', 'It’s faster', 'It saves capacity', 'It avoids tests'],
+      options: ['A bad change hits the smallest blast radius first', 'It avoids tests', 'It saves capacity', 'It’s faster'],
       answer: 'A bad change hits the smallest blast radius first',
       explanation: 'One AZ or cell, then one region, then the rest.',
       stepId: 'mixed-versions',

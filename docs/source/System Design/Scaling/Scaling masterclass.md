@@ -11,7 +11,7 @@ A system is scalable when adding resources raises its capacity roughly in propor
 | Term | What it means | Why it matters |
 | --- | --- | --- |
 | Throughput | Work completed per second (RPS, QPS, messages per second) | Capacity planning starts here |
-| Latency | Time for one request, measured as percentiles: p50, p95, p99 | Averages hide pain. With 50 backend calls per page, almost every user hits a backend’s p99. |
+| Latency | Time for one request, measured as percentiles: p50, p95, p99 | Averages hide pain. With 50 backend calls per page, about 4 in 10 page loads hit a backend’s p99 (1 − 0.99⁵⁰ ≈ 40%); at 300 calls it is 19 in 20. |
 | Load parameters | What actually grows: requests per second, read/write ratio, active users, fan-out, data size | You can’t scale “the system”, only a specific bottleneck |
 | Bottleneck | The first resource to saturate: CPU, memory, disk IOPS, network, connections, locks | Scaling anything else does nothing |
 | Utilisation | How busy a resource is | Queueing latency climbs steeply past about 70–80% utilisation |
@@ -145,7 +145,7 @@ L = \lambda \times W
 
 L is the number of requests in flight, λ is the arrival rate, and W is the time each request spends in the system.
 
-**Worked example:** 2,000 requests per second, each taking 150 ms, means 2,000 × 0.15 = 300 requests in flight. If one Spring Boot instance handles about 50 concurrent requests comfortably, you need 6 instances at peak. Run 8 or 9 to keep utilisation near 70% and to survive losing an availability zone.
+**Worked example:** 2,000 requests per second, each taking 150 ms, means 2,000 × 0.15 = 300 requests in flight. If one Spring Boot instance handles about 50 concurrent requests comfortably, you need 6 instances at peak. Run 9, three in each of three zones. That keeps utilisation near 70%, and losing a zone still leaves the 6 you need. With 8, losing a zone can leave you with 5.
 
 **Back-of-envelope numbers worth knowing:** 1 million requests a day averages about 12 per second (peak is often 2–5x that). A day has about 86,400 seconds. Reading memory takes nanoseconds, an SSD read about 100 µs, a round trip within one Region under 1 ms, and a round trip from Melbourne to US East about 200 ms.
 

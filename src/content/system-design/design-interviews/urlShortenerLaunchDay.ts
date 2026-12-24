@@ -178,9 +178,9 @@ export const urlShortenerLaunchDay: TechnicalTopic = {
       prompt: 'Autoscaling is on. Why isn’t that enough for launch day?',
       options: [
         'New instances take minutes to boot; the spike arrives in seconds',
+        'It only scales databases',
         'Autoscaling doesn’t work on AWS',
         'It scales too much',
-        'It only scales databases',
       ],
       answer: 'New instances take minutes to boot; the spike arrives in seconds',
       explanation: 'Provision ahead with high minimums for the event window.',
@@ -189,7 +189,7 @@ export const urlShortenerLaunchDay: TechnicalTopic = {
     {
       id: 'di-launch-headroom',
       prompt: 'How much should you provision for a viral event?',
-      options: ['2–3× the expected peak', 'Exactly the expected peak', 'Half the expected peak', '100× the expected peak'],
+      options: ['100× the expected peak', 'Half the expected peak', '2–3× the expected peak', 'Exactly the expected peak'],
       answer: '2–3× the expected peak',
       explanation: 'Estimates for viral events are often wrong.',
       stepId: 'capacity',
@@ -197,7 +197,7 @@ export const urlShortenerLaunchDay: TechnicalTopic = {
     {
       id: 'di-launch-quotas',
       prompt: 'Which is a “silent killer” to check weeks before launch?',
-      options: ['Cloud and vendor account quotas', 'Code comments', 'The logo', 'Unit test names'],
+      options: ['Unit test names', 'Code comments', 'Cloud and vendor account quotas', 'The logo'],
       answer: 'Cloud and vendor account quotas',
       explanation: 'Lambda concurrency, API Gateway throttles, NAT bandwidth, email and SMS limits.',
       stepId: 'capacity',
@@ -205,7 +205,7 @@ export const urlShortenerLaunchDay: TechnicalTopic = {
     {
       id: 'di-launch-edge',
       prompt: 'What absorbs 200k req/s of clicks on the advertised link?',
-      options: ['Caching its 302 at the CDN', 'More redirect servers only', 'A bigger database', 'Client retries'],
+      options: ['A bigger database', 'Caching its 302 at the CDN', 'More redirect servers only', 'Client retries'],
       answer: 'Caching its 302 at the CDN',
       explanation: 'The biggest source then barely touches your servers.',
       stepId: 'edge-cache',
@@ -213,7 +213,7 @@ export const urlShortenerLaunchDay: TechnicalTopic = {
     {
       id: 'di-launch-queue',
       prompt: 'Link creation is queued. How does a brand-new link redirect before it reaches the DB?',
-      options: ['From a short-lived Redis entry written at creation', 'It can’t until the DB write', 'From the CDN', 'From the queue directly'],
+      options: ['From a short-lived Redis entry written at creation', 'From the CDN', 'From the queue directly', 'It can’t until the DB write'],
       answer: 'From a short-lived Redis entry written at creation',
       explanation: 'The range allocator gives the code without touching the DB.',
       stepId: 'write-buffer',
@@ -221,7 +221,7 @@ export const urlShortenerLaunchDay: TechnicalTopic = {
     {
       id: 'di-launch-shed',
       prompt: 'Traffic is 10× your highest estimate. What do you turn off first?',
-      options: ['Dashboards, then analytics, then custom aliases and previews', 'Redirects', 'Sign-up', 'The CDN'],
+      options: ['Redirects', 'Dashboards, then analytics, then custom aliases and previews', 'Sign-up', 'The CDN'],
       answer: 'Dashboards, then analytics, then custom aliases and previews',
       explanation: 'Keep redirects and sign-up alive at all costs.',
       stepId: 'runbook',
@@ -229,7 +229,7 @@ export const urlShortenerLaunchDay: TechnicalTopic = {
     {
       id: 'di-launch-freeze',
       prompt: 'When does the code freeze start in the plan?',
-      options: ['48 hours before launch', 'An hour after launch', 'Never', 'A month before'],
+      options: ['48 hours before launch', 'Never', 'A month before', 'An hour after launch'],
       answer: '48 hours before launch',
       explanation: 'No unrelated deploys near the event.',
       stepId: 'hardening',
@@ -237,7 +237,7 @@ export const urlShortenerLaunchDay: TechnicalTopic = {
     {
       id: 'di-launch-postmortem',
       prompt: 'The launch went perfectly. Do you still hold a postmortem?',
-      options: ['Yes', 'No, nothing went wrong', 'Only if a manager asks', 'Only for outages'],
+      options: ['Only for outages', 'Yes', 'Only if a manager asks', 'No, nothing went wrong'],
       answer: 'Yes',
       explanation: 'You learn what nearly broke and what to keep doing.',
       stepId: 'runbook',

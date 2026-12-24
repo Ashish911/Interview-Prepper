@@ -162,7 +162,7 @@ export const restApis: TechnicalTopic = {
     {
       id: 'rest-which-caller',
       prompt: 'Which style best fits a public API consumed by external developers?',
-      options: ['REST', 'gRPC', 'GraphQL subscriptions', 'Redis Pub/Sub'],
+      options: ['Redis Pub/Sub', 'gRPC', 'GraphQL subscriptions', 'REST'],
       answer: 'REST',
       explanation: 'The whole web understands it, and OpenAPI documents it.',
       stepId: 'three-styles',
@@ -171,10 +171,10 @@ export const restApis: TechnicalTopic = {
       id: 'rest-sync',
       prompt: 'What does a synchronous call couple?',
       options: [
+        'Nothing',
+        'Their deploy schedules',
         'The caller’s latency and availability to the callee’s',
         'The two services’ databases',
-        'Their deploy schedules',
-        'Nothing',
       ],
       answer: 'The caller’s latency and availability to the callee’s',
       explanation: 'If the caller doesn’t need the answer now, use async messaging instead.',
@@ -184,10 +184,10 @@ export const restApis: TechnicalTopic = {
       id: 'rest-stateless',
       prompt: 'In REST, what does statelessness mean?',
       options: [
+        'Clients can’t keep state',
+        'Responses can’t be cached',
         'Each request carries everything needed, such as a JWT',
         'The server stores no data',
-        'Responses can’t be cached',
-        'Clients can’t keep state',
       ],
       answer: 'Each request carries everything needed, such as a JWT',
       explanation: 'No server-side session ties a request to one server.',
@@ -196,7 +196,7 @@ export const restApis: TechnicalTopic = {
     {
       id: 'rest-idempotent-verbs',
       prompt: 'Which verb is NOT idempotent?',
-      options: ['POST', 'PUT', 'DELETE', 'GET'],
+      options: ['PUT', 'DELETE', 'POST', 'GET'],
       answer: 'POST',
       explanation: 'Use an idempotency key to make a POST safe to retry. PATCH isn’t guaranteed idempotent either.',
       stepId: 'verbs',
@@ -204,7 +204,7 @@ export const restApis: TechnicalTopic = {
     {
       id: 'rest-cancel',
       prompt: 'How do you model “cancel order 42” in REST?',
-      options: ['POST /orders/42/cancellation', 'GET /cancelOrder?id=42', 'DELETE /orders', 'PATCH /cancel'],
+      options: ['GET /cancelOrder?id=42', 'POST /orders/42/cancellation', 'PATCH /cancel', 'DELETE /orders'],
       answer: 'POST /orders/42/cancellation',
       explanation: 'Actions that aren’t CRUD become sub-resources.',
       stepId: 'resources',
@@ -212,7 +212,7 @@ export const restApis: TechnicalTopic = {
     {
       id: 'rest-202',
       prompt: 'Which status code says “async work started”?',
-      options: ['202 Accepted', '201 Created', '204 No Content', '200 OK'],
+      options: ['200 OK', '202 Accepted', '201 Created', '204 No Content'],
       answer: '202 Accepted',
       explanation: '201 is for a created resource, with a Location header.',
       stepId: 'resources',
@@ -220,7 +220,7 @@ export const restApis: TechnicalTopic = {
     {
       id: 'rest-412',
       prompt: 'A client sends PUT with If-Match: v7, but the resource is now v8. What comes back?',
-      options: ['412 Precondition Failed', '409 Conflict', '304 Not Modified', '200 OK'],
+      options: ['304 Not Modified', '412 Precondition Failed', '409 Conflict', '200 OK'],
       answer: '412 Precondition Failed',
       explanation: 'ETag plus If-Match is optimistic concurrency: stale updates are refused.',
       stepId: 'if-match',
@@ -228,7 +228,7 @@ export const restApis: TechnicalTopic = {
     {
       id: 'rest-weakness',
       prompt: 'A screen needs five REST calls to render. What is that called?',
-      options: ['Under-fetching', 'Over-fetching', 'HATEOAS', 'Idempotency'],
+      options: ['Under-fetching', 'HATEOAS', 'Over-fetching', 'Idempotency'],
       answer: 'Under-fetching',
       explanation: 'Over-fetching is getting fields you don’t need.',
       stepId: 'rest-weaknesses',

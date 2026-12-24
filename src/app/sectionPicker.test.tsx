@@ -43,7 +43,7 @@ describe('Section picker', () => {
     const main = screen.getByRole('main')
     expect(within(main).getByRole('heading', { level: 1, name: 'Caching' })).toBeInTheDocument()
     expect(within(main).getByText('Keeping copies close.')).toBeInTheDocument()
-    expect(within(main).getByRole('link', { name: /Eviction/ })).toBeInTheDocument()
+    expect(within(main).getByRole('link', { name: 'Eviction' })).toBeInTheDocument()
     expect(within(main).getByRole('link', { name: /Invalidation/ })).toBeInTheDocument()
     expect(window.location.hash).toBe('#/system-design/caching')
   })
@@ -51,7 +51,7 @@ describe('Section picker', () => {
   it('opens a Topic on its first Step', async () => {
     const { user } = renderApp('/system-design/caching')
 
-    await user.click(within(screen.getByRole('main')).getByRole('link', { name: /Eviction/ }))
+    await user.click(within(screen.getByRole('main')).getByRole('link', { name: 'Eviction' }))
 
     expect(screen.getByRole('heading', { name: 'Memory runs out' })).toBeInTheDocument()
     expect(screen.getByText('Something has to go.')).toBeInTheDocument()
@@ -61,11 +61,11 @@ describe('Section picker', () => {
   it('steps on to the next Module from a Module page', async () => {
     const { user } = renderApp('/system-design/caching', { catalogue: withTwoSystemDesignModules })
 
-    await user.click(screen.getByRole('link', { name: 'Next: Queues' }))
+    await user.click(screen.getByRole('link', { name: 'Next Module: Queues' }))
 
     expect(screen.getByRole('heading', { level: 1, name: 'Queues' })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: /Next:/ })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Caching' })).toHaveAttribute('href', '#/system-design/caching')
+    expect(screen.queryByRole('link', { name: /Next Module/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back to all Modules' })).toHaveAttribute('href', '#/system-design')
   })
 })
 

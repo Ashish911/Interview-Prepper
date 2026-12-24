@@ -135,6 +135,22 @@ describe('Step progress', () => {
 
     expect(moduleHeading(/JavaScript/)).toHaveTextContent('1/2')
   })
+
+  it("clears only its own Module from a Module page's reset", async () => {
+    const { user } = renderApp('/tech-stack/javascript/closures/3')
+    window.location.hash = '/system-design/caching/eviction/2'
+    await screen.findByRole('heading', { level: 2, name: 'Least recently used' })
+    window.location.hash = '/system-design/caching'
+    const main = within(await screen.findByRole('main'))
+    expect(await main.findByText('1 of 2 Topics completed')).toBeInTheDocument()
+
+    await user.click(main.getByRole('button', { name: 'Reset progress' }))
+    await user.click(main.getByRole('button', { name: 'Press again to clear Caching' }))
+
+    expect(main.getByText('0 of 2 Topics completed')).toBeInTheDocument()
+    window.location.hash = '/tech-stack'
+    expect(await within(sidebar()).findByRole('heading', { name: /JavaScript/ })).toHaveTextContent('1/2')
+  })
 })
 
 describe('Progress when storage misbehaves', () => {

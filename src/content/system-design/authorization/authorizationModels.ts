@@ -149,10 +149,10 @@ export const authorizationModels: TechnicalTopic = {
       id: 'authz-parts',
       prompt: 'Which four parts make up every authorization check?',
       options: [
-        'Principal, action, resource, context',
-        'User, password, token, session',
         'Role, group, tenant, region',
+        'User, password, token, session',
         'Request, response, status, header',
+        'Principal, action, resource, context',
       ],
       answer: 'Principal, action, resource, context',
       explanation: 'However complex, every check is that question.',
@@ -161,7 +161,7 @@ export const authorizationModels: TechnicalTopic = {
     {
       id: 'authz-ui',
       prompt: 'An admin endpoint is protected only by hiding its button in the UI. Is it authorized?',
-      options: ['No: check on the server, every time', 'Yes, if the UI is minified', 'Yes, for logged-in users', 'Only on mobile'],
+      options: ['Yes, if the UI is minified', 'No: check on the server, every time', 'Only on mobile', 'Yes, for logged-in users'],
       answer: 'No: check on the server, every time',
       explanation: 'Anyone can call the endpoint directly.',
       stepId: 'principles',
@@ -170,10 +170,10 @@ export const authorizationModels: TechnicalTopic = {
       id: 'authz-object',
       prompt: 'Why isn’t “can edit invoices” enough?',
       options: [
-        'You must check the specific object: can they edit this invoice?',
         'Invoices need ABAC by law',
-        'Edit permissions are always coarse',
+        'You must check the specific object: can they edit this invoice?',
         'It is enough',
+        'Edit permissions are always coarse',
       ],
       answer: 'You must check the specific object: can they edit this invoice?',
       explanation: 'Fine-grained checks need resource data, so they live in the owning service.',
@@ -184,9 +184,9 @@ export const authorizationModels: TechnicalTopic = {
       prompt: 'You’re creating roles like EDITOR_SYDNEY_PROJECT_X. What does that tell you?',
       options: [
         'Your rules depend on data; move to ABAC or ReBAC',
+        'RBAC is working well',
         'You need more roles',
         'You need an ACL per user',
-        'RBAC is working well',
       ],
       answer: 'Your rules depend on data; move to ABAC or ReBAC',
       explanation: 'Keep roles for job functions and attributes for scoping.',
@@ -195,7 +195,7 @@ export const authorizationModels: TechnicalTopic = {
     {
       id: 'authz-abac',
       prompt: '“Managers approve expenses under $5,000 in their own department.” Which model fits?',
-      options: ['ABAC', 'ACL', 'Plain RBAC', 'No model is needed'],
+      options: ['ACL', 'Plain RBAC', 'No model is needed', 'ABAC'],
       answer: 'ABAC',
       explanation: 'The rule depends on attributes of the resource and the principal.',
       stepId: 'abac',
@@ -203,7 +203,7 @@ export const authorizationModels: TechnicalTopic = {
     {
       id: 'authz-rebac',
       prompt: 'Google Drive-style sharing with folders and groups suits which model?',
-      options: ['ReBAC', 'RBAC', 'Scopes', 'API keys'],
+      options: ['API keys', 'Scopes', 'RBAC', 'ReBAC'],
       answer: 'ReBAC',
       explanation: 'Access follows relationships; OpenFGA or SpiceDB implement Zanzibar-style ReBAC.',
       stepId: 'rebac',
@@ -211,7 +211,7 @@ export const authorizationModels: TechnicalTopic = {
     {
       id: 'authz-scopes',
       prompt: 'A token has the orders:write scope, but the user may only read orders. What is the effective access?',
-      options: ['Read only', 'Read and write', 'Write only', 'None'],
+      options: ['Read and write', 'Read only', 'Write only', 'None'],
       answer: 'Read only',
       explanation: 'Effective access is the intersection of the user’s permissions and the token’s scopes.',
       stepId: 'scopes',

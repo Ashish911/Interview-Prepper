@@ -9,6 +9,7 @@ import {
   topicProgress,
   withResult,
   withStepReached,
+  withoutModule,
   type Progress,
   type TopicProgress,
 } from './store'
@@ -21,7 +22,10 @@ export interface ProgressApi {
   resultOf(questionId: string): boolean | undefined
   recordStepReached(topic: Topic, index: number): void
   recordResult(questionId: string, right: boolean): void
+  /** Clears all progress. */
   reset(): void
+  /** Clears one Module's progress, leaving the rest. */
+  resetModule(module: Module): void
 }
 
 export interface Completion {
@@ -60,6 +64,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       recordStepReached: (topic, index) => setProgress((p) => withStepReached(p, topic, index)),
       recordResult: (questionId, right) => setProgress((p) => withResult(p, questionId, right)),
       reset: () => setProgress(emptyProgress),
+      resetModule: (module) => setProgress((p) => withoutModule(p, module)),
     }),
     [progress],
   )

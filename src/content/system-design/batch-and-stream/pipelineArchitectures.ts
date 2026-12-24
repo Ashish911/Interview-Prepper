@@ -148,7 +148,7 @@ export const pipelineArchitectures: TechnicalTopic = {
     {
       id: 'pipe-lambda',
       prompt: 'What is the main drawback of the Lambda architecture?',
-      options: ['You write and maintain the logic twice', 'It can’t reprocess history', 'It has no real-time path', 'It requires exactly-once'],
+      options: ['It requires exactly-once', 'You write and maintain the logic twice', 'It has no real-time path', 'It can’t reprocess history'],
       answer: 'You write and maintain the logic twice',
       explanation: 'Once for the batch layer and once for the speed layer.',
       stepId: 'lambda',
@@ -157,10 +157,10 @@ export const pipelineArchitectures: TechnicalTopic = {
       id: 'pipe-kappa',
       prompt: 'How does a Kappa architecture reprocess history?',
       options: [
-        'Replay the log through a new job version, then switch over',
         'Run a separate batch layer',
-        'Restore from a database backup',
         'It can’t',
+        'Restore from a database backup',
+        'Replay the log through a new job version, then switch over',
       ],
       answer: 'Replay the log through a new job version, then switch over',
       explanation: 'It needs long retention and a capable stream engine.',
@@ -169,7 +169,7 @@ export const pipelineArchitectures: TechnicalTopic = {
     {
       id: 'pipe-alo',
       prompt: 'With at-least-once processing, how do you avoid double counting in the output?',
-      options: ['Make sinks idempotent, such as upserts by key', 'Switch to at-most-once', 'Add more partitions', 'Disable checkpoints'],
+      options: ['Switch to at-most-once', 'Disable checkpoints', 'Make sinks idempotent, such as upserts by key', 'Add more partitions'],
       answer: 'Make sinks idempotent, such as upserts by key',
       explanation: 'A replayed event then overwrites instead of adding again.',
       stepId: 'guarantees',
@@ -178,10 +178,10 @@ export const pipelineArchitectures: TechnicalTopic = {
       id: 'pipe-eo',
       prompt: 'What does “exactly-once” in Flink or Kafka Streams not cover?',
       options: [
-        'External side effects, such as sending an email',
-        'Internal state',
         'Output to a transactional sink',
         'Input offsets',
+        'External side effects, such as sending an email',
+        'Internal state',
       ],
       answer: 'External side effects, such as sending an email',
       explanation: 'Those still need idempotency.',
@@ -192,9 +192,9 @@ export const pipelineArchitectures: TechnicalTopic = {
       prompt: 'What extra safeguard does the masterclass recommend for money-related streaming data?',
       options: [
         'A daily batch that recomputes totals from source and alerts on differences',
-        'Running two stream jobs',
-        'At-most-once delivery',
         'Longer windows',
+        'At-most-once delivery',
+        'Running two stream jobs',
       ],
       answer: 'A daily batch that recomputes totals from source and alerts on differences',
       explanation: 'Reconciliation catches what guarantees miss.',
@@ -203,7 +203,7 @@ export const pipelineArchitectures: TechnicalTopic = {
     {
       id: 'pipe-simplest',
       prompt: 'Hourly data is fine for a report. What should you reach for?',
-      options: ['A scheduled SQL query in the warehouse', 'A Flink cluster', 'Kafka Streams', 'A Lambda architecture'],
+      options: ['A Lambda architecture', 'Kafka Streams', 'A scheduled SQL query in the warehouse', 'A Flink cluster'],
       answer: 'A scheduled SQL query in the warehouse',
       explanation: 'Pick the simplest tool that meets the freshness requirement.',
       stepId: 'tools',
@@ -211,7 +211,7 @@ export const pipelineArchitectures: TechnicalTopic = {
     {
       id: 'pipe-first',
       prompt: 'What should you state first when designing a data pipeline in an interview?',
-      options: ['The freshness requirement for each output', 'The tool you prefer', 'The number of Kafka partitions', 'The file format'],
+      options: ['The tool you prefer', 'The number of Kafka partitions', 'The freshness requirement for each output', 'The file format'],
       answer: 'The freshness requirement for each output',
       explanation: 'Then pick batch, micro-batch or streaming per output.',
       stepId: 'playbook',
