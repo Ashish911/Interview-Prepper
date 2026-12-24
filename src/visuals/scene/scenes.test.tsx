@@ -18,6 +18,13 @@ const steps = catalogue.sections.flatMap((section) =>
 
 const drawn = (container: HTMLElement) => container.querySelectorAll('svg path, .cl').length
 
+/**
+ * Drawing every Step twice is a couple of thousand renders, which takes longer
+ * than Vitest's 5s default on a CI runner (6–8s there, ~3s locally) and grows
+ * with the catalogue.
+ */
+const SWEEP_TIMEOUT = 30_000
+
 describe('the design’s scenes draw all the real content', () => {
   it('draws every Step’s picture, full size and (but code) as a still', () => {
     const failed: string[] = []
@@ -35,7 +42,7 @@ describe('the design’s scenes draw all the real content', () => {
       }
     }
     expect(failed).toEqual([])
-  })
+  }, SWEEP_TIMEOUT)
 
   it('draws every Module’s scene, in every Topic’s settings', () => {
     const failed: string[] = []

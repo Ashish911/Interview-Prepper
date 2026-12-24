@@ -1140,8 +1140,9 @@ export function SceneControl({ c, label }: { c: Control & Record<string, any>; l
       <div className="sp">
         {c.t && <span>{c.t}</span>}
         <div className="sg" role="group" aria-label={c.al}>
-          {c.items.map((b: { t: string; on: boolean; pick: () => void }) => (
-            <button key={b.t} className="bt" type="button" aria-pressed={b.on} onClick={b.pick}>
+          {c.items.map((b: { t: string; on: boolean; pick: () => void }, i: number) => (
+            // By place, not name: two bars can share one (the two l's of 'héllo').
+            <button key={i} className="bt" type="button" aria-pressed={b.on} onClick={b.pick}>
               {b.t}
             </button>
           ))}
