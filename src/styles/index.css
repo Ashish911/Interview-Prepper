@@ -1812,9 +1812,14 @@ button.pop-button:not(.pop-button--small) {
   }
 
   .player--fit {
-    /* The viewport, less the top bar and the main column's padding. */
-    height: calc(100dvh - var(--topbar-h) - 46px);
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    /* The viewport, less the top bar and the main column's padding; taller
+       only when the stage's floor below needs it. */
+    min-height: calc(100dvh - var(--topbar-h) - 46px);
+    /* Never shorter than the design's stage: interactive scenes need the room,
+       so a short screen scrolls a little instead of squeezing them. The floor
+       is on the row, not the body, so the Step tiles move down with it rather
+       than being drawn over the stage and panel. */
+    grid-template-rows: auto minmax(620px, 1fr) auto;
     gap: 16px;
   }
 
@@ -1823,16 +1828,20 @@ button.pop-button:not(.pop-button--small) {
     margin-bottom: 4px;
   }
 
-  /* Never shorter than the design's stage: interactive scenes need the room,
-     so a short screen scrolls a little instead of squeezing them. */
   .player--fit .player__body {
     flex-wrap: nowrap;
     align-items: stretch;
-    min-height: 620px;
   }
 
   .player--fit .player__body > .player__panel {
     min-width: 300px;
+  }
+
+  /* Sized by the row, never by what they hold: a long Step or a tall scene
+     scrolls or scales inside its box instead of stretching the player. */
+  .player--fit .player__stage,
+  .player--fit .player__scroll {
+    contain: size;
   }
 
   .player--fit .player__stage {
