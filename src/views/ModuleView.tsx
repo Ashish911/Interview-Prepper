@@ -5,7 +5,6 @@ import type { Module, TechnicalSection } from '../catalogue/types'
 import { useProgress } from '../progress/ProgressContext'
 import { moduleBankPath, modulePath, sectionPath, stepPath } from '../routing/paths'
 import { Link } from '../routing/Link'
-import { Icon } from './Icon'
 import { Meter } from './Meter'
 import { ModuleBankLink } from './ModuleBankLink'
 import { ModuleSkyline } from './ModuleSkyline'
@@ -14,17 +13,16 @@ import { TopicCard } from './TopicCard'
 /**
  * A Module's own page, after docs/Design: a hero with its progress, the way
  * in, and a map of the system it covers (or its skyline), then a card per
- * Topic, its Question Bank, and the Modules either side. Pointing at a Topic's
- * card lights its part of the map.
+ * Topic, its Question Bank, and the next Module. Pointing at a Topic's card
+ * lights its part of the map.
  */
 export function ModuleView({ section, module }: { section: TechnicalSection; module: Module }) {
   const progress = useProgress()
   const { done, total } = progress.completed(module)
   const [active, setActive] = useState(0)
-  // Reset asks twice: the first press arms it, the second clears everything.
+  // Reset asks twice: the first press arms it, the second clears this Module's progress.
   const [armed, setArmed] = useState(false)
   const at = section.modules.indexOf(module)
-  const previous = section.modules[at - 1]
   const next = section.modules[at + 1]
   const places = modulePlaces(section, module)
 
@@ -44,7 +42,6 @@ export function ModuleView({ section, module }: { section: TechnicalSection; mod
   const go = unfinished
     ? { to: stepPath(unfinished, progress.topic(unfinished.topic).continueAt ?? 1), text: `${started ? 'Continue with' : 'Start with'} ${unfinished.topic.title}` }
     : { to: moduleBankPath(section, module), text: 'Go to the Question Bank' }
-
 
   return (
     <div className="page page--module">
@@ -67,11 +64,11 @@ export function ModuleView({ section, module }: { section: TechnicalSection; mod
                 className="module-hero__reset"
                 onClick={() => {
                   if (!armed) return setArmed(true)
-                  progress.reset()
+                  progress.resetModule(module)
                   setArmed(false)
                 }}
               >
-                {armed ? 'Press again to clear it' : 'Reset progress'}
+                {armed ? `Press again to clear ${module.title}` : 'Reset progress'}
               </button>
             )}
             <Meter value={done} total={total} />
@@ -136,22 +133,13 @@ export function ModuleView({ section, module }: { section: TechnicalSection; mod
         </section>
       )}
 
-      {(previous || next) && (
-        <nav className="module-pager" aria-label="Other Modules">
-          {previous && (
-            <Link className="module-pager__link" to={modulePath(section, previous)}>
-              <Icon name="arrow-left" />
-              <span className="truncate">{previous.title}</span>
-            </Link>
-          )}
-          {next && (
-            <Link className="module-pager__link module-pager__next" to={modulePath(section, next)}>
-              <span className="truncate">Next: {next.title}</span>
-              <Icon name="arrow-right" />
-            </Link>
-          )}
-        </nav>
-      )}
+      <p className="module-next">
+        {next ? (
+          <Link to={modulePath(section, next)}>Next Module: {next.title}</Link>
+        ) : (
+          <Link to={sectionPath(section)}>Back to all Modules</Link>
+        )}
+      </p>
     </div>
   )
 }

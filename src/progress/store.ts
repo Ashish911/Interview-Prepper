@@ -1,4 +1,4 @@
-import type { Topic } from '../catalogue/types'
+import type { Module, Topic } from '../catalogue/types'
 
 /**
  * The progress store: the only code that reads or writes progress in browser
@@ -104,4 +104,13 @@ export function resultOf(progress: Progress, questionId: string): boolean | unde
 
 export function withResult(progress: Progress, questionId: string, right: boolean): Progress {
   return { ...progress, results: { ...progress.results, [questionId]: right } }
+}
+
+/** Progress with one Module's Steps and results cleared, and every other Module's kept. */
+export function withoutModule(progress: Progress, module: Module): Progress {
+  const topicIds = new Set(module.topics.map((topic) => topic.id))
+  const questionIds = new Set(module.topics.flatMap((topic) => topic.questions.map((question) => question.id)))
+  const keep = <T>(record: Readonly<Record<string, T>>, ids: ReadonlySet<string>) =>
+    Object.fromEntries(Object.entries(record).filter(([id]) => !ids.has(id)))
+  return { steps: keep(progress.steps, topicIds), results: keep(progress.results, questionIds) }
 }

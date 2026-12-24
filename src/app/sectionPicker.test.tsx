@@ -61,11 +61,11 @@ describe('Section picker', () => {
   it('steps on to the next Module from a Module page', async () => {
     const { user } = renderApp('/system-design/caching', { catalogue: withTwoSystemDesignModules })
 
-    await user.click(screen.getByRole('link', { name: 'Next: Queues' }))
+    await user.click(screen.getByRole('link', { name: 'Next Module: Queues' }))
 
     expect(screen.getByRole('heading', { level: 1, name: 'Queues' })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: /Next:/ })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Caching' })).toHaveAttribute('href', '#/system-design/caching')
+    expect(screen.queryByRole('link', { name: /Next Module/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back to all Modules' })).toHaveAttribute('href', '#/system-design')
   })
 })
 

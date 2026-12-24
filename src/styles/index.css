@@ -1213,20 +1213,16 @@ button.pop-button:not(.pop-button--small) {
   }
 }
 
-/* The Modules either side: semibold text links underlined in the accent, the design's "next module" link. */
-.module-pager {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 4px;
+/* The next Module: a semibold text link, right-aligned and underlined in the accent, as in the design. */
+.module-next {
+  margin: 4px 0 0;
+  text-align: right;
   font-weight: 600;
 }
 
-.module-pager__link {
+.module-next a {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
   max-width: 100%;
   min-height: 44px;
   text-decoration: underline;
@@ -1235,12 +1231,8 @@ button.pop-button:not(.pop-button--small) {
   text-underline-offset: 5px;
 }
 
-.module-pager__link:hover {
+.module-next a:hover {
   color: var(--accent-ink);
-}
-
-.module-pager__next {
-  margin-left: auto;
 }
 
 /* The Module bank card's button carries words only, as in the design. */
