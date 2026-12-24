@@ -122,7 +122,7 @@ export const encryptionAtRest: TechnicalTopic = {
     {
       id: 'rest-dek',
       prompt: 'In envelope encryption, what is stored next to the ciphertext?',
-      options: ['The data key, encrypted under the KMS key', 'The plaintext data key', 'The KMS master key', 'Nothing'],
+      options: ['The data key, encrypted under the KMS key', 'Nothing', 'The plaintext data key', 'The KMS master key'],
       answer: 'The data key, encrypted under the KMS key',
       explanation: 'Only KMS can unwrap it, and that call is authorised and logged.',
       stepId: 'envelope',
@@ -130,7 +130,7 @@ export const encryptionAtRest: TechnicalTopic = {
     {
       id: 'rest-bulk',
       prompt: 'Where is the bulk data encrypted in envelope encryption?',
-      options: ['Locally in the app, with the data key', 'Inside KMS', 'In the HSM', 'In the database engine'],
+      options: ['In the HSM', 'Locally in the app, with the data key', 'In the database engine', 'Inside KMS'],
       answer: 'Locally in the app, with the data key',
       explanation: 'Big data never travels to KMS.',
       stepId: 'envelope',
@@ -139,9 +139,9 @@ export const encryptionAtRest: TechnicalTopic = {
       id: 'rest-rotate',
       prompt: 'Why doesn’t rotating the KMS master key force re-encrypting all data?',
       options: [
-        'The master key only wraps data keys, not the data itself',
         'KMS keys never rotate',
         'Data is stored unencrypted',
+        'The master key only wraps data keys, not the data itself',
         'Rotation is only for TLS',
       ],
       answer: 'The master key only wraps data keys, not the data itself',
@@ -151,7 +151,7 @@ export const encryptionAtRest: TechnicalTopic = {
     {
       id: 'rest-field',
       prompt: 'Which layer protects SSNs from database admins and SQL injection dumps?',
-      options: ['Application / field-level encryption', 'Volume encryption', 'Database TDE', 'TLS'],
+      options: ['TLS', 'Volume encryption', 'Application / field-level encryption', 'Database TDE'],
       answer: 'Application / field-level encryption',
       explanation: 'Lower layers decrypt transparently for anyone with database access.',
       stepId: 'layers',
@@ -159,7 +159,7 @@ export const encryptionAtRest: TechnicalTopic = {
     {
       id: 'rest-pci',
       prompt: 'How do you keep most systems out of PCI scope?',
-      options: ['Tokenisation: systems hold a token, the card number lives in a vault', 'Volume encryption', 'Shorter passwords', 'HSTS'],
+      options: ['Tokenisation: systems hold a token, the card number lives in a vault', 'Volume encryption', 'HSTS', 'Shorter passwords'],
       answer: 'Tokenisation: systems hold a token, the card number lives in a vault',
       explanation: 'Systems that only need a reference never touch card data.',
       stepId: 'layers',
@@ -167,7 +167,7 @@ export const encryptionAtRest: TechnicalTopic = {
     {
       id: 'rest-blind',
       prompt: 'How can you find a record by an encrypted email without decrypting every row?',
-      options: ['Store a keyed HMAC of the value as a blind index', 'Store the email in plaintext too', 'Decrypt the whole table', 'Use SHA-256 without a key'],
+      options: ['Store the email in plaintext too', 'Decrypt the whole table', 'Use SHA-256 without a key', 'Store a keyed HMAC of the value as a blind index'],
       answer: 'Store a keyed HMAC of the value as a blind index',
       explanation: 'Exact matches work; the key stops outsiders brute-forcing it.',
       stepId: 'keys',

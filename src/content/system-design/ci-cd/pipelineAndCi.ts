@@ -126,10 +126,10 @@ steps:
       id: 'ci-delivery',
       prompt: 'What separates continuous delivery from continuous deployment?',
       options: [
-        'In delivery a person decides when to release; in deployment every passing build ships automatically',
-        'Delivery has no tests',
         'Deployment has no CI',
+        'Delivery has no tests',
         'They are the same',
+        'In delivery a person decides when to release; in deployment every passing build ships automatically',
       ],
       answer: 'In delivery a person decides when to release; in deployment every passing build ships automatically',
       explanation: 'In both, every passing build is releasable.',
@@ -140,8 +140,8 @@ steps:
       prompt: 'Why build the artefact once and promote it?',
       options: [
         'Rebuilding per environment means production runs something you never tested',
-        'Builds are expensive',
         'Staging can’t run images',
+        'Builds are expensive',
         'Signing only works once',
       ],
       answer: 'Rebuilding per environment means production runs something you never tested',
@@ -151,7 +151,7 @@ steps:
     {
       id: 'ci-dora',
       prompt: 'Which is a DORA metric?',
-      options: ['Change failure rate', 'Lines of code per day', 'Number of microservices', 'Test coverage'],
+      options: ['Change failure rate', 'Number of microservices', 'Test coverage', 'Lines of code per day'],
       answer: 'Change failure rate',
       explanation: 'Also deployment frequency, lead time for changes and time to restore.',
       stepId: 'dora',
@@ -159,7 +159,7 @@ steps:
     {
       id: 'ci-feedback',
       prompt: 'Roughly how fast should PR feedback be?',
-      options: ['Under about 10 minutes', 'Under an hour', 'Overnight', 'Within a week'],
+      options: ['Under an hour', 'Within a week', 'Overnight', 'Under about 10 minutes'],
       answer: 'Under about 10 minutes',
       explanation: 'CI only works if it’s fast and trusted.',
       stepId: 'fast-ci',
@@ -167,7 +167,7 @@ steps:
     {
       id: 'ci-trunk',
       prompt: 'In trunk-based development, how is unfinished work merged safely?',
-      options: ['Hidden behind feature flags', 'Kept on a long-running branch', 'Merged without tests', 'Committed straight to production'],
+      options: ['Merged without tests', 'Committed straight to production', 'Kept on a long-running branch', 'Hidden behind feature flags'],
       answer: 'Hidden behind feature flags',
       explanation: 'Branches live hours to a day or two.',
       stepId: 'fast-ci',
@@ -175,7 +175,7 @@ steps:
     {
       id: 'ci-oidc',
       prompt: 'How should CI get credentials for AWS?',
-      options: ['OIDC federation to an IAM role', 'Stored access keys', 'A shared admin password', 'The developer’s laptop'],
+      options: ['Stored access keys', 'A shared admin password', 'OIDC federation to an IAM role', 'The developer’s laptop'],
       answer: 'OIDC federation to an IAM role',
       explanation: 'No long-lived keys stored in CI.',
       stepId: 'supply-chain',

@@ -125,8 +125,8 @@ aws cloudfront create-invalidation \\
       id: 'inv-best',
       prompt: 'What is the best way to invalidate a CDN-cached CSS file?',
       options: [
-        'Never invalidate it: put a content hash in the filename so each change gets a new URL',
         'Path invalidation on every deploy',
+        'Never invalidate it: put a content hash in the filename so each change gets a new URL',
         'A short TTL on the CSS',
         'Vary on the deploy version header',
       ],
@@ -137,7 +137,7 @@ aws cloudfront create-invalidation \\
     {
       id: 'inv-rollback',
       prompt: 'Which approach makes rolling back a deploy instant?',
-      options: ['Versioned URLs', 'Path invalidation', 'Tag-based purge', 'A 1-year TTL on HTML'],
+      options: ['Versioned URLs', 'Tag-based purge', 'Path invalidation', 'A 1-year TTL on HTML'],
       answer: 'Versioned URLs',
       explanation: 'Each version’s files have their own names, so the old HTML points straight back at the old files.',
       stepId: 'versioned-swr',
@@ -148,8 +148,8 @@ aws cloudfront create-invalidation \\
       options: [
         'A short TTL plus stale-while-revalidate',
         'A 1-year TTL with immutable',
-        'Path invalidation',
         'no-store on everything',
+        'Path invalidation',
       ],
       answer: 'A short TTL plus stale-while-revalidate',
       explanation: 'It suits anything with a stable URL, like HTML.',
@@ -158,7 +158,7 @@ aws cloudfront create-invalidation \\
     {
       id: 'inv-tag',
       prompt: 'Product 123 changes, and you want to purge every cached object about it without listing their URLs. What do you use?',
-      options: ['Tag-based purge (surrogate keys)', 'Path invalidation on /*', 'A shorter max-age', 'Origin Shield'],
+      options: ['Tag-based purge (surrogate keys)', 'Path invalidation on /*', 'Origin Shield', 'A shorter max-age'],
       answer: 'Tag-based purge (surrogate keys)',
       explanation: 'Fastly and Cloudflare Enterprise purge everything tagged product-123.',
       stepId: 'purges',
@@ -167,10 +167,10 @@ aws cloudfront create-invalidation \\
       id: 'inv-path-cons',
       prompt: 'Why is path invalidation last on the list?',
       options: [
-        'Propagation isn’t instant, it costs beyond a free tier, and you’ll eventually forget a path',
+        'It disables caching for an hour',
         'It doesn’t work on CloudFront',
         'It deletes the origin’s files',
-        'It disables caching for an hour',
+        'Propagation isn’t instant, it costs beyond a free tier, and you’ll eventually forget a path',
       ],
       answer: 'Propagation isn’t instant, it costs beyond a free tier, and you’ll eventually forget a path',
       explanation: 'It works, but relying on it for every deploy is fragile.',
@@ -180,10 +180,10 @@ aws cloudfront create-invalidation \\
       id: 'inv-blank-page',
       prompt: 'After a deploy, the HTML references main.abc.js, which returns 404. How do you prevent it?',
       options: [
-        'Upload assets first, publish HTML last, and keep old assets for a while',
-        'Invalidate /* after every deploy',
         'Give HTML a 1-year TTL',
         'Serve assets with no-store',
+        'Invalidate /* after every deploy',
+        'Upload assets first, publish HTML last, and keep old assets for a while',
       ],
       answer: 'Upload assets first, publish HTML last, and keep old assets for a while',
       explanation: 'The HTML went live before the files it points to existed, or old files were deleted too soon.',

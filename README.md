@@ -1,6 +1,6 @@
 # Interview-Prepper
 
-A personal, interactive revision book for technical and behavioural interviews. Each **Topic** is a short run of **Steps** with animated isometric visuals or code samples, and each technical Topic ends in a multiple-choice **Question Bank**. The design follows [Ashish's portfolio](https://ashish-dongol-portfolio2026.vercel.app): a night HUD in IBM Plex Mono, with a day mode. The isometric visuals were first inspired by Dilum Sanjaya's [designed-to-scale](https://designed-to-scale.vercel.app) and [Algo Lab](https://byte-sized-algorithms.vercel.app).
+A personal, interactive revision book for technical and behavioural interviews. Each **Topic** is a short run of **Steps** with animated isometric visuals or code samples, and each technical Topic ends in a multiple-choice **Question Bank**. The design follows the learner's own design exports in `docs/Design/` (not committed): black, white and one blue accent, in IBM Plex Sans and Mono, with a night mode. The isometric visuals were first inspired by Dilum Sanjaya's [designed-to-scale](https://designed-to-scale.vercel.app) and [Algo Lab](https://byte-sized-algorithms.vercel.app).
 
 The spec is [#1](https://github.com/Ashish911/Interview-Prepper/issues/1). Domain terms (Section, Module, Topic, Step, Question, Question Bank, Story, Source Document) are defined in [`GLOSSARY.md`](GLOSSARY.md), and the decisions behind them are in [`docs/adr/`](docs/adr).
 
@@ -59,7 +59,10 @@ src/
   progress/     The progress store: the only code that touches localStorage
   routing/      Hash routing, paths and route resolution
   views/        Section picker, sidebar, Step player, Question Bank, Stories
-  visuals/      Hand-built isometric SVG visuals
+  visuals/      Isometric visuals; scene/ holds the design's scene engine
 test/           Fake catalogue, render harness, and the Seam 3 build check
+scripts/design/ Regenerates the parts ported verbatim from a design export
 docs/source/    Source Documents
 ```
+
+When a new design export arrives, run `node scripts/design/port.mjs <export.html>`. It rewrites the files it owns (each names it in its header) from the export's own code and lesson data, so the diff shows exactly what the design changed. Page and template changes are ported by hand. Then `src/visuals/scene/scenes.test.tsx` checks that every Step, Module and Try it **Scene** still draws.

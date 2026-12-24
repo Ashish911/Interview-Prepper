@@ -37,6 +37,42 @@ export interface Module {
   /** One line saying what the Module covers, shown on its card and page. */
   readonly summary: string
   readonly topics: readonly TechnicalTopic[]
+  /**
+   * A drawing of the system the Module covers, with its Topics marked on it,
+   * for the top of the Module page. Without one, the page shows the Module's
+   * skyline.
+   */
+  readonly map?: ComponentType<ModuleMapProps>
+  /** The Module's playable scene (docs/Design): the head of its page, and the picture on its card. */
+  readonly scene?: ComponentType<ModulePictureProps>
+  /** The ids of the Design Interview Topics that use this Module. */
+  readonly usedIn?: readonly string[]
+  /**
+   * Each Topic's last Step leads to that Topic's own Question Bank, and the
+   * bank on to the next Topic (docs/Design, Modules 02 to 24). Otherwise the
+   * last Step leads straight to the next Topic.
+   */
+  readonly topicBanks?: boolean
+}
+
+/** How a Module's Scene is shown: full size on its page, or as a small still on its card. */
+export interface ModulePictureProps {
+  /** A small, unlabelled copy for a card. */
+  readonly mini?: boolean
+  /** Draws at once, with no easing and no moving packets. */
+  readonly still?: boolean
+}
+
+export interface ModuleMapProps {
+  /** The Topic being pointed at, 1-based in study order, or 0 for none. */
+  readonly active: number
+  readonly onActive: (topic: number) => void
+}
+
+/** One path of an isometric drawing, painted like the scenes (e.g. "p ml"). */
+export interface ArtPath {
+  readonly paint: string
+  readonly d: string
 }
 
 interface TopicBase {
@@ -50,6 +86,10 @@ interface TopicBase {
 export interface TechnicalTopic extends TopicBase {
   readonly kind: 'technical'
   readonly questions: readonly Question[]
+  /** The picture on the Topic's card, in a 200 × 170 box. Without one, the card shows its first Step's glyph. */
+  readonly art?: readonly ArtPath[]
+  /** The id of the Step whose illustration goes on the Topic's card, when not the first's. */
+  readonly card?: string
 }
 
 /** A Behavioural Topic: points to Stories, never has Questions. */
@@ -69,6 +109,29 @@ export interface Step {
   readonly callout?: Callout
   /** At most one illustration: a single optional field makes two unrepresentable. */
   readonly illustration?: Illustration
+  /**
+   * The small picture on the Step's tile, drawn in an 84 × 46 box. Without
+   * one, the tile shows a stock glyph for what the Step illustrates.
+   */
+  readonly glyph?: readonly GlyphPath[]
+  /**
+   * A playable scene the Step opens in, with its illustration a toggle away
+   * ("Try it" and "Diagram"). Steps sharing one keep it on stage as they change.
+   */
+  readonly tryIt?: Visual
+}
+
+/**
+ * How one path of a tile glyph is painted: an ink side, a paper top, the
+ * accent (lit), or a line, in ink or the accent. Tiles swap ink and paper
+ * when they are the current one.
+ */
+export type GlyphTone = 'side' | 'top' | 'lit' | 'top-lit' | 'line' | 'line-lit' | 'dashed'
+
+export interface GlyphPath {
+  readonly tone: GlyphTone
+  /** SVG path data in the glyph's 84 × 46 box. */
+  readonly d: string
 }
 
 export type CalloutKind = 'key-idea' | 'watch-out'
@@ -122,7 +185,14 @@ export interface VisualProps {
   /** 0-based index of the current Step. */
   readonly index: number
   readonly total: number
+  /** Settings to open an interactive visual in, such as a Question's situation. */
+  readonly setup?: SceneSetup
+  /** Keeps an interactive visual's settings apart from the lesson's, e.g. per Question. */
+  readonly tag?: string
 }
+
+/** Starting settings for an interactive scene: named numbers, flags and choices. */
+export type SceneSetup = Readonly<Record<string, string | number | boolean>>
 
 /**
  * A self-contained, hand-built SVG component that owns its own animation. One
@@ -141,6 +211,8 @@ export interface Question {
   readonly explanation: string
   /** The id of the Step in the same Topic that teaches this. */
   readonly stepId: string
+  /** Settings to open the teaching Step's interactive scene in, showing this Question's situation. */
+  readonly setup?: SceneSetup
 }
 
 export interface Story {

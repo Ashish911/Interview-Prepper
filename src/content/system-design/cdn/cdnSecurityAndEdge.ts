@@ -177,7 +177,7 @@ export const cdnSecurityAndEdge: TechnicalTopic = {
     {
       id: 'sec-shield',
       prompt: 'Which DDoS protection does CloudFront include?',
-      options: ['Shield Standard', 'Shield Advanced', 'GuardDuty', 'None: you must add it'],
+      options: ['None: you must add it', 'Shield Advanced', 'Shield Standard', 'GuardDuty'],
       answer: 'Shield Standard',
       explanation: 'Volumetric attacks are absorbed across the whole edge network.',
       stepId: 'ddos-waf',
@@ -186,10 +186,10 @@ export const cdnSecurityAndEdge: TechnicalTopic = {
       id: 'sec-oac',
       prompt: 'How do you make sure only your CloudFront distribution can read an S3 origin?',
       options: [
-        'Origin Access Control plus a bucket policy that allows only the distribution',
-        'Make the bucket public and rely on the WAF',
         'Signed cookies on the bucket',
         'A Vary header',
+        'Make the bucket public and rely on the WAF',
+        'Origin Access Control plus a bucket policy that allows only the distribution',
       ],
       answer: 'Origin Access Control plus a bucket policy that allows only the distribution',
       explanation: 'The bucket refuses anything that doesn’t come through the distribution.',
@@ -199,10 +199,10 @@ export const cdnSecurityAndEdge: TechnicalTopic = {
       id: 'sec-alb',
       prompt: 'How do you lock an ALB origin down to CloudFront?',
       options: [
+        'Give the ALB a private DNS name only',
         'Allow only CloudFront’s managed prefix list, and require a secret header',
         'Use Origin Access Control',
         'Turn on sticky sessions',
-        'Give the ALB a private DNS name only',
       ],
       answer: 'Allow only CloudFront’s managed prefix list, and require a secret header',
       explanation: 'OAC is for S3. For an ALB, filter by CloudFront’s addresses and a header only it sends.',
@@ -211,7 +211,7 @@ export const cdnSecurityAndEdge: TechnicalTopic = {
     {
       id: 'sec-signed',
       prompt: 'Paid videos must be downloadable only for a limited time by paying users. What do you use?',
-      options: ['Signed URLs or signed cookies', 'Cache-Control: private', 'A WAF geo rule', 'Origin Shield'],
+      options: ['A WAF geo rule', 'Origin Shield', 'Signed URLs or signed cookies', 'Cache-Control: private'],
       answer: 'Signed URLs or signed cookies',
       explanation: 'They grant time-limited access to private content.',
       stepId: 'signed-tls',
@@ -219,7 +219,7 @@ export const cdnSecurityAndEdge: TechnicalTopic = {
     {
       id: 'sec-cff',
       prompt: 'You need URL rewrites and JWT checks at every POP, at millions of requests per second. Which runs it?',
-      options: ['CloudFront Functions', 'Lambda@Edge', 'An ALB rule', 'A Lambda in your Region'],
+      options: ['An ALB rule', 'CloudFront Functions', 'Lambda@Edge', 'A Lambda in your Region'],
       answer: 'CloudFront Functions',
       explanation: 'They run at every edge location in under a millisecond.',
       stepId: 'edge-functions',
@@ -227,7 +227,7 @@ export const cdnSecurityAndEdge: TechnicalTopic = {
     {
       id: 'sec-lae',
       prompt: 'You need to resize images and call another service at the edge. Which runs it?',
-      options: ['Lambda@Edge', 'CloudFront Functions', 'A WAF rule', 'A cache policy'],
+      options: ['CloudFront Functions', 'A cache policy', 'Lambda@Edge', 'A WAF rule'],
       answer: 'Lambda@Edge',
       explanation: 'Network calls, larger code and more time need Lambda@Edge at the regional edge caches.',
       stepId: 'which-edge',
@@ -236,10 +236,10 @@ export const cdnSecurityAndEdge: TechnicalTopic = {
       id: 'sec-flash-sale',
       prompt: 'A flash sale expires a hot page and 20,000 requests hit at once. Which CDN features protect the origin?',
       options: [
-        'Request collapsing at regional caches, Origin Shield, and stale-while-revalidate',
-        'Path invalidation and a shorter TTL',
         'Vary: Cookie and no-store',
         'Signed URLs and geo-blocking',
+        'Request collapsing at regional caches, Origin Shield, and stale-while-revalidate',
+        'Path invalidation and a shorter TTL',
       ],
       answer: 'Request collapsing at regional caches, Origin Shield, and stale-while-revalidate',
       explanation: 'One fetch per object reaches the origin, and users get the stale copy while it refreshes.',

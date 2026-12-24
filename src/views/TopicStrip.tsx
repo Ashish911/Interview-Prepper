@@ -1,10 +1,11 @@
-import { motion } from 'motion/react'
-import type { CSSProperties } from 'react'
-import type { TopicPlace } from '../catalogue/types'
+import { hasTopicBank } from '../catalogue/places'
+import type { GlyphPath, GlyphTone, Step, TopicPlace } from '../catalogue/types'
+import { useProgress } from '../progress/ProgressContext'
 import { stepPath, topicBankPath } from '../routing/paths'
 import { Link } from '../routing/Link'
-import { Icon } from './Icon'
-import { spring } from './motion'
+import { STOCK_GLYPHS } from '../visuals/glyphs'
+import { designOf } from '../visuals/scene/designedVisual'
+import { stepGlyph } from '../visuals/scene/thumb'
 
 interface TopicStripProps {
   readonly place: TopicPlace
@@ -15,63 +16,87 @@ interface TopicStripProps {
 interface Stop {
   readonly key: string
   readonly to: string
-  readonly number: string | null
+  readonly number: string
   readonly title: string
+  readonly glyph: readonly GlyphPath[]
 }
 
 /**
- * Every stop of a Topic in one row: its Steps, then its Question Bank when it
- * has one, so the bank reads as the Topic's last slide. It spans the full
- * width; on a narrow stage the titles give way to numbers, with the current
- * stop's title spelled out underneath.
+ * A Topic's Steps as a row of tiles, as in docs/Design. Each tile shows the
+ * Step's own glyph, or one drawn from its picture's data, or a stock one; the
+ * current tile is inked in. A Topic of more than eight Steps shows names only.
+ * Tiles wrap onto more rows on a narrow screen. In a Module with Topic banks,
+ * Steps already seen carry an accent line and the Topic's Question Bank is the
+ * last tile; elsewhere no tile is current on the bank.
  */
 export function TopicStrip({ place, current }: TopicStripProps) {
   const { topic } = place
+  const { reached } = useProgress().topic(topic)
+  const banked = hasTopicBank(place)
+  // As in the design, only Modules with Topic banks trade glyphs for names on long Topics.
+  const many = Boolean(place.module?.topicBanks) && topic.steps.length > 8
   const stops: Stop[] = topic.steps.map((step, i) => ({
     key: step.id,
     to: stepPath(place, i + 1),
     number: String(i + 1),
     title: step.heading,
+    glyph: many ? [] : (step.glyph ?? drawnGlyph(step)),
   }))
-  if (topic.kind === 'technical' && topic.questions.length > 0) {
-    stops.push({ key: 'question-bank', to: topicBankPath(place), number: null, title: 'Question Bank' })
-  }
-  const at = current === 'bank' ? stops.length - 1 : current
-  // How far along the line the lit part reaches: 0 at the first stop, 1 at the last.
-  const reach = stops.length > 1 ? at / (stops.length - 1) : 1
+  if (banked)
+    stops.push({ key: 'bank', to: topicBankPath(place), number: '', title: 'Question Bank', glyph: many ? [] : BANK_GLYPH })
+  const at = current === 'bank' ? (banked ? stops.length - 1 : -1) : current
+  const past = banked ? reached : 0
 
   return (
-    <nav className="step-strip card" aria-label="Steps">
-      <div className="step-strip__head">
-        <p className="step-strip__label">In this Topic</p>
-        <p className="step-strip__where" aria-hidden="true">
-          <span className="step-strip__where-number">{stops[at].number ?? <Icon name="list-checks" />}</span>
-          {stops[at].title}
-        </p>
-      </div>
-      <div className="step-strip__rail" style={{ '--stops': stops.length } as CSSProperties}>
-        {/* The line joining the stops, lit up to the current one. */}
-        <span className="step-strip__track" aria-hidden="true">
-          <motion.span className="step-strip__lit" initial={false} animate={{ scaleX: reach }} transition={spring} />
-        </span>
-        <ol className="step-strip__list">
-          {stops.map((stop, i) => (
-            <li key={stop.key} className="step-strip__item" data-state={stopState(i, at)} data-bank={stop.number === null}>
-              <Link to={stop.to} aria-current={i === at ? 'step' : undefined}>
-                <span className="step-strip__number">
-                  {i === at && (
-                    <motion.span className="step-strip__marker" layoutId={`strip-marker:${topic.id}`} transition={spring} />
-                  )}
-                  <span className="step-strip__glyph">{stop.number ?? <Icon name="list-checks" />}</span>
-                </span>
-                <span className="step-strip__title">{stop.title}</span>
-              </Link>
-            </li>
-          ))}
-        </ol>
-      </div>
+    <nav className={many ? 'step-strip step-strip--many' : 'step-strip'} aria-label="Steps">
+      <ol className="step-strip__list">
+        {stops.map((stop, i) => (
+          <li key={stop.key} className="step-strip__item" data-state={stopState(i, at)} data-past={i < past && i !== at}>
+            <Link to={stop.to} aria-current={i === at ? 'step' : undefined}>
+              {stop.glyph.length > 0 && (
+                <svg className="step-strip__glyph" viewBox="0 0 84 46" aria-hidden="true">
+                  {stop.glyph.map((path, j) => (
+                    <path key={j} className={GLYPH_CLASS[path.tone]} d={path.d} />
+                  ))}
+                </svg>
+              )}
+              <span className="step-strip__title">
+                {stop.number && <i className="step-strip__number">{stop.number}</i>}
+                {stop.title}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ol>
     </nav>
   )
+}
+
+const GLYPH_CLASS: Record<GlyphTone, string> = {
+  side: 'glyph__side',
+  top: 'glyph__top',
+  lit: 'glyph__lit',
+  'top-lit': 'glyph__top glyph__top--lit',
+  line: 'glyph__line',
+  'line-lit': 'glyph__line glyph__line--lit',
+  dashed: 'glyph__dashed',
+}
+
+/** The design's tile for a Topic's Question Bank: two ticked boxes and their lines. */
+const BANK_GLYPH: readonly GlyphPath[] = [
+  { tone: 'line', d: 'M10 8h9v9h-9ZM10 28h9v9h-9ZM30 12h42M30 32h30' },
+  { tone: 'line-lit', d: 'M12 12l3 3l6 -7' },
+]
+
+/** A small drawing of the Step's picture, made from its data, or a stock glyph. */
+function drawnGlyph(step: Step): readonly GlyphPath[] {
+  const v = designOf(step)
+  return v ? stepGlyph(v) : stockGlyph(step)
+}
+
+function stockGlyph(step: Step): readonly GlyphPath[] {
+  if (!step.illustration) return STOCK_GLYPHS.text
+  return step.illustration.kind === 'code' ? STOCK_GLYPHS.code : STOCK_GLYPHS.visual
 }
 
 function stopState(i: number, current: number) {

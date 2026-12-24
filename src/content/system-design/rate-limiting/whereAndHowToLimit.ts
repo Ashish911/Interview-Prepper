@@ -143,7 +143,7 @@ export const whereAndHowToLimit: TechnicalTopic = {
     {
       id: 'rle-edge',
       prompt: 'What does an edge rate limit (WAF, per IP) mainly stop?',
-      options: ['Floods, bots and crude DDoS', 'Plan-tier overuse', 'Expensive endpoint abuse by logged-in users', 'Partner API throttling'],
+      options: ['Partner API throttling', 'Plan-tier overuse', 'Floods, bots and crude DDoS', 'Expensive endpoint abuse by logged-in users'],
       answer: 'Floods, bots and crude DDoS',
       explanation: 'It’s coarse and cheap. Precise, business-aware limits live nearer the service.',
       stepId: 'layers',
@@ -151,7 +151,7 @@ export const whereAndHowToLimit: TechnicalTopic = {
     {
       id: 'rle-partner',
       prompt: 'Your service calls a partner limited to 50 requests per second. Where do you limit?',
-      options: ['Outbound: a client-side limiter or a queue', 'At your CDN', 'At the partner', 'Nowhere'],
+      options: ['At the partner', 'Outbound: a client-side limiter or a queue', 'Nowhere', 'At your CDN'],
       answer: 'Outbound: a client-side limiter or a queue',
       explanation: 'Otherwise you get throttled or banned by the third party.',
       stepId: 'layers',
@@ -161,9 +161,9 @@ export const whereAndHowToLimit: TechnicalTopic = {
       prompt: 'Why is limiting by IP alone a poor choice for a mobile app’s API?',
       options: [
         'Carriers put thousands of users behind one IP, and attackers rotate IPs',
-        'Mobile apps have no IP',
         'IPs are too long to store',
         'It’s too accurate',
+        'Mobile apps have no IP',
       ],
       answer: 'Carriers put thousands of users behind one IP, and attackers rotate IPs',
       explanation: 'Use user ID or API key, with IP as a coarse outer layer.',
@@ -173,10 +173,10 @@ export const whereAndHowToLimit: TechnicalTopic = {
       id: 'rle-login',
       prompt: 'How should /login be limited?',
       options: [
+        'Not at all',
+        'Per tenant only',
         'Per account and per IP, e.g. 5 attempts per 15 minutes',
         'Per IP only',
-        'Per tenant only',
-        'Not at all',
       ],
       answer: 'Per account and per IP, e.g. 5 attempts per 15 minutes',
       explanation: 'Sensitive endpoints get stricter, endpoint-specific limits.',
@@ -185,7 +185,7 @@ export const whereAndHowToLimit: TechnicalTopic = {
     {
       id: 'rle-cost',
       prompt: 'How does GitHub’s GraphQL API rate limit?',
-      options: ['By query complexity: cost-based tokens', 'Per request only', 'Per IP only', 'It doesn’t'],
+      options: ['Per request only', 'By query complexity: cost-based tokens', 'Per IP only', 'It doesn’t'],
       answer: 'By query complexity: cost-based tokens',
       explanation: 'Charge each request tokens proportional to its cost.',
       stepId: 'cost-priority',
@@ -194,10 +194,10 @@ export const whereAndHowToLimit: TechnicalTopic = {
       id: 'rle-local',
       prompt: 'What’s the weakness of local limits (each of N servers enforcing limit ÷ N)?',
       options: [
+        'Race conditions in Lua',
+        'Redis becomes critical',
         'Inaccurate when traffic is uneven or N changes during autoscaling',
         'High latency per request',
-        'Redis becomes critical',
-        'Race conditions in Lua',
       ],
       answer: 'Inaccurate when traffic is uneven or N changes during autoscaling',
       explanation: 'In return there’s zero added latency and no dependency.',
@@ -206,7 +206,7 @@ export const whereAndHowToLimit: TechnicalTopic = {
     {
       id: 'rle-race',
       prompt: 'Two servers both read 99 and both allow request 100. What prevents this?',
-      options: ['An atomic operation: INCR, a Lua script, or a conditional write', 'A longer window', 'More servers', 'A bigger limit'],
+      options: ['More servers', 'A longer window', 'An atomic operation: INCR, a Lua script, or a conditional write', 'A bigger limit'],
       answer: 'An atomic operation: INCR, a Lua script, or a conditional write',
       explanation: 'A separate GET, compare and SET races.',
       stepId: 'race',
@@ -214,7 +214,7 @@ export const whereAndHowToLimit: TechnicalTopic = {
     {
       id: 'rle-fail',
       prompt: 'Redis is unreachable. What should the login-attempt limiter do?',
-      options: ['Fail closed: reject', 'Fail open: allow everything', 'Wait for Redis', 'Disable logins permanently'],
+      options: ['Fail closed: reject', 'Fail open: allow everything', 'Disable logins permanently', 'Wait for Redis'],
       answer: 'Fail closed: reject',
       explanation: 'Security-critical limits fail closed; general API limits usually fail open with a local fallback.',
       stepId: 'fail-open-closed',

@@ -160,7 +160,7 @@ export const failuresAndChoosingAQueue: TechnicalTopic = {
     {
       id: 'mqf-poison',
       prompt: 'A message has malformed JSON. What should happen?',
-      options: ['Send it to the DLQ straight away; don’t retry', 'Retry with backoff forever', 'Ack it silently', 'Put it back at the front'],
+      options: ['Send it to the DLQ straight away; don’t retry', 'Retry with backoff forever', 'Put it back at the front', 'Ack it silently'],
       answer: 'Send it to the DLQ straight away; don’t retry',
       explanation: 'It’s a permanent failure, a poison message: retrying can’t fix it.',
       stepId: 'classify',
@@ -168,7 +168,7 @@ export const failuresAndChoosingAQueue: TechnicalTopic = {
     {
       id: 'mqf-business',
       prompt: 'A “cancel order” message arrives for an already cancelled order. How do you treat it?',
-      options: ['Ack it and record the outcome; it’s not an error', 'Retry it', 'Send it to the DLQ', 'Crash the consumer'],
+      options: ['Send it to the DLQ', 'Retry it', 'Crash the consumer', 'Ack it and record the outcome; it’s not an error'],
       answer: 'Ack it and record the outcome; it’s not an error',
       explanation: 'A business rejection is a normal outcome.',
       stepId: 'classify',
@@ -176,7 +176,7 @@ export const failuresAndChoosingAQueue: TechnicalTopic = {
     {
       id: 'mqf-dlq-alarm',
       prompt: 'What alarm belongs on every dead-letter queue?',
-      options: ['DLQ depth greater than 0', 'CPU above 80%', 'Queue empty', 'More than 1,000 messages'],
+      options: ['CPU above 80%', 'Queue empty', 'More than 1,000 messages', 'DLQ depth greater than 0'],
       answer: 'DLQ depth greater than 0',
       explanation: 'Any message there needs a human to look.',
       stepId: 'dlq',
@@ -185,10 +185,10 @@ export const failuresAndChoosingAQueue: TechnicalTopic = {
       id: 'mqf-redrive',
       prompt: 'A bad deploy sent 50,000 messages to the DLQ. How do you recover?',
       options: [
-        'Fix the bug, then redrive the DLQ messages back for reprocessing',
+        'Purge the main queue',
         'Delete them',
         'Raise maxReceiveCount',
-        'Purge the main queue',
+        'Fix the bug, then redrive the DLQ messages back for reprocessing',
       ],
       answer: 'Fix the bug, then redrive the DLQ messages back for reprocessing',
       explanation: 'The DLQ preserved them; SQS has redrive built in.',
@@ -198,10 +198,10 @@ export const failuresAndChoosingAQueue: TechnicalTopic = {
       id: 'mqf-visibility',
       prompt: 'What happens if the visibility timeout is shorter than processing time?',
       options: [
-        'A slow message is processed twice in parallel',
         'The message is lost',
-        'It goes straight to the DLQ',
+        'A slow message is processed twice in parallel',
         'The queue stops delivering',
+        'It goes straight to the DLQ',
       ],
       answer: 'A slow message is processed twice in parallel',
       explanation: 'Set it longer than worst-case processing, about 6× the Lambda timeout.',
@@ -211,10 +211,10 @@ export const failuresAndChoosingAQueue: TechnicalTopic = {
       id: 'mqf-tiered',
       prompt: 'How do you retry with growing delays in Kafka?',
       options: [
-        'Tiered retry topics (retry.1m, retry.10m, then dlq), e.g. Spring Kafka’s @RetryableTopic',
-        'Lower max.poll.records',
         'Add partitions',
+        'Lower max.poll.records',
         'Use auto-ack',
+        'Tiered retry topics (retry.1m, retry.10m, then dlq), e.g. Spring Kafka’s @RetryableTopic',
       ],
       answer: 'Tiered retry topics (retry.1m, retry.10m, then dlq), e.g. Spring Kafka’s @RetryableTopic',
       explanation: 'Immediate redelivery would hammer a struggling dependency.',
@@ -223,7 +223,7 @@ export const failuresAndChoosingAQueue: TechnicalTopic = {
     {
       id: 'mqf-signal',
       prompt: 'Which queue metric best reflects user impact?',
-      options: ['Age of the oldest message', 'Number of consumers', 'Broker CPU', 'Message size'],
+      options: ['Broker CPU', 'Number of consumers', 'Age of the oldest message', 'Message size'],
       answer: 'Age of the oldest message',
       explanation: 'It says how long the work users are waiting on has been stuck.',
       stepId: 'backpressure',
@@ -231,7 +231,7 @@ export const failuresAndChoosingAQueue: TechnicalTopic = {
     {
       id: 'mqf-choose',
       prompt: 'An order pipeline needs replay and many independent consumers of one stream. SQS or Kafka?',
-      options: ['Kafka', 'SQS', 'Either; they’re equivalent', 'Redis Pub/Sub'],
+      options: ['Either; they’re equivalent', 'Kafka', 'Redis Pub/Sub', 'SQS'],
       answer: 'Kafka',
       explanation: 'SQS deletes on ack and has no replay. For plain job queues on AWS, start with SQS.',
       stepId: 'choosing',

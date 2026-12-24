@@ -121,7 +121,7 @@ export const encryptionInTransit: TechnicalTopic = {
     {
       id: 'tls-mac',
       prompt: 'Which primitive proves a webhook came from you and wasn’t modified, using a shared secret?',
-      options: ['HMAC-SHA256', 'SHA-256', 'AES-GCM', 'Argon2id'],
+      options: ['HMAC-SHA256', 'AES-GCM', 'SHA-256', 'Argon2id'],
       answer: 'HMAC-SHA256',
       explanation: 'A MAC is a keyed hash proving integrity and origin.',
       stepId: 'primitives',
@@ -129,7 +129,7 @@ export const encryptionInTransit: TechnicalTopic = {
     {
       id: 'tls-nonce',
       prompt: 'What must you never do with AES-GCM?',
-      options: ['Reuse a nonce with the same key', 'Use a 256-bit key', 'Authenticate the ciphertext', 'Encrypt bulk data'],
+      options: ['Use a 256-bit key', 'Reuse a nonce with the same key', 'Encrypt bulk data', 'Authenticate the ciphertext'],
       answer: 'Reuse a nonce with the same key',
       explanation: 'Security collapses if a nonce repeats under one key.',
       stepId: 'primitives',
@@ -138,10 +138,10 @@ export const encryptionInTransit: TechnicalTopic = {
       id: 'tls-threat',
       prompt: 'Encryption at rest is on. Is the data safe from a compromised app server?',
       options: [
-        'No: the running app sees decrypted data',
-        'Yes, completely',
-        'Yes, if the disk is SSD',
         'Only if TLS is on',
+        'No: the running app sees decrypted data',
+        'Yes, if the disk is SSD',
+        'Yes, completely',
       ],
       answer: 'No: the running app sees decrypted data',
       explanation: 'Disk encryption protects against stolen disks, not compromised processes.',
@@ -150,7 +150,7 @@ export const encryptionInTransit: TechnicalTopic = {
     {
       id: 'tls-internal',
       prompt: 'Should traffic inside your private network use TLS?',
-      options: ['Yes: zero trust assumes the network is hostile', 'No: the network is private', 'Only for writes', 'Only across regions'],
+      options: ['Only across regions', 'No: the network is private', 'Yes: zero trust assumes the network is hostile', 'Only for writes'],
       answer: 'Yes: zero trust assumes the network is hostile',
       explanation: 'mTLS also authenticates the client.',
       stepId: 'handshake',
@@ -159,10 +159,10 @@ export const encryptionInTransit: TechnicalTopic = {
       id: 'tls-forward',
       prompt: 'What does forward secrecy guarantee?',
       options: [
-        'Recorded traffic stays safe even if the server’s private key is stolen later',
+        'Clients are authenticated',
         'The handshake takes zero round trips',
         'Certificates never expire',
-        'Clients are authenticated',
+        'Recorded traffic stays safe even if the server’s private key is stolen later',
       ],
       answer: 'Recorded traffic stays safe even if the server’s private key is stolen later',
       explanation: 'Session keys come from ephemeral ECDHE exchanges.',
@@ -171,7 +171,7 @@ export const encryptionInTransit: TechnicalTopic = {
     {
       id: 'tls-rtt',
       prompt: 'How many round trips does a fresh TLS 1.3 handshake take?',
-      options: ['One', 'Two', 'Three', 'Zero, always'],
+      options: ['Zero, always', 'One', 'Three', 'Two'],
       answer: 'One',
       explanation: 'TLS 1.2 needs two; 1.3 can resume with zero.',
       stepId: 'keys',
@@ -179,7 +179,7 @@ export const encryptionInTransit: TechnicalTopic = {
     {
       id: 'tls-reencrypt',
       prompt: 'TLS terminates at the load balancer, but you handle card data. What should you do?',
-      options: ['Re-encrypt from the load balancer to the targets', 'Nothing more', 'Disable HSTS', 'Use TLS 1.0 internally'],
+      options: ['Use TLS 1.0 internally', 'Nothing more', 'Disable HSTS', 'Re-encrypt from the load balancer to the targets'],
       answer: 'Re-encrypt from the load balancer to the targets',
       explanation: 'Or terminate in the service mesh sidecar.',
       stepId: 'certs',

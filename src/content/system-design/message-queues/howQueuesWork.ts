@@ -156,9 +156,9 @@ export const howQueuesWork: TechnicalTopic = {
       id: 'mq-decouple',
       prompt: 'The email service is down for 10 minutes. With a queue in between, what happens?',
       options: [
-        'Messages wait in the queue; nothing is lost and nothing upstream fails',
-        'Checkout fails until email recovers',
         'The queue drops the messages',
+        'Checkout fails until email recovers',
+        'Messages wait in the queue; nothing is lost and nothing upstream fails',
         'The producer retries every second',
       ],
       answer: 'Messages wait in the queue; nothing is lost and nothing upstream fails',
@@ -176,7 +176,7 @@ export const howQueuesWork: TechnicalTopic = {
     {
       id: 'mq-queue-vs-pubsub',
       prompt: 'How many consumers process each message in a point-to-point queue?',
-      options: ['Exactly one of the competing workers', 'Every subscriber gets a copy', 'None until replayed', 'Two, for safety'],
+      options: ['Every subscriber gets a copy', 'Exactly one of the competing workers', 'None until replayed', 'Two, for safety'],
       answer: 'Exactly one of the competing workers',
       explanation: 'In pub/sub, every subscriber gets its own copy.',
       stepId: 'queue-vs-pubsub',
@@ -185,10 +185,10 @@ export const howQueuesWork: TechnicalTopic = {
       id: 'mq-no-queue',
       prompt: 'When should you NOT put a queue in the path?',
       options: [
-        'When the user needs the result in the same response, like a login or search',
-        'When sending emails',
-        'When smoothing bursts into a database',
         'When processing images',
+        'When smoothing bursts into a database',
+        'When sending emails',
+        'When the user needs the result in the same response, like a login or search',
       ],
       answer: 'When the user needs the result in the same response, like a login or search',
       explanation: 'Queues decouple in time, which is exactly what those requests can’t have.',
@@ -197,7 +197,7 @@ export const howQueuesWork: TechnicalTopic = {
     {
       id: 'mq-ack',
       prompt: 'What counts as the acknowledgement in SQS?',
-      options: ['DeleteMessage after processing', 'ReceiveMessage', 'The visibility timeout expiring', 'SendMessage returning'],
+      options: ['DeleteMessage after processing', 'ReceiveMessage', 'SendMessage returning', 'The visibility timeout expiring'],
       answer: 'DeleteMessage after processing',
       explanation: 'Until then, the message is only invisible, not gone.',
       stepId: 'lifecycle',
@@ -207,9 +207,9 @@ export const howQueuesWork: TechnicalTopic = {
       prompt: 'A consumer crashes mid-message. What happens to the message?',
       options: [
         'It reappears after the visibility timeout, and another consumer gets it',
+        'The producer resends it',
         'It’s lost',
         'It goes straight to the DLQ',
-        'The producer resends it',
       ],
       answer: 'It reappears after the visibility timeout, and another consumer gets it',
       explanation: 'Manual ack after processing is what makes this safe.',
@@ -218,7 +218,7 @@ export const howQueuesWork: TechnicalTopic = {
     {
       id: 'mq-claim-check',
       prompt: 'A message’s payload is a large file. What do you do?',
-      options: ['Store it in S3 and send a pointer: the claim-check pattern', 'Split it across 100 messages', 'Compress it into the body', 'Use a bigger queue'],
+      options: ['Split it across 100 messages', 'Compress it into the body', 'Use a bigger queue', 'Store it in S3 and send a pointer: the claim-check pattern'],
       answer: 'Store it in S3 and send a pointer: the claim-check pattern',
       explanation: 'Keep message bodies small.',
       stepId: 'push-pull',
@@ -226,7 +226,7 @@ export const howQueuesWork: TechnicalTopic = {
     {
       id: 'mq-replay',
       prompt: 'You need a new consumer to replay last week’s messages. Which kind of system?',
-      options: ['A log, like Kafka or Kinesis', 'A broker, like SQS', 'Redis Pub/Sub', 'Any queue can'],
+      options: ['A log, like Kafka or Kinesis', 'Redis Pub/Sub', 'A broker, like SQS', 'Any queue can'],
       answer: 'A log, like Kafka or Kinesis',
       explanation: 'A broker deletes messages once acknowledged; a log keeps them and tracks offsets.',
       stepId: 'broker-vs-log',

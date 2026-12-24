@@ -146,7 +146,7 @@ export const scalingConnections: TechnicalTopic = {
     {
       id: 'rtc-runs-out',
       prompt: 'On a well-tuned gateway holding many idle connections, what runs out first?',
-      options: ['Memory per connection and file descriptors', 'CPU', 'Disk space', 'Database connections'],
+      options: ['Disk space', 'Database connections', 'CPU', 'Memory per connection and file descriptors'],
       answer: 'Memory per connection and file descriptors',
       explanation: 'Use an event-loop server that holds idle connections cheaply.',
       stepId: 'gateway-tier',
@@ -156,8 +156,8 @@ export const scalingConnections: TechnicalTopic = {
       prompt: 'Why authenticate a browser WebSocket with a JWT in the first message or a query token?',
       options: [
         'Browsers can’t set headers on WebSocket upgrades',
-        'JWTs are too large for headers',
         'Cookies are banned on WebSockets',
+        'JWTs are too large for headers',
         'It’s faster',
       ],
       answer: 'Browsers can’t set headers on WebSocket upgrades',
@@ -168,8 +168,8 @@ export const scalingConnections: TechnicalTopic = {
       id: 'rtc-heartbeat',
       prompt: 'Why send heartbeats every 20–30 seconds?',
       options: [
-        'So idle-timeout proxies don’t kill connections, and dead clients are detected',
         'To measure CPU load',
+        'So idle-timeout proxies don’t kill connections, and dead clients are detected',
         'To refresh JWTs',
         'To balance load',
       ],
@@ -182,9 +182,9 @@ export const scalingConnections: TechnicalTopic = {
       prompt: 'A message for user 42 is produced on gateway 1, but user 42 is connected to gateway 2. What delivers it?',
       options: [
         'A pub/sub backplane: gateway 2 is subscribed to user:42',
+        'The user polls gateway 1',
         'The load balancer forwards it',
         'Gateway 1 opens a socket to the user',
-        'The user polls gateway 1',
       ],
       answer: 'A pub/sub backplane: gateway 2 is subscribed to user:42',
       explanation: 'Redis Pub/Sub, NATS or Kafka. A connection registry is the alternative.',
@@ -193,7 +193,7 @@ export const scalingConnections: TechnicalTopic = {
     {
       id: 'rtc-registry',
       prompt: 'What’s the trade-off of a connection registry over a backplane?',
-      options: ['Lower fan-out cost, more bookkeeping', 'Higher fan-out cost, less bookkeeping', 'No trade-off', 'It needs sticky sessions'],
+      options: ['Lower fan-out cost, more bookkeeping', 'Higher fan-out cost, less bookkeeping', 'It needs sticky sessions', 'No trade-off'],
       answer: 'Lower fan-out cost, more bookkeeping',
       explanation: 'You look up the user’s gateway and send directly to it.',
       stepId: 'registry',
@@ -201,7 +201,7 @@ export const scalingConnections: TechnicalTopic = {
     {
       id: 'rtc-balance',
       prompt: 'How should a load balancer spread WebSocket connections?',
-      options: ['By connection count', 'By request count', 'Round robin per message', 'By client IP hash'],
+      options: ['By request count', 'By client IP hash', 'By connection count', 'Round robin per message'],
       answer: 'By connection count',
       explanation: 'The server up longest accumulates the most connections otherwise.',
       stepId: 'load-balancing',
@@ -210,10 +210,10 @@ export const scalingConnections: TechnicalTopic = {
       id: 'rtc-storm',
       prompt: 'A deploy makes 300k clients reconnect at once. How do you prevent it?',
       options: [
-        'Drain gateways gradually, and reconnect clients with exponential backoff plus jitter',
-        'Deploy faster',
         'Turn on sticky sessions',
         'Raise the heartbeat interval',
+        'Deploy faster',
+        'Drain gateways gradually, and reconnect clients with exponential backoff plus jitter',
       ],
       answer: 'Drain gateways gradually, and reconnect clients with exponential backoff plus jitter',
       explanation: 'Jitter spreads the reconnects out over time.',

@@ -176,7 +176,7 @@ export const chatMessaging: TechnicalTopic = {
     {
       id: 'di-chat-ack',
       prompt: 'When should the server acknowledge a message to the sender?',
-      options: ['After the message is durably stored', 'As soon as it arrives at the gateway', 'After the recipient reads it', 'After the push notification is sent'],
+      options: ['After the recipient reads it', 'After the push notification is sent', 'After the message is durably stored', 'As soon as it arrives at the gateway'],
       answer: 'After the message is durably stored',
       explanation: 'Then no message is ever lost once the sender sees “sent”.',
       stepId: 'persist',
@@ -184,7 +184,7 @@ export const chatMessaging: TechnicalTopic = {
     {
       id: 'di-chat-order',
       prompt: 'How do you order messages so everyone sees the same order?',
-      options: ['A server-assigned seq per conversation', 'Client timestamps', 'Arrival order at each gateway', 'Alphabetically'],
+      options: ['Client timestamps', 'Arrival order at each gateway', 'A server-assigned seq per conversation', 'Alphabetically'],
       answer: 'A server-assigned seq per conversation',
       explanation: 'Device clocks disagree; clients sort by seq and detect gaps.',
       stepId: 'ordering',
@@ -193,10 +193,10 @@ export const chatMessaging: TechnicalTopic = {
       id: 'di-chat-idem',
       prompt: 'The ack is lost and the client resends. How do you avoid a duplicate?',
       options: [
-        'The server recognises the clientMsgId and returns the same seq',
         'The server stores both',
         'The client never resends',
         'The recipient deletes one',
+        'The server recognises the clientMsgId and returns the same seq',
       ],
       answer: 'The server recognises the clientMsgId and returns the same seq',
       explanation: 'Client-generated IDs make resends idempotent.',
@@ -205,7 +205,7 @@ export const chatMessaging: TechnicalTopic = {
     {
       id: 'di-chat-route',
       prompt: 'Sender and recipient are connected to different gateway servers. How does the message reach the recipient?',
-      options: ['Pub/sub routes it to the gateway holding their socket', 'The sender’s gateway opens a socket to the recipient', 'The recipient polls the sender', 'Push notification only'],
+      options: ['The recipient polls the sender', 'The sender’s gateway opens a socket to the recipient', 'Pub/sub routes it to the gateway holding their socket', 'Push notification only'],
       answer: 'Pub/sub routes it to the gateway holding their socket',
       explanation: 'A connection registry records which gateway holds each user.',
       stepId: 'route',
@@ -214,10 +214,10 @@ export const chatMessaging: TechnicalTopic = {
       id: 'di-chat-offline',
       prompt: 'The recipient’s phone is off for three days. How do they get their messages?',
       options: [
-        'On reconnect the app fetches everything after its last seq from the store',
-        'From the push notifications',
         'They’re lost',
+        'On reconnect the app fetches everything after its last seq from the store',
         'The sender resends them',
+        'From the push notifications',
       ],
       answer: 'On reconnect the app fetches everything after its last seq from the store',
       explanation: 'Push is only a best-effort nudge.',
@@ -226,7 +226,7 @@ export const chatMessaging: TechnicalTopic = {
     {
       id: 'di-chat-gateways',
       prompt: 'About how many gateway servers for 150M connections at ~100k each?',
-      options: ['About 1,500', 'About 15', 'About 150,000', 'About 15 million'],
+      options: ['About 15 million', 'About 1,500', 'About 15', 'About 150,000'],
       answer: 'About 1,500',
       explanation: '150M ÷ 100k = 1,500.',
       stepId: 'requirements',
@@ -235,10 +235,10 @@ export const chatMessaging: TechnicalTopic = {
       id: 'di-chat-presence',
       prompt: 'How should presence scale?',
       options: [
-        'Heartbeats with a TTL; notify only contacts with the chat open, batched',
         'Broadcast every change to every contact',
         'Poll every user every second',
         'Store it in the message table',
+        'Heartbeats with a TTL; notify only contacts with the chat open, batched',
       ],
       answer: 'Heartbeats with a TTL; notify only contacts with the chat open, batched',
       explanation: 'Show “last seen” lazily when a chat opens.',
@@ -247,7 +247,7 @@ export const chatMessaging: TechnicalTopic = {
     {
       id: 'di-chat-e2ee',
       prompt: 'What do you lose with end-to-end encryption?',
-      options: ['Server-side search', 'Real-time delivery', 'Read receipts', 'Offline delivery'],
+      options: ['Offline delivery', 'Read receipts', 'Real-time delivery', 'Server-side search'],
       answer: 'Server-side search',
       explanation: 'The server only sees ciphertext; groups and devices need per-device keys.',
       stepId: 'more',

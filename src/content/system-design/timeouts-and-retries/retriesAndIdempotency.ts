@@ -157,7 +157,7 @@ base 100 ms, cap 5 s:
     {
       id: 'rty-422',
       prompt: 'A call returns 422 Unprocessable Entity. Retry?',
-      options: ['No: the request itself is wrong', 'Yes, with backoff', 'Yes, immediately', 'Only three times'],
+      options: ['Yes, with backoff', 'Yes, immediately', 'No: the request itself is wrong', 'Only three times'],
       answer: 'No: the request itself is wrong',
       explanation: '4xx errors (except 429) repeat the same way every time.',
       stepId: 'what-to-retry',
@@ -165,7 +165,7 @@ base 100 ms, cap 5 s:
     {
       id: 'rty-429',
       prompt: 'A call returns 429 with Retry-After. Retry?',
-      options: ['Yes, after the Retry-After delay', 'No, never', 'Yes, immediately', 'Only on a different server'],
+      options: ['Yes, immediately', 'Only on a different server', 'Yes, after the Retry-After delay', 'No, never'],
       answer: 'Yes, after the Retry-After delay',
       explanation: 'Throttling is transient.',
       stepId: 'what-to-retry',
@@ -175,9 +175,9 @@ base 100 ms, cap 5 s:
       prompt: 'Why add jitter to exponential backoff?',
       options: [
         'So clients that failed together don’t all retry at the same moment',
-        'To make retries faster',
         'To reduce the number of retries',
         'To encrypt retries',
+        'To make retries faster',
       ],
       answer: 'So clients that failed together don’t all retry at the same moment',
       explanation: 'Without it, retries arrive in synchronised spikes.',
@@ -186,7 +186,7 @@ base 100 ms, cap 5 s:
     {
       id: 'rty-full-jitter',
       prompt: 'Base 100 ms, cap 5 s, full jitter. How long can attempt 2 wait?',
-      options: ['Between 0 and 400 ms', 'Exactly 400 ms', 'Between 200 and 400 ms', 'Up to 5 s'],
+      options: ['Exactly 400 ms', 'Between 200 and 400 ms', 'Up to 5 s', 'Between 0 and 400 ms'],
       answer: 'Between 0 and 400 ms',
       explanation: 'random(0, min(cap, base × 2^attempt)).',
       stepId: 'jitter',
@@ -194,7 +194,7 @@ base 100 ms, cap 5 s:
     {
       id: 'rty-amplify',
       prompt: 'Gateway, service and DB client each retry 3 times during an outage. How many attempts hit the bottom per request?',
-      options: ['27', '9', '3', '6'],
+      options: ['3', '6', '27', '9'],
       answer: '27',
       explanation: '3 × 3 × 3. Retry at one layer only, with a retry budget.',
       stepId: 'amplification',
@@ -203,10 +203,10 @@ base 100 ms, cap 5 s:
       id: 'rty-budget',
       prompt: 'What does a retry budget do?',
       options: [
-        'Caps retries at about 10% of normal traffic, so you stop retrying a dependency that’s down',
-        'Charges teams for retries',
         'Sets the timeout',
         'Adds jitter',
+        'Caps retries at about 10% of normal traffic, so you stop retrying a dependency that’s down',
+        'Charges teams for retries',
       ],
       answer: 'Caps retries at about 10% of normal traffic, so you stop retrying a dependency that’s down',
       explanation: 'When more than that are failing, the dependency is down, not flaky.',
@@ -217,8 +217,8 @@ base 100 ms, cap 5 s:
       prompt: 'What is a hedged request?',
       options: [
         'A second copy of a slow read sent to another replica after the p95, using whichever answers first',
-        'A retry with a different idempotency key',
         'A request with a longer timeout',
+        'A retry with a different idempotency key',
         'A request queued for later',
       ],
       answer: 'A second copy of a slow read sent to another replica after the p95, using whichever answers first',
@@ -236,7 +236,7 @@ base 100 ms, cap 5 s:
     {
       id: 'rty-body-mismatch',
       prompt: 'A reused idempotency key arrives with a different request body. What do you return?',
-      options: ['422: the key was reused for a different request', 'The saved response', '201 Created', '500'],
+      options: ['422: the key was reused for a different request', 'The saved response', '500', '201 Created'],
       answer: '422: the key was reused for a different request',
       explanation: 'Hash the body with the key to detect it.',
       stepId: 'idempotency-key',

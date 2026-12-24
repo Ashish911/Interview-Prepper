@@ -158,7 +158,7 @@ export const uniqueIds: TechnicalTopic = {
     {
       id: 'di-id-local',
       prompt: 'At 1M IDs per second, where must IDs be generated?',
-      options: ['Locally in each process', 'By one central database sequence', 'By the client browser only', 'By a single HTTP service per request'],
+      options: ['By a single HTTP service per request', 'By the client browser only', 'Locally in each process', 'By one central database sequence'],
       answer: 'Locally in each process',
       explanation: 'A network call per ID would be a bottleneck and a failure point.',
       stepId: 'properties',
@@ -167,10 +167,10 @@ export const uniqueIds: TechnicalTopic = {
       id: 'di-id-uuidv4',
       prompt: 'Why not use UUIDv4 as the primary key everywhere?',
       options: [
-        'Random inserts fragment B-tree indexes and hurt cache locality',
-        'It isn’t unique',
         'It needs a coordinator',
+        'It isn’t unique',
         'It’s only 32 bits',
+        'Random inserts fragment B-tree indexes and hurt cache locality',
       ],
       answer: 'Random inserts fragment B-tree indexes and hurt cache locality',
       explanation: 'Time-ordered IDs append near the end of the index instead.',
@@ -179,7 +179,7 @@ export const uniqueIds: TechnicalTopic = {
     {
       id: 'di-id-41',
       prompt: 'How long do 41 bits of milliseconds last from the chosen epoch?',
-      options: ['About 69 years', 'About 4 years', 'About 500 years', 'About 1 year'],
+      options: ['About 69 years', 'About 1 year', 'About 4 years', 'About 500 years'],
       answer: 'About 69 years',
       explanation: 'So pick a recent custom epoch.',
       stepId: 'snowflake',
@@ -187,7 +187,7 @@ export const uniqueIds: TechnicalTopic = {
     {
       id: 'di-id-seq',
       prompt: 'How many IDs per millisecond can one Snowflake worker generate?',
-      options: ['4,096', '1,024', '65,536', '1'],
+      options: ['4,096', '65,536', '1,024', '1'],
       answer: '4,096',
       explanation: '12 sequence bits; about 4M IDs a second per worker.',
       stepId: 'snowflake',
@@ -209,10 +209,10 @@ export const uniqueIds: TechnicalTopic = {
       id: 'di-id-clock',
       prompt: 'The clock moves back by 5 seconds. What should the generator do?',
       options: [
-        'Refuse to generate, alert, and take the node out',
-        'Keep generating with the older time',
-        'Reset the sequence to zero',
         'Switch to UUIDv4 silently',
+        'Keep generating with the older time',
+        'Refuse to generate, alert, and take the node out',
+        'Reset the sequence to zero',
       ],
       answer: 'Refuse to generate, alert, and take the node out',
       explanation: 'Waiting suits only a few milliseconds; a big jump would risk duplicates.',
@@ -221,7 +221,7 @@ export const uniqueIds: TechnicalTopic = {
     {
       id: 'di-id-order',
       prompt: 'Can you sort Snowflake IDs from different machines into exact creation order?',
-      options: ['No, only roughly, within clock skew', 'Yes, always', 'Only within a datacentre', 'Only for even IDs'],
+      options: ['Yes, always', 'Only for even IDs', 'No, only roughly, within clock skew', 'Only within a datacentre'],
       answer: 'No, only roughly, within clock skew',
       explanation: 'Strict order needs a single sequencer per scope.',
       stepId: 'ordering',
@@ -229,7 +229,7 @@ export const uniqueIds: TechnicalTopic = {
     {
       id: 'di-id-js',
       prompt: 'How should 64-bit IDs be sent to JavaScript clients?',
-      options: ['As strings in JSON', 'As numbers', 'As floats', 'Base64-encoded only'],
+      options: ['Base64-encoded only', 'As strings in JSON', 'As floats', 'As numbers'],
       answer: 'As strings in JSON',
       explanation: 'They exceed JavaScript’s safe integer range of 2^53.',
       stepId: 'trade-offs',

@@ -146,7 +146,7 @@ export const oauthAndOidc: TechnicalTopic = {
     {
       id: 'oauth-vs-oidc',
       prompt: 'What does OpenID Connect add on top of OAuth 2.0?',
-      options: ['Authentication: an ID token saying who the user is', 'Encryption of API traffic', 'Rate limiting', 'Password storage'],
+      options: ['Password storage', 'Encryption of API traffic', 'Rate limiting', 'Authentication: an ID token saying who the user is'],
       answer: 'Authentication: an ID token saying who the user is',
       explanation: 'OAuth alone is about delegating access, not identifying the user.',
       stepId: 'roles',
@@ -154,7 +154,7 @@ export const oauthAndOidc: TechnicalTopic = {
     {
       id: 'oauth-resource',
       prompt: 'In OAuth terms, what is your API?',
-      options: ['The resource server', 'The client', 'The authorization server', 'The resource owner'],
+      options: ['The resource owner', 'The resource server', 'The authorization server', 'The client'],
       answer: 'The resource server',
       explanation: 'The client is the app; the authorization server issues tokens; the resource owner is the user.',
       stepId: 'roles',
@@ -164,9 +164,9 @@ export const oauthAndOidc: TechnicalTopic = {
       prompt: 'Why does PKCE exist?',
       options: [
         'So an intercepted authorization code can’t be redeemed by someone else',
-        'To encrypt the access token',
         'To replace refresh tokens',
         'To let the app see the user’s password',
+        'To encrypt the access token',
       ],
       answer: 'So an intercepted authorization code can’t be redeemed by someone else',
       explanation: 'Only the app that created the challenge holds the code_verifier.',
@@ -175,7 +175,7 @@ export const oauthAndOidc: TechnicalTopic = {
     {
       id: 'oauth-service',
       prompt: 'Which grant suits service-to-service calls with no user?',
-      options: ['Client credentials', 'Authorization code + PKCE', 'Device code', 'Implicit'],
+      options: ['Client credentials', 'Device code', 'Implicit', 'Authorization code + PKCE'],
       answer: 'Client credentials',
       explanation: 'The service gets a short-lived token for itself.',
       stepId: 'grants',
@@ -183,7 +183,7 @@ export const oauthAndOidc: TechnicalTopic = {
     {
       id: 'oauth-tv',
       prompt: 'Which grant suits a smart TV app with no browser?',
-      options: ['Device code', 'Client credentials', 'Resource owner password', 'Implicit'],
+      options: ['Implicit', 'Resource owner password', 'Client credentials', 'Device code'],
       answer: 'Device code',
       explanation: 'The user approves on another device.',
       stepId: 'grants',
@@ -191,7 +191,7 @@ export const oauthAndOidc: TechnicalTopic = {
     {
       id: 'oauth-deprecated',
       prompt: 'Which grant is deprecated?',
-      options: ['Implicit', 'Authorization code + PKCE', 'Client credentials', 'Refresh token'],
+      options: ['Refresh token', 'Authorization code + PKCE', 'Client credentials', 'Implicit'],
       answer: 'Implicit',
       explanation: 'Implicit and resource owner password should not be used.',
       stepId: 'grants',
@@ -199,7 +199,7 @@ export const oauthAndOidc: TechnicalTopic = {
     {
       id: 'oauth-id-token',
       prompt: 'Who is the ID token meant for?',
-      options: ['The client app, to learn who logged in', 'Your APIs, as a bearer token', 'The database', 'Other users'],
+      options: ['The client app, to learn who logged in', 'Other users', 'Your APIs, as a bearer token', 'The database'],
       answer: 'The client app, to learn who logged in',
       explanation: 'APIs take access tokens, never ID tokens.',
       stepId: 'tokens',
@@ -207,7 +207,7 @@ export const oauthAndOidc: TechnicalTopic = {
     {
       id: 'oauth-scim',
       prompt: 'An enterprise customer wants users created and removed automatically from their directory. What do you add?',
-      options: ['SCIM', 'PKCE', 'JWKS', 'HSTS'],
+      options: ['HSTS', 'SCIM', 'PKCE', 'JWKS'],
       answer: 'SCIM',
       explanation: 'SCIM handles provisioning and deprovisioning alongside SAML or OIDC SSO.',
       stepId: 'sso',

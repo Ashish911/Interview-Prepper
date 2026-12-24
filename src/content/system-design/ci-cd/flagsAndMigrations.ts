@@ -129,7 +129,7 @@ export const flagsAndMigrations: TechnicalTopic = {
     {
       id: 'flag-lever',
       prompt: 'What is the single biggest lever for safe delivery, per the masterclass?',
-      options: ['Separating deploy from release', 'Deploying less often', 'Bigger releases', 'Manual testing'],
+      options: ['Separating deploy from release', 'Bigger releases', 'Deploying less often', 'Manual testing'],
       answer: 'Separating deploy from release',
       explanation: 'Flags for code, expand and contract for schemas.',
       stepId: 'deploy-vs-release',
@@ -137,7 +137,7 @@ export const flagsAndMigrations: TechnicalTopic = {
     {
       id: 'flag-kill',
       prompt: 'An expensive feature is hurting the system under load. Which flag type helps?',
-      options: ['An ops flag / kill switch', 'A release flag', 'An experiment flag', 'A permission flag'],
+      options: ['An experiment flag', 'A release flag', 'An ops flag / kill switch', 'A permission flag'],
       answer: 'An ops flag / kill switch',
       explanation: 'Turn it off instantly without redeploying.',
       stepId: 'flags',
@@ -145,7 +145,7 @@ export const flagsAndMigrations: TechnicalTopic = {
     {
       id: 'flag-hygiene',
       prompt: 'Why give every feature flag an owner and an expiry date?',
-      options: ['Old flags become hidden branches nobody tests', 'Flags cost money per day', 'Flags slow builds', 'Regulators require it'],
+      options: ['Flags cost money per day', 'Old flags become hidden branches nobody tests', 'Regulators require it', 'Flags slow builds'],
       answer: 'Old flags become hidden branches nobody tests',
       explanation: 'Delete stale flags.',
       stepId: 'flags',
@@ -154,10 +154,10 @@ export const flagsAndMigrations: TechnicalTopic = {
       id: 'flag-rename',
       prompt: 'Why never drop or rename a column in the same release as the code change?',
       options: [
-        'The old version is still running during the rollout and still uses it',
         'Flyway can’t do it',
-        'It’s slower',
+        'The old version is still running during the rollout and still uses it',
         'Columns can’t be renamed',
+        'It’s slower',
       ],
       answer: 'The old version is still running during the rollout and still uses it',
       explanation: 'Expand and contract keeps every step backward compatible.',
@@ -166,7 +166,7 @@ export const flagsAndMigrations: TechnicalTopic = {
     {
       id: 'flag-first',
       prompt: 'What is the first step of renaming a column on a busy table with zero downtime?',
-      options: ['Add the new column, nullable or with a default', 'Drop the old column', 'Switch reads to the new column', 'Rename it in place'],
+      options: ['Switch reads to the new column', 'Rename it in place', 'Add the new column, nullable or with a default', 'Drop the old column'],
       answer: 'Add the new column, nullable or with a default',
       explanation: 'Then dual write, backfill, switch reads, and finally drop the old one.',
       stepId: 'expand',
@@ -174,7 +174,7 @@ export const flagsAndMigrations: TechnicalTopic = {
     {
       id: 'flag-backfill',
       prompt: 'How should existing rows be backfilled?',
-      options: ['In small batches', 'In one huge UPDATE', 'Never', 'By the old code version'],
+      options: ['In one huge UPDATE', 'By the old code version', 'Never', 'In small batches'],
       answer: 'In small batches',
       explanation: 'Avoids long locks on a busy table.',
       stepId: 'expand',
@@ -183,10 +183,10 @@ export const flagsAndMigrations: TechnicalTopic = {
       id: 'flag-rollback',
       prompt: 'Why can’t you always just roll back?',
       options: [
-        'Data and schema changes are often not reversible',
-        'Old artefacts are deleted',
         'Rollbacks are illegal',
         'Load balancers can’t switch back',
+        'Data and schema changes are often not reversible',
+        'Old artefacts are deleted',
       ],
       answer: 'Data and schema changes are often not reversible',
       explanation: 'So keep every schema step backward compatible, and practise rollbacks.',

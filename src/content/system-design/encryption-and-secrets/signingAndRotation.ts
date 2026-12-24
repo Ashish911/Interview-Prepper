@@ -125,7 +125,7 @@ export const signingAndRotation: TechnicalTopic = {
     {
       id: 'sign-pick',
       prompt: 'Anyone must be able to verify a release came from you, without being able to forge it. What do you use?',
-      options: ['A digital signature (Ed25519, ECDSA)', 'HMAC-SHA256', 'SHA-256 checksum', 'AES-GCM'],
+      options: ['AES-GCM', 'A digital signature (Ed25519, ECDSA)', 'SHA-256 checksum', 'HMAC-SHA256'],
       answer: 'A digital signature (Ed25519, ECDSA)',
       explanation: 'HMAC needs a shared secret, so anyone who can verify can also forge.',
       stepId: 'pick',
@@ -133,7 +133,7 @@ export const signingAndRotation: TechnicalTopic = {
     {
       id: 'sign-pseudo',
       prompt: 'How should you pseudonymise emails for analytics?',
-      options: ['A keyed HMAC', 'Plain SHA-256', 'Base64 encoding', 'Reversing the string'],
+      options: ['Base64 encoding', 'A keyed HMAC', 'Plain SHA-256', 'Reversing the string'],
       answer: 'A keyed HMAC',
       explanation: 'A plain hash can be brute-forced from a list of known emails.',
       stepId: 'pick',
@@ -142,10 +142,10 @@ export const signingAndRotation: TechnicalTopic = {
       id: 'sign-kid',
       prompt: 'What makes zero-downtime key rotation possible?',
       options: [
-        'A key ID stored with everything a key protects',
         'Rotating at midnight',
-        'Using one key forever',
+        'A key ID stored with everything a key protects',
         'Encrypting the key ID',
+        'Using one key forever',
       ],
       answer: 'A key ID stored with everything a key protects',
       explanation: 'Verifiers can then pick the right key while old and new coexist.',
@@ -155,10 +155,10 @@ export const signingAndRotation: TechnicalTopic = {
       id: 'sign-order',
       prompt: 'Rotating a JWT signing key: what happens before signers switch to the new key?',
       options: [
-        'Verifiers start accepting both old and new keys',
-        'The old key is deleted',
         'All tokens are revoked',
         'Users are logged out',
+        'The old key is deleted',
+        'Verifiers start accepting both old and new keys',
       ],
       answer: 'Verifiers start accepting both old and new keys',
       explanation: 'Publish the next key in JWKS first.',
@@ -167,7 +167,7 @@ export const signingAndRotation: TechnicalTopic = {
     {
       id: 'sign-retire',
       prompt: 'When can the old key be retired?',
-      options: ['Once nothing uses it (kept for decryption only if old backups need it)', 'Immediately after switching', 'Never', 'Before adding the new key'],
+      options: ['Immediately after switching', 'Never', 'Before adding the new key', 'Once nothing uses it (kept for decryption only if old backups need it)'],
       answer: 'Once nothing uses it (kept for decryption only if old backups need it)',
       explanation: 'Old data can be re-encrypted lazily or in a background job.',
       stepId: 'switch',
@@ -175,7 +175,7 @@ export const signingAndRotation: TechnicalTopic = {
     {
       id: 'sign-shred',
       prompt: 'How can you erase one user’s data from immutable backups?',
-      options: ['Crypto-shredding: delete that user’s own encryption key', 'Edit each backup', 'Restore and re-backup', 'You can’t'],
+      options: ['Crypto-shredding: delete that user’s own encryption key', 'You can’t', 'Edit each backup', 'Restore and re-backup'],
       answer: 'Crypto-shredding: delete that user’s own encryption key',
       explanation: 'Every copy encrypted with it becomes unreadable.',
       stepId: 'shredding',

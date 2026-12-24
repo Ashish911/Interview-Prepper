@@ -126,8 +126,8 @@ export const iacAndGitops: TechnicalTopic = {
       options: [
         'Recreatable environments, changes in Git history, and no drift between environments',
         'Faster CPUs',
-        'No need for code review',
         'Free hosting',
+        'No need for code review',
       ],
       answer: 'Recreatable environments, changes in Git history, and no drift between environments',
       explanation: 'Infrastructure is versioned, reviewed and deployed like application code.',
@@ -136,7 +136,7 @@ export const iacAndGitops: TechnicalTopic = {
     {
       id: 'iac-review',
       prompt: 'What should reviewers look at in a Terraform pull request?',
-      options: ['The plan output', 'Only the HCL formatting', 'The state file contents', 'Nothing; apply first'],
+      options: ['Nothing; apply first', 'Only the HCL formatting', 'The plan output', 'The state file contents'],
       answer: 'The plan output',
       explanation: 'It shows exactly what will change.',
       stepId: 'practices',
@@ -144,7 +144,7 @@ export const iacAndGitops: TechnicalTopic = {
     {
       id: 'iac-console',
       prompt: 'What is the rule about manual console changes in production?',
-      options: ['Don’t make them', 'Make them, then document', 'Only on Fridays', 'Only for urgent fixes, without telling anyone'],
+      options: ['Don’t make them', 'Only for urgent fixes, without telling anyone', 'Only on Fridays', 'Make them, then document'],
       answer: 'Don’t make them',
       explanation: 'They create drift that IaC can’t see.',
       stepId: 'practices',
@@ -152,7 +152,7 @@ export const iacAndGitops: TechnicalTopic = {
     {
       id: 'iac-gitops-deploy',
       prompt: 'In GitOps, how do you deploy and roll back?',
-      options: ['Deploy with a PR bumping the image tag; roll back with a revert', 'Run kubectl by hand', 'CI pushes with admin keys', 'SSH into nodes'],
+      options: ['Deploy with a PR bumping the image tag; roll back with a revert', 'SSH into nodes', 'Run kubectl by hand', 'CI pushes with admin keys'],
       answer: 'Deploy with a PR bumping the image tag; roll back with a revert',
       explanation: 'The in-cluster agent reconciles the cluster to Git.',
       stepId: 'gitops',
@@ -160,7 +160,7 @@ export const iacAndGitops: TechnicalTopic = {
     {
       id: 'iac-credentials',
       prompt: 'What security benefit does GitOps bring?',
-      options: ['No CI credentials reach into production', 'No need for TLS', 'No Git access needed', 'Images are smaller'],
+      options: ['No CI credentials reach into production', 'Images are smaller', 'No need for TLS', 'No Git access needed'],
       answer: 'No CI credentials reach into production',
       explanation: 'The agent inside the cluster pulls the change in.',
       stepId: 'drift',
@@ -169,10 +169,10 @@ export const iacAndGitops: TechnicalTopic = {
       id: 'iac-promote',
       prompt: 'How should a release move from staging to production?',
       options: [
-        'Change the version referenced in production’s config',
-        'Rebuild the image for production',
         'Copy files by hand',
         'Edit the running cluster',
+        'Rebuild the image for production',
+        'Change the version referenced in production’s config',
       ],
       answer: 'Change the version referenced in production’s config',
       explanation: 'Promote, don’t rebuild.',

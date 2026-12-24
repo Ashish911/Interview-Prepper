@@ -125,7 +125,7 @@ export const secretsManagement: TechnicalTopic = {
     {
       id: 'sec-git',
       prompt: 'Why is committing a secret to a private Git repo still dangerous?',
-      options: ['Git history keeps it forever', 'Private repos are public', 'Git encrypts it weakly', 'It isn’t dangerous'],
+      options: ['Private repos are public', 'Git history keeps it forever', 'Git encrypts it weakly', 'It isn’t dangerous'],
       answer: 'Git history keeps it forever',
       explanation: 'Deleting the file in a later commit doesn’t remove it.',
       stepId: 'never',
@@ -133,7 +133,7 @@ export const secretsManagement: TechnicalTopic = {
     {
       id: 'sec-image',
       prompt: 'Where should a service’s database password come from?',
-      options: ['Fetched at runtime from a central secret store', 'Baked into the Docker image', 'Hard-coded as a constant', 'Shared with every environment'],
+      options: ['Fetched at runtime from a central secret store', 'Hard-coded as a constant', 'Baked into the Docker image', 'Shared with every environment'],
       answer: 'Fetched at runtime from a central secret store',
       explanation: 'Scoped to that service and rotated automatically.',
       stepId: 'runtime',
@@ -141,7 +141,7 @@ export const secretsManagement: TechnicalTopic = {
     {
       id: 'sec-ci',
       prompt: 'How should GitHub Actions get access to AWS?',
-      options: ['OIDC federation to an IAM role', 'An access key stored as a repo secret', 'A root account key', 'The developer’s own credentials'],
+      options: ['OIDC federation to an IAM role', 'A root account key', 'The developer’s own credentials', 'An access key stored as a repo secret'],
       answer: 'OIDC federation to an IAM role',
       explanation: 'No long-lived keys to store or leak.',
       stepId: 'identity',
@@ -149,7 +149,7 @@ export const secretsManagement: TechnicalTopic = {
     {
       id: 'sec-dynamic',
       prompt: 'What are dynamic secrets?',
-      options: ['Short-lived credentials created per service, e.g. by Vault', 'Secrets that change format', 'Encrypted environment variables', 'Passwords users choose'],
+      options: ['Short-lived credentials created per service, e.g. by Vault', 'Passwords users choose', 'Secrets that change format', 'Encrypted environment variables'],
       answer: 'Short-lived credentials created per service, e.g. by Vault',
       explanation: 'A leaked one expires quickly.',
       stepId: 'runtime',
@@ -157,7 +157,7 @@ export const secretsManagement: TechnicalTopic = {
     {
       id: 'sec-leak-order',
       prompt: 'A developer committed an AWS key to GitHub. What comes first?',
-      options: ['Revoke and rotate the key', 'Rewrite Git history', 'Make the repo private', 'Email the team'],
+      options: ['Revoke and rotate the key', 'Make the repo private', 'Rewrite Git history', 'Email the team'],
       answer: 'Revoke and rotate the key',
       explanation: 'Assume it’s already used. Check logs, then clean up history.',
       stepId: 'leak',
@@ -165,7 +165,7 @@ export const secretsManagement: TechnicalTopic = {
     {
       id: 'sec-scan',
       prompt: 'Which practice catches secrets before they’re pushed?',
-      options: ['Pre-commit hooks and secret scanning (gitleaks, trufflehog)', 'Code coverage', 'Load testing', 'HSTS'],
+      options: ['Pre-commit hooks and secret scanning (gitleaks, trufflehog)', 'Code coverage', 'HSTS', 'Load testing'],
       answer: 'Pre-commit hooks and secret scanning (gitleaks, trufflehog)',
       explanation: 'GitHub secret scanning also watches repos.',
       stepId: 'runtime',

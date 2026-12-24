@@ -1,4 +1,5 @@
 import type { Catalogue, Section } from '../catalogue/types'
+import { designed } from './design'
 import { behavioural, stories } from './behavioural'
 import { apiCommunicationModule } from './system-design/api-communication'
 import { authenticationModule } from './system-design/authentication'
@@ -9,6 +10,7 @@ import { capTheoremModule } from './system-design/cap-theorem'
 import { cdnModule } from './system-design/cdn'
 import { ciCdModule } from './system-design/ci-cd'
 import { databasesModule } from './system-design/databases'
+import { SYSTEM_DESIGN } from './system-design/design'
 import { designInterviewsModule } from './system-design/design-interviews'
 import { encryptionAndSecretsModule } from './system-design/encryption-and-secrets'
 import { eventsPubSubModule } from './system-design/events-pub-sub'
@@ -91,7 +93,7 @@ const systemDesign: Section = {
     testingModule,
     ciCdModule,
     designInterviewsModule,
-  ],
+  ].map((module) => designed(module, SYSTEM_DESIGN[module.id])),
 }
 
 /**

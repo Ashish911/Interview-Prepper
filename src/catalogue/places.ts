@@ -1,4 +1,4 @@
-import type { Module, Section, TechnicalSection, TopicPlace } from './types'
+import type { Module, Section, TechnicalSection, TechnicalTopic, TopicPlace } from './types'
 
 /** Where each Topic in a Module lives. */
 export const modulePlaces = (section: TechnicalSection, module: Module): TopicPlace[] =>
@@ -14,3 +14,23 @@ export function sectionPlaces(section: Section): TopicPlace[] {
     ? section.modules.flatMap((module) => modulePlaces(section, module))
     : section.topics.map((topic) => ({ section, module: null, topic }))
 }
+
+/** The next Topic in the place's Module, in study order, if there is one. */
+export function nextTopic({ module, topic }: TopicPlace): TechnicalTopic | undefined {
+  if (!module || topic.kind !== 'technical') return undefined
+  return module.topics[module.topics.indexOf(topic) + 1]
+}
+
+/**
+ * Whether the Topic leads to its own Question Bank: its Module asks for Topic
+ * banks (docs/Design, Modules 02 to 24) and the Topic has Questions.
+ */
+export const hasTopicBank = ({ module, topic }: TopicPlace) =>
+  Boolean(module?.topicBanks) && topic.kind === 'technical' && topic.questions.length > 0
+
+/**
+ * Whether the Module holds the worked interviews the others are used in (the
+ * Design Interviews), which the design counts in interviews, not Topics.
+ */
+export const isInterviews = (section: TechnicalSection, module: Module) =>
+  section.modules.some((other) => other.usedIn?.some((id) => module.topics.some((topic) => topic.id === id)))
