@@ -1,143 +1,57 @@
 import type { Catalogue, Section } from '../catalogue/types'
 import { behavioural, stories } from './behavioural'
-import { choosingAndRunningApis } from './system-design/api-communication/choosingAndRunningApis'
-import { graphql } from './system-design/api-communication/graphql'
-import { grpc } from './system-design/api-communication/grpc'
-import { restApis } from './system-design/api-communication/restApis'
-import { oauthAndOidc } from './system-design/authentication/oauthAndOidc'
-import { passwordsAndMfa } from './system-design/authentication/passwordsAndMfa'
-import { serviceToServiceAuth } from './system-design/authentication/serviceToServiceAuth'
-import { sessionsAndTokens } from './system-design/authentication/sessionsAndTokens'
-import { authorizationModels } from './system-design/authorization/authorizationModels'
-import { enforcementArchitecture } from './system-design/authorization/enforcementArchitecture'
-import { multiTenancyAndBugs } from './system-design/authorization/multiTenancyAndBugs'
-import { batchProcessing } from './system-design/batch-and-stream/batchProcessing'
-import { pipelineArchitectures } from './system-design/batch-and-stream/pipelineArchitectures'
-import { streamProcessing } from './system-design/batch-and-stream/streamProcessing'
-import { cacheFailureModes } from './system-design/caching/cacheFailureModes'
-import { cacheInvalidation } from './system-design/caching/cacheInvalidation'
-import { cachingFundamentals } from './system-design/caching/cachingFundamentals'
-import { cachingInSystemDesign } from './system-design/caching/cachingInSystemDesign'
-import { cachingStrategies } from './system-design/caching/cachingStrategies'
-import { evictionPolicies } from './system-design/caching/evictionPolicies'
-import { httpCdnCaching } from './system-design/caching/httpCdnCaching'
-import { redisFundamentals } from './system-design/caching/redisFundamentals'
-import { redisScaling } from './system-design/caching/redisScaling'
-import { springBootCaching } from './system-design/caching/springBootCaching'
-import { capTheorem } from './system-design/cap-theorem/capTheorem'
-import { cpAndApInRealSystems } from './system-design/cap-theorem/cpAndApInRealSystems'
-import { designingWithCap } from './system-design/cap-theorem/designingWithCap'
-import { pacelc } from './system-design/cap-theorem/pacelc'
-import { cacheKeysAndHeaders } from './system-design/cdn/cacheKeysAndHeaders'
-import { cdnInvalidation } from './system-design/cdn/cdnInvalidation'
-import { cdnSecurityAndEdge } from './system-design/cdn/cdnSecurityAndEdge'
-import { howACdnWorks } from './system-design/cdn/howACdnWorks'
-import { deploymentStrategies } from './system-design/ci-cd/deploymentStrategies'
-import { flagsAndMigrations } from './system-design/ci-cd/flagsAndMigrations'
-import { iacAndGitops } from './system-design/ci-cd/iacAndGitops'
-import { pipelineAndCi } from './system-design/ci-cd/pipelineAndCi'
-import { cachingAndReplication } from './system-design/databases/cachingAndReplication'
-import { consistencyAndChoosingAStore } from './system-design/databases/consistencyAndChoosingAStore'
-import { databaseScalingLadder } from './system-design/databases/databaseScalingLadder'
-import { indexesAndPools } from './system-design/databases/indexesAndPools'
-import { partitioningAndSharding } from './system-design/databases/partitioningAndSharding'
-import { transactionsAcrossServices } from './system-design/databases/transactionsAcrossServices'
-import { chatMessaging } from './system-design/design-interviews/chatMessaging'
-import { collaborativeDocs } from './system-design/design-interviews/collaborativeDocs'
-import { designReview } from './system-design/design-interviews/designReview'
-import { famousOutages } from './system-design/design-interviews/famousOutages'
-import { fileSync } from './system-design/design-interviews/fileSync'
-import { gameLeaderboard } from './system-design/design-interviews/gameLeaderboard'
-import { holidayCheckout } from './system-design/design-interviews/holidayCheckout'
-import { hotelBooking } from './system-design/design-interviews/hotelBooking'
-import { jobScheduler } from './system-design/design-interviews/jobScheduler'
-import { liveStreamChat } from './system-design/design-interviews/liveStreamChat'
-import { metricsPipeline } from './system-design/design-interviews/metricsPipeline'
-import { multiRegion } from './system-design/design-interviews/multiRegion'
-import { newYearsCountdown } from './system-design/design-interviews/newYearsCountdown'
-import { notifications } from './system-design/design-interviews/notifications'
-import { orderMatching } from './system-design/design-interviews/orderMatching'
-import { packageTracking } from './system-design/design-interviews/packageTracking'
-import { pastebin } from './system-design/design-interviews/pastebin'
-import { payments } from './system-design/design-interviews/payments'
-import { rateLimiter } from './system-design/design-interviews/rateLimiter'
-import { rideSharing } from './system-design/design-interviews/rideSharing'
-import { searchAutocomplete } from './system-design/design-interviews/searchAutocomplete'
-import { servingAnAiApp } from './system-design/design-interviews/servingAnAiApp'
-import { sharding } from './system-design/design-interviews/sharding'
-import { socialNewsFeed } from './system-design/design-interviews/socialNewsFeed'
-import { ticketFlashSale } from './system-design/design-interviews/ticketFlashSale'
-import { uniqueIds } from './system-design/design-interviews/uniqueIds'
-import { urlShortener } from './system-design/design-interviews/urlShortener'
-import { urlShortenerLaunchDay } from './system-design/design-interviews/urlShortenerLaunchDay'
-import { videoStreaming } from './system-design/design-interviews/videoStreaming'
-import { webCrawler } from './system-design/design-interviews/webCrawler'
-import { encryptionAtRest } from './system-design/encryption-and-secrets/encryptionAtRest'
-import { encryptionInTransit } from './system-design/encryption-and-secrets/encryptionInTransit'
-import { secretsManagement } from './system-design/encryption-and-secrets/secretsManagement'
-import { signingAndRotation } from './system-design/encryption-and-secrets/signingAndRotation'
-import { eventDesignAndHardProblems } from './system-design/events-pub-sub/eventDesignAndHardProblems'
-import { eventDrivenPatterns } from './system-design/events-pub-sub/eventDrivenPatterns'
-import { eventsAndPubSub } from './system-design/events-pub-sub/eventsAndPubSub'
-import { availabilityBasics } from './system-design/failover/availabilityBasics'
-import { failoverPitfallsAndTesting } from './system-design/failover/failoverPitfallsAndTesting'
-import { multiAzAndMultiRegion } from './system-design/failover/multiAzAndMultiRegion'
-import { redundancyAndFailover } from './system-design/failover/redundancyAndFailover'
-import { healthChecksAndDeploys } from './system-design/load-balancing/healthChecksAndDeploys'
-import { layer4VsLayer7 } from './system-design/load-balancing/layer4VsLayer7'
-import { loadBalancerBasics } from './system-design/load-balancing/loadBalancerBasics'
-import { loadBalancingAlgorithms } from './system-design/load-balancing/loadBalancingAlgorithms'
-import { deliveryAndOrdering } from './system-design/message-queues/deliveryAndOrdering'
-import { failuresAndChoosingAQueue } from './system-design/message-queues/failuresAndChoosingAQueue'
-import { howQueuesWork } from './system-design/message-queues/howQueuesWork'
-import { architectureSpectrum } from './system-design/monolith-vs-microservices/architectureSpectrum'
-import { microservicesTradeOffs } from './system-design/monolith-vs-microservices/microservicesTradeOffs'
-import { serviceBoundaries } from './system-design/monolith-vs-microservices/serviceBoundaries'
-import { stranglerFig } from './system-design/monolith-vs-microservices/stranglerFig'
-import { distributedTracing } from './system-design/observability/distributedTracing'
-import { metrics } from './system-design/observability/metrics'
-import { observabilityAndLogs } from './system-design/observability/observabilityAndLogs'
-import { slosAndAlerting } from './system-design/observability/slosAndAlerting'
-import { designingARateLimiter } from './system-design/rate-limiting/designingARateLimiter'
-import { rateLimitingAlgorithms } from './system-design/rate-limiting/rateLimitingAlgorithms'
-import { whereAndHowToLimit } from './system-design/rate-limiting/whereAndHowToLimit'
-import { fanOutAndReliability } from './system-design/real-time/fanOutAndReliability'
-import { realTimeTechniques } from './system-design/real-time/realTimeTechniques'
-import { scalingConnections } from './system-design/real-time/scalingConnections'
-import { autoscalingAndCapacity } from './system-design/scaling/autoscalingAndCapacity'
-import { cachingAndAsyncWork } from './system-design/scaling/cachingAndAsyncWork'
-import { scalingFundamentals } from './system-design/scaling/scalingFundamentals'
-import { scalingTheDatabase } from './system-design/scaling/scalingTheDatabase'
-import { statelessServices } from './system-design/scaling/statelessServices'
-import { howLambdaScales } from './system-design/serverless/howLambdaScales'
-import { serverlessPatternsAndPitfalls } from './system-design/serverless/serverlessPatternsAndPitfalls'
-import { serverlessVsContainers } from './system-design/serverless/serverlessVsContainers'
-import { whatServerlessMeans } from './system-design/serverless/whatServerlessMeans'
-import { balancingAndMesh } from './system-design/service-discovery/balancingAndMesh'
-import { discoveryFailureModes } from './system-design/service-discovery/discoveryFailureModes'
-import { howDiscoveryWorks } from './system-design/service-discovery/howDiscoveryWorks'
-import { registriesAndHealthChecks } from './system-design/service-discovery/registriesAndHealthChecks'
-import { contractAndE2eTests } from './system-design/testing/contractAndE2eTests'
-import { loadChaosAndProduction } from './system-design/testing/loadChaosAndProduction'
-import { testStrategy } from './system-design/testing/testStrategy'
-import { unitAndIntegrationTests } from './system-design/testing/unitAndIntegrationTests'
-import { circuitBreakers } from './system-design/timeouts-and-retries/circuitBreakers'
-import { retriesAndIdempotency } from './system-design/timeouts-and-retries/retriesAndIdempotency'
-import { timeouts } from './system-design/timeouts-and-retries/timeouts'
-import { eventLoop } from './tech-stack/javascript/eventLoop'
+import { apiCommunicationModule } from './system-design/api-communication'
+import { authenticationModule } from './system-design/authentication'
+import { authorizationModule } from './system-design/authorization'
+import { batchAndStreamModule } from './system-design/batch-and-stream'
+import { cachingModule } from './system-design/caching'
+import { capTheoremModule } from './system-design/cap-theorem'
+import { cdnModule } from './system-design/cdn'
+import { ciCdModule } from './system-design/ci-cd'
+import { databasesModule } from './system-design/databases'
+import { designInterviewsModule } from './system-design/design-interviews'
+import { encryptionAndSecretsModule } from './system-design/encryption-and-secrets'
+import { eventsPubSubModule } from './system-design/events-pub-sub'
+import { failoverModule } from './system-design/failover'
+import { loadBalancingModule } from './system-design/load-balancing'
+import { messageQueuesModule } from './system-design/message-queues'
+import { monolithVsMicroservicesModule } from './system-design/monolith-vs-microservices'
+import { observabilityModule } from './system-design/observability'
+import { rateLimitingModule } from './system-design/rate-limiting'
+import { realTimeModule } from './system-design/real-time'
+import { scalingModule } from './system-design/scaling'
+import { serverlessModule } from './system-design/serverless'
+import { serviceDiscoveryModule } from './system-design/service-discovery'
+import { testingModule } from './system-design/testing'
+import { timeoutsAndRetriesModule } from './system-design/timeouts-and-retries'
+import { awsModule } from './tech-stack/aws'
+import { dockerModule } from './tech-stack/docker'
+import { gcpModule } from './tech-stack/gcp'
+import { javaModule } from './tech-stack/java'
+import { javascriptModule } from './tech-stack/javascript'
+import { kubernetesModule } from './tech-stack/kubernetes'
+import { nodejsModule } from './tech-stack/nodejs'
+import { reactModule } from './tech-stack/react'
+import { springBootModule } from './tech-stack/spring-boot'
 
 const techStack: Section = {
   kind: 'technical',
   id: 'tech-stack',
   title: 'Tech Stack',
   description: 'The technologies on my CV, one Module each.',
+  // In study order: the language, then the runtime and front end built on
+  // it, Java and Spring Boot, then packaging, orchestration and the clouds.
+  // Each Module's Topics follow its masterclass, the Module's Source Document.
   modules: [
-    {
-      id: 'javascript',
-      title: 'JavaScript',
-      summary: 'How the runtime really runs your code, from the call stack to the event loop.',
-      topics: [eventLoop],
-    },
+    javascriptModule,
+    nodejsModule,
+    reactModule,
+    javaModule,
+    springBootModule,
+    dockerModule,
+    kubernetesModule,
+    awsModule,
+    gcpModule,
   ],
 }
 
@@ -153,195 +67,30 @@ const systemDesign: Section = {
   // Design Interviews that draw on all of them. Each concern Module's Topics
   // follow the order of its masterclass, the Module's Source Document.
   modules: [
-    {
-      id: 'scaling',
-      title: 'Scaling',
-      summary: 'Growing past one server: stateless tiers, the database, caches, async work and autoscaling.',
-      topics: [scalingFundamentals, statelessServices, scalingTheDatabase, cachingAndAsyncWork, autoscalingAndCapacity],
-    },
-    {
-      id: 'load-balancing',
-      title: 'Load Balancing',
-      summary: 'Spreading traffic across instances: algorithms, layer 4 vs 7, health checks and deploys.',
-      topics: [loadBalancerBasics, layer4VsLayer7, loadBalancingAlgorithms, healthChecksAndDeploys],
-    },
-    {
-      id: 'databases',
-      title: 'Databases',
-      summary: 'Indexes, replicas, sharding, consistency and transactions across services.',
-      topics: [databaseScalingLadder, indexesAndPools, cachingAndReplication, partitioningAndSharding, consistencyAndChoosingAStore, transactionsAcrossServices],
-    },
-    {
-      id: 'caching',
-      title: 'Caching',
-      summary: 'From cache fundamentals to Redis, Spring Boot and caching in system design.',
-      // Eviction Policies also has its own, more detailed Source Document.
-      topics: [
-        cachingFundamentals,
-        cachingStrategies,
-        evictionPolicies,
-        cacheInvalidation,
-        cacheFailureModes,
-        redisFundamentals,
-        redisScaling,
-        springBootCaching,
-        httpCdnCaching,
-        cachingInSystemDesign,
-      ],
-    },
-    {
-      id: 'cdn',
-      title: 'CDN',
-      summary: 'Serving from the edge: how a CDN works, cache keys, invalidation and edge security.',
-      topics: [howACdnWorks, cacheKeysAndHeaders, cdnInvalidation, cdnSecurityAndEdge],
-    },
-    {
-      id: 'cap-theorem',
-      title: 'CAP Theorem',
-      summary: 'What partitions force you to choose, PACELC, and how real systems pick a side.',
-      topics: [capTheorem, cpAndApInRealSystems, pacelc, designingWithCap],
-    },
-    {
-      id: 'monolith-vs-microservices',
-      title: 'Monolith vs Microservices',
-      summary: 'Where to draw service boundaries, what microservices cost, and how to migrate.',
-      topics: [architectureSpectrum, microservicesTradeOffs, serviceBoundaries, stranglerFig],
-    },
-    {
-      id: 'service-discovery',
-      title: 'Service Discovery',
-      summary: 'How services find each other: registries, health checks, balancing and meshes.',
-      topics: [howDiscoveryWorks, registriesAndHealthChecks, balancingAndMesh, discoveryFailureModes],
-    },
-    {
-      id: 'api-communication',
-      title: 'API Communication',
-      summary: 'REST, GraphQL and gRPC, and how to choose and run an API.',
-      topics: [restApis, grpc, graphql, choosingAndRunningApis],
-    },
-    {
-      id: 'message-queues',
-      title: 'Message Queues',
-      summary: 'How queues decouple work, delivery guarantees, ordering and failure handling.',
-      topics: [howQueuesWork, deliveryAndOrdering, failuresAndChoosingAQueue],
-    },
-    {
-      id: 'events-pub-sub',
-      title: 'Events and Pub/Sub',
-      summary: 'Events and pub/sub, event-driven patterns, and the hard problems they bring.',
-      topics: [eventsAndPubSub, eventDrivenPatterns, eventDesignAndHardProblems],
-    },
-    {
-      id: 'batch-and-stream',
-      title: 'Batch and Stream Processing',
-      summary: 'Processing data in batches or as streams, and the pipelines that combine them.',
-      topics: [batchProcessing, streamProcessing, pipelineArchitectures],
-    },
-    {
-      id: 'real-time',
-      title: 'Real-Time Updates',
-      summary: 'Pushing updates to clients: polling, SSE, WebSockets, and scaling connections.',
-      topics: [realTimeTechniques, scalingConnections, fanOutAndReliability],
-    },
-    {
-      id: 'serverless',
-      title: 'Serverless',
-      summary: 'What serverless means, how Lambda scales, and when containers win instead.',
-      topics: [whatServerlessMeans, howLambdaScales, serverlessVsContainers, serverlessPatternsAndPitfalls],
-    },
-    {
-      id: 'failover',
-      title: 'Failover and Redundancy',
-      summary: 'Staying up when parts fail: availability maths, redundancy, multi-AZ and multi-region.',
-      topics: [availabilityBasics, redundancyAndFailover, multiAzAndMultiRegion, failoverPitfallsAndTesting],
-    },
-    {
-      id: 'rate-limiting',
-      title: 'Rate Limiting',
-      summary: 'Protecting a service from too much traffic: algorithms, placement and design.',
-      topics: [rateLimitingAlgorithms, whereAndHowToLimit, designingARateLimiter],
-    },
-    {
-      id: 'timeouts-and-retries',
-      title: 'Timeouts and Retries',
-      summary: 'Timeouts, retries with backoff, idempotency and circuit breakers.',
-      topics: [timeouts, retriesAndIdempotency, circuitBreakers],
-    },
-    {
-      id: 'observability',
-      title: 'Observability',
-      summary: 'Logs, metrics and traces, then SLOs and alerts that page for the right things.',
-      topics: [observabilityAndLogs, metrics, distributedTracing, slosAndAlerting],
-    },
-    {
-      id: 'authentication',
-      title: 'Authentication',
-      summary: 'Proving who someone is: passwords, MFA, sessions, tokens, OAuth and services.',
-      topics: [passwordsAndMfa, sessionsAndTokens, oauthAndOidc, serviceToServiceAuth],
-    },
-    {
-      id: 'authorization',
-      title: 'Authorization',
-      summary: 'Deciding what they may do: models, enforcement points and multi-tenancy bugs.',
-      topics: [authorizationModels, enforcementArchitecture, multiTenancyAndBugs],
-    },
-    {
-      id: 'encryption-and-secrets',
-      title: 'Encryption and Secrets',
-      summary: 'Encryption in transit and at rest, signing, rotation and managing secrets.',
-      topics: [encryptionInTransit, encryptionAtRest, secretsManagement, signingAndRotation],
-    },
-    {
-      id: 'testing',
-      title: 'Testing',
-      summary: 'A test strategy from unit to end to end, plus load, chaos and production testing.',
-      topics: [testStrategy, unitAndIntegrationTests, contractAndE2eTests, loadChaosAndProduction],
-    },
-    {
-      id: 'ci-cd',
-      title: 'CI/CD and Deployments',
-      summary: 'Pipelines, deployment strategies, feature flags, migrations and GitOps.',
-      topics: [pipelineAndCi, deploymentStrategies, flagsAndMigrations, iacAndGitops],
-    },
-    {
-      id: 'design-interviews',
-      title: 'Design Interviews',
-      summary: 'Thirty worked system design interviews that draw on every Module above.',
-      // One Topic per worked interview, each with its own Source Document, in
-      // the order of the docs' numbers.
-      topics: [
-        urlShortener,
-        rateLimiter,
-        pastebin,
-        urlShortenerLaunchDay,
-        socialNewsFeed,
-        chatMessaging,
-        notifications,
-        ticketFlashSale,
-        searchAutocomplete,
-        uniqueIds,
-        videoStreaming,
-        rideSharing,
-        webCrawler,
-        payments,
-        metricsPipeline,
-        sharding,
-        collaborativeDocs,
-        gameLeaderboard,
-        multiRegion,
-        jobScheduler,
-        fileSync,
-        holidayCheckout,
-        packageTracking,
-        famousOutages,
-        hotelBooking,
-        liveStreamChat,
-        servingAnAiApp,
-        orderMatching,
-        designReview,
-        newYearsCountdown,
-      ],
-    },
+    scalingModule,
+    loadBalancingModule,
+    databasesModule,
+    cachingModule,
+    cdnModule,
+    capTheoremModule,
+    monolithVsMicroservicesModule,
+    serviceDiscoveryModule,
+    apiCommunicationModule,
+    messageQueuesModule,
+    eventsPubSubModule,
+    batchAndStreamModule,
+    realTimeModule,
+    serverlessModule,
+    failoverModule,
+    rateLimitingModule,
+    timeoutsAndRetriesModule,
+    observabilityModule,
+    authenticationModule,
+    authorizationModule,
+    encryptionAndSecretsModule,
+    testingModule,
+    ciCdModule,
+    designInterviewsModule,
   ],
 }
 

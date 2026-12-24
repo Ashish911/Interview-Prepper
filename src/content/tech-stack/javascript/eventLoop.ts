@@ -3,7 +3,8 @@ import { eventLoopVisual, type LoopFrame } from '../../../visuals/EventLoopScene
 import { timelineVisual } from '../../../visuals/Timeline'
 
 /**
- * Built from docs/source/Tech Stack/JavaScript/Event Loop.md (ADR-0001).
+ * Built from docs/source/Tech Stack/JavaScript/JavaScript masterclass.md,
+ * Part 5's event loop and its "One turn of the loop, in detail" (ADR-0001).
  * Nothing here may contradict it; new facts go back into it.
  */
 
