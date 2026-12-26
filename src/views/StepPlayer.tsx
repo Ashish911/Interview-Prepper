@@ -1,4 +1,3 @@
-import { AnimatePresence, motion, useReducedMotion, type Variants } from 'motion/react'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { hasTopicBank, nextTopic as nextTopicOf } from '../catalogue/places'
 import { hasQuestions } from '../catalogue/questionBanks'
@@ -9,7 +8,6 @@ import { moduleBankPath, modulePath, sectionPath, stepPath, topicBankPath } from
 import { Link } from '../routing/Link'
 import { Callout } from './Callout'
 import { Meter } from './Meter'
-import { enter, leave } from './motion'
 import { RichText } from './RichText'
 import { Stage } from './Stage'
 import { StoryList } from './StoryList'
@@ -48,13 +46,6 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
   const TryIt = !diagram ? step.tryIt : undefined
 
   const goTo = (target: number) => navigate(stepPath(place, target + 1))
-
-  // Which way the learner last moved, so the new Step slides in from that side.
-  const [moved, setMoved] = useState({ index, direction: 1 })
-  if (moved.index !== index) setMoved({ index, direction: index > moved.index ? 1 : -1 })
-  // With reduced motion the copy only crossfades, never shifting sideways.
-  const reduced = useReducedMotion()
-  const direction = reduced ? 0 : moved.direction
 
   // Record a Step only when the learner arrives on it, not on every progress change.
   const { recordStepReached } = useProgress()
@@ -96,7 +87,6 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
           )}
         </p>
         <h1 className="player__title">{topic.title}</h1>
-        <p className="player__summary">{topic.summary}</p>
       </header>
 
       <div className="player__body">
@@ -107,26 +97,18 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
           </div>
         ) : (
           <div className="player__stage card">
-            {/* A visual shared by several Steps stays put and animates itself;
-                anything else crossfades. Not initial={false}: Motion would pass it
-                down, and arrows drawn into a visual later would skip drawing. */}
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={TryIt ? `try:${visualKey(TryIt)}` : illustrationKey(step)}
-                className="player__stage-inner"
-                initial={{ opacity: 0, scale: 0.985 }}
-                animate={{ opacity: 1, scale: 1, transition: enter }}
-                exit={{ opacity: 0, transition: leave }}
-              >
-                {TryIt ? (
-                  <div className="stage stage--visual">
-                    <TryIt step={step} index={index} total={steps.length} />
-                  </div>
-                ) : (
-                  <Stage step={step} index={index} total={steps.length} />
-                )}
-              </motion.div>
-            </AnimatePresence>
+            {/* As in docs/Design, the stage changes the moment the Step does: a
+                scene shared by several Steps stays put and eases itself from one
+                Step's settings to the next; anything else is simply replaced. */}
+            <div key={TryIt ? `try:${visualKey(TryIt)}` : illustrationKey(step)} className="player__stage-inner">
+              {TryIt ? (
+                <div className="stage stage--visual">
+                  <TryIt step={step} index={index} total={steps.length} />
+                </div>
+              ) : (
+                <Stage step={step} index={index} total={steps.length} />
+              )}
+            </div>
           </div>
         )}
         <section className="player__panel card" aria-labelledby="step-heading">
@@ -150,43 +132,30 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
           </div>
           {/* A fixed window: long text scrolls inside it rather than resizing the panel. */}
           <div className="player__scroll" ref={copyArea} role="group" tabIndex={0} aria-label="Step text">
-            <AnimatePresence mode="wait" initial={false} custom={direction}>
-              <motion.div
-                key={step.id}
-                className="player__copy"
-                custom={direction}
-                variants={slide}
-                initial="enter"
-                animate="center"
-                exit="exit"
-              >
-                <motion.h2 id="step-heading" className="step-heading" variants={rise}>
-                  {step.heading}
-                </motion.h2>
-                <div className="prose">
-                  {paragraphs(step.explanation).map((text, i) =>
-                    isList(text) ? (
-                      <motion.ol key={i} variants={rise}>
-                        {text.split('\n').map((item, j) => (
-                          <li key={j}>
-                            <RichText text={item.replace(/^\d+\.\s*/, '')} />
-                          </li>
-                        ))}
-                      </motion.ol>
-                    ) : (
-                      <motion.p key={i} variants={rise}>
-                        <RichText text={text} />
-                      </motion.p>
-                    ),
-                  )}
-                </div>
-                {step.callout && (
-                  <motion.div variants={rise}>
-                    <Callout callout={step.callout} />
-                  </motion.div>
+            {/* The new Step's text replaces the last one at once, as in docs/Design. */}
+            <div key={step.id} className="player__copy">
+              <h2 id="step-heading" className="step-heading">
+                {step.heading}
+              </h2>
+              <div className="prose">
+                {paragraphs(step.explanation).map((text, i) =>
+                  isList(text) ? (
+                    <ol key={i}>
+                      {text.split('\n').map((item, j) => (
+                        <li key={j}>
+                          <RichText text={item.replace(/^\d+\.\s*/, '')} />
+                        </li>
+                      ))}
+                    </ol>
+                  ) : (
+                    <p key={i}>
+                      <RichText text={text} />
+                    </p>
+                  ),
                 )}
-              </motion.div>
-            </AnimatePresence>
+              </div>
+              {step.callout && <Callout callout={step.callout} />}
+            </div>
           </div>
 
           <div className="player__controls">
@@ -242,19 +211,6 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
       <TopicStrip place={place} current={index} />
     </article>
   )
-}
-
-/** Forward slides in from the right and leaves left; back does the opposite. */
-const slide: Variants = {
-  enter: (direction: number) => ({ opacity: 0, x: 28 * direction }),
-  center: { opacity: 1, x: 0, transition: { ...enter, staggerChildren: 0.04 } },
-  exit: (direction: number) => ({ opacity: 0, x: -18 * direction, transition: leave }),
-}
-
-/** The heading, paragraphs and callout settle in one after another. */
-const rise: Variants = {
-  enter: { opacity: 0, y: 6 },
-  center: { opacity: 1, y: 0, transition: enter },
 }
 
 const visualIds = new WeakMap<object, number>()

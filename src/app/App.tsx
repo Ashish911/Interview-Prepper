@@ -1,4 +1,4 @@
-import { MotionConfig, motion } from 'motion/react'
+import { MotionConfig } from 'motion/react'
 import { useEffect, useMemo } from 'react'
 import { hasTopicBank, nextTopic } from '../catalogue/places'
 import { moduleBankItems, topicBankItems } from '../catalogue/questionBanks'
@@ -11,7 +11,6 @@ import { openPageOf } from '../routing/openPage'
 import { modulePath, sectionPath, stepPath } from '../routing/paths'
 import { resolveRoute, type View } from '../routing/resolveRoute'
 import { Layout } from '../views/Layout'
-import { enter } from '../views/motion'
 import { ModuleView } from '../views/ModuleView'
 import { NotFound } from '../views/NotFound'
 import { QuestionBank } from '../views/QuestionBank'
@@ -45,11 +44,11 @@ export function App({ catalogue, showBehavioural }: AppProps) {
     // Motion follows the system's reduced-motion setting everywhere.
     <MotionConfig reducedMotion="user">
       <ProgressProvider>
-        <Layout openPage={openPageOf(view)} path={path}>
-          {/* Each new page rises in; Steps of one Topic share the page and animate within it. */}
-          <motion.div key={key} className="view" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={enter}>
+        <Layout openPage={openPageOf(view)} sections={visible.sections} path={path}>
+          {/* A new page replaces the last one at once, as in docs/Design; Steps of one Topic share the page. */}
+          <div key={key} className="view">
             <ViewContent view={view} catalogue={visible} />
-          </motion.div>
+          </div>
         </Layout>
       </ProgressProvider>
     </MotionConfig>
