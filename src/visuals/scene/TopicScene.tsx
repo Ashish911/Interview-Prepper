@@ -1,4 +1,4 @@
-import { Inset, Reads, SceneArt, SceneFoot, type Bag } from './engine'
+import { SceneFrame, type Bag } from './engine'
 import { SceneLogic } from './sceneLogic'
 
 export interface TopicSceneProps {
@@ -18,26 +18,7 @@ export interface TopicSceneProps {
  */
 export class TopicScene extends SceneLogic<TopicSceneProps> {
   render() {
-    const r = this.renderVals() as Bag
-    return (
-      <div className="scene sc">
-        <div className="st-top">
-          <div className="st-tag">{r.title}</div>
-          <Reads reads={r.reads} />
-        </div>
-        <div className="st-scene">
-          <svg viewBox="0 0 720 384" role="img" aria-label={r.desc}>
-            <SceneArt d={r} air={false} />
-          </svg>
-          <Inset ins={r.ins} />
-        </div>
-        <SceneFoot r={r} />
-      </div>
-    )
+    return <SceneFrame r={this.renderVals() as Bag} viewBox="0 0 720 384" air={false} />
   }
 }
 
-/** How many Steps each Scaling Topic's scene has, by Topic. */
-export const TOPIC_SCENES: Readonly<Record<string, number>> = Object.fromEntries(
-  Object.entries(new TopicScene({ topic: 'stateless', step: 1 }).topics()).map(([k, v]) => [k, (v as unknown[]).length]),
-)

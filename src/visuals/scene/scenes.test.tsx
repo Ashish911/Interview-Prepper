@@ -1,14 +1,20 @@
-import { cleanup, render } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { render } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
 import type { Step } from '../../catalogue/types'
 import { catalogue } from '../../content'
 import { designOf } from './designedVisual'
-import { MODULE_SCENES, ModuleScene } from './ModuleScene'
+import { ModuleScene } from './ModuleScene'
 import { StepScene } from './StepScene'
-import { TECH_SCENES, TechScene } from './TechScene'
-import { TOPIC_SCENES, TopicScene } from './TopicScene'
+import { TechScene } from './TechScene'
+import { TopicScene } from './TopicScene'
 
-afterEach(cleanup)
+/** The names of every Module scene and Tech Stack scene, and each Scaling Topic scene's Step count. */
+const MODULE_SCENES = Object.keys(new ModuleScene({ m: 'lb' }).topics())
+const TECH_SCENES = Object.keys(new TechScene({ m: 'clos' }).topics())
+const TOPIC_SCENES = Object.fromEntries(
+  Object.entries(new TopicScene({ topic: 'stateless', step: 1 }).topics()).map(([k, v]) => [k, (v as unknown[]).length]),
+)
+
 
 /** Every technical Step in the real catalogue, with where it lives. */
 const steps = catalogue.sections.flatMap((section) =>

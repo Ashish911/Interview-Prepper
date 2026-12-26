@@ -4,7 +4,6 @@ import type { Module, Section, TechnicalSection } from '../catalogue/types'
 import { useProgress } from '../progress/ProgressContext'
 import { modulePath } from '../routing/paths'
 import { Link } from '../routing/Link'
-import { ModuleSkyline } from './ModuleSkyline'
 import { TopicCard } from './TopicCard'
 
 /**
@@ -73,12 +72,10 @@ function ModuleCard({ section, module, number }: ModuleCardProps) {
 
   return (
     <Link to={modulePath(section, module)} className="module-card" data-complete={done === total}>
-      {Scene ? (
+      {Scene && (
         <span className="module-card__scene" aria-hidden="true">
           <Scene mini still />
         </span>
-      ) : (
-        <ModuleSkyline module={module} id={module.id} />
       )}
       <h2 className="module-card__title">
         <i aria-hidden="true">{String(number).padStart(2, '0')}</i>

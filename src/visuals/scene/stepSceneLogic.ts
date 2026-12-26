@@ -1,7 +1,7 @@
 /* eslint-disable */
 // @ts-nocheck -- generated from docs/Design by scripts/design/port.mjs: the design's own JavaScript, kept verbatim
 // so the next design drop diffs cleanly.
-import { codeLines } from '../../views/CodeSample'
+import { codeLines } from './highlight'
 import { EngineLogic as Engine } from './engineLogic'
 
 /*

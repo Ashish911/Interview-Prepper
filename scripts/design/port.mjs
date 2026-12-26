@@ -129,7 +129,7 @@ code(v, o) {
   return v.src.replace(/\\n+$/, '').split('\\n').map((s, i) => {
     let p = (runs[i] || [{ t: ' ', c: '' }]).map((q) => P(q.t, q.c));` +
     text.slice(text.indexOf('\n', left + 1))
-  logic('src/visuals/scene/stepSceneLogic.ts', 'StepScene', "import { codeLines } from '../../views/CodeSample'\nimport { EngineLogic as Engine } from './engineLogic'", [
+  logic('src/visuals/scene/stepSceneLogic.ts', 'StepScene', "import { codeLines } from './highlight'\nimport { EngineLogic as Engine } from './engineLogic'", [
     "Any Step, drawn from its data, from docs/Design's StepScene: a request and",
     'the parts it touches (nodes), lists (items, layers), a comparison (versus),',
     'amounts (bars), time (lane), a cache choosing what to throw out (evict), the',

@@ -221,13 +221,6 @@ code {
   flex: none;
 }
 
-.truncate {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  min-width: 0;
-}
-
 .eyebrow,
 .breadcrumb {
   font-size: 0.9375rem;
@@ -321,12 +314,6 @@ button.pop-button:not(.pop-button--small) {
   background: var(--bad-soft);
 }
 
-.pop-button--grow {
-  flex: 1;
-  min-width: 0;
-  justify-content: space-between;
-}
-
 /* Next: a small "Next step" over the Step it goes to. */
 .pop-button--next {
   flex: 1;
@@ -365,11 +352,6 @@ button.pop-button:not(.pop-button--small) {
   min-height: 36px;
   padding: 0 12px;
   font-size: 0.8125rem;
-}
-
-.pop-button--icon {
-  width: 44px;
-  padding: 0;
 }
 
 .text-button {
@@ -1102,11 +1084,6 @@ button.pop-button:not(.pop-button--small) {
   border-color: var(--ink);
 }
 
-.module-card .skyline {
-  height: 158px;
-  margin: 0 -10px 8px;
-}
-
 .module-card__title {
   font-family: var(--font-mono);
   font-weight: 700;
@@ -1133,22 +1110,6 @@ button.pop-button:not(.pop-button--small) {
   font-size: 14px;
   line-height: 20px;
   color: var(--muted);
-}
-
-/* A Module drawn as a small city of its Topics. */
-.skyline {
-  background: var(--bg);
-  overflow: hidden;
-}
-
-.skyline svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.skyline .iso-block {
-  transition: transform var(--dur-slow) var(--ease-out);
 }
 
 /* ---------- Module page ---------- */
@@ -1229,10 +1190,6 @@ button.pop-button:not(.pop-button--small) {
 .module-hero__art {
   flex: 1.9 1 480px;
   min-width: 0;
-}
-
-.module-hero__art .skyline {
-  height: 260px;
 }
 
 @media (max-width: 760px) {
@@ -2086,83 +2043,7 @@ button.pop-button:not(.pop-button--small) {
   -webkit-text-stroke: 1.5px var(--line-strong);
 }
 
-.code-sample {
-  margin: 0;
-  border: 1px solid var(--code-line);
-  overflow: hidden;
-  background: var(--code-bg);
-  color: var(--code-ink);
-}
-
-.code-sample__caption {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 14px;
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--code-ink);
-  background: var(--code-bar);
-  border-bottom: 1px solid var(--code-line);
-}
-
-.code-sample__caption .icon {
-  color: var(--accent-light);
-}
-
-.code-sample__lines {
-  margin-left: auto;
-  font-weight: 400;
-  color: var(--code-muted);
-}
-
-.code-sample__pre {
-  font-family: var(--font-mono);
-  font-variant-ligatures: none;
-  margin: 0;
-  padding: 16px 18px;
-  overflow-x: auto;
-  font-size: 0.875rem;
-  line-height: 1.65;
-}
-
-.code-sample__pre code {
-  padding: 0;
-  background: none;
-  font-size: inherit;
-  overflow-wrap: normal;
-}
-
-.tok--comment {
-  color: var(--code-muted);
-  font-style: italic;
-}
-
-.tok--string {
-  color: #b3c1ff;
-}
-
-.tok--number {
-  color: #ffffff;
-  font-weight: 600;
-}
-
-.tok--keyword {
-  color: #7f97ff;
-  font-weight: 600;
-}
-
-.tok--annotation {
-  color: #c9c9c4;
-}
-
 /* SVG scene pieces */
-
-/* The scenes sit on the bare panel, as in the design: no grid behind them. */
-.iso-grid {
-  display: none;
-}
 
 /* Each tone is a set of faces: white, grey, inked, or lit in the accent (which means load). */
 .iso-block {
@@ -2230,88 +2111,6 @@ button.pop-button:not(.pop-button--small) {
 
 .iso-face--right {
   fill: var(--right);
-}
-
-.iso-label {
-  font-family: var(--font-mono);
-  font-size: 17px;
-  font-weight: 700;
-  fill: var(--label, var(--ink));
-}
-
-.iso-sublabel {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  fill: var(--label, var(--ink-2));
-}
-
-.slot-mark {
-  fill: var(--panel);
-  stroke: var(--line-strong);
-  stroke-width: 1.6;
-  stroke-dasharray: 4 4;
-}
-
-/* A flat label: white plate, hairline edge, mono text. */
-.tag__body {
-  stroke: var(--line-strong);
-  stroke-width: 1;
-  fill: var(--panel);
-}
-
-.tag[data-tone='violet'] .tag__body { fill: var(--tone-violet); stroke: var(--tone-violet-edge); }
-.tag[data-tone='rose'] .tag__body { fill: var(--tone-rose); stroke: var(--tone-rose-edge); }
-.tag[data-tone='green'] .tag__body { fill: var(--tone-green); stroke: var(--tone-green-edge); }
-.tag[data-tone='ink'] .tag__body { fill: var(--ink); stroke: var(--ink); }
-.tag[data-tone='ink'] .tag__text { fill: var(--panel); }
-
-.tag__text {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
-  fill: var(--ink);
-}
-
-/* A heading tag: its tone's plate, edged and lettered in ink. */
-.tag--strong .tag__body {
-  stroke: var(--ink);
-  stroke-width: 1.6;
-}
-
-.tag--strong .tag__text {
-  font-size: 13px;
-  font-weight: 700;
-  fill: var(--ink);
-}
-
-.tag--end .tag__body {
-  fill: var(--panel-2);
-  stroke: var(--line);
-}
-
-.tag--end .tag__text {
-  fill: var(--muted);
-}
-
-.drop-arrow {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 2;
-  stroke-dasharray: 5 5;
-  animation: dash 900ms linear infinite;
-}
-
-.shelf-entry {
-  animation: appear var(--dur-slow) var(--ease-out) both;
-}
-
-.shelf-entry[data-role='incoming'] .shelf-entry__block .iso-block__body,
-.shelf-entry[data-role='incoming'] .shelf-entry__float {
-  animation: hover 1.8s ease-in-out infinite;
-}
-
-.shelf-entry[data-role='leaving'] {
-  opacity: 0.5;
 }
 
 .shelf-entry__tag {
@@ -2431,7 +2230,6 @@ button.pop-button:not(.pop-button--small) {
 .step-strip__item[data-state='current'] .step-strip__number {
   color: var(--panel);
 }
-
 
 /* Steps already seen, in a Module with Topic banks: an accent line along the top. */
 .step-strip__item[data-past='true'] a {
@@ -2967,24 +2765,6 @@ button.pop-button:not(.pop-button--small) {
 }
 
 /* ---------- Motion ---------- */
-
-@keyframes appear {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes hover {
-  50% {
-    transform: translateY(-6px);
-  }
-}
-
-@keyframes dash {
-  to {
-    stroke-dashoffset: -20;
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   *,

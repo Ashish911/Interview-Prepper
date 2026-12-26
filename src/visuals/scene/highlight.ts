@@ -1,5 +1,4 @@
-import type { CodeLanguage } from '../catalogue/types'
-import { Icon } from './Icon'
+import type { CodeLanguage } from '../../catalogue/types'
 
 /**
  * A deliberately small highlighter for the languages the Topics use. It only
@@ -111,7 +110,7 @@ function compile(language: CodeLanguage): Compiled {
 
 type TokenKind = 'comment' | 'string' | 'number' | 'keyword' | 'annotation' | 'plain'
 
-function tokenize(source: string, language: CodeLanguage) {
+export function tokenize(source: string, language: CodeLanguage) {
   const { pattern, keywords } = compile(language)
   const tokens: { kind: TokenKind; text: string }[] = []
   let last = 0
@@ -148,30 +147,4 @@ export function codeLines(source: string, language: CodeLanguage): { t: string; 
     })
   }
   return lines.map((line) => (line.length ? line : [{ t: ' ', c: '' }]))
-}
-
-export function CodeSample({ language, source }: { language: CodeLanguage; source: string }) {
-  const lines = source.split('\n').length
-  return (
-    <figure className="code-sample" aria-label={`Code sample: ${language}`}>
-      <figcaption className="code-sample__caption">
-        <Icon name="code" />
-        <span>{language}</span>
-        <span className="code-sample__lines">{lines} lines</span>
-      </figcaption>
-      <pre className="code-sample__pre" tabIndex={0}>
-        <code>
-          {tokenize(source, language).map((token, i) =>
-            token.kind === 'plain' ? (
-              token.text
-            ) : (
-              <span key={i} className={`tok tok--${token.kind}`}>
-                {token.text}
-              </span>
-            ),
-          )}
-        </code>
-      </pre>
-    </figure>
-  )
 }

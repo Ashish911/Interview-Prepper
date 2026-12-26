@@ -7,12 +7,11 @@ import { moduleBankPath, modulePath, sectionPath, stepPath } from '../routing/pa
 import { Link } from '../routing/Link'
 import { Meter } from './Meter'
 import { ModuleBankLink } from './ModuleBankLink'
-import { ModuleSkyline } from './ModuleSkyline'
 import { TopicCard } from './TopicCard'
 
 /**
  * A Module's own page, after docs/Design: a hero with its progress, the way
- * in, and a map of the system it covers (or its skyline), then a card per
+ * in, and a map of the system it covers (or its scene), then a card per
  * Topic, its Question Bank, and the next Module. Pointing at a Topic's card
  * lights its part of the map.
  */
@@ -78,13 +77,7 @@ export function ModuleView({ section, module }: { section: TechnicalSection; mod
           </Link>
         </div>
         <div className="module-hero__art">
-          {Map ? (
-            <Map active={active} onActive={setActive} />
-          ) : Scene ? (
-            <Scene />
-          ) : (
-            <ModuleSkyline module={module} id={`page-${module.id}`} />
-          )}
+          {Map ? <Map active={active} onActive={setActive} /> : Scene && <Scene />}
         </div>
       </section>
 
