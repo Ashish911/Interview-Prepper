@@ -43,10 +43,10 @@ describe('The code highlighter', () => {
   })
 
   it('show plain text as prose, with no keywords, strings or comments', () => {
-    const container = sample('text', 'don’t do this for 300 users in flight // or that')
+    const all = sample('text', 'don’t do this for 300 users in flight // or that')
 
-    expect(tokens(container, 'keyword')).toEqual([])
-    expect(tokens(container, 'comment')).toEqual([])
-    expect(tokens(container, 'number')).toEqual(['300'])
+    expect(tokens(all, 'keyword')).toEqual([])
+    expect(tokens(all, 'comment')).toEqual([])
+    expect(tokens(all, 'number')).toEqual(['300'])
   })
 })

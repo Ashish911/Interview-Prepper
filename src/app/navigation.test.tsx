@@ -2,7 +2,6 @@ import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { renderApp, sidebar } from '../../test/renderApp'
 
-
 describe('Sidebar', () => {
   it('lists the current Section’s Modules and the Topics in each as links', () => {
     renderApp('/tech-stack/javascript/promises/1')

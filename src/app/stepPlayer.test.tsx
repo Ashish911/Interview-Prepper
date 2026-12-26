@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { closures, fakeCatalogue } from '../../test/fakeCatalogue'
-import { renderApp } from '../../test/renderApp'
+import { renderApp, sidebar } from '../../test/renderApp'
 
 const stepHeading = (name: string) => screen.getByRole('heading', { level: 2, name })
 
@@ -101,7 +101,7 @@ describe('Step player navigation', () => {
 })
 
 describe('A Step whose picture fails to draw', () => {
-  it('keeps the rest of the page, with a note where the picture was', () => {
+  it('keeps the rest of the page, with a note where the picture was, until the next Step', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const Broken = () => {
       throw new Error('broken frame')
@@ -117,10 +117,14 @@ describe('A Step whose picture fails to draw', () => {
       ),
     }
 
-    renderApp('/tech-stack/javascript/closures/1', { catalogue })
+    const { user } = renderApp('/tech-stack/javascript/closures/1', { catalogue })
 
     expect(screen.getByText('This picture failed to draw.')).toBeInTheDocument()
     expect(stepHeading('What a closure is')).toBeInTheDocument()
-    expect(screen.getByRole('navigation', { name: 'Topics' })).toBeInTheDocument()
+    expect(sidebar()).toBeInTheDocument()
+
+    await user.keyboard('{ArrowRight}')
+    expect(stepHeading('A counter factory')).toBeInTheDocument()
+    expect(screen.queryByText('This picture failed to draw.')).not.toBeInTheDocument()
   })
 })

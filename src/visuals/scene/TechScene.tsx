@@ -1,4 +1,4 @@
-import { MiniScene, SceneArt, SceneFrame, type Bag } from './engine'
+import { SceneFrame, type Bag } from './engine'
 import { TechSceneLogic } from './techSceneLogic'
 
 export interface TechSceneProps {
@@ -28,13 +28,6 @@ export class TechScene extends TechSceneLogic<TechSceneProps> {
   render() {
     if (!this.topics()[this.props.m]) throw new Error(`No Tech Stack scene called "${this.props.m}"`)
     const r = this.renderVals() as Bag
-    const viewBox = r.vb
-    return r.mini ? (
-      <MiniScene viewBox={viewBox}>
-        <SceneArt d={r} />
-      </MiniScene>
-    ) : (
-      <SceneFrame r={r} viewBox={viewBox} />
-    )
+    return <SceneFrame r={r} viewBox={r.vb} />
   }
 }

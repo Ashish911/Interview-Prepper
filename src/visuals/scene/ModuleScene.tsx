@@ -1,4 +1,4 @@
-import { MiniScene, SceneArt, SceneFrame, type Bag } from './engine'
+import { SceneFrame, type Bag } from './engine'
 import { ModuleSceneLogic } from './moduleSceneLogic'
 
 export interface ModuleSceneProps {
@@ -25,13 +25,6 @@ export class ModuleScene extends ModuleSceneLogic<ModuleSceneProps> {
   render() {
     if (!this.topics()[this.props.m]) throw new Error(`No Module scene called "${this.props.m}"`)
     const r = this.renderVals() as Bag
-    const viewBox = '0 0 720 384'
-    return r.mini ? (
-      <MiniScene viewBox={viewBox}>
-        <SceneArt d={r} />
-      </MiniScene>
-    ) : (
-      <SceneFrame r={r} viewBox={viewBox} />
-    )
+    return <SceneFrame r={r} viewBox={'0 0 720 384'} />
   }
 }

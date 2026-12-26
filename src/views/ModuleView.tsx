@@ -28,6 +28,7 @@ export function ModuleView({ section, module }: { section: TechnicalSection; mod
 
   // The way in: the first unfinished Topic, or the Question Bank once every Topic is done.
   const unfinished = places.find((place) => !progress.topic(place.topic).complete)
+  // "Continue" once a Topic is under way; answered Questions alone don't make it one (they do show the reset).
   const started = places.some((place) => progress.topic(place.topic).reached > 0)
   const questions = moduleQuestions(module)
   const answered = questions.filter((question) => progress.resultOf(question.id) !== undefined).length

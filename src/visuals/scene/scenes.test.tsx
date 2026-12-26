@@ -15,7 +15,6 @@ const TOPIC_SCENES = Object.fromEntries(
   Object.entries(new TopicScene({ topic: 'stateless', step: 1 }).topics()).map(([k, v]) => [k, (v as unknown[]).length]),
 )
 
-
 /** Every technical Step in the real catalogue, with where it lives. */
 const steps = catalogue.sections.flatMap((section) =>
   section.kind === 'technical'

@@ -1,11 +1,11 @@
 import { MotionConfig } from 'motion/react'
 import { useEffect, useMemo } from 'react'
-import { afterTopicBank } from '../catalogue/places'
 import { moduleBankItems, topicBankItems } from '../catalogue/questionBanks'
 import type { Catalogue, Story, Topic } from '../catalogue/types'
 import { visibleCatalogue } from '../catalogue/visible'
 import { ProgressProvider } from '../progress/ProgressContext'
 import { useHashPath } from '../routing/hashRoute'
+import { afterTopicBank } from '../routing/onward'
 import { openPageOf } from '../routing/openPage'
 import { modulePath } from '../routing/paths'
 import { resolveRoute, type View } from '../routing/resolveRoute'
@@ -48,7 +48,7 @@ export function App({ catalogue, showBehavioural }: AppProps) {
         <Layout openPage={openPage} sections={visible.sections} path={path}>
           {/* A new page replaces the last one at once, as in docs/Design; Steps of one Topic share the page. */}
           <div key={key} className="view">
-            <ErrorBoundary fallback={<PageFailed section={openPage.section} />}>
+            <ErrorBoundary resetKey={path} fallback={<PageFailed section={openPage.section} />}>
               <ViewContent view={view} catalogue={visible} />
             </ErrorBoundary>
           </div>
@@ -80,7 +80,7 @@ function ViewContent({ view, catalogue }: { view: View; catalogue: Catalogue }) 
       return (
         <QuestionBank
           title={place.topic.title}
-          where={place}
+          breadcrumb={place}
           items={topicBankItems({ ...place, topic: place.topic })}
           footer={<TopicStrip place={place} current="bank" />}
           onward={afterTopicBank(place)}
@@ -91,7 +91,7 @@ function ViewContent({ view, catalogue }: { view: View; catalogue: Catalogue }) 
       return (
         <QuestionBank
           title={view.module.title}
-          where={{ section: view.section, module: view.module, trail: 'Module Question Bank' }}
+          breadcrumb={{ section: view.section, module: view.module, trail: 'Module Question Bank' }}
           items={moduleBankItems(view.section, view.module)}
           onward={view.module.topicBanks ? { to: modulePath(view.section, view.module), label: `Back to ${view.module.title}` } : undefined}
         />

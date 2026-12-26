@@ -1,8 +1,8 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import type { Onward } from '../catalogue/places'
 import type { BankItem } from '../catalogue/questionBanks'
 import { stepPath } from '../routing/paths'
 import { Link } from '../routing/Link'
+import type { Onward } from '../routing/onward'
 import { Breadcrumb, type BreadcrumbProps } from './Breadcrumb'
 import { Meter } from './Meter'
 import { Stage } from './Stage'
@@ -13,7 +13,7 @@ interface QuestionBankProps {
   /** e.g. "Closures" or "Caching (Module)". */
   readonly title: string
   /** Where the bank sits, linking back up the catalogue. */
-  readonly where: BreadcrumbProps
+  readonly breadcrumb: BreadcrumbProps
   readonly items: readonly BankItem[]
   /** Shown under the bank: a Topic's Step strip. */
   readonly footer?: ReactNode
@@ -28,14 +28,14 @@ interface QuestionBankProps {
  * along the top, a tile per Topic along the bottom, and the score at the end.
  * The run decides everything; this shows it.
  */
-export function QuestionBank({ title, where, items, footer, onward }: QuestionBankProps) {
+export function QuestionBank({ title, breadcrumb, items, footer, onward }: QuestionBankProps) {
   const run = useQuestionBankRun(items)
   const { question: current, previous, missed } = run
 
   return (
     <div className="page page--bank">
       <header className="page__header">
-        <Breadcrumb {...where} />
+        <Breadcrumb {...breadcrumb} />
         <h1>{title}: Question Bank</h1>
         <p className="page__lede">
           {items.length} Questions. Answer one, then watch it happen in the Step that teaches it.

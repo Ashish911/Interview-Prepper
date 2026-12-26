@@ -1,8 +1,9 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { afterTopic, hasTopicBank } from '../catalogue/places'
+import { hasTopicBank } from '../catalogue/places'
 import type { Step, Story, TopicPlace } from '../catalogue/types'
 import { useProgress } from '../progress/ProgressContext'
 import { navigate } from '../routing/hashRoute'
+import { afterTopic } from '../routing/onward'
 import { stepPath, topicBankPath } from '../routing/paths'
 import { Link } from '../routing/Link'
 import { Breadcrumb } from './Breadcrumb'
@@ -84,7 +85,7 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
                 scene shared by several Steps stays put and eases itself from one
                 Step's settings to the next; anything else is simply replaced. */}
             <div key={TryIt ? `try:${visualKey(TryIt)}` : illustrationKey(step)} className="player__stage-inner">
-              <ErrorBoundary fallback={<PictureFailed />}>
+              <ErrorBoundary resetKey={step.id} fallback={<PictureFailed />}>
                 {TryIt ? (
                   <div className="stage stage--visual">
                     <TryIt step={step} index={index} total={steps.length} />

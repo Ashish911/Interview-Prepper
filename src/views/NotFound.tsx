@@ -5,22 +5,22 @@ import { Icon } from './Icon'
 
 export function NotFound({ section }: { section: Section | null }) {
   return (
-    <Dead section={section} eyebrow="404" title="Not found">
+    <DeadEnd section={section} eyebrow="404" title="Not found">
       There’s no Topic or Step at this address. It may have moved, or the link may be mistyped.
-    </Dead>
+    </DeadEnd>
   )
 }
 
 /** A page that threw while drawing, in place of the blank screen it would leave. */
 export function PageFailed({ section }: { section: Section | null }) {
   return (
-    <Dead section={section} eyebrow="Error" title="This page failed to draw">
+    <DeadEnd section={section} eyebrow="Error" title="This page failed to draw">
       Something on it broke. Try another page, or reload this one.
-    </Dead>
+    </DeadEnd>
   )
 }
 
-interface DeadProps {
+interface DeadEndProps {
   readonly section: Section | null
   readonly eyebrow: string
   readonly title: string
@@ -28,7 +28,7 @@ interface DeadProps {
 }
 
 /** A dead end, with the ways back: the Section it was in, and all Sections. */
-function Dead({ section, eyebrow, title, children }: DeadProps) {
+function DeadEnd({ section, eyebrow, title, children }: DeadEndProps) {
   return (
     <div className="page page--narrow not-found">
       <p className="eyebrow">{eyebrow}</p>

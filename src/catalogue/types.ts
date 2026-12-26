@@ -40,7 +40,7 @@ export interface Module {
   /**
    * A drawing of the system the Module covers, with its Topics marked on it,
    * for the top of the Module page. Without one, the page shows the Module's
-   * skyline.
+   * scene.
    */
   readonly map?: ComponentType<ModuleMapProps>
   /** The Module's playable scene (docs/Design): the head of its page, and the picture on its card. */

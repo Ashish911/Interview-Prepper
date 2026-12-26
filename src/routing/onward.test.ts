@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { closures, fakeCatalogue, javascript, promises, techStack, tellMeAboutYourself } from '../../test/fakeCatalogue'
-import { afterTopic, afterTopicBank } from './places'
-import type { Module, Section, TechnicalTopic } from './types'
+import { afterTopic, afterTopicBank } from './onward'
+import type { Module, Section, TechnicalTopic } from '../catalogue/types'
 
 const behavioural = fakeCatalogue.sections.find((s) => s.id === 'behavioural') as Section
 const place = (topic: TechnicalTopic, module: Module = javascript) => ({ section: techStack, module, topic })

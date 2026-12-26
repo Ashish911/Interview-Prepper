@@ -265,8 +265,18 @@ export function SceneFoot({ r }: { r: Bag }) {
   )
 }
 
-/** A whole playable scene, as the design frames it: title and readouts, the picture with its inset, then its foot. */
+/**
+ * A whole playable scene, as the design frames it: title and readouts, the
+ * picture with its inset, then its foot. A mini scene is just its picture.
+ */
 export function SceneFrame({ r, viewBox, air }: { r: Bag; viewBox: string; air?: boolean }) {
+  if (r.mini) {
+    return (
+      <MiniScene viewBox={viewBox}>
+        <SceneArt d={r} air={air} />
+      </MiniScene>
+    )
+  }
   return (
     <div className="scene sc">
       <div className="st-top">
