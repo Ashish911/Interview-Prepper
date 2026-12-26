@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { closures, fakeCatalogue, promises } from '../../test/fakeCatalogue'
 import { renderApp } from '../../test/renderApp'
@@ -201,6 +201,38 @@ describe('Progress when storage misbehaves', () => {
     remount()
 
     expect(moduleHeading(/JavaScript/)).toHaveTextContent('0/2')
+  })
+
+  it('drops only a malformed entry, keeping the rest', () => {
+    const first = renderApp('/tech-stack/javascript/closures/3')
+    first.unmount()
+    for (const key of Object.keys(window.localStorage)) {
+      const stored = JSON.parse(window.localStorage.getItem(key) ?? '{}')
+      window.localStorage.setItem(key, JSON.stringify({ ...stored, steps: { ...stored.steps, promises: 42 } }))
+    }
+
+    renderApp('/tech-stack/javascript')
+
+    expect(moduleHeading(/JavaScript/)).toHaveTextContent('1/2')
+  })
+
+  it('picks up progress saved in another tab', () => {
+    const first = renderApp('/tech-stack/javascript/closures/3')
+    first.unmount()
+    const saved = Object.entries(window.localStorage)
+    window.localStorage.clear()
+    renderApp('/tech-stack/javascript')
+    expect(moduleHeading(/JavaScript/)).toHaveTextContent('0/2')
+
+    // Another tab saves, and the browser tells this one.
+    act(() => {
+      for (const [key, value] of saved) {
+        window.localStorage.setItem(key, value)
+        window.dispatchEvent(new StorageEvent('storage', { key }))
+      }
+    })
+
+    expect(moduleHeading(/JavaScript/)).toHaveTextContent('1/2')
   })
 
   it('ignores stored progress for Topics no longer in the catalogue', () => {

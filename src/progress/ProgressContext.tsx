@@ -4,6 +4,7 @@ import type { Module, Section, Topic } from '../catalogue/types'
 import {
   emptyProgress,
   loadProgress,
+  onSavedElsewhere,
   resultOf,
   saveProgress,
   topicProgress,
@@ -53,6 +54,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     }
     saveProgress(progress)
   }, [progress])
+
+  useEffect(() => onSavedElsewhere(() => setProgress(loadProgress())), [])
 
   const api = useMemo<ProgressApi>(
     () => ({

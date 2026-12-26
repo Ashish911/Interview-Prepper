@@ -9,9 +9,10 @@ import { useHashPath } from '../routing/hashRoute'
 import { openPageOf } from '../routing/openPage'
 import { modulePath } from '../routing/paths'
 import { resolveRoute, type View } from '../routing/resolveRoute'
+import { ErrorBoundary } from '../views/ErrorBoundary'
 import { Layout } from '../views/Layout'
 import { ModuleView } from '../views/ModuleView'
-import { NotFound } from '../views/NotFound'
+import { NotFound, PageFailed } from '../views/NotFound'
 import { QuestionBank } from '../views/QuestionBank'
 import { SectionPicker } from '../views/SectionPicker'
 import { SectionView } from '../views/SectionView'
@@ -32,6 +33,7 @@ export function App({ catalogue, showBehavioural }: AppProps) {
   )
   const path = useHashPath()
   const view = resolveRoute(visible, path)
+  const openPage = openPageOf(view)
   const key = viewKey(view, path)
 
   // A new page starts at the top; moving between Steps of a Topic doesn't.
@@ -43,10 +45,12 @@ export function App({ catalogue, showBehavioural }: AppProps) {
     // Motion follows the system's reduced-motion setting everywhere.
     <MotionConfig reducedMotion="user">
       <ProgressProvider>
-        <Layout openPage={openPageOf(view)} sections={visible.sections} path={path}>
+        <Layout openPage={openPage} sections={visible.sections} path={path}>
           {/* A new page replaces the last one at once, as in docs/Design; Steps of one Topic share the page. */}
           <div key={key} className="view">
-            <ViewContent view={view} catalogue={visible} />
+            <ErrorBoundary fallback={<PageFailed section={openPage.section} />}>
+              <ViewContent view={view} catalogue={visible} />
+            </ErrorBoundary>
           </div>
         </Layout>
       </ProgressProvider>

@@ -7,6 +7,7 @@ import { stepPath, topicBankPath } from '../routing/paths'
 import { Link } from '../routing/Link'
 import { Breadcrumb } from './Breadcrumb'
 import { Callout } from './Callout'
+import { ErrorBoundary } from './ErrorBoundary'
 import { Meter } from './Meter'
 import { RichText } from './RichText'
 import { Stage } from './Stage'
@@ -83,13 +84,15 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
                 scene shared by several Steps stays put and eases itself from one
                 Step's settings to the next; anything else is simply replaced. */}
             <div key={TryIt ? `try:${visualKey(TryIt)}` : illustrationKey(step)} className="player__stage-inner">
-              {TryIt ? (
-                <div className="stage stage--visual">
-                  <TryIt step={step} index={index} total={steps.length} />
-                </div>
-              ) : (
-                <Stage step={step} index={index} total={steps.length} />
-              )}
+              <ErrorBoundary fallback={<PictureFailed />}>
+                {TryIt ? (
+                  <div className="stage stage--visual">
+                    <TryIt step={step} index={index} total={steps.length} />
+                  </div>
+                ) : (
+                  <Stage step={step} index={index} total={steps.length} />
+                )}
+              </ErrorBoundary>
             </div>
           </div>
         )}
@@ -194,6 +197,15 @@ function illustrationKey(step: Step) {
 function visualKey(visual: object) {
   if (!visualIds.has(visual)) visualIds.set(visual, nextVisualId++)
   return visualIds.get(visual)
+}
+
+/** In place of a Step's picture that threw: the Step's text still teaches it. */
+function PictureFailed() {
+  return (
+    <div className="stage stage--empty">
+      <p>This picture failed to draw.</p>
+    </div>
+  )
 }
 
 /** A paragraph whose every line starts "1. ", "2. " and so on is a numbered list. */

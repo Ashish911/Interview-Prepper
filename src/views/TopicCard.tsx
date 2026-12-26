@@ -40,6 +40,8 @@ export function TopicCard({ place, number, lit = false, onPoint }: TopicCardProp
       onMouseEnter={onPoint && (() => onPoint(true))}
       onMouseLeave={onPoint && (() => onPoint(false))}
       onFocus={onPoint && (() => onPoint(true))}
+      // Only once focus leaves the card, not when it moves between the card's own links.
+      onBlur={onPoint && ((event) => !event.currentTarget.contains(event.relatedTarget) && onPoint(false))}
     >
       <div className="topic-card__text">
         <h3 id={titleId} className="topic-card__title">

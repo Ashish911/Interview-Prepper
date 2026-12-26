@@ -26,7 +26,7 @@ function topicView(place: TopicPlace, rest: readonly string[]): View {
   if (rest.length > 1) return notFound(place.section)
   const [segment] = rest
   if (segment === QUESTION_BANK) {
-    return place.topic.kind === 'technical' ? { kind: 'topic-bank', place } : notFound(place.section)
+    return place.topic.kind === 'technical' && place.topic.questions.length > 0 ? { kind: 'topic-bank', place } : notFound(place.section)
   }
   const index = stepIndex(segment, place.topic.steps.length)
   return index === null ? notFound(place.section) : { kind: 'step', place, index }

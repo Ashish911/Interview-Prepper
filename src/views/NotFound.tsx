@@ -5,10 +5,35 @@ import { Icon } from './Icon'
 
 export function NotFound({ section }: { section: Section | null }) {
   return (
+    <Dead section={section} eyebrow="404" title="Not found">
+      There’s no Topic or Step at this address. It may have moved, or the link may be mistyped.
+    </Dead>
+  )
+}
+
+/** A page that threw while drawing, in place of the blank screen it would leave. */
+export function PageFailed({ section }: { section: Section | null }) {
+  return (
+    <Dead section={section} eyebrow="Error" title="This page failed to draw">
+      Something on it broke. Try another page, or reload this one.
+    </Dead>
+  )
+}
+
+interface DeadProps {
+  readonly section: Section | null
+  readonly eyebrow: string
+  readonly title: string
+  readonly children: string
+}
+
+/** A dead end, with the ways back: the Section it was in, and all Sections. */
+function Dead({ section, eyebrow, title, children }: DeadProps) {
+  return (
     <div className="page page--narrow not-found">
-      <p className="eyebrow">404</p>
-      <h1>Not found</h1>
-      <p>There’s no Topic or Step at this address. It may have moved, or the link may be mistyped.</p>
+      <p className="eyebrow">{eyebrow}</p>
+      <h1>{title}</h1>
+      <p>{children}</p>
       <div className="button-row">
         {section && (
           <Link className="pop-button pop-button--primary" to={sectionPath(section)}>
