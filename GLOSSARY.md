@@ -13,7 +13,7 @@ A group of related **Topics** within the Tech Stack, System Design or AI **Secti
 _Avoid_: Chapter, course, subject
 
 **Topic**:
-The unit of learning: one subject walked through as an ordered series of **Steps** (e.g. Event Loop, Eviction Policies). Belongs to exactly one **Module** — except Behavioural **Topics**, which sit directly under their **Section**, each being one common interview question (e.g. "Tell me about yourself").
+The unit of learning: one subject walked through as an ordered series of **Steps** (e.g. Event Loop, Eviction Policies). Belongs to exactly one **Module** — except Behavioural **Topics**, which sit directly under their **Section**: each is one common interview question (e.g. "Tell me about yourself"), taught in the **Practice Room** in four **Steps**, or a part of the Behavioural masterclass, read like any other **Topic**.
 _Avoid_: Lesson, subtopic, page
 
 **Step**:
@@ -35,8 +35,20 @@ A **Source Document** of numbered interview questions, tagged by level, that a T
 _Avoid_: Question bank (that is the **Questions** on the site), question list
 
 **Story**:
-One real experience of the learner's, written once in Situation–Task–Action–Result form. A Behavioural **Topic** points to the **Stories** that answer it; one **Story** can serve many **Topics**.
+One real experience of the learner's, written once in seven small pieces (Situation, Task, Obstacle, Options, Action, Result, Learning), each sentence marked for how short a telling it belongs in. Each **Method** tells the pieces it needs. A Behavioural **Topic** points to the **Stories** that answer it; one **Story** can serve many **Topics**.
 _Avoid_: Example, anecdote, answer
+
+**Sample Story**:
+A made-up candidate's experience from the design, written like a **Story**, which shows how each **Method** tells one until the learner has written their own. Never the learner's.
+_Avoid_: Example story, demo story
+
+**Method**:
+A way to structure a spoken answer, such as STAR, CARL, SOAR or PREP: its parts in order, each with its share of the time and the **Story** pieces it tells. Each Behavioural question suits a few.
+_Avoid_: Framework, format, template
+
+**Practice Room**:
+The Behavioural **Section's** own page, from the design: an interviewer asks a question aloud, the learner answers on camera or microphone, and then reviews the recording; it also teaches each question in four **Steps**, the **Methods**, and holds the learner's **Stories**. Local-only, and keeps nothing in browser storage but **Step** progress.
+_Avoid_: Interview simulator, mock, room page
 
 ## Self-test
 
