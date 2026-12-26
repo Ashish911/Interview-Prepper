@@ -19,7 +19,8 @@ export interface FlowNode {
 export interface FlowArrow {
   readonly from: string
   readonly to: string
-  readonly label: string
+  /** What travels along it; an arrow without one just shows the way. */
+  readonly label?: string
   /** Happens outside the request or later: drawn dashed. */
   readonly later?: boolean
   readonly tone?: Tone

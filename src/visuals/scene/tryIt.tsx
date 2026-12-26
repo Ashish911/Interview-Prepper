@@ -1,4 +1,5 @@
 import type { ModulePictureProps, Step, Visual, VisualProps } from '../../catalogue/types'
+import { AIScene } from './AIScene'
 import type { Bag } from './engine'
 import { ModuleScene } from './ModuleScene'
 import { StepScene, type DesignVisual } from './StepScene'
@@ -7,12 +8,13 @@ import { TopicScene } from './TopicScene'
 
 /**
  * Where a Step's playable scene comes from: a System Design Module's scene, a
- * Tech Stack scene, one of the Scaling Topics' scenes, or another picture
- * drawn by StepScene.
+ * Tech Stack scene, an AI scene, one of the Scaling Topics' scenes, or another
+ * picture drawn by StepScene.
  */
 export type TryIt =
   | { readonly module: string; readonly set: Readonly<Bag> }
   | { readonly tech: string; readonly set: Readonly<Bag> }
+  | { readonly ai: string; readonly set: Readonly<Bag> }
   | { readonly scaling: string; readonly step: number; readonly setup?: Readonly<Bag> }
   | { readonly visual: DesignVisual }
 
@@ -31,18 +33,19 @@ export function withTryIt(step: Step, tryIt: TryIt): Step {
 }
 
 function sharedVisual(tryIt: TryIt): Visual {
-  const key = 'module' in tryIt ? 'm:' + tryIt.module : 'tech' in tryIt ? 't:' + tryIt.tech : 'scaling' in tryIt ? 's:' + tryIt.scaling : 'v'
+  const key =
+    'module' in tryIt ? 'm:' + tryIt.module : 'tech' in tryIt ? 't:' + tryIt.tech : 'ai' in tryIt ? 'a:' + tryIt.ai : 'scaling' in tryIt ? 's:' + tryIt.scaling : 'v'
   let visual = visuals.get(key)
   if (!visual) {
-    visual = 'module' in tryIt || 'tech' in tryIt ? sceneTry(tryIt) : 'scaling' in tryIt ? scalingTry(tryIt.scaling) : pictureTry()
+    visual = 'module' in tryIt || 'tech' in tryIt || 'ai' in tryIt ? sceneTry(tryIt) : 'scaling' in tryIt ? scalingTry(tryIt.scaling) : pictureTry()
     visuals.set(key, visual)
   }
   return visual
 }
 
 function sceneTry(tryIt: Extract<TryIt, { set: unknown }>): Visual {
-  const Scene = 'module' in tryIt ? ModuleScene : TechScene
-  const m = 'module' in tryIt ? tryIt.module : tryIt.tech
+  const Scene = 'module' in tryIt ? ModuleScene : 'tech' in tryIt ? TechScene : AIScene
+  const m = 'module' in tryIt ? tryIt.module : 'tech' in tryIt ? tryIt.tech : tryIt.ai
   function SceneTryIt({ step, setup, tag = '' }: VisualProps) {
     const t = presets.get(step)
     const set = t && 'set' in t ? t.set : {}
@@ -81,6 +84,14 @@ export function moduleScenePicture(scene: string) {
 export function techScenePicture(scene: string, card?: Bag) {
   function Picture({ mini, still }: ModulePictureProps) {
     return mini ? <TechScene m={scene} set={card} mini still={still} /> : <TechScene m={scene} moment={0} />
+  }
+  return Picture
+}
+
+/** An AI scene as a picture for its Module's page, and in the settings the design gives its card. */
+export function aiScenePicture(scene: string, card?: Bag) {
+  function Picture({ mini, still }: ModulePictureProps) {
+    return mini ? <AIScene m={scene} set={card} mini still={still} /> : <AIScene m={scene} moment={0} />
   }
   return Picture
 }

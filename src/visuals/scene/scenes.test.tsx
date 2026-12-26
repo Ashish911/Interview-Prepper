@@ -2,6 +2,7 @@ import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { Step } from '../../catalogue/types'
 import { catalogue } from '../../content'
+import { AI_SCENES, AIScene } from './AIScene'
 import { designOf } from './designedVisual'
 import { ModuleScene } from './ModuleScene'
 import { StepScene } from './StepScene'
@@ -80,6 +81,23 @@ describe('the design’s scenes draw all the real content', () => {
         }
       }
     }
+    expect(failed).toEqual([])
+  })
+
+  it('draws every AI scene, full size and as a still', () => {
+    const failed: string[] = []
+    for (const id of AI_SCENES) {
+      for (const mini of [false, true]) {
+        try {
+          const { container, unmount } = render(<AIScene m={id} mini={mini} still />)
+          if (!drawn(container)) failed.push(`${id}${mini ? ' (still)' : ''}: drew nothing`)
+          unmount()
+        } catch (e) {
+          failed.push(`${id}${mini ? ' (still)' : ''}: ${(e as Error).message}`)
+        }
+      }
+    }
+    expect(AI_SCENES).toHaveLength(9)
     expect(failed).toEqual([])
   })
 

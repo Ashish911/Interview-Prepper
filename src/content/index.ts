@@ -1,4 +1,13 @@
 import type { Catalogue, Section } from '../catalogue/types'
+import { AI } from './ai/design'
+import { answersFromYourDocumentsModule } from './ai/answers-from-your-documents'
+import { embeddingsAndSearchModule } from './ai/embeddings-and-search'
+import { evalsModule } from './ai/evals'
+import { howAModelWritesModule } from './ai/how-a-model-writes'
+import { keepingItSafeModule } from './ai/keeping-it-safe'
+import { runningItForRealModule } from './ai/running-it-for-real'
+import { tokensAndContextModule } from './ai/tokens-and-context'
+import { toolsAndAgentsModule } from './ai/tools-and-agents'
 import { designed } from './design'
 import { behavioural, stories } from './behavioural'
 import { apiCommunicationModule } from './system-design/api-communication'
@@ -97,12 +106,34 @@ const systemDesign: Section = {
   ].map((module) => designed(module, SYSTEM_DESIGN[module.id])),
 }
 
+const ai: Section = {
+  kind: 'technical',
+  id: 'ai',
+  title: 'AI',
+  description: 'How language models work, and how to build something real with them.',
+  // In study order, as docs/Design lays them out: what a model reads and
+  // writes, finding the right text and answering from it, letting it act,
+  // knowing it works, keeping it safe, and running it for real. Each Module's
+  // Topics are built from the AI interview masterclass, the Section's Source
+  // Document, and the design's own AI Topics.
+  modules: [
+    tokensAndContextModule,
+    howAModelWritesModule,
+    embeddingsAndSearchModule,
+    answersFromYourDocumentsModule,
+    toolsAndAgentsModule,
+    evalsModule,
+    keepingItSafeModule,
+    runningItForRealModule,
+  ].map((module) => designed(module, AI[module.id])),
+}
+
 /**
  * The real content catalogue. `__BEHAVIOURAL__` is replaced at build time, so
  * in a production build the Behavioural branch is dead code and its content
  * module is tree-shaken out of the bundle entirely (ADR-0002).
  */
 export const catalogue: Catalogue = {
-  sections: __BEHAVIOURAL__ ? [techStack, systemDesign, behavioural] : [techStack, systemDesign],
+  sections: __BEHAVIOURAL__ ? [techStack, systemDesign, ai, behavioural] : [techStack, systemDesign, ai],
   stories: __BEHAVIOURAL__ ? stories : [],
 }

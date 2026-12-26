@@ -5,11 +5,11 @@ A personal, interactive revision book for technical and behavioural interviews: 
 ## Structure
 
 **Section**:
-One of the three top-level areas chosen on entry: Tech Stack, System Design, or Behavioural.
+One of the four top-level areas chosen on entry: Tech Stack, System Design, AI, or Behavioural.
 _Avoid_: Category, track, area
 
 **Module**:
-A group of related **Topics** within the Tech Stack or System Design **Section** — one technology (Java, React) or one system design concern (Caching, Rate Limiting). One System Design **Module**, Design Interviews, instead groups worked interview walkthroughs (URL Shortener, Payments), one per **Topic**.
+A group of related **Topics** within the Tech Stack, System Design or AI **Section** — one technology (Java, React), one system design concern (Caching, Rate Limiting), or one part of building with language models (Embeddings and Search, Evals). One System Design **Module**, Design Interviews, instead groups worked interview walkthroughs (URL Shortener, Payments), one per **Topic**.
 _Avoid_: Chapter, course, subject
 
 **Topic**:
@@ -21,7 +21,7 @@ One small, ordered chunk of a **Topic**: a heading, a short explanation, and at 
 _Avoid_: Slide, part
 
 **Scene**:
-A playable simulation from the design: objects on an isometric stage with controls, readouts and a caption. Each System Design and Tech Stack **Module** has one, which heads its page and appears on its card; some **Steps** open in one, set up for what they teach.
+A playable simulation from the design: objects on an isometric stage with controls, readouts and a caption. Each System Design, Tech Stack and AI **Module** has one, which heads its page and appears on its card; some **Steps** open in one, set up for what they teach.
 _Avoid_: Simulator, demo, widget
 
 ## Content
