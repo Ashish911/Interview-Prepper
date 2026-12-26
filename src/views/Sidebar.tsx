@@ -4,7 +4,7 @@ import { modulePlaces, sectionPlaces } from '../catalogue/places'
 import type { Module, Section, TopicPlace } from '../catalogue/types'
 import { useProgress } from '../progress/ProgressContext'
 import type { OpenPage, TopicOnPage } from '../routing/openPage'
-import { modulePath, sectionPath, stepPath } from '../routing/paths'
+import { modulePath, roomPath, sectionPath, stepPath } from '../routing/paths'
 import { Link } from '../routing/Link'
 import { plural, twoDigits } from './format'
 import { Icon } from './Icon'
@@ -117,17 +117,58 @@ export function Sidebar({ openPage, other }: SidebarProps) {
           })}
         </ol>
       ) : (
-        <ul className="sidebar__topics sidebar__topics--flat">
-          {sectionPlaces(section).map((place) => (
-            <li key={place.topic.id}>{topicLink(place)}</li>
+        <>
+          {section.room && <RoomLinks section={section} at={openPage.room} />}
+          {groupedPlaces(section).map(([heading, places]) => (
+            <div key={heading} className="sidebar__group">
+              {heading && <h2 className="sidebar__group-title">{heading}</h2>}
+              <ul className="sidebar__topics sidebar__topics--flat">
+                {places.map((place) => (
+                  <li key={place.topic.id}>{topicLink(place)}</li>
+                ))}
+              </ul>
+            </div>
           ))}
-        </ul>
+        </>
       )}
       <div className="sidebar__footer">
         <SectionProgress section={section} />
         <ResetProgress />
       </div>
     </nav>
+  )
+}
+
+/** A Behavioural Section's Topics under their headings, in order; Topics with none come first. */
+function groupedPlaces(section: Section): [string, TopicPlace[]][] {
+  const groups: [string, TopicPlace[]][] = []
+  for (const place of sectionPlaces(section)) {
+    const heading = (place.topic.kind === 'behavioural' && place.topic.group) || ''
+    const group = groups.find(([h]) => h === heading)
+    if (group) group[1].push(place)
+    else groups.push([heading, [place]])
+  }
+  return groups
+}
+
+/** The Practice Room's own pages: practising, the ways to answer, and your Stories (docs/Design). */
+function RoomLinks({ section, at }: { section: Section; at: string | null }) {
+  const pages: [string, string, boolean][] = [
+    ['Practise', '', at === '' || at === 'review' || at === 'interview'],
+    ['Ways to answer', 'methods', at?.startsWith('methods') ?? false],
+    ['My stories', 'stories', at?.startsWith('stories') ?? false],
+  ]
+  return (
+    <ul className="sidebar__topics sidebar__topics--flat sidebar__room">
+      {pages.map(([label, page, here]) => (
+        <li key={label}>
+          <Link className="sidebar__topic" to={roomPath(section, page)} aria-current={here ? 'page' : undefined}>
+            <Icon name={page === 'stories' ? 'user' : page === 'methods' ? 'grid' : 'arrow-right'} />
+            <span>{label}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -142,16 +183,18 @@ const ariaCurrent = { steps: 'page', bank: 'true' } as const
 
 function TopicLink({ place, openAs, isComplete }: TopicLinkProps) {
   const { topic } = place
+  // A room question goes by its short name, as in the design's room.
+  const name = topic.kind === 'behavioural' && topic.room ? topic.room.n : topic.title
   return (
     <Link
       className="sidebar__topic"
       to={stepPath(place, 1)}
       aria-current={openAs ? ariaCurrent[openAs] : undefined}
-      aria-label={isComplete ? `${topic.title} (completed)` : undefined}
+      aria-label={isComplete ? `${name} (completed)` : undefined}
       data-complete={isComplete}
     >
       <Icon name={isComplete ? 'circle-check' : 'file'} />
-      <span>{topic.title}</span>
+      <span>{name}</span>
     </Link>
   )
 }

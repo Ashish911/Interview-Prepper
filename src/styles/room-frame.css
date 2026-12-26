@@ -1,0 +1,24 @@
+/* The Practice Room (src/views/room/) in the app's frame. Imported by the room
+   itself, so like room.css it is local-only and left out of a production build
+   (ADR-0002). */
+
+/* The room brings the design's page styles (room.css), scoped to itself. It
+   sits in the app's own frame, so its page drops the frame the design draws:
+   the app's main area already gives it room. */
+.rm-pg.pg {
+  min-height: 0;
+  background: none;
+}
+
+.rm-pg .mn {
+  padding: 0;
+}
+
+/* The interview call fills the screen, over the app's top bar, as in the design. */
+.rm-pg.is-call {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow-y: auto;
+  background: #121212;
+}

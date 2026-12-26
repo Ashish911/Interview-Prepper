@@ -41,7 +41,7 @@ function catalogueWith(topics: TechnicalTopic[], behaviouralTopics: BehaviouralT
       { kind: 'technical', id: 'tech', title: 'Tech', description: '', modules: [{ id: 'mod', title: 'Mod', summary: '', topics }] },
       { kind: 'behavioural', id: 'behavioural', title: 'Behavioural', description: '', topics: behaviouralTopics },
     ],
-    stories: [{ id: 'story-a', title: 'A', situation: 'S', task: 'T', action: 'A', result: 'R' }],
+    stories: [{ id: 'story-a', title: 'A', pieces: { situation: [[1, 'S']], task: [[1, 'T']], action: [[1, 'A']], result: [[1, 'R']] } }],
   }
 }
 
@@ -129,6 +129,20 @@ describe('Content integrity checks', () => {
   it('catch an id that clashes with the Question Bank route', () => {
     expect(checkCatalogue(catalogueWith([technical('question-bank')]))).toContain(
       'Topic id "question-bank" is reserved for Question Bank routes',
+    )
+  })
+
+  it('catch a Behavioural Topic id that clashes with the Practice Room’s own pages', () => {
+    expect(checkCatalogue(catalogueWith([technical('a')], [behavioural('stories')]))).toContain(
+      'Topic id "stories" is reserved for the Practice Room\'s own pages',
+    )
+  })
+
+  it('catch a room Topic without the room’s four Steps', () => {
+    const room = { q: 'Why?', n: 'Why', sub: '', want: '', sig: [], tip: '', trap: '', pit: [], ask: [], ph: [], mw: [] }
+
+    expect(checkCatalogue(catalogueWith([technical('a')], [behavioural('b', { room })]))).toContain(
+      'Behavioural Topic "b" is taught in the Practice Room, which has four Steps; it has 1',
     )
   })
 

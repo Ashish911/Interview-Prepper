@@ -21,6 +21,8 @@ export interface OpenPage {
   topic(topic: Topic): TopicOnPage
   /** Whether the open page is this Module's pooled Question Bank. */
   isModuleBank(module: Module): boolean
+  /** The Practice Room's address when the open page is part of it (see RoomProps), else null. */
+  readonly room: string | null
 }
 
 /**
@@ -30,6 +32,7 @@ export interface OpenPage {
  */
 export function openPageOf(view: View): OpenPage {
   const openTopic = view.kind === 'step' || view.kind === 'topic-bank' ? view.place.topic : null
+  const roomTopicId = view.kind === 'room' ? view.at.split('/')[0] : null
   const openModuleBank = view.kind === 'module-bank' ? view.module : null
   const openModulePage = view.kind === 'module' ? view.module : null
   return {
@@ -38,10 +41,12 @@ export function openPageOf(view: View): OpenPage {
     isPicker: view.kind === 'picker',
     isModulePage: (module) => module.id === openModulePage?.id,
     topic: (topic) => {
+      if (topic.id === roomTopicId) return 'steps'
       if (topic.id !== openTopic?.id) return null
       return view.kind === 'topic-bank' ? 'bank' : 'steps'
     },
     isModuleBank: (module) => module.id === openModuleBank?.id,
+    room: view.kind === 'room' ? view.at : null,
   }
 }
 

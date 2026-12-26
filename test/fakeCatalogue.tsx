@@ -183,18 +183,22 @@ export const fakeCatalogue: Catalogue = {
     {
       id: 'migration',
       title: 'The database migration',
-      situation: 'A legacy database was failing.',
-      task: 'I had to move it without downtime.',
-      action: 'I ran both databases side by side.',
-      result: 'We switched over with zero downtime.',
+      pieces: {
+        situation: [[1, 'A legacy database was failing.']],
+        task: [[1, 'I had to move it without downtime.']],
+        action: [[1, 'I ran both databases side by side.']],
+        result: [[1, 'We switched over with zero downtime.']],
+      },
     },
     {
       id: 'outage',
       title: 'The weekend outage',
-      situation: 'Production went down on a Saturday.',
-      task: 'I was on call.',
-      action: 'I rolled back and wrote a postmortem.',
-      result: 'We added a canary stage.',
+      pieces: {
+        situation: [[1, 'Production went down on a Saturday.']],
+        task: [[1, 'I was on call.']],
+        action: [[1, 'I rolled back and wrote a postmortem.']],
+        result: [[1, 'We added a canary stage.']],
+      },
     },
   ],
 }

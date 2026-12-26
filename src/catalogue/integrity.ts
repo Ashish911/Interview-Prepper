@@ -1,4 +1,4 @@
-import { QUESTION_BANK } from '../routing/paths'
+import { QUESTION_BANK, ROOM_PAGES } from '../routing/paths'
 import { sectionPlaces } from './places'
 import type { Catalogue, Topic } from './types'
 
@@ -32,6 +32,12 @@ function checkTopic(topic: Topic, storyIds: ReadonlySet<string>): string[] {
   }
 
   if (topic.kind === 'behavioural') {
+    if ((ROOM_PAGES as readonly string[]).includes(topic.id)) {
+      problems.push(`Topic id "${topic.id}" is reserved for the Practice Room's own pages`)
+    }
+    if (topic.room && topic.steps.length !== 4) {
+      problems.push(`Behavioural Topic "${topic.id}" is taught in the Practice Room, which has four Steps; it has ${topic.steps.length}`)
+    }
     if ('questions' in topic) {
       problems.push(`Behavioural Topic "${topic.id}" has Questions; Behavioural Topics have none`)
     }

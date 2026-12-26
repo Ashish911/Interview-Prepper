@@ -9,7 +9,6 @@ import { runningItForRealModule } from './ai/running-it-for-real'
 import { tokensAndContextModule } from './ai/tokens-and-context'
 import { toolsAndAgentsModule } from './ai/tools-and-agents'
 import { designed } from './design'
-import { behavioural, stories } from './behavioural'
 import { apiCommunicationModule } from './system-design/api-communication'
 import { authenticationModule } from './system-design/authentication'
 import { authorizationModule } from './system-design/authorization'
@@ -129,11 +128,16 @@ const ai: Section = {
 }
 
 /**
- * The real content catalogue. `__BEHAVIOURAL__` is replaced at build time, so
- * in a production build the Behavioural branch is dead code and its content
- * module is tree-shaken out of the bundle entirely (ADR-0002).
+ * Behavioural content, with the Practice Room it opens in, on the dev server
+ * only. `__BEHAVIOURAL__` is replaced at build time, so in a production build
+ * this import is dead code and never becomes part of the bundle (ADR-0002). It
+ * is imported, not referenced, because the room has side effects (its styles)
+ * that would keep a merely unused module in the bundle.
  */
+const local = __BEHAVIOURAL__ ? await import('./behavioural') : null
+
+/** The real content catalogue. */
 export const catalogue: Catalogue = {
-  sections: __BEHAVIOURAL__ ? [techStack, systemDesign, ai, behavioural] : [techStack, systemDesign, ai],
-  stories: __BEHAVIOURAL__ ? stories : [],
+  sections: local ? [techStack, systemDesign, ai, local.behavioural] : [techStack, systemDesign, ai],
+  stories: local ? local.stories : [],
 }

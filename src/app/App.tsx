@@ -4,10 +4,10 @@ import { moduleBankItems, topicBankItems } from '../catalogue/questionBanks'
 import type { Catalogue, Story, Topic } from '../catalogue/types'
 import { visibleCatalogue } from '../catalogue/visible'
 import { ProgressProvider } from '../progress/ProgressContext'
-import { useHashPath } from '../routing/hashRoute'
+import { navigate, useHashPath } from '../routing/hashRoute'
 import { afterTopicBank } from '../routing/onward'
 import { openPageOf } from '../routing/openPage'
-import { modulePath } from '../routing/paths'
+import { modulePath, roomPath } from '../routing/paths'
 import { resolveRoute, type View } from '../routing/resolveRoute'
 import { ErrorBoundary } from '../views/ErrorBoundary'
 import { Layout } from '../views/Layout'
@@ -87,6 +87,11 @@ function ViewContent({ view, catalogue }: { view: View; catalogue: Catalogue }) 
         />
       )
     }
+    case 'room': {
+      const { section, at } = view
+      const Room = section.room
+      return Room ? <Room section={section} stories={catalogue.stories} at={at} onMove={(to) => navigate(roomPath(section, to))} /> : null
+    }
     case 'module-bank':
       return (
         <QuestionBank
@@ -108,7 +113,10 @@ function ViewContent({ view, catalogue }: { view: View; catalogue: Catalogue }) 
  * and can animate between Steps; anything else starts fresh.
  */
 function viewKey(view: View, path: string) {
-  return view.kind === 'step' ? `step:${view.place.section.id}:${view.place.topic.id}` : path
+  if (view.kind === 'step') return `step:${view.place.section.id}:${view.place.topic.id}`
+  // The Practice Room moves between its own parts itself, keeping its recordings.
+  if (view.kind === 'room') return `room:${view.section.id}`
+  return path
 }
 
 /** A Behavioural Topic's Stories, in the order it lists them. */

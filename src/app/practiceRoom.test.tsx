@@ -1,0 +1,116 @@
+import { screen, within } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { fakeCatalogue, tellMeAboutYourself } from '../../test/fakeCatalogue'
+import { renderApp } from '../../test/renderApp'
+import type { BehaviouralSection, Catalogue } from '../catalogue/types'
+import { behavioural, stories } from '../content/behavioural'
+
+/**
+ * The real Behavioural Section, with its Practice Room, beside the fake
+ * technical content, and one Topic read in the Step player rather than the
+ * room, as the masterclass's are.
+ */
+const section: BehaviouralSection = {
+  ...behavioural,
+  topics: [...behavioural.topics.filter((topic) => topic.room), { ...tellMeAboutYourself, id: 'reading', group: 'Masterclass' }],
+}
+const catalogue: Catalogue = {
+  sections: fakeCatalogue.sections.map((s) => (s.kind === 'behavioural' ? section : s)),
+  stories: [...stories.filter((story) => story.sample), ...fakeCatalogue.stories],
+}
+
+const sidebar = () => screen.getByRole('navigation', { name: 'Topics' })
+const main = () => screen.getByRole('main')
+
+describe('The Practice Room', () => {
+  it('opens the Behavioural Section, with its own pages and its questions under the design’s headings in the sidebar', () => {
+    renderApp('/behavioural', { catalogue })
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Practise the interview out loud' })).toBeInTheDocument()
+    expect(within(sidebar()).getByRole('link', { name: 'Practise' })).toHaveAttribute('aria-current', 'page')
+    expect(within(sidebar()).getByRole('link', { name: 'Ways to answer' })).toHaveAttribute('href', '#/behavioural/methods')
+    expect(within(sidebar()).getByRole('link', { name: 'My stories' })).toHaveAttribute('href', '#/behavioural/stories')
+    expect(within(sidebar()).getAllByRole('heading').map((h) => h.textContent)).toEqual(['You', 'Other people', 'The work', 'Masterclass'])
+    expect(within(sidebar()).getByRole('link', { name: 'Conflict' })).toHaveAttribute('href', '#/behavioural/conflict/1')
+  })
+
+  it('teaches a question in its four Steps, its address and progress following each Step', async () => {
+    const { user } = renderApp('/behavioural/conflict/1', { catalogue })
+
+    expect(within(main()).getByRole('heading', { level: 1 })).toHaveTextContent('Tell me about a time you disagreed with someone at work')
+    expect(within(main()).getByRole('heading', { name: 'They’re listening for' })).toBeInTheDocument()
+    const steps = within(main()).getByRole('navigation', { name: 'Steps' })
+    expect(within(steps).getAllByRole('button').map((b) => b.textContent)).toEqual([
+      '1What they’re really asking',
+      '2How to structure it',
+      '3My answer',
+      '4Pitfalls',
+    ])
+
+    // The main button below each Step names the next one.
+    for (const next of ['How to structure it', 'My answer', 'Pitfalls']) {
+      const buttons = within(main()).getAllByRole('button', { name: next })
+      await user.click(buttons[buttons.length - 1])
+    }
+
+    expect(window.location.hash).toBe('#/behavioural/conflict/4')
+    expect(within(main()).getByRole('heading', { name: 'They may ask next' })).toBeInTheDocument()
+    expect(within(sidebar()).getByRole('link', { name: 'Conflict (completed)' })).toBeInTheDocument()
+  })
+
+  it('moves when the sidebar does, to the ways to answer and the Stories', async () => {
+    const { user } = renderApp('/behavioural/conflict/2', { catalogue })
+
+    await user.click(within(sidebar()).getByRole('link', { name: 'Ways to answer' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Ways to answer' })).toBeInTheDocument()
+    expect(window.location.hash).toBe('#/behavioural/methods/star')
+
+    await user.click(within(sidebar()).getByRole('link', { name: 'My stories' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'My stories' })).toBeInTheDocument()
+    expect(within(main()).getByRole('button', { name: 'Saying no to a date' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('shows its example review, with notes on the answer', () => {
+    renderApp('/behavioural/review', { catalogue })
+
+    expect(main()).toHaveTextContent('Behavioural / Example review')
+    expect(within(main()).getByRole('heading', { name: '3 things to look at' })).toBeInTheDocument()
+  })
+
+  it('opens a Topic without room content in the Step player', () => {
+    renderApp('/behavioural/reading/1', { catalogue })
+
+    expect(screen.getByRole('heading', { level: 2, name: 'What they are really asking' })).toBeInTheDocument()
+    expect(screen.getByText('Step 1 of 2')).toBeInTheDocument()
+  })
+
+  it('treats an address it doesn’t have as not found', () => {
+    renderApp('/behavioural/conflict/5', { catalogue })
+
+    expect(screen.getByRole('heading', { name: 'Not found' })).toBeInTheDocument()
+  })
+
+  it('keeps nothing in browser storage but the progress store’s progress', async () => {
+    const { user } = renderApp('/behavioural/stories', { catalogue })
+
+    await user.click(within(main()).getByRole('button', { name: 'New story' }))
+    await user.type(within(main()).getByRole('textbox', { name: /Title/ }), 'A story of mine')
+    await user.click(within(sidebar()).getByRole('link', { name: 'About you' }))
+
+    expect(Object.keys(window.localStorage)).toEqual(['interview-prepper:progress'])
+  })
+})
+
+describe('The Practice Room on the deployed site (production)', () => {
+  it.each([
+    ['its lobby', '/behavioural'],
+    ['a question', '/behavioural/conflict/2'],
+    ['the ways to answer', '/behavioural/methods/star'],
+    ['the Stories', '/behavioural/stories'],
+  ])('treats %s as not found', (_, route) => {
+    renderApp(route, { catalogue, mode: 'production' })
+
+    expect(screen.getByRole('heading', { name: 'Not found' })).toBeInTheDocument()
+    expect(document.body).not.toHaveTextContent(/Behavioural|Practise/i)
+  })
+})
