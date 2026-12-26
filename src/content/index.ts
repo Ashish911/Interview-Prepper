@@ -6,6 +6,7 @@ import { evalsModule } from './ai/evals'
 import { howAModelWritesModule } from './ai/how-a-model-writes'
 import { keepingItSafeModule } from './ai/keeping-it-safe'
 import { runningItForRealModule } from './ai/running-it-for-real'
+import { theAiInterviewModule } from './ai/the-ai-interview'
 import { tokensAndContextModule } from './ai/tokens-and-context'
 import { toolsAndAgentsModule } from './ai/tools-and-agents'
 import { designed } from './design'
@@ -112,9 +113,10 @@ const ai: Section = {
   description: 'How language models work, and how to build something real with them.',
   // In study order, as docs/Design lays them out: what a model reads and
   // writes, finding the right text and answering from it, letting it act,
-  // knowing it works, keeping it safe, and running it for real. Each Module's
-  // Topics are built from the AI interview masterclass, the Section's Source
-  // Document, and the design's own AI Topics.
+  // knowing it works, keeping it safe, and running it for real; then the
+  // interview itself, from the masterclass alone. Each Module's Topics are
+  // built from the AI interview masterclass, the Section's Source Document,
+  // and the design's own AI Topics.
   modules: [
     tokensAndContextModule,
     howAModelWritesModule,
@@ -124,6 +126,7 @@ const ai: Section = {
     evalsModule,
     keepingItSafeModule,
     runningItForRealModule,
+    theAiInterviewModule,
   ].map((module) => designed(module, AI[module.id])),
 }
 

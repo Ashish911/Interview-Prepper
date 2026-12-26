@@ -496,7 +496,7 @@ describe('The real catalogue', () => {
     ])
   })
 
-  it('has the design’s AI Modules, each with its Topics in study order', () => {
+  it('has the design’s AI Modules and the masterclass’s interview Module, each with its Topics in study order', () => {
     const { modules, topicsOf } = realModules('ai')
 
     expect(modules.map((m) => m.title)).toEqual([
@@ -508,10 +508,12 @@ describe('The real catalogue', () => {
       'Evals',
       'Keeping It Safe',
       'Running It for Real',
+      'The AI Interview',
     ])
     expect(topicsOf('tokens-and-context')).toEqual(['Tokens', 'The Context Window'])
     expect(topicsOf('answers-from-your-documents')).toEqual(['The Pipeline', 'Getting It Right'])
     expect(topicsOf('running-it-for-real')).toEqual(['Fast Enough', 'When It Gets Busy'])
+    expect(topicsOf('the-ai-interview')).toEqual(['Designing an AI Feature', 'Coding With an Assistant', 'Interviewed by an AI'])
   })
 
   it('has the Caching Masterclass’s Topics in the Caching Module, in study order', () => {
