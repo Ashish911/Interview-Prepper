@@ -34,7 +34,7 @@ const timeline = timelineVisual({
       { id: 'edges', at: 0.74, label: 'Test the edges', detail: 'empty, one, duplicates', tone: 'violet' },
       { id: 'finish', at: 0.94, label: 'Reject, finish', detail: 'errors, tests, next', tone: 'green' },
     ],
-    caption: 'The assistant writes code quickly, so the interviewer watches how you think. They want to see you in charge.',
+    caption: 'The assistant writes code quickly, so the interviewer watches how you think, and wants to see you in charge.',
   },
 })
 
