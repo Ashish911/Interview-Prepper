@@ -1,4 +1,6 @@
-import type { GlyphPath } from '../catalogue/types'
+import type { GlyphPath, Step } from '../catalogue/types'
+import { designOf } from './scene/designedVisual'
+import { stepGlyph } from './scene/thumb'
 
 /*
  * The stock Step tile glyphs, the small isometric pictures in the 84 × 46 box
@@ -13,14 +15,16 @@ function slab(x: number, y: number, lit = false): GlyphPath[] {
   ]
 }
 
-/** A stroked line, in ink or the accent. */
-function line(d: string, lit = false): GlyphPath {
-  return { tone: lit ? 'line-lit' : 'line', d }
-}
-
-/** The stock glyphs, for Steps whose content gives none. */
-export const STOCK_GLYPHS = {
+/** The stock glyphs, for Steps whose content gives none (code always draws its own). */
+const STOCK_GLYPHS = {
   visual: [...slab(22, 30), ...slab(56, 30), ...slab(56, 21, true)],
   text: [...slab(42, 30), ...slab(42, 21)],
-  code: [line('M28 12L17 23L28 34'), line('M56 12L67 23L56 34'), line('M47 10L37 36', true)],
 } satisfies Record<string, readonly GlyphPath[]>
+
+/** A Step's tile glyph: its own, else one drawn from its picture's data (docs/Design), else a stock one. */
+export function glyphOf(step: Step): readonly GlyphPath[] {
+  if (step.glyph) return step.glyph
+  const v = designOf(step)
+  if (v) return stepGlyph(v)
+  return step.illustration ? STOCK_GLYPHS.visual : STOCK_GLYPHS.text
+}

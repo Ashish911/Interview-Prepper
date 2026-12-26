@@ -1,17 +1,18 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { hasTopicBank, nextTopic as nextTopicOf } from '../catalogue/places'
-import { hasQuestions } from '../catalogue/questionBanks'
+import { afterTopic, hasTopicBank } from '../catalogue/places'
 import type { Step, Story, TopicPlace } from '../catalogue/types'
 import { useProgress } from '../progress/ProgressContext'
 import { navigate } from '../routing/hashRoute'
-import { moduleBankPath, modulePath, sectionPath, stepPath, topicBankPath } from '../routing/paths'
+import { stepPath, topicBankPath } from '../routing/paths'
 import { Link } from '../routing/Link'
+import { Breadcrumb } from './Breadcrumb'
 import { Callout } from './Callout'
 import { Meter } from './Meter'
 import { RichText } from './RichText'
 import { Stage } from './Stage'
 import { StoryList } from './StoryList'
 import { TopicStrip } from './TopicStrip'
+import { useWindowKeys } from './useWindowKeys'
 
 interface StepPlayerProps {
   readonly place: TopicPlace
@@ -32,11 +33,7 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
   const storiesOnStage = stories.length > 0 && !step.illustration
   // Stories under the player make the page longer than a screen, so only fit it without them.
   const fits = !(stories.length > 0 && !storiesOnStage)
-  // After the last Step comes the Module's next Topic, and after its last Topic, the Module's Question Bank.
-  const nextTopic = nextTopicOf(place)
-  const hasModuleBank = module !== null && hasQuestions(module)
-  // In a Module with Topic banks, the last Step leads to this Topic's own Question Bank instead.
-  const topicBank = hasTopicBank(place)
+  const onward = isLast ? afterTopic(place) : undefined
 
   // A Step with a playable scene opens on it, unless its illustration is code
   // (docs/Design): "Diagram" or "Code" swaps in its illustration, per Step.
@@ -60,32 +57,17 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
     copyArea.current?.scrollTo?.({ top: 0 })
   }, [index])
 
-  // Bound once; always sees the current Step.
-  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
-    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
-    if (isTyping(event.target)) return
-    if (event.key === 'ArrowRight' && index < steps.length - 1) goTo(index + 1)
-    else if (event.key === 'ArrowRight' && topicBank) navigate(topicBankPath(place))
-    if (event.key === 'ArrowLeft' && index > 0) goTo(index - 1)
+  // → past the last Step opens only the Topic's own Question Bank, as the strip's last stop.
+  useWindowKeys((event) => {
+    if (event.key === 'ArrowRight' && !isLast) goTo(index + 1)
+    else if (event.key === 'ArrowRight' && hasTopicBank(place)) navigate(topicBankPath(place))
+    if (event.key === 'ArrowLeft' && !isFirst) goTo(index - 1)
   })
-  useEffect(() => {
-    const listener = (event: KeyboardEvent) => onKeyDown(event)
-    window.addEventListener('keydown', listener)
-    return () => window.removeEventListener('keydown', listener)
-  }, [])
 
   return (
     <article className={fits ? 'player player--fit' : 'player'}>
       <header className="player__header">
-        <p className="breadcrumb">
-          <Link to={sectionPath(section)}>{section.title}</Link>
-          {module && section.kind === 'technical' && (
-            <>
-              {' / '}
-              <Link to={modulePath(section, module)}>{module.title}</Link>
-            </>
-          )}
-        </p>
+        <Breadcrumb section={section} module={module} />
         <h1 className="player__title">{topic.title}</h1>
       </header>
 
@@ -178,28 +160,10 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
                 <span className="pop-button__title">{next.heading}</span>
               </button>
             )}
-            {isLast && module && topicBank && (
-              <Link className="pop-button pop-button--primary pop-button--next" to={topicBankPath(place)}>
-                <span className="pop-button__kicker">Finished</span>
-                <span className="pop-button__title">Start the Question Bank</span>
-              </Link>
-            )}
-            {isLast && module && !topicBank && nextTopic && (
-              <Link className="pop-button pop-button--primary pop-button--next" to={stepPath({ section, module, topic: nextTopic }, 1)}>
-                <span className="pop-button__kicker">Next topic</span>
-                <span className="pop-button__title">{nextTopic.title}</span>
-              </Link>
-            )}
-            {isLast && module && !topicBank && !nextTopic && hasModuleBank && (
-              <Link className="pop-button pop-button--primary pop-button--next" to={moduleBankPath(section, module)}>
-                <span className="pop-button__kicker">Finished</span>
-                <span className="pop-button__title">Start the Question Bank</span>
-              </Link>
-            )}
-            {isLast && topic.kind === 'behavioural' && (
-              <Link className="pop-button pop-button--primary pop-button--next" to={sectionPath(section)}>
-                <span className="pop-button__kicker">Finished</span>
-                <span className="pop-button__title">Back to {section.title}</span>
+            {onward && (
+              <Link className="pop-button pop-button--primary pop-button--next" to={onward.to}>
+                <span className="pop-button__kicker">{onward.kicker}</span>
+                <span className="pop-button__title">{onward.label}</span>
               </Link>
             )}
           </div>
@@ -240,9 +204,4 @@ function isList(text: string) {
 /** Explanations separate paragraphs with a blank line. */
 function paragraphs(text: string) {
   return text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
-}
-
-function isTyping(target: EventTarget | null) {
-  if (!(target instanceof HTMLElement)) return false
-  return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
 }

@@ -1,11 +1,12 @@
 import { useId } from 'react'
-import type { GlyphTone, TopicPlace } from '../catalogue/types'
+import type { TopicPlace } from '../catalogue/types'
 import { useProgress } from '../progress/ProgressContext'
 import { stepPath } from '../routing/paths'
 import { Link } from '../routing/Link'
-import { STOCK_GLYPHS } from '../visuals/glyphs'
+import { glyphOf } from '../visuals/glyphs'
 import { designOf } from '../visuals/scene/designedVisual'
 import { StepScene } from '../visuals/scene/StepScene'
+import { Glyph } from './Glyph'
 
 interface TopicCardProps {
   readonly place: TopicPlace
@@ -77,16 +78,6 @@ export function TopicCard({ place, number, lit = false, onPoint }: TopicCardProp
   )
 }
 
-const GLYPH_CLASS: Record<GlyphTone, string> = {
-  side: 'glyph__side',
-  top: 'glyph__top',
-  lit: 'glyph__lit',
-  'top-lit': 'glyph__top glyph__top--lit',
-  line: 'glyph__line',
-  'line-lit': 'glyph__line glyph__line--lit',
-  dashed: 'glyph__dashed',
-}
-
 /** The Topic's own drawing, or a still of its card Step's picture, or else its first Step's tile glyph, larger. */
 function TopicArt({ place }: { place: TopicPlace }) {
   const { topic } = place
@@ -108,13 +99,5 @@ function TopicArt({ place }: { place: TopicPlace }) {
       </svg>
     )
   }
-  const first = topic.steps[0]
-  const glyph = first?.glyph ?? (first?.illustration?.kind === 'code' ? STOCK_GLYPHS.code : STOCK_GLYPHS.visual)
-  return (
-    <svg className="topic-card__art topic-card__art--glyph" viewBox="-8 -12 100 70" aria-hidden="true">
-      {glyph.map((path, i) => (
-        <path key={i} className={GLYPH_CLASS[path.tone]} d={path.d} />
-      ))}
-    </svg>
-  )
+  return <Glyph className="topic-card__art topic-card__art--glyph" viewBox="-8 -12 100 70" paths={glyphOf(topic.steps[0])} />
 }

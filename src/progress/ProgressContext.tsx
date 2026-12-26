@@ -19,6 +19,8 @@ export interface ProgressApi {
   topic(topic: Topic): TopicProgress
   /** How many of a Module's or a Section's Topics are complete. */
   completed(group: Module | Section): Completion
+  /** Whether any of a Module's or a Section's Topics has been started, or any of their Questions answered. */
+  started(group: Module | Section): boolean
   resultOf(questionId: string): boolean | undefined
   recordStepReached(topic: Topic, index: number): void
   recordResult(questionId: string, right: boolean): void
@@ -60,6 +62,12 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         const done = topics.filter((topic) => topicProgress(progress, topic).complete).length
         return { done, total: topics.length }
       },
+      started: (group) =>
+        topicsOf(group).some(
+          (topic) =>
+            topicProgress(progress, topic).reached > 0 ||
+            (topic.kind === 'technical' && topic.questions.some((question) => resultOf(progress, question.id) !== undefined)),
+        ),
       resultOf: (questionId) => resultOf(progress, questionId),
       recordStepReached: (topic, index) => setProgress((p) => withStepReached(p, topic, index)),
       recordResult: (questionId, right) => setProgress((p) => withResult(p, questionId, right)),

@@ -1,6 +1,7 @@
 import type { SceneSetup, Step } from '../catalogue/types'
 import { designOf } from '../visuals/scene/designedVisual'
 import { StepScene } from '../visuals/scene/StepScene'
+import { twoDigits } from './format'
 
 interface StageProps {
   readonly step: Step
@@ -21,7 +22,7 @@ export function Stage({ step, index, total, setup, tag }: StageProps) {
   if (!illustration) {
     return (
       <div className="stage stage--empty" aria-hidden="true">
-        <span className="stage__ghost-number">{String(index + 1).padStart(2, '0')}</span>
+        <span className="stage__ghost-number">{twoDigits(index + 1)}</span>
       </div>
     )
   }

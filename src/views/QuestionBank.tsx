@@ -1,22 +1,24 @@
-import { useEffect, useEffectEvent, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
+import type { Onward } from '../catalogue/places'
 import type { BankItem } from '../catalogue/questionBanks'
-import type { Topic } from '../catalogue/types'
-import { useProgress } from '../progress/ProgressContext'
 import { stepPath } from '../routing/paths'
 import { Link } from '../routing/Link'
+import { Breadcrumb, type BreadcrumbProps } from './Breadcrumb'
+import { Meter } from './Meter'
 import { Stage } from './Stage'
+import { useWindowKeys } from './useWindowKeys'
 import { useQuestionBankRun, type CurrentQuestion, type MarkState, type QuestionBankRun } from './useQuestionBankRun'
 
 interface QuestionBankProps {
   /** e.g. "Closures" or "Caching (Module)". */
   readonly title: string
   /** Where the bank sits, linking back up the catalogue. */
-  readonly breadcrumb: ReactNode
+  readonly where: BreadcrumbProps
   readonly items: readonly BankItem[]
   /** Shown under the bank: a Topic's Step strip. */
   readonly footer?: ReactNode
   /** Where to go once the run is over, e.g. the Module's next Topic. */
-  readonly onward?: { readonly to: string; readonly label: string }
+  readonly onward?: Onward
 }
 
 /**
@@ -26,15 +28,14 @@ interface QuestionBankProps {
  * along the top, a tile per Topic along the bottom, and the score at the end.
  * The run decides everything; this shows it.
  */
-export function QuestionBank({ title, breadcrumb, items, footer, onward }: QuestionBankProps) {
+export function QuestionBank({ title, where, items, footer, onward }: QuestionBankProps) {
   const run = useQuestionBankRun(items)
   const { question: current, previous, missed } = run
-  const topics = topicsOf(items)
 
   return (
     <div className="page page--bank">
       <header className="page__header">
-        <p className="breadcrumb">{breadcrumb}</p>
+        <Breadcrumb {...where} />
         <h1>{title}: Question Bank</h1>
         <p className="page__lede">
           {items.length} Questions. Answer one, then watch it happen in the Step that teaches it.
@@ -62,20 +63,13 @@ export function QuestionBank({ title, breadcrumb, items, footer, onward }: Quest
           <BankStage question={current} />
         </div>
       ) : (
-        <Score run={run} topics={topics} onward={onward} />
+        <Score run={run} onward={onward} />
       )}
 
-      {topics.length > 1 && <TopicTiles run={run} topics={topics} />}
+      {run.topics.length > 1 && <TopicTiles run={run} />}
       {footer}
     </div>
   )
-}
-
-/** The bank's Topics, in order, each with its place. */
-function topicsOf(items: readonly BankItem[]) {
-  const seen = new Map<Topic, BankItem['place']>()
-  for (const item of items) if (!seen.has(item.place.topic)) seen.set(item.place.topic, item.place)
-  return [...seen.values()]
 }
 
 interface QuestionCardProps {
@@ -94,19 +88,11 @@ function QuestionCard({ question: current, onChoose, onNext }: QuestionCardProps
     if (answered) nextButton.current?.focus()
   }, [answered])
 
-  // A, B, C or D answers, as in the design, unless the learner is typing or using a scene's controls.
-  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
-    if (answered || event.altKey || event.ctrlKey || event.metaKey) return
-    const target = event.target as HTMLElement | null
-    if (target?.closest('input, textarea, select, .scene')) return
+  // A, B, C or D answers, as in the design.
+  useWindowKeys((event) => {
     const k = 'abcd'.indexOf(event.key.toLowerCase())
-    if (k >= 0 && k < question.options.length) onChoose(question.options[k])
+    if (!answered && k >= 0 && k < question.options.length) onChoose(question.options[k])
   })
-  useEffect(() => {
-    const listener = (event: KeyboardEvent) => onKeyDown(event)
-    window.addEventListener('keydown', listener)
-    return () => window.removeEventListener('keydown', listener)
-  }, [])
 
   return (
     <section className="bank-question" aria-labelledby="question-prompt">
@@ -171,11 +157,10 @@ function QuestionCard({ question: current, onChoose, onNext }: QuestionCardProps
  * Step that teaches it, opened in the Question's situation where it has one.
  */
 function BankStage({ question: current }: { question: CurrentQuestion }) {
-  const { item, verdict } = current
+  const { item, verdict, teachingStep } = current
   const { topic } = item.place
-  const index = topic.steps.findIndex((step) => step.id === item.question.stepId)
 
-  if (verdict === null || index === -1) {
+  if (verdict === null || !teachingStep) {
     return (
       <div className="bank-stage bank-stage--waiting card">
         <svg viewBox="60 40 600 330" aria-hidden="true">
@@ -193,7 +178,7 @@ function BankStage({ question: current }: { question: CurrentQuestion }) {
   }
   return (
     <div className="bank-stage card">
-      <Stage step={topic.steps[index]} index={index} total={topic.steps.length} setup={item.question.setup} tag={`q:${item.question.id}`} />
+      <Stage step={topic.steps[teachingStep.index]} index={teachingStep.index} total={topic.steps.length} setup={item.question.setup} tag={`q:${item.question.id}`} />
     </div>
   )
 }
@@ -211,31 +196,17 @@ function Ticks({ marks }: { marks: readonly MarkState[] }) {
 
 interface ScoreProps {
   readonly run: QuestionBankRun
-  readonly topics: readonly BankItem['place'][]
-  readonly onward?: QuestionBankProps['onward']
+  readonly onward?: Onward
 }
 
 /** The end of a run: the score, a word on it, the weakest Topic, and the ways to go again. */
-function Score({ run, topics, onward }: ScoreProps) {
-  const { score, missed } = run
-  const progress = useProgress()
+function Score({ run, onward }: ScoreProps) {
+  const { score, missed, weakest } = run
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => heading.current?.focus(), [])
 
   const share = score.total ? score.right / score.total : 0
   const verdict = share === 1 ? 'Every one right' : share >= 0.8 ? 'Nearly there' : share >= 0.5 ? 'Good progress' : 'Worth another pass'
-  // The Topic with the smallest share of right answers, by each Question's latest result.
-  const weakest =
-    topics.length > 1
-      ? topics
-          .map((place) => {
-            const asked = run.items.filter((item) => item.place.topic === place.topic)
-            const right = asked.filter((item) => progress.resultOf(item.question.id) === true).length
-            return { place, right, total: asked.length }
-          })
-          .filter((t) => t.total > 0)
-          .sort((a, b) => a.right / a.total - b.right / b.total)[0]
-      : undefined
 
   return (
     <section className="bank-finish" aria-labelledby="score-heading">
@@ -278,34 +249,27 @@ function Score({ run, topics, onward }: ScoreProps) {
 }
 
 /** A tile per Topic: how many of its Questions are right, and a jump to its next unanswered one. */
-function TopicTiles({ run, topics }: ScoreProps) {
-  const progress = useProgress()
+function TopicTiles({ run }: { run: QuestionBankRun }) {
   const current = run.question?.item.place.topic
   return (
     <nav className="bank-topics" aria-label="Jump to a Topic">
       <ol>
-        {topics.map((place, i) => {
-          const positions = run.items.flatMap((item, at) => (item.place.topic === place.topic ? [at] : []))
-          if (positions.length === 0) return null
-          const right = positions.filter((at) => progress.resultOf(run.items[at].question.id) === true).length
-          const target = positions.find((at) => run.marks[at] === 'upcoming' || run.marks[at] === 'current') ?? positions[0]
-          return (
+        {run.topics.map(({ place, right, total, jumpTo }, i) =>
+          total === 0 ? null : (
             <li key={place.topic.id} className="bank-topics__item" data-state={place.topic === current ? 'current' : undefined}>
-              <button type="button" onClick={() => run.goTo(target)}>
+              <button type="button" onClick={() => run.goTo(jumpTo)}>
                 <span className="bank-topics__title">
                   <i>{i + 1}</i>
                   {place.topic.title}
                 </span>
                 <strong>
-                  {right} of {positions.length} right
+                  {right} of {total} right
                 </strong>
-                <span className="bank-topics__bar" aria-hidden="true">
-                  <span style={{ width: `${(right / positions.length) * 100}%` }} />
-                </span>
+                <Meter value={right} total={total} />
               </button>
             </li>
-          )
-        })}
+          ),
+        )}
       </ol>
     </nav>
   )

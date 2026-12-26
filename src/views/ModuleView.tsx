@@ -1,12 +1,15 @@
 import { useState } from 'react'
-import { isInterviews, modulePlaces } from '../catalogue/places'
-import { hasQuestions } from '../catalogue/questionBanks'
+import { interviewsUsing, isInterviews, modulePlaces } from '../catalogue/places'
+import { moduleQuestions } from '../catalogue/questionBanks'
 import type { Module, TechnicalSection } from '../catalogue/types'
 import { useProgress } from '../progress/ProgressContext'
 import { moduleBankPath, modulePath, sectionPath, stepPath } from '../routing/paths'
 import { Link } from '../routing/Link'
+import { Breadcrumb } from './Breadcrumb'
+import { twoDigits } from './format'
 import { Meter } from './Meter'
 import { ModuleBankLink } from './ModuleBankLink'
+import { ResetButton } from './ResetButton'
 import { TopicCard } from './TopicCard'
 
 /**
@@ -19,8 +22,6 @@ export function ModuleView({ section, module }: { section: TechnicalSection; mod
   const progress = useProgress()
   const { done, total } = progress.completed(module)
   const [active, setActive] = useState(0)
-  // Reset asks twice: the first press arms it, the second clears this Module's progress.
-  const [armed, setArmed] = useState(false)
   const at = section.modules.indexOf(module)
   const next = section.modules[at + 1]
   const places = modulePlaces(section, module)
@@ -28,13 +29,11 @@ export function ModuleView({ section, module }: { section: TechnicalSection; mod
   // The way in: the first unfinished Topic, or the Question Bank once every Topic is done.
   const unfinished = places.find((place) => !progress.topic(place.topic).complete)
   const started = places.some((place) => progress.topic(place.topic).reached > 0)
-  const questions = module.topics.flatMap((topic) => topic.questions)
+  const questions = moduleQuestions(module)
   const answered = questions.filter((question) => progress.resultOf(question.id) !== undefined).length
   const Map = module.map
   const Scene = module.scene
-  // The Design Interviews that use this Module, and their Module.
-  const interviews = section.modules.find((m) => m.topics.some((t) => module.usedIn?.includes(t.id)))
-  const usedIn = interviews ? interviews.topics.filter((t) => module.usedIn?.includes(t.id)) : []
+  const usedIn = interviewsUsing(section, module)
   // The Design Interviews count in interviews, in smaller cards.
   const worked = isInterviews(section, module)
   const unit = worked ? 'interviews' : 'Topics'
@@ -46,9 +45,7 @@ export function ModuleView({ section, module }: { section: TechnicalSection; mod
     <div className="page page--module">
       <section className={Scene && !Map ? 'module-hero module-hero--scene' : 'module-hero'} aria-labelledby="module-title">
         <div className="module-hero__text">
-          <p className="breadcrumb">
-            <Link to={sectionPath(section)}>{section.title}</Link> / Module {String(at + 1).padStart(2, '0')}
-          </p>
+          <Breadcrumb section={section} trail={`Module ${twoDigits(at + 1)}`} />
           <h1 id="module-title" className="module-hero__title">
             {module.title}
           </h1>
@@ -57,18 +54,13 @@ export function ModuleView({ section, module }: { section: TechnicalSection; mod
             <span>
               {done} of {total} {unit} completed
             </span>
-            {(started || answered > 0) && (
-              <button
-                type="button"
+            {progress.started(module) && (
+              <ResetButton
                 className="module-hero__reset"
-                onClick={() => {
-                  if (!armed) return setArmed(true)
-                  progress.resetModule(module)
-                  setArmed(false)
-                }}
-              >
-                {armed ? `Press again to clear ${module.title}` : 'Reset progress'}
-              </button>
+                label="Reset progress"
+                confirm={`Press again to clear ${module.title}`}
+                onReset={() => progress.resetModule(module)}
+              />
             )}
             <Meter value={done} total={total} />
           </div>
@@ -91,7 +83,7 @@ export function ModuleView({ section, module }: { section: TechnicalSection; mod
             onPoint={Map ? (on) => setActive(on ? i + 1 : 0) : undefined}
           />
         ))}
-        {hasQuestions(module) && (
+        {questions.length > 0 && (
           <article className="topic-card topic-card--bank" aria-labelledby="module-bank-title">
             <div className="topic-card__text">
               <h2 id="module-bank-title" className="topic-card__title">
@@ -114,14 +106,14 @@ export function ModuleView({ section, module }: { section: TechnicalSection; mod
         )}
       </section>
 
-      {interviews && usedIn.length > 0 && (
+      {usedIn && (
         <section className="used-in" aria-labelledby="used-in-title">
           <h2 id="used-in-title">You will use this in</h2>
           <div className="used-in__list">
-            {usedIn.map((topic) => (
+            {usedIn.topics.map((topic) => (
               <span key={topic.id}>{topic.title}</span>
             ))}
-            <Link to={modulePath(section, interviews)}>Open the interviews</Link>
+            <Link to={modulePath(section, usedIn.module)}>Open the interviews</Link>
           </div>
         </section>
       )}

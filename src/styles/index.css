@@ -1546,6 +1546,7 @@ button.pop-button:not(.pop-button--small) {
 
 /* A thin bar, filled in the accent. */
 .meter {
+  display: block;
   height: 5px;
   background: var(--panel-2);
   overflow: hidden;
@@ -2740,18 +2741,6 @@ button.pop-button:not(.pop-button--small) {
   line-height: 20px;
   font-weight: 600;
   color: var(--ink);
-}
-
-.bank-topics__bar {
-  display: block;
-  height: 5px;
-  background: var(--panel-2);
-}
-
-.bank-topics__bar span {
-  display: block;
-  height: 100%;
-  background: var(--accent);
 }
 
 .bank-topics__item[data-state='current'] button {

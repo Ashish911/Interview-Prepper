@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { BankItem } from '../catalogue/questionBanks'
+import type { Topic, TopicPlace } from '../catalogue/types'
 import { useProgress } from '../progress/ProgressContext'
 
 export type Verdict = 'right' | 'wrong'
@@ -25,8 +26,19 @@ export interface CurrentQuestion {
   /** Null until answered. */
   readonly verdict: Verdict | null
   optionState(option: string): OptionState
-  /** The Step that teaches this Question (1-based), if its Topic has it. */
-  readonly teachingStep: { readonly number: number; readonly heading: string } | null
+  /** The Step that teaches this Question, if its Topic has it: 0-based index, 1-based number. */
+  readonly teachingStep: { readonly index: number; readonly number: number; readonly heading: string } | null
+}
+
+/** How one of the bank's Topics stands in the run. */
+export interface TopicTally {
+  readonly place: TopicPlace
+  /** Its Questions in the run whose latest result is right. */
+  readonly right: number
+  /** Its Questions in the run; 0 when the run has none of them. */
+  readonly total: number
+  /** The run position to jump to: its next Question still to answer, or else its first. */
+  readonly jumpTo: number
 }
 
 export interface QuestionBankRun {
@@ -48,6 +60,10 @@ export interface QuestionBankRun {
   readonly missed: readonly BankItem[]
   /** Nothing answered or moved past yet in this run. */
   readonly atStart: boolean
+  /** Every Topic of the bank, in order, with how it stands in this run. */
+  readonly topics: readonly TopicTally[]
+  /** The Topic with the smallest share right, when the bank has more than one Topic. */
+  readonly weakest: TopicTally | undefined
   /** Answer the Question on screen. It locks: a second choice is ignored. */
   choose(option: string): void
   /** Move past the answered Question, to the next one or to the score. */
@@ -83,7 +99,14 @@ const verdictOf = (item: BankItem, option: string): Verdict =>
 
 function teachingStepOf({ question, place }: BankItem) {
   const index = place.topic.steps.findIndex((step) => step.id === question.stepId)
-  return index === -1 ? null : { number: index + 1, heading: place.topic.steps[index].heading }
+  return index === -1 ? null : { index, number: index + 1, heading: place.topic.steps[index].heading }
+}
+
+/** The bank's Topics, in order, each with its place. */
+function placesOf(items: readonly BankItem[]) {
+  const seen = new Map<Topic, TopicPlace>()
+  for (const item of items) if (!seen.has(item.place.topic)) seen.set(item.place.topic, item.place)
+  return [...seen.values()]
 }
 
 /**
@@ -106,6 +129,15 @@ export function useQuestionBankRun(items: readonly BankItem[]): QuestionBankRun 
   })
   const missed = items.filter((i) => progress.resultOf(i.question.id) === false)
   const restart = (next: readonly BankItem[]) => setRun(startRun(next, run.attempt + 1))
+  const marks: MarkState[] = verdicts.map((verdict, i) => verdict ?? (i === run.position && !run.finished ? 'current' : 'upcoming'))
+  const topics = placesOf(items).map((place): TopicTally => {
+    const positions = run.items.flatMap((i, at) => (i.place.topic === place.topic ? [at] : []))
+    const right = positions.filter((at) => progress.resultOf(run.items[at].question.id) === true).length
+    const jumpTo = positions.find((at) => marks[at] === 'upcoming' || marks[at] === 'current') ?? positions[0] ?? 0
+    return { place, right, total: positions.length, jumpTo }
+  })
+  const weakest =
+    topics.length > 1 ? topics.filter((t) => t.total > 0).sort((a, b) => a.right / a.total - b.right / b.total)[0] : undefined
 
   return {
     question: run.finished
@@ -125,11 +157,13 @@ export function useQuestionBankRun(items: readonly BankItem[]): QuestionBankRun 
           teachingStep: teachingStepOf(item),
         },
     items: run.items,
-    marks: verdicts.map((verdict, i) => verdict ?? (i === run.position && !run.finished ? 'current' : 'upcoming')),
+    marks,
     score: { right: verdicts.filter((v) => v === 'right').length, total: run.items.length },
     previous,
     missed,
     atStart: !run.finished && run.position === 0 && Object.keys(run.chosen).length === 0,
+    topics,
+    weakest,
     choose: (option) => {
       if (chosen !== undefined) return
       setRun({ ...run, chosen: { ...run.chosen, [item.question.id]: option } })

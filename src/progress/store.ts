@@ -1,3 +1,4 @@
+import { moduleQuestions } from '../catalogue/questionBanks'
 import type { Module, Topic } from '../catalogue/types'
 
 /**
@@ -109,7 +110,7 @@ export function withResult(progress: Progress, questionId: string, right: boolea
 /** Progress with one Module's Steps and results cleared, and every other Module's kept. */
 export function withoutModule(progress: Progress, module: Module): Progress {
   const topicIds = new Set(module.topics.map((topic) => topic.id))
-  const questionIds = new Set(module.topics.flatMap((topic) => topic.questions.map((question) => question.id)))
+  const questionIds = new Set(moduleQuestions(module).map((question) => question.id))
   const keep = <T>(record: Readonly<Record<string, T>>, ids: ReadonlySet<string>) =>
     Object.fromEntries(Object.entries(record).filter(([id]) => !ids.has(id)))
   return { steps: keep(progress.steps, topicIds), results: keep(progress.results, questionIds) }

@@ -3,6 +3,7 @@ import type { Catalogue, Section } from '../catalogue/types'
 import { Link } from '../routing/Link'
 import { sectionPath } from '../routing/paths'
 import { IsoBlock, type Tone } from '../visuals/iso'
+import { plural } from './format'
 import { Icon } from './Icon'
 
 const ART_TONES: readonly (readonly Tone[])[] = [
@@ -29,7 +30,6 @@ function SectionArt({ index }: { index: number }) {
 }
 
 function counts(section: Section) {
-  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
   const topics = plural(sectionPlaces(section).length, 'Topic')
   return section.kind === 'technical' ? [plural(section.modules.length, 'Module'), topics] : [topics]
 }
