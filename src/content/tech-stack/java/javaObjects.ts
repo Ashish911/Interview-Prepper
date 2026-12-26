@@ -188,7 +188,7 @@ class CountingSet2<E> {
     {
       id: 'java-obj-default-ctor',
       prompt: 'You add a constructor that takes a name. Can callers still write new Product()?',
-      options: ['No: the default constructor disappears once you write any', 'Yes, always', 'Only in the same package', 'Only with reflection'],
+      options: ['Only in the same package', 'Yes, always', 'Only with reflection', 'No: the default constructor disappears once you write any'],
       answer: 'No: the default constructor disappears once you write any',
       explanation: 'The compiler only adds a no-argument constructor when you write none.',
       stepId: 'constructors',
@@ -196,7 +196,7 @@ class CountingSet2<E> {
     {
       id: 'java-obj-ctor-override',
       prompt: 'A parent constructor calls a method the child overrides. What does the override see?',
-      options: ['The child’s fields still at null or 0', 'Fully set fields', 'A compile error', 'The parent’s fields only'],
+      options: ['A compile error', 'Fully set fields', 'The child’s fields still at null or 0', 'The parent’s fields only'],
       answer: 'The child’s fields still at null or 0',
       explanation: 'The child’s field initialisers run after the parent constructor.',
       stepId: 'init-order',
@@ -204,7 +204,7 @@ class CountingSet2<E> {
     {
       id: 'java-obj-encapsulation',
       prompt: 'Which design best shows encapsulation for stock?',
-      options: ['reserve(qty) checks and reduces stock; no setStock', 'A public stock field', 'getStock and setStock', 'A static stock counter'],
+      options: ['reserve(qty) checks and reduces stock; no setStock', 'A static stock counter', 'A public stock field', 'getStock and setStock'],
       answer: 'reserve(qty) checks and reduces stock; no setStock',
       explanation: 'Expose behaviour that protects the object’s rules.',
       stepId: 'pillars',
@@ -212,7 +212,7 @@ class CountingSet2<E> {
     {
       id: 'java-obj-overload',
       prompt: 'Object x = "hi"; print(x) with print(Object) and print(String) defined. Which runs?',
-      options: ['print(Object): overloads use the declared type at compile time', 'print(String)', 'Both', 'Ambiguous: compile error'],
+      options: ['print(Object): overloads use the declared type at compile time', 'print(String)', 'Ambiguous: compile error', 'Both'],
       answer: 'print(Object): overloads use the declared type at compile time',
       explanation: 'Overriding is chosen at runtime; overloading at compile time.',
       stepId: 'dispatch',
@@ -220,7 +220,7 @@ class CountingSet2<E> {
     {
       id: 'java-obj-checked',
       prompt: 'Can an overriding method declare a new checked exception?',
-      options: ['No: callers using the parent type wouldn’t be ready for it', 'Yes, any', 'Only RuntimeException subclasses count', 'Only if annotated @Override'],
+      options: ['Only RuntimeException subclasses count', 'Only if annotated @Override', 'No: callers using the parent type wouldn’t be ready for it', 'Yes, any'],
       answer: 'No: callers using the parent type wouldn’t be ready for it',
       explanation: 'It may throw fewer or narrower checked exceptions.',
       stepId: 'dispatch',
@@ -228,7 +228,7 @@ class CountingSet2<E> {
     {
       id: 'java-obj-multiple',
       prompt: 'Why does Java forbid extending two classes?',
-      options: ['Two parents could supply state or bodies with the same name: the diamond problem', 'The JVM can’t store two parents', 'It would be too slow', 'It doesn’t: use a comma'],
+      options: ['The JVM can’t store two parents', 'It doesn’t: use a comma', 'Two parents could supply state or bodies with the same name: the diamond problem', 'It would be too slow'],
       answer: 'Two parents could supply state or bodies with the same name: the diamond problem',
       explanation: 'Multiple inheritance of type is allowed through interfaces.',
       stepId: 'interface-abstract',
@@ -244,7 +244,7 @@ class CountingSet2<E> {
     {
       id: 'java-obj-liskov',
       prompt: 'Why does Square extends Rectangle break Liskov substitution?',
-      options: ['setWidth on a Square must also change its height, breaking Rectangle’s contract', 'Squares have no width', 'It doesn’t', 'Rectangle is final'],
+      options: ['Rectangle is final', 'setWidth on a Square must also change its height, breaking Rectangle’s contract', 'It doesn’t', 'Squares have no width'],
       answer: 'setWidth on a Square must also change its height, breaking Rectangle’s contract',
       explanation: 'A subtype must honour its parent’s contract.',
       stepId: 'solid',
@@ -252,7 +252,7 @@ class CountingSet2<E> {
     {
       id: 'java-obj-inner-leak',
       prompt: 'Why can a non-static inner class cause a memory leak?',
-      options: ['It holds a hidden reference to its outer object', 'It is stored in Metaspace', 'It can’t be garbage-collected', 'It copies the outer object'],
+      options: ['It is stored in Metaspace', 'It holds a hidden reference to its outer object', 'It copies the outer object', 'It can’t be garbage-collected'],
       answer: 'It holds a hidden reference to its outer object',
       explanation: 'A long-lived inner-class listener keeps the whole outer object alive.',
       stepId: 'nested',

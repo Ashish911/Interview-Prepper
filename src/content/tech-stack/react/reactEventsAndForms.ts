@@ -138,7 +138,7 @@ export const reactEventsAndForms: TechnicalTopic = {
     {
       id: 'react-forms-call',
       prompt: 'What is wrong with onClick={handleClick()}?',
-      options: ['It calls handleClick during render', 'Nothing', 'It passes the wrong event', 'It needs useCallback'],
+      options: ['Nothing', 'It needs useCallback', 'It calls handleClick during render', 'It passes the wrong event'],
       answer: 'It calls handleClick during render',
       explanation: 'Pass the function itself, or wrap it in an arrow.',
       stepId: 'handlers',
@@ -146,7 +146,7 @@ export const reactEventsAndForms: TechnicalTopic = {
     {
       id: 'react-forms-root',
       prompt: 'Where does React attach its event handlers?',
-      options: ['At the root, though they behave as if on the element', 'On every element', 'On window only', 'In a Web Worker'],
+      options: ['On every element', 'At the root, though they behave as if on the element', 'On window only', 'In a Web Worker'],
       answer: 'At the root, though they behave as if on the element',
       explanation: 'The synthetic event keeps the browser event’s API.',
       stepId: 'synthetic',
@@ -154,7 +154,7 @@ export const reactEventsAndForms: TechnicalTopic = {
     {
       id: 'react-forms-reload',
       prompt: 'Why does a form with a plain onSubmit handler reload the page?',
-      options: ['The handler didn’t call e.preventDefault()', 'React always reloads on submit', 'The button has no type', 'The form has no action URL'],
+      options: ['The handler didn’t call e.preventDefault()', 'React always reloads on submit', 'The form has no action URL', 'The button has no type'],
       answer: 'The handler didn’t call e.preventDefault()',
       explanation: 'With <form action={fn}>, React handles it for you.',
       stepId: 'synthetic',
@@ -162,7 +162,7 @@ export const reactEventsAndForms: TechnicalTopic = {
     {
       id: 'react-forms-controlled',
       prompt: 'Where does a controlled input’s value live?',
-      options: ['In React state', 'In the DOM', 'In a ref', 'In localStorage'],
+      options: ['In a ref', 'In React state', 'In localStorage', 'In the DOM'],
       answer: 'In React state',
       explanation: 'An uncontrolled input keeps its value in the DOM.',
       stepId: 'controlled',
@@ -170,7 +170,7 @@ export const reactEventsAndForms: TechnicalTopic = {
     {
       id: 'react-forms-file',
       prompt: 'Which kind of input suits a file upload?',
-      options: ['Uncontrolled', 'Controlled', 'Either equally', 'Neither: use a ref only'],
+      options: ['Uncontrolled', 'Controlled', 'Neither: use a ref only', 'Either equally'],
       answer: 'Uncontrolled',
       explanation: 'Uncontrolled inputs suit simple forms, file inputs and Actions.',
       stepId: 'controlled',
@@ -178,7 +178,7 @@ export const reactEventsAndForms: TechnicalTopic = {
     {
       id: 'react-forms-action-state',
       prompt: 'What does useActionState return?',
-      options: ['[state, action, isPending]', '[value, setValue]', '[isPending, startTransition]', 'A promise'],
+      options: ['[isPending, startTransition]', 'A promise', '[state, action, isPending]', '[value, setValue]'],
       answer: '[state, action, isPending]',
       explanation: 'useTransition is the one that returns [isPending, startTransition].',
       stepId: 'actions',
@@ -186,7 +186,7 @@ export const reactEventsAndForms: TechnicalTopic = {
     {
       id: 'react-forms-form-status',
       prompt: 'A nested submit button needs to know if its form is submitting. Which hook?',
-      options: ['useFormStatus', 'useActionState', 'useOptimistic', 'useId'],
+      options: ['useId', 'useFormStatus', 'useActionState', 'useOptimistic'],
       answer: 'useFormStatus',
       explanation: 'It reads the parent form’s pending state.',
       stepId: 'hooks',
@@ -194,7 +194,7 @@ export const reactEventsAndForms: TechnicalTopic = {
     {
       id: 'react-forms-optimistic',
       prompt: 'An optimistic update’s request fails. What happens?',
-      options: ['React rolls the optimistic state back', 'The item stays', 'The page reloads', 'React retries forever'],
+      options: ['React rolls the optimistic state back', 'The item stays', 'React retries forever', 'The page reloads'],
       answer: 'React rolls the optimistic state back',
       explanation: 'useOptimistic shows the expected result only while the action runs.',
       stepId: 'optimistic',

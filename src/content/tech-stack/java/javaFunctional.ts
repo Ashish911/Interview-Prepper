@@ -153,7 +153,7 @@ Customer c = repo.findCustomer(id)
     {
       id: 'java-fn-functional',
       prompt: 'What makes an interface functional?',
-      options: ['Exactly one abstract method', 'The @FunctionalInterface annotation', 'Only default methods', 'No methods at all'],
+      options: ['Only default methods', 'The @FunctionalInterface annotation', 'Exactly one abstract method', 'No methods at all'],
       answer: 'Exactly one abstract method',
       explanation: 'The annotation is optional; it makes the compiler check.',
       stepId: 'lambdas',
@@ -161,7 +161,7 @@ Customer c = repo.findCustomer(id)
     {
       id: 'java-fn-effectively-final',
       prompt: 'Why must a lambda’s captured locals be effectively final?',
-      options: ['The lambda gets a copy and may run later or on another thread', 'Lambdas can’t read variables', 'For performance only', 'They don’t need to be'],
+      options: ['Lambdas can’t read variables', 'For performance only', 'The lambda gets a copy and may run later or on another thread', 'They don’t need to be'],
       answer: 'The lambda gets a copy and may run later or on another thread',
       explanation: 'Reassignment would let the copy and original drift apart.',
       stepId: 'lambdas',
@@ -169,7 +169,7 @@ Customer c = repo.findCustomer(id)
     {
       id: 'java-fn-this',
       prompt: 'What does this mean inside a lambda?',
-      options: ['The enclosing object', 'The lambda itself', 'null', 'The functional interface'],
+      options: ['The lambda itself', 'null', 'The functional interface', 'The enclosing object'],
       answer: 'The enclosing object',
       explanation: 'In an anonymous class it means the anonymous object.',
       stepId: 'lambdas',
@@ -177,7 +177,7 @@ Customer c = repo.findCustomer(id)
     {
       id: 'java-fn-lazy',
       prompt: 'A stream has filter and map but no terminal operation. What runs?',
-      options: ['Nothing', 'filter only', 'Both, eagerly', 'It throws'],
+      options: ['filter only', 'Nothing', 'Both, eagerly', 'It throws'],
       answer: 'Nothing',
       explanation: 'Intermediate operations are lazy.',
       stepId: 'streams',
@@ -185,7 +185,7 @@ Customer c = repo.findCustomer(id)
     {
       id: 'java-fn-reuse',
       prompt: 'You call a second terminal operation on the same stream. What happens?',
-      options: ['IllegalStateException', 'It reruns', 'It returns empty', 'It works'],
+      options: ['It works', 'It reruns', 'It returns empty', 'IllegalStateException'],
       answer: 'IllegalStateException',
       explanation: 'A stream can be consumed only once.',
       stepId: 'streams',
@@ -193,7 +193,7 @@ Customer c = repo.findCustomer(id)
     {
       id: 'java-fn-flatmap',
       prompt: 'How do you go from a stream of orders to a stream of all their lines?',
-      options: ['flatMap(o -> o.lines().stream())', 'map(Order::lines)', 'reduce', 'collect(toList())'],
+      options: ['map(Order::lines)', 'collect(toList())', 'flatMap(o -> o.lines().stream())', 'reduce'],
       answer: 'flatMap(o -> o.lines().stream())',
       explanation: 'map would give a stream of lists.',
       stepId: 'reduce',
@@ -201,7 +201,7 @@ Customer c = repo.findCustomer(id)
     {
       id: 'java-fn-tomap',
       prompt: 'Collectors.toMap meets a duplicate key with no merge function. What happens?',
-      options: ['IllegalStateException', 'The last value wins', 'The first value wins', 'A list of values'],
+      options: ['The first value wins', 'The last value wins', 'IllegalStateException', 'A list of values'],
       answer: 'IllegalStateException',
       explanation: 'Supply a merge function for duplicates.',
       stepId: 'collectors',
@@ -209,7 +209,7 @@ Customer c = repo.findCustomer(id)
     {
       id: 'java-fn-orelse',
       prompt: 'Why prefer orElseGet over orElse for an expensive default?',
-      options: ['orElse’s argument is evaluated even when a value is present', 'orElseGet is cached', 'orElse throws', 'They are identical'],
+      options: ['orElse throws', 'They are identical', 'orElse’s argument is evaluated even when a value is present', 'orElseGet is cached'],
       answer: 'orElse’s argument is evaluated even when a value is present',
       explanation: 'orElseGet runs its supplier only when empty.',
       stepId: 'optional',
@@ -217,7 +217,7 @@ Customer c = repo.findCustomer(id)
     {
       id: 'java-fn-parallel-io',
       prompt: 'Why is a parallel stream doing blocking HTTP calls a bad idea?',
-      options: ['It starves the shared common ForkJoinPool for the whole JVM', 'HTTP isn’t thread-safe', 'It runs sequentially anyway', 'Streams can’t do I/O'],
+      options: ['HTTP isn’t thread-safe', 'It runs sequentially anyway', 'It starves the shared common ForkJoinPool for the whole JVM', 'Streams can’t do I/O'],
       answer: 'It starves the shared common ForkJoinPool for the whole JVM',
       explanation: 'Use your own executor or virtual threads for I/O.',
       stepId: 'parallel',

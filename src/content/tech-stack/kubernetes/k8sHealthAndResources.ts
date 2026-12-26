@@ -130,7 +130,7 @@ livenessProbe:
     {
       id: 'k8s-hr-readiness',
       prompt: 'A pod fails its readiness probe. What happens?',
-      options: ['It is removed from Service endpoints, not restarted', 'It is restarted', 'It is deleted', 'Nothing'],
+      options: ['It is deleted', 'It is restarted', 'It is removed from Service endpoints, not restarted', 'Nothing'],
       answer: 'It is removed from Service endpoints, not restarted',
       explanation: 'Liveness failures restart the container.',
       stepId: 'probes',
@@ -138,7 +138,7 @@ livenessProbe:
     {
       id: 'k8s-hr-startup',
       prompt: 'Why add a startupProbe for a slow-starting JVM?',
-      options: ['Liveness waits until it passes, so a slow start isn’t killed', 'It speeds up start-up', 'It replaces readiness', 'It warms the JIT'],
+      options: ['It replaces readiness', 'It speeds up start-up', 'It warms the JIT', 'Liveness waits until it passes, so a slow start isn’t killed'],
       answer: 'Liveness waits until it passes, so a slow start isn’t killed',
       explanation: 'Give it a generous failureThreshold.',
       stepId: 'probes-yaml',
@@ -146,7 +146,7 @@ livenessProbe:
     {
       id: 'k8s-hr-cpu-limit',
       prompt: 'A container exceeds its CPU limit. What happens?',
-      options: ['It is throttled: slower, not killed', 'It is OOMKilled', 'It is evicted', 'It restarts'],
+      options: ['It is OOMKilled', 'It restarts', 'It is evicted', 'It is throttled: slower, not killed'],
       answer: 'It is throttled: slower, not killed',
       explanation: 'Exceeding the memory limit is what gets it killed.',
       stepId: 'requests-limits',
@@ -154,7 +154,7 @@ livenessProbe:
     {
       id: 'k8s-hr-requests',
       prompt: 'What do resource requests decide?',
-      options: ['Where the scheduler can place the pod', 'The maximum the pod can use', 'The pod’s priority', 'Its QoS only'],
+      options: ['The pod’s priority', 'Where the scheduler can place the pod', 'The maximum the pod can use', 'Its QoS only'],
       answer: 'Where the scheduler can place the pod',
       explanation: 'Limits cap usage; requests reserve capacity.',
       stepId: 'requests-limits',
@@ -162,7 +162,7 @@ livenessProbe:
     {
       id: 'k8s-hr-besteffort',
       prompt: 'Under node memory pressure, which pods are evicted first?',
-      options: ['BestEffort: no requests or limits', 'Guaranteed', 'Burstable', 'The newest'],
+      options: ['The newest', 'BestEffort: no requests or limits', 'Burstable', 'Guaranteed'],
       answer: 'BestEffort: no requests or limits',
       explanation: 'Guaranteed pods are evicted last.',
       stepId: 'requests-limits',
@@ -170,7 +170,7 @@ livenessProbe:
     {
       id: 'k8s-hr-pdb',
       prompt: 'What does a PodDisruptionBudget protect against?',
-      options: ['Too many replicas evicted at once during drains and upgrades', 'OOM kills', 'Bad deploys', 'Network partitions'],
+      options: ['Bad deploys', 'OOM kills', 'Too many replicas evicted at once during drains and upgrades', 'Network partitions'],
       answer: 'Too many replicas evicted at once during drains and upgrades',
       explanation: 'For example minAvailable: 2.',
       stepId: 'scheduling',
@@ -178,7 +178,7 @@ livenessProbe:
     {
       id: 'k8s-hr-pending',
       prompt: 'Which is a common cause of a Pending pod?',
-      options: ['Requests larger than any node’s free capacity', 'A failing liveness probe', 'A wrong image tag', 'A crashing app'],
+      options: ['Requests larger than any node’s free capacity', 'A failing liveness probe', 'A crashing app', 'A wrong image tag'],
       answer: 'Requests larger than any node’s free capacity',
       explanation: 'Wrong image tags give ImagePullBackOff; crashes give CrashLoopBackOff.',
       stepId: 'pending',
@@ -186,7 +186,7 @@ livenessProbe:
     {
       id: 'k8s-hr-prestop',
       prompt: 'Why add a short preStop sleep?',
-      options: ['Endpoint removal and SIGTERM happen at about the same time; the sleep lets routing catch up', 'To speed up shutdown', 'To flush logs', 'Kubernetes requires it'],
+      options: ['To flush logs', 'Kubernetes requires it', 'Endpoint removal and SIGTERM happen at about the same time; the sleep lets routing catch up', 'To speed up shutdown'],
       answer: 'Endpoint removal and SIGTERM happen at about the same time; the sleep lets routing catch up',
       explanation: 'Keep the grace period longer than your drain.',
       stepId: 'shutdown',

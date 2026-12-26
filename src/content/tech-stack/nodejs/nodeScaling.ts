@@ -173,7 +173,7 @@ function getProduct(id) {
     {
       id: 'node-scale-cpu',
       prompt: 'A request handler must resize an image. How do you keep the event loop free?',
-      options: ['Run it in a worker thread pool such as Piscina', 'Add more await keywords', 'Use cluster mode', 'Increase the libuv thread pool'],
+      options: ['Add more await keywords', 'Use cluster mode', 'Run it in a worker thread pool such as Piscina', 'Increase the libuv thread pool'],
       answer: 'Run it in a worker thread pool such as Piscina',
       explanation: 'Worker threads run CPU work in a separate V8 isolate.',
       stepId: 'workers',
@@ -181,7 +181,7 @@ function getProduct(id) {
     {
       id: 'node-scale-containers',
       prompt: 'How should a containerised Node API use more CPU cores?',
-      options: ['One process per container, with more replicas', 'cluster mode inside every container', 'One huge container with PM2', 'Raise UV_THREADPOOL_SIZE'],
+      options: ['Raise UV_THREADPOOL_SIZE', 'cluster mode inside every container', 'One process per container, with more replicas', 'One huge container with PM2'],
       answer: 'One process per container, with more replicas',
       explanation: 'Let Kubernetes or ECS do the scaling.',
       stepId: 'tools',
@@ -197,7 +197,7 @@ function getProduct(id) {
     {
       id: 'node-scale-stateless',
       prompt: 'What must hold for horizontal scaling to work?',
-      options: ['Any instance can serve any request', 'Every instance has its own sessions', 'Requests are pinned to one instance', 'Instances share memory'],
+      options: ['Every instance has its own sessions', 'Instances share memory', 'Requests are pinned to one instance', 'Any instance can serve any request'],
       answer: 'Any instance can serve any request',
       explanation: 'Keep sessions in Redis or a token, and files in object storage.',
       stepId: 'stateless',
@@ -205,7 +205,7 @@ function getProduct(id) {
     {
       id: 'node-scale-inprocess',
       prompt: 'What is the main drawback of an in-process cache?',
-      options: ['Each instance has its own copy, lost on restart', 'It needs a network hop', 'It can’t hold objects', 'It blocks the event loop'],
+      options: ['It can’t hold objects', 'Each instance has its own copy, lost on restart', 'It needs a network hop', 'It blocks the event loop'],
       answer: 'Each instance has its own copy, lost on restart',
       explanation: 'Redis is consistent across instances but costs a network hop.',
       stepId: 'caching',
@@ -221,7 +221,7 @@ function getProduct(id) {
     {
       id: 'node-scale-csv',
       prompt: 'Latency spikes for all users whenever one uploads a big CSV. Why?',
-      options: ['The CSV is parsed synchronously on the event loop', 'The disk is full', 'The database is locked', 'TLS is slow for large bodies'],
+      options: ['The disk is full', 'TLS is slow for large bodies', 'The database is locked', 'The CSV is parsed synchronously on the event loop'],
       answer: 'The CSV is parsed synchronously on the event loop',
       explanation: 'Stream it, use a worker thread, or queue it.',
       stepId: 'csv-upload',
@@ -229,7 +229,7 @@ function getProduct(id) {
     {
       id: 'node-scale-leak',
       prompt: 'What sign in heap snapshots points to a memory leak?',
-      options: ['The heap keeps rising after garbage collection', 'High CPU', 'Event loop delay under 10 ms', 'Many short-lived objects'],
+      options: ['Event loop delay under 10 ms', 'High CPU', 'Many short-lived objects', 'The heap keeps rising after garbage collection'],
       answer: 'The heap keeps rising after garbage collection',
       explanation: 'Unbounded caches and listeners never removed are common causes.',
       stepId: 'diagnose',

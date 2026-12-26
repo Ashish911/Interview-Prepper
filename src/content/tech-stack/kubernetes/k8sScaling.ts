@@ -117,7 +117,7 @@ spec:
     {
       id: 'k8s-scale-together',
       prompt: 'The HPA adds pods but none fit on existing nodes. What adds capacity?',
-      options: ['A node autoscaler such as Cluster Autoscaler or Karpenter', 'The HPA itself', 'The scheduler', 'VPA'],
+      options: ['VPA', 'The scheduler', 'The HPA itself', 'A node autoscaler such as Cluster Autoscaler or Karpenter'],
       answer: 'A node autoscaler such as Cluster Autoscaler or Karpenter',
       explanation: 'It sees the pending pods and adds nodes.',
       stepId: 'two-levels',
@@ -125,7 +125,7 @@ spec:
     {
       id: 'k8s-scale-requests',
       prompt: 'Why does a CPU-based HPA need CPU requests?',
-      options: ['Utilisation is a percentage of the request', 'Requests start the HPA', 'Limits are ignored otherwise', 'It doesn’t'],
+      options: ['Requests start the HPA', 'It doesn’t', 'Limits are ignored otherwise', 'Utilisation is a percentage of the request'],
       answer: 'Utilisation is a percentage of the request',
       explanation: 'Without requests there is nothing to divide by.',
       stepId: 'hpa',
@@ -133,7 +133,7 @@ spec:
     {
       id: 'k8s-scale-keda',
       prompt: 'A queue worker should scale on SQS depth, down to zero when idle. Which tool?',
-      options: ['KEDA', 'VPA', 'Cluster Autoscaler', 'A PodDisruptionBudget'],
+      options: ['KEDA', 'Cluster Autoscaler', 'VPA', 'A PodDisruptionBudget'],
       answer: 'KEDA',
       explanation: 'It is event-driven and builds on the HPA.',
       stepId: 'autoscalers',
@@ -141,7 +141,7 @@ spec:
     {
       id: 'k8s-scale-vpa',
       prompt: 'Why not combine VPA and HPA on the same metric?',
-      options: ['They fight: one changes requests while the other scales on them', 'VPA is deprecated', 'They can’t run together at all', 'It doubles the cost'],
+      options: ['They fight: one changes requests while the other scales on them', 'They can’t run together at all', 'VPA is deprecated', 'It doubles the cost'],
       answer: 'They fight: one changes requests while the other scales on them',
       explanation: 'VPA right-sizes; HPA changes the count.',
       stepId: 'autoscalers',
@@ -149,7 +149,7 @@ spec:
     {
       id: 'k8s-scale-signal',
       prompt: 'Which signal suits scaling a queue worker?',
-      options: ['Queue depth', 'Memory', 'Node count', 'Pod age'],
+      options: ['Memory', 'Pod age', 'Queue depth', 'Node count'],
       answer: 'Queue depth',
       explanation: 'Scale on the signal that tracks user pain.',
       stepId: 'scaling-well',
@@ -157,7 +157,7 @@ spec:
     {
       id: 'k8s-scale-never',
       prompt: 'An HPA never scales. What’s the most common cause?',
-      options: ['No CPU requests on the containers', 'Too many replicas', 'A missing Service', 'The image is too big'],
+      options: ['The image is too big', 'Too many replicas', 'No CPU requests on the containers', 'A missing Service'],
       answer: 'No CPU requests on the containers',
       explanation: 'Or metrics-server is missing. kubectl describe hpa says why.',
       stepId: 'never-scales',

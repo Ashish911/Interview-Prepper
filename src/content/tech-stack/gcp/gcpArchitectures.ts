@@ -104,7 +104,7 @@ export const gcpArchitectures: TechnicalTopic = {
     {
       id: 'gcp-arch-rewrite',
       prompt: 'Why rewrite /api/** from Firebase Hosting to Cloud Run?',
-      options: ['Front end and API share one domain, avoiding CORS', 'It is faster', 'Cloud Run requires it', 'It adds caching to the API'],
+      options: ['It adds caching to the API', 'Front end and API share one domain, avoiding CORS', 'It is faster', 'Cloud Run requires it'],
       answer: 'Front end and API share one domain, avoiding CORS',
       explanation: 'It also gives a custom domain without a load balancer.',
       stepId: 'serverless',
@@ -112,7 +112,7 @@ export const gcpArchitectures: TechnicalTopic = {
     {
       id: 'gcp-arch-cold',
       prompt: 'What is the main weakness of Cloud Run at min instances 0 for Spring Boot?',
-      options: ['Cold starts of seconds after idle', 'No HTTPS', 'No custom images', 'High idle cost'],
+      options: ['High idle cost', 'No custom images', 'Cold starts of seconds after idle', 'No HTTPS'],
       answer: 'Cold starts of seconds after idle',
       explanation: 'CDS and AOT, GraalVM native or Node start faster.',
       stepId: 'serverless',
@@ -120,7 +120,7 @@ export const gcpArchitectures: TechnicalTopic = {
     {
       id: 'gcp-arch-lambda',
       prompt: 'How does Cloud Run differ from Lambda for your code?',
-      options: ['It runs your normal Docker image', 'It only runs Node', 'It has a 15-minute limit', 'It needs a load balancer'],
+      options: ['It only runs Node', 'It needs a load balancer', 'It has a 15-minute limit', 'It runs your normal Docker image'],
       answer: 'It runs your normal Docker image',
       explanation: 'Yet it can still bill per request and scale to zero.',
       stepId: 'serverless',
@@ -136,7 +136,7 @@ export const gcpArchitectures: TechnicalTopic = {
     {
       id: 'gcp-arch-vm-weakness',
       prompt: 'What is a limitation of the free e2-micro VM for an Australian user?',
-      options: ['It must be in a US region, so latency from Melbourne is higher', 'It has no disk', 'It can’t run Docker', 'It costs $30 a month'],
+      options: ['It has no disk', 'It can’t run Docker', 'It must be in a US region, so latency from Melbourne is higher', 'It costs $30 a month'],
       answer: 'It must be in a US region, so latency from Melbourne is higher',
       explanation: 'Also shared vCPU, 1 GB RAM and 1 GB of free egress.',
       stepId: 'vm',
@@ -144,7 +144,7 @@ export const gcpArchitectures: TechnicalTopic = {
     {
       id: 'gcp-arch-k8s',
       prompt: 'When should you learn Kubernetes on GKE on a budget?',
-      options: ['During the free trial, then delete the cluster', 'Always on, from day one', 'Never', 'Only on the free VM'],
+      options: ['Only on the free VM', 'During the free trial, then delete the cluster', 'Never', 'Always on, from day one'],
       answer: 'During the free trial, then delete the cluster',
       explanation: 'Or use kind locally.',
       stepId: 'choosing',

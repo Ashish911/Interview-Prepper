@@ -130,7 +130,7 @@ spec:
     {
       id: 'k8s-sts-daemonset',
       prompt: 'A log shipper must run on every node. Which controller?',
-      options: ['DaemonSet', 'Deployment', 'StatefulSet', 'Job'],
+      options: ['StatefulSet', 'Job', 'DaemonSet', 'Deployment'],
       answer: 'DaemonSet',
       explanation: 'One pod per node, or per matching node.',
       stepId: 'workloads',
@@ -138,7 +138,7 @@ spec:
     {
       id: 'k8s-sts-job',
       prompt: 'Which controller runs a database migration once, with retries?',
-      options: ['Job', 'Deployment', 'DaemonSet', 'StatefulSet'],
+      options: ['Deployment', 'DaemonSet', 'Job', 'StatefulSet'],
       answer: 'Job',
       explanation: 'A CronJob runs a Job on a schedule.',
       stepId: 'workloads',
@@ -146,7 +146,7 @@ spec:
     {
       id: 'k8s-sts-identity',
       prompt: 'What does a StatefulSet give its pods that a Deployment doesn’t?',
-      options: ['Stable names and their own persistent volumes', 'More replicas', 'Faster start-up', 'Automatic backups'],
+      options: ['More replicas', 'Stable names and their own persistent volumes', 'Faster start-up', 'Automatic backups'],
       answer: 'Stable names and their own persistent volumes',
       explanation: 'They also start and stop in order.',
       stepId: 'deployment-statefulset',
@@ -154,7 +154,7 @@ spec:
     {
       id: 'k8s-sts-forbid',
       prompt: 'What does concurrencyPolicy: Forbid do on a CronJob?',
-      options: ['Skips a run if the previous one is still going', 'Forbids retries', 'Runs only once', 'Blocks manual runs'],
+      options: ['Blocks manual runs', 'Runs only once', 'Skips a run if the previous one is still going', 'Forbids retries'],
       answer: 'Skips a run if the previous one is still going',
       explanation: 'Useful for long nightly jobs.',
       stepId: 'cronjob',
@@ -162,7 +162,7 @@ spec:
     {
       id: 'k8s-sts-rwx',
       prompt: 'Pods on several nodes must write the same volume. Which access mode and storage?',
-      options: ['ReadWriteMany, on EFS, Filestore or NFS', 'ReadWriteOnce on EBS', 'An emptyDir', 'A ConfigMap'],
+      options: ['A ConfigMap', 'ReadWriteOnce on EBS', 'An emptyDir', 'ReadWriteMany, on EFS, Filestore or NFS'],
       answer: 'ReadWriteMany, on EFS, Filestore or NFS',
       explanation: 'Block disks are ReadWriteOnce: one node at a time.',
       stepId: 'storage',
@@ -170,7 +170,7 @@ spec:
     {
       id: 'k8s-sts-zonal',
       prompt: 'A pod uses an EBS volume in zone A. Where can it be rescheduled?',
-      options: ['Only in zone A', 'Any zone', 'Any node in the region', 'Nowhere'],
+      options: ['Only in zone A', 'Any zone', 'Nowhere', 'Any node in the region'],
       answer: 'Only in zone A',
       explanation: 'Block volumes are zonal.',
       stepId: 'storage',
@@ -178,7 +178,7 @@ spec:
     {
       id: 'k8s-sts-managed',
       prompt: 'Why do most application teams use a managed database instead of one in Kubernetes?',
-      options: ['Backups, failover, patching and durability become someone else’s job', 'Kubernetes can’t run databases', 'It is always cheaper in dollars', 'StatefulSets are deprecated'],
+      options: ['Kubernetes can’t run databases', 'Backups, failover, patching and durability become someone else’s job', 'It is always cheaper in dollars', 'StatefulSets are deprecated'],
       answer: 'Backups, failover, patching and durability become someone else’s job',
       explanation: 'Mature operators make in-cluster databases possible, but costly in time.',
       stepId: 'databases',

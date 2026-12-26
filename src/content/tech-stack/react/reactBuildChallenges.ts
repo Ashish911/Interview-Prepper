@@ -184,7 +184,7 @@ function Countdown({ target }) {
     {
       id: 'react-build-first',
       prompt: 'What should you say before typing in a React live build?',
-      options: ['Where each piece of state will live', 'Which CSS framework you prefer', 'Your test coverage target', 'Nothing: start coding'],
+      options: ['Nothing: start coding', 'Where each piece of state will live', 'Which CSS framework you prefer', 'Your test coverage target'],
       answer: 'Where each piece of state will live',
       explanation: 'Interviewers watch how you split components and place state.',
       stepId: 'watched',
@@ -192,7 +192,7 @@ function Countdown({ target }) {
     {
       id: 'react-build-derived',
       prompt: 'In the todo list, why isn’t the filtered list kept in state?',
-      options: ['It can be derived from todos and filter during render', 'State can’t hold arrays', 'It would break keys', 'Filtering must happen in an effect'],
+      options: ['Filtering must happen in an effect', 'State can’t hold arrays', 'It would break keys', 'It can be derived from todos and filter during render'],
       answer: 'It can be derived from todos and filter during render',
       explanation: 'Don’t store what you can compute.',
       stepId: 'todos',
@@ -200,7 +200,7 @@ function Countdown({ target }) {
     {
       id: 'react-build-fetch-ok',
       prompt: 'Why does useFetch throw when r.ok is false?',
-      options: ['fetch doesn’t reject on HTTP errors, so a 404 would otherwise look like success', 'To retry', 'To abort the request', 'React requires it'],
+      options: ['React requires it', 'To abort the request', 'fetch doesn’t reject on HTTP errors, so a 404 would otherwise look like success', 'To retry'],
       answer: 'fetch doesn’t reject on HTTP errors, so a 404 would otherwise look like success',
       explanation: 'fetch only rejects on network failure.',
       stepId: 'use-fetch',
@@ -208,7 +208,7 @@ function Countdown({ target }) {
     {
       id: 'react-build-encode',
       prompt: 'Why wrap the search text in encodeURIComponent?',
-      options: ['So characters such as & and spaces don’t break the query string', 'To debounce it', 'To encrypt it', 'To lowercase it'],
+      options: ['To debounce it', 'So characters such as & and spaces don’t break the query string', 'To encrypt it', 'To lowercase it'],
       answer: 'So characters such as & and spaces don’t break the query string',
       explanation: 'User text is never safe to drop straight into a URL.',
       stepId: 'search',
@@ -216,7 +216,7 @@ function Countdown({ target }) {
     {
       id: 'react-build-dialog',
       prompt: 'Why use the native dialog element for a modal?',
-      options: ['It traps focus, closes on Escape and returns focus to the opener', 'It’s the only way to overlay content', 'It renders faster', 'It works without JavaScript entirely'],
+      options: ['It works without JavaScript entirely', 'It’s the only way to overlay content', 'It traps focus, closes on Escape and returns focus to the opener', 'It renders faster'],
       answer: 'It traps focus, closes on Escape and returns focus to the opener',
       explanation: 'Accessibility comes built in when you call showModal().',
       stepId: 'modal',
@@ -224,7 +224,7 @@ function Countdown({ target }) {
     {
       id: 'react-build-drift',
       prompt: 'Why does the countdown compute from Date.now() instead of decrementing each tick?',
-      options: ['Timers aren’t exact, so counting ticks drifts', 'Date.now() is faster', 'setInterval can’t decrement', 'To support time zones'],
+      options: ['Date.now() is faster', 'Timers aren’t exact, so counting ticks drifts', 'setInterval can’t decrement', 'To support time zones'],
       answer: 'Timers aren’t exact, so counting ticks drifts',
       explanation: 'Compute the remaining time from the clock each tick.',
       stepId: 'scroll-timer',
@@ -232,7 +232,7 @@ function Countdown({ target }) {
     {
       id: 'react-build-cart-totals',
       prompt: 'In a cart, how should totals be handled?',
-      options: ['Derived from the items, never stored', 'Stored in their own state', 'Kept in localStorage', 'Fetched on every render'],
+      options: ['Fetched on every render', 'Kept in localStorage', 'Derived from the items, never stored', 'Stored in their own state'],
       answer: 'Derived from the items, never stored',
       explanation: 'Checkout validates prices on the server.',
       stepId: 'table-cart',

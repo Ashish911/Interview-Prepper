@@ -178,7 +178,7 @@ class InfrastructureConfig {
     {
       id: 'spring-cont-ioc',
       prompt: 'What does Inversion of Control mean in Spring?',
-      options: ['A class declares its dependencies and the container supplies them', 'Controllers call services', 'The database controls the app', 'Beans create their own collaborators'],
+      options: ['A class declares its dependencies and the container supplies them', 'Controllers call services', 'Beans create their own collaborators', 'The database controls the app'],
       answer: 'A class declares its dependencies and the container supplies them',
       explanation: 'Dependency injection is how Spring implements it.',
       stepId: 'ioc',
@@ -186,7 +186,7 @@ class InfrastructureConfig {
     {
       id: 'spring-cont-eager',
       prompt: 'Why does the ApplicationContext create singletons eagerly at startup?',
-      options: ['A missing dependency or bad setting fails at startup, not on the first request', 'To save memory', 'Lazy creation is impossible', 'For faster requests only'],
+      options: ['A missing dependency or bad setting fails at startup, not on the first request', 'To save memory', 'For faster requests only', 'Lazy creation is impossible'],
       answer: 'A missing dependency or bad setting fails at startup, not on the first request',
       explanation: '@Lazy delays specific beans when needed.',
       stepId: 'context',
@@ -194,7 +194,7 @@ class InfrastructureConfig {
     {
       id: 'spring-cont-repository',
       prompt: 'What does @Repository add over @Component?',
-      options: ['Exception translation into Spring’s DataAccessException hierarchy', 'Transactions', 'Caching', 'Nothing'],
+      options: ['Caching', 'Exception translation into Spring’s DataAccessException hierarchy', 'Transactions', 'Nothing'],
       answer: 'Exception translation into Spring’s DataAccessException hierarchy',
       explanation: '@Service behaves exactly like @Component.',
       stepId: 'declaring',
@@ -202,7 +202,7 @@ class InfrastructureConfig {
     {
       id: 'spring-cont-lite',
       prompt: 'In lite mode (proxyBeanMethods = false), one @Bean method calls another. What happens?',
-      options: ['A new object is created: there’s no proxy to return the singleton', 'The existing singleton is returned', 'Startup fails', 'The call is ignored'],
+      options: ['The existing singleton is returned', 'The call is ignored', 'Startup fails', 'A new object is created: there’s no proxy to return the singleton'],
       answer: 'A new object is created: there’s no proxy to return the singleton',
       explanation: 'Take dependencies as method parameters instead.',
       stepId: 'declaring',
@@ -210,7 +210,7 @@ class InfrastructureConfig {
     {
       id: 'spring-cont-constructor',
       prompt: 'Why prefer constructor injection?',
-      options: ['Fields can be final, objects are never half-wired, and tests can use plain new', 'It’s the only kind Spring supports', 'It is faster at runtime', 'It avoids proxies'],
+      options: ['It avoids proxies', 'It’s the only kind Spring supports', 'Fields can be final, objects are never half-wired, and tests can use plain new', 'It is faster at runtime'],
       answer: 'Fields can be final, objects are never half-wired, and tests can use plain new',
       explanation: 'Field injection hides dependencies and ties tests to Spring.',
       stepId: 'candidates',
@@ -218,7 +218,7 @@ class InfrastructureConfig {
     {
       id: 'spring-cont-qualifier',
       prompt: 'One gateway is @Primary and a constructor asks for @Qualifier("paypal"). Which is injected?',
-      options: ['PayPal: @Qualifier overrides @Primary', 'The @Primary one', 'Both', 'Startup fails'],
+      options: ['The @Primary one', 'PayPal: @Qualifier overrides @Primary', 'Both', 'Startup fails'],
       answer: 'PayPal: @Qualifier overrides @Primary',
       explanation: '@Primary is only the default.',
       stepId: 'candidates',
@@ -226,7 +226,7 @@ class InfrastructureConfig {
     {
       id: 'spring-cont-singleton-state',
       prompt: 'A singleton service stores the current customer in a field. What’s wrong?',
-      options: ['Every request thread shares that field: a race condition', 'Nothing', 'Singletons can’t have fields', 'It leaks memory only'],
+      options: ['Every request thread shares that field: a race condition', 'Singletons can’t have fields', 'Nothing', 'It leaks memory only'],
       answer: 'Every request thread shares that field: a race condition',
       explanation: 'Request data belongs in local variables and parameters.',
       stepId: 'scopes',
@@ -234,7 +234,7 @@ class InfrastructureConfig {
     {
       id: 'spring-cont-prototype',
       prompt: 'A prototype bean is injected into a singleton. How many prototype instances does the singleton use?',
-      options: ['One: it is injected once', 'A new one per call', 'One per thread', 'None'],
+      options: ['One per thread', 'A new one per call', 'None', 'One: it is injected once'],
       answer: 'One: it is injected once',
       explanation: 'Use ObjectProvider.getObject(), @Lookup or a scoped proxy for fresh ones.',
       stepId: 'scopes',
@@ -242,7 +242,7 @@ class InfrastructureConfig {
     {
       id: 'spring-cont-bpp',
       prompt: 'At which lifecycle step are @Transactional proxies created?',
-      options: ['BeanPostProcessor after-initialisation', 'BeanFactoryPostProcessor', 'Constructor', '@PreDestroy'],
+      options: ['BeanFactoryPostProcessor', '@PreDestroy', 'BeanPostProcessor after-initialisation', 'Constructor'],
       answer: 'BeanPostProcessor after-initialisation',
       explanation: 'Other beans then receive the proxy rather than your object.',
       stepId: 'lifecycle',
@@ -250,7 +250,7 @@ class InfrastructureConfig {
     {
       id: 'spring-cont-tx-listener',
       prompt: 'Why send confirmation emails from a @TransactionalEventListener?',
-      options: ['It runs after commit, so no email goes out for a rolled-back order', 'It is faster', 'It retries automatically', 'It guarantees delivery after a crash'],
+      options: ['It runs after commit, so no email goes out for a rolled-back order', 'It is faster', 'It guarantees delivery after a crash', 'It retries automatically'],
       answer: 'It runs after commit, so no email goes out for a rolled-back order',
       explanation: 'In-memory events still vanish on a crash; use an outbox for guarantees.',
       stepId: 'events',

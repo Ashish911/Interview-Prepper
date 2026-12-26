@@ -145,7 +145,7 @@ Content-Type: application/problem+json
     {
       id: 'spring-async-void',
       prompt: 'A void @Async method throws. What happens by default?',
-      options: ['The AsyncUncaughtExceptionHandler only logs it', 'The caller gets the exception', 'The app crashes', 'It retries'],
+      options: ['The caller gets the exception', 'The app crashes', 'The AsyncUncaughtExceptionHandler only logs it', 'It retries'],
       answer: 'The AsyncUncaughtExceptionHandler only logs it',
       explanation: 'Return CompletableFuture when the caller needs the failure.',
       stepId: 'async-caveats',
@@ -153,7 +153,7 @@ Content-Type: application/problem+json
     {
       id: 'spring-async-tx',
       prompt: 'Does an @Async method run inside its caller’s transaction?',
-      options: ['No: it runs on another thread, outside it', 'Yes', 'Only with REQUIRED', 'Only if the caller is @Async too'],
+      options: ['Only with REQUIRED', 'Only if the caller is @Async too', 'No: it runs on another thread, outside it', 'Yes'],
       answer: 'No: it runs on another thread, outside it',
       explanation: 'It runs outside the caller’s security context too.',
       stepId: 'async-caveats',
@@ -161,7 +161,7 @@ Content-Type: application/problem+json
     {
       id: 'spring-async-default-queue',
       prompt: 'What is risky about Boot’s default task executor?',
-      options: ['Its queue is unbounded unless configured', 'It has one thread', 'It ignores @Async', 'It is synchronous'],
+      options: ['It is synchronous', 'Its queue is unbounded unless configured', 'It ignores @Async', 'It has one thread'],
       answer: 'Its queue is unbounded unless configured',
       explanation: 'Give important work its own bounded executor.',
       stepId: 'async',
@@ -169,7 +169,7 @@ Content-Type: application/problem+json
     {
       id: 'spring-async-scheduled-scale',
       prompt: 'Three instances each have @Scheduled nightly reports. How many go out?',
-      options: ['Three', 'One', 'None', 'It depends on the cron'],
+      options: ['One', 'None', 'It depends on the cron', 'Three'],
       answer: 'Three',
       explanation: 'Use ShedLock, idempotent claiming, or an external scheduler.',
       stepId: 'scheduled',
@@ -177,7 +177,7 @@ Content-Type: application/problem+json
     {
       id: 'spring-async-cacheput',
       prompt: 'How does @CachePut differ from @Cacheable?',
-      options: ['@CachePut always runs the method and refreshes the entry', 'It never runs the method', 'It evicts the entry', 'They are the same'],
+      options: ['They are the same', 'It never runs the method', 'It evicts the entry', '@CachePut always runs the method and refreshes the entry'],
       answer: '@CachePut always runs the method and refreshes the entry',
       explanation: '@Cacheable runs it only on a miss.',
       stepId: 'caching',
@@ -185,7 +185,7 @@ Content-Type: application/problem+json
     {
       id: 'spring-async-caffeine',
       prompt: 'Ten instances use Caffeine for product data. What’s the risk after an update?',
-      options: ['Ten separate copies that can disagree', 'A network hop per read', 'Data loss in Redis', 'None'],
+      options: ['Ten separate copies that can disagree', 'A network hop per read', 'None', 'Data loss in Redis'],
       answer: 'Ten separate copies that can disagree',
       explanation: 'Redis shares one cache; a TTL bounds the staleness.',
       stepId: 'caching',
@@ -193,7 +193,7 @@ Content-Type: application/problem+json
     {
       id: 'spring-async-webflux-block',
       prompt: 'What is the one strict rule of WebFlux?',
-      options: ['Never block inside a reactive pipeline', 'Always use JPA', 'Use one thread per request', 'Avoid Mono'],
+      options: ['Always use JPA', 'Never block inside a reactive pipeline', 'Use one thread per request', 'Avoid Mono'],
       answer: 'Never block inside a reactive pipeline',
       explanation: 'A blocking call stalls an event-loop thread and every request on it.',
       stepId: 'concurrency',
@@ -201,7 +201,7 @@ Content-Type: application/problem+json
     {
       id: 'spring-async-virtual-bottleneck',
       prompt: 'After enabling virtual threads, where does the bottleneck usually move?',
-      options: ['The database connection pool', 'Tomcat’s thread pool', 'The CPU', 'Garbage collection'],
+      options: ['Tomcat’s thread pool', 'Garbage collection', 'The database connection pool', 'The CPU'],
       answer: 'The database connection pool',
       explanation: 'Size pools deliberately and keep timeouts tight.',
       stepId: 'concurrency',
@@ -209,7 +209,7 @@ Content-Type: application/problem+json
     {
       id: 'spring-async-native',
       prompt: 'What does a GraalVM native image trade for millisecond start-up?',
-      options: ['Long builds, reflection configuration and some library limits', 'Nothing', 'No garbage collection', 'Larger memory use'],
+      options: ['No garbage collection', 'Larger memory use', 'Long builds, reflection configuration and some library limits', 'Nothing'],
       answer: 'Long builds, reflection configuration and some library limits',
       explanation: 'CDS and the AOT cache are cheaper first steps.',
       stepId: 'performance',

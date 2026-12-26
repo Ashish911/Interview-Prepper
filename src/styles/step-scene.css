@@ -56,17 +56,14 @@
 :is(.scene, .scene-paint) .tg.is-bad text { fill:var(--panel); }
 :is(.scene, .scene-paint) .tg.is-good path { fill:var(--or); }
 :is(.scene, .scene-paint) .tg.is-good text { fill:#121212; }
-:is(.scene, .scene-paint) .hotb { stroke:var(--ink); stroke-width:16; }
-:is(.scene, .scene-paint) .hotr { stroke:var(--or-l); stroke-width:12.5; }
-:is(.scene, .scene-paint) .hotr.is-bad { stroke:var(--ink); }
 :is(.scene, .scene-paint) .loop { stroke:var(--line2); stroke-width:2.6; }
 :is(.scene, .scene-paint) .loop.is-on { stroke:var(--or-line); stroke-width:4; }
-:is(.scene, .scene-paint) .pk.is-bad .qt, :is(.scene, .scene-paint) .pk0.is-bad .qt { fill:var(--ink); }
-:is(.scene, .scene-paint) .pk.is-bad .ql, :is(.scene, .scene-paint) .pk0.is-bad .ql { fill:var(--ink); }
-:is(.scene, .scene-paint) .pk.is-bad .qr, :is(.scene, .scene-paint) .pk0.is-bad .qr { fill:var(--ink2); }
-:is(.scene, .scene-paint) .pk.is-pale .qt, :is(.scene, .scene-paint) .pk0.is-pale .qt { fill:var(--panel); }
-:is(.scene, .scene-paint) .pk.is-pale .ql, :is(.scene, .scene-paint) .pk0.is-pale .ql { fill:var(--panel2); }
-:is(.scene, .scene-paint) .pk.is-pale .qr, :is(.scene, .scene-paint) .pk0.is-pale .qr { fill:var(--line); }
+:is(.scene, .scene-paint) .pk.is-bad .qt { fill:var(--ink); }
+:is(.scene, .scene-paint) .pk.is-bad .ql { fill:var(--ink); }
+:is(.scene, .scene-paint) .pk.is-bad .qr { fill:var(--ink2); }
+:is(.scene, .scene-paint) .pk.is-pale .qt { fill:var(--panel); }
+:is(.scene, .scene-paint) .pk.is-pale .ql { fill:var(--panel2); }
+:is(.scene, .scene-paint) .pk.is-pale .qr { fill:var(--line); }
 :is(.scene, .scene-paint) .trk { fill:var(--mt); stroke:var(--edge); stroke-width:1.5; }
 :is(.scene, .scene-paint) .trs { fill:var(--ml); stroke:var(--edge); stroke-width:1.5; }
 :is(.scene, .scene-paint) .trs2 { fill:var(--mr); stroke:var(--edge); stroke-width:1.5; }
@@ -157,3 +154,58 @@
   .sx .is-split .cp text { font-size:19.500px; }
 }
 .sx .rw, .sx .cx { scrollbar-width:thin; scrollbar-color:var(--line2) transparent; }
+:is(.scene, .scene-paint) .cd-r { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+:is(.scene, .scene-paint) .md { display:flex; }
+:is(.scene, .scene-paint) .md button { min-height:40px; padding:0 13px; border:1px solid var(--ink); border-radius:0; background:var(--panel); color:var(--ink); font-family:var(--font-sans); font-weight:600; font-size:15px; line-height:20px; }
+:is(.scene, .scene-paint) .md button+button { border-left:0; }
+:is(.scene, .scene-paint) .md button[aria-pressed="true"] { background:var(--ink); color:var(--panel); }
+:is(.scene, .scene-paint) .md button[aria-pressed="false"]:hover { background:var(--panel2); }
+:is(.scene, .scene-paint) .cp-b { min-height:40px; padding:0 13px; }
+:is(.scene, .scene-paint) .is-cd .cl { transition:background .2s; }
+:is(.scene, .scene-paint) .cl.is-still { cursor:default; }
+:is(.scene, .scene-paint) .cl.is-still:hover { background:none; }
+:is(.scene, .scene-paint) .is-cd .cl.is-on.is-still { background:var(--or-soft); }
+:is(.scene, .scene-paint) .is-cd .cl.is-on i { color:var(--or-ink); font-weight:700; }
+:is(.scene, .scene-paint) .cl button { font:inherit; line-height:19px; border-radius:2px; white-space:pre; vertical-align:baseline; }
+:is(.scene, .scene-paint) .cq { margin:0 0 0 6px; min-width:26px; padding:0 6px; border:1px dashed var(--line2); background:var(--panel); color:var(--muted); font-weight:700; text-align:center; }
+:is(.scene, .scene-paint) .cq:hover { border:1px solid var(--ink); color:var(--ink); }
+:is(.scene, .scene-paint) .gp { padding:0 5px; margin:0 1px; border:1px dashed var(--ink2); background:var(--panel); color:var(--ink); font-weight:600; }
+:is(.scene, .scene-paint) .gp.is-now { background:var(--or-l); border:1px solid var(--ink); }
+:is(.scene, .scene-paint) .gp.is-in { background:var(--or); border:1px solid var(--or); color:#121212; cursor:default; }
+:is(.scene, .scene-paint) .rs { display:flex; gap:14px; align-items:center; min-height:46px; padding:7px 14px; background:var(--ink); color:var(--panel); font-family:var(--font-mono); font-size:14.500px; line-height:21px; }
+:is(.scene, .scene-paint) .rs b { flex:none; font-weight:500; font-size:13px; opacity:.72; }
+:is(.scene, .scene-paint) .rs>div { display:flex; flex-wrap:wrap; gap:4px 8px; min-width:0; }
+:is(.scene, .scene-paint) .rs .ro { padding:2px 8px; border:1px solid color-mix(in srgb,var(--panel) 45%,transparent); overflow-wrap:anywhere; }
+:is(.scene, .scene-paint) .rs .is-new { background:var(--or); border-color:var(--or); color:#121212; font-weight:600; }
+:is(.scene, .scene-paint) .rs .is-no { border-color:transparent; padding:2px 0; opacity:.6; }
+.sx.is-cd .st-cap { margin-top:14px; min-height:50px; }
+:is(.scene, .scene-paint) .wk { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:12px; min-height:46px; }
+:is(.scene, .scene-paint) .wk-s { display:flex; flex-wrap:wrap; margin-right:auto; }
+:is(.scene, .scene-paint) .ws { width:40px; min-height:40px; margin:0 -1px 0 0; padding:0; border:1px solid var(--line2); border-radius:0; background:var(--panel); color:var(--ink); font-family:var(--font-mono); font-weight:600; font-size:15px; }
+:is(.scene, .scene-paint) .ws:hover { background:var(--panel2); }
+:is(.scene, .scene-paint) .ws.is-past { box-shadow:inset 0 -4px 0 var(--or-line); }
+:is(.scene, .scene-paint) .ws[aria-pressed="true"] { background:var(--or); border-color:var(--ink); color:#121212; position:relative; }
+:is(.scene, .scene-paint) .wk-g { display:flex; flex-wrap:wrap; gap:8px; }
+:is(.scene, .scene-paint) .pc { min-height:42px; max-width:100%; padding:4px 13px; border:1px solid var(--ink); border-radius:2px; background:var(--panel); color:var(--ink); font-family:var(--font-mono); font-weight:600; font-size:15px; line-height:20px; white-space:pre-wrap; overflow-wrap:anywhere; text-align:left; }
+:is(.scene, .scene-paint) .pc:hover:not(:disabled) { background:var(--or-soft); }
+:is(.scene, .scene-paint) .pc:disabled { opacity:.3; text-decoration:line-through; cursor:default; }
+:is(.scene, .scene-paint) .is-cd .st-ctl { display:none; }
+:is(.scene, .scene-paint) .is-cd .cx { min-height:120px; }
+:is(.scene, .scene-paint) .cx.is-mini { flex:none; margin-top:8px; min-height:0; overflow-x:auto; }
+:is(.scene, .scene-paint) .cx.is-mini .cx-i { padding:7px 0; }
+:is(.scene, .scene-paint) .is-lp .st-pic { flex:1 1 0; }
+@container (max-width:520px) {
+  :is(.scene, .scene-paint) .cd-r { width:100%; justify-content:space-between; flex-wrap:nowrap; gap:6px; }
+  :is(.scene, .scene-paint) .md button { padding:0 8px; }
+  :is(.scene, .scene-paint) .cp-b { padding:0 10px; }
+  :is(.scene, .scene-paint) .wk-s { width:100%; }
+  :is(.scene, .scene-paint) .ws { width:44px; min-height:44px; }
+  :is(.scene, .scene-paint) .wk .bt { flex:1 1 auto; }
+}
+:is(.scene, .scene-paint) .cx.is-big .cl { font-size:16.500px; line-height:29px; }
+:is(.scene, .scene-paint) .cx.is-big .cl i { font-size:14px; }
+:is(.scene, .scene-paint) .cx.is-big .cl button { line-height:24px; }
+@container (max-width:600px) {
+  :is(.scene, .scene-paint) .cx.is-big .cl { font-size:14.500px; line-height:24px; }
+}
+:is(.scene, .scene-paint) .vh b { overflow-wrap:anywhere; min-width:0; }

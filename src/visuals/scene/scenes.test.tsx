@@ -3,9 +3,10 @@ import { afterEach, describe, expect, it } from 'vitest'
 import type { Step } from '../../catalogue/types'
 import { catalogue } from '../../content'
 import { designOf } from './designedVisual'
-import { MODULE_SCENES } from './moduleScenes'
-import { ModuleScene } from './ModuleScene'
+import { MODULE_SCENES, ModuleScene } from './ModuleScene'
 import { StepScene } from './StepScene'
+import { TECH_SCENES, TechScene } from './TechScene'
+import { TOPIC_SCENES, TopicScene } from './TopicScene'
 
 afterEach(cleanup)
 
@@ -46,14 +47,47 @@ describe('the design’s scenes draw all the real content', () => {
 
   it('draws every Module’s scene, in every Topic’s settings', () => {
     const failed: string[] = []
-    for (const [id, def] of Object.entries(MODULE_SCENES)) {
-      for (let moment = 0; moment <= (def.tp?.length ?? 0); moment++) {
+    for (const id of MODULE_SCENES) {
+      const tp: unknown[] = new ModuleScene({ m: id }).topics()[id].tp ?? []
+      for (let moment = 0; moment <= tp.length; moment++) {
         try {
-          const { container, unmount } = render(<ModuleScene scene={id} moment={moment} still />)
+          const { container, unmount } = render(<ModuleScene m={id} moment={moment} still />)
           if (!drawn(container)) failed.push(`${id} @${moment}: drew nothing`)
           unmount()
         } catch (e) {
           failed.push(`${id} @${moment}: ${(e as Error).message}`)
+        }
+      }
+    }
+    expect(failed).toEqual([])
+  })
+
+  it('draws every Tech Stack scene, full size and as a still', () => {
+    const failed: string[] = []
+    for (const id of TECH_SCENES) {
+      for (const mini of [false, true]) {
+        try {
+          const { container, unmount } = render(<TechScene m={id} mini={mini} still />)
+          if (!drawn(container)) failed.push(`${id}${mini ? ' (still)' : ''}: drew nothing`)
+          unmount()
+        } catch (e) {
+          failed.push(`${id}${mini ? ' (still)' : ''}: ${(e as Error).message}`)
+        }
+      }
+    }
+    expect(failed).toEqual([])
+  })
+
+  it('draws every Step of the Scaling Topics’ scenes', () => {
+    const failed: string[] = []
+    for (const [topic, n] of Object.entries(TOPIC_SCENES)) {
+      for (let step = 1; step <= n; step++) {
+        try {
+          const { container, unmount } = render(<TopicScene topic={topic} step={step} />)
+          if (!drawn(container)) failed.push(`${topic} ${step}: drew nothing`)
+          unmount()
+        } catch (e) {
+          failed.push(`${topic} ${step}: ${(e as Error).message}`)
         }
       }
     }

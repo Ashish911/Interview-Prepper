@@ -169,7 +169,7 @@ export const requireRole = (role) => (req, res, next) =>
     {
       id: 'node-auth-revoke',
       prompt: 'Why are JWT access tokens kept short-lived?',
-      options: ['They’re hard to revoke before they expire', 'Signatures weaken over time', 'Browsers delete them', 'They grow with each request'],
+      options: ['They’re hard to revoke before they expire', 'They grow with each request', 'Browsers delete them', 'Signatures weaken over time'],
       answer: 'They’re hard to revoke before they expire',
       explanation: 'Pair them with rotating refresh tokens in an httpOnly cookie.',
       stepId: 'sessions-tokens',
@@ -177,7 +177,7 @@ export const requireRole = (role) => (req, res, next) =>
     {
       id: 'node-auth-verify',
       prompt: 'Which JWT check is unsafe to skip?',
-      options: ['Audience and issuer, alongside signature and expiry', 'The token’s length', 'The claim order', 'None: decoding is enough'],
+      options: ['The token’s length', 'The claim order', 'None: decoding is enough', 'Audience and issuer, alongside signature and expiry'],
       answer: 'Audience and issuer, alongside signature and expiry',
       explanation: 'Never accept alg: none or let the token choose its key.',
       stepId: 'verify-jwt',
@@ -185,7 +185,7 @@ export const requireRole = (role) => (req, res, next) =>
     {
       id: 'node-auth-403',
       prompt: 'A valid user requests another customer’s order. What should the API return?',
-      options: ['403: authorisation fails on resource ownership', '401: they aren’t authenticated', '200 with the order', '404 always'],
+      options: ['403: authorisation fails on resource ownership', '404 always', '200 with the order', '401: they aren’t authenticated'],
       answer: '403: authorisation fails on resource ownership',
       explanation: 'Authorisation is separate from authentication: check ownership on every request.',
       stepId: 'verify-jwt',
@@ -193,7 +193,7 @@ export const requireRole = (role) => (req, res, next) =>
     {
       id: 'node-auth-sse',
       prompt: 'A live dashboard only needs server-to-client updates. Which fits best?',
-      options: ['Server-Sent Events', 'WebSockets', 'Long polling every second', 'gRPC streaming from the browser'],
+      options: ['Long polling every second', 'WebSockets', 'Server-Sent Events', 'gRPC streaming from the browser'],
       answer: 'Server-Sent Events',
       explanation: 'SSE is one-way over plain HTTP, with automatic reconnect.',
       stepId: 'realtime',
@@ -201,7 +201,7 @@ export const requireRole = (role) => (req, res, next) =>
     {
       id: 'node-auth-sse-close',
       prompt: 'Why remove the bus listener when an SSE client disconnects?',
-      options: ['Otherwise listeners pile up: the EventEmitter leak', 'SSE requires it to reconnect', 'To stop the HTTP server', 'It sends the final event'],
+      options: ['To stop the HTTP server', 'It sends the final event', 'Otherwise listeners pile up: the EventEmitter leak', 'SSE requires it to reconnect'],
       answer: 'Otherwise listeners pile up: the EventEmitter leak',
       explanation: 'One listener per connection, never removed, triggers the leak warning.',
       stepId: 'sse-code',
@@ -209,7 +209,7 @@ export const requireRole = (role) => (req, res, next) =>
     {
       id: 'node-auth-pubsub',
       prompt: 'Users on different instances must see the same chat message. How?',
-      options: ['Publish through Redis pub/sub to every instance', 'Store messages in each instance’s memory', 'Use one instance only', 'Increase the WebSocket timeout'],
+      options: ['Use one instance only', 'Increase the WebSocket timeout', 'Publish through Redis pub/sub to every instance', 'Store messages in each instance’s memory'],
       answer: 'Publish through Redis pub/sub to every instance',
       explanation: 'Each connection is pinned to one instance.',
       stepId: 'scaling',
@@ -217,7 +217,7 @@ export const requireRole = (role) => (req, res, next) =>
     {
       id: 'node-auth-idempotent',
       prompt: 'Why must queue consumers be idempotent?',
-      options: ['Delivery is at least once, so a message can arrive twice', 'Queues reorder messages', 'Consumers run in parallel threads', 'It makes them faster'],
+      options: ['Queues reorder messages', 'Delivery is at least once, so a message can arrive twice', 'Consumers run in parallel threads', 'It makes them faster'],
       answer: 'Delivery is at least once, so a message can arrive twice',
       explanation: 'Record processed ids, or use upserts.',
       stepId: 'queues',
@@ -225,7 +225,7 @@ export const requireRole = (role) => (req, res, next) =>
     {
       id: 'node-auth-outbox',
       prompt: 'What does the outbox pattern guarantee?',
-      options: ['The change and its event commit together in one transaction', 'Messages are delivered exactly once', 'Events are encrypted', 'Consumers never fail'],
+      options: ['Events are encrypted', 'The change and its event commit together in one transaction', 'Consumers never fail', 'Messages are delivered exactly once'],
       answer: 'The change and its event commit together in one transaction',
       explanation: 'A relay then publishes the event row.',
       stepId: 'outbox',

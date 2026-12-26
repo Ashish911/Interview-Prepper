@@ -192,7 +192,7 @@ ResponseEntity<Void> attach(@PathVariable long id, @RequestParam MultipartFile f
     {
       id: 'spring-web-dispatcher',
       prompt: 'What is the DispatcherServlet?',
-      options: ['Spring MVC’s single front controller that routes requests to handlers', 'A servlet filter', 'Tomcat’s thread pool', 'A Jackson converter'],
+      options: ['A Jackson converter', 'Spring MVC’s single front controller that routes requests to handlers', 'A servlet filter', 'Tomcat’s thread pool'],
       answer: 'Spring MVC’s single front controller that routes requests to handlers',
       explanation: 'Filters run before it; handler mappings find the method.',
       stepId: 'request-flow',
@@ -200,7 +200,7 @@ ResponseEntity<Void> attach(@PathVariable long id, @RequestParam MultipartFile f
     {
       id: 'spring-web-pathvar',
       prompt: 'Which annotation reads ?status=PAID from the URL?',
-      options: ['@RequestParam', '@PathVariable', '@RequestBody', '@RequestHeader'],
+      options: ['@PathVariable', '@RequestParam', '@RequestBody', '@RequestHeader'],
       answer: '@RequestParam',
       explanation: '@PathVariable reads a segment such as /orders/42.',
       stepId: 'controllers',
@@ -208,7 +208,7 @@ ResponseEntity<Void> attach(@PathVariable long id, @RequestParam MultipartFile f
     {
       id: 'spring-web-dto',
       prompt: 'Why return DTOs rather than JPA entities from controllers?',
-      options: ['Entities leak fields, allow mass assignment and can lazy-load or recurse during JSON', 'Entities can’t be serialised', 'DTOs are faster to query', 'Spring forbids entities'],
+      options: ['DTOs are faster to query', 'Spring forbids entities', 'Entities can’t be serialised', 'Entities leak fields, allow mass assignment and can lazy-load or recurse during JSON'],
       answer: 'Entities leak fields, allow mass assignment and can lazy-load or recurse during JSON',
       explanation: 'They also tie the public contract to the schema.',
       stepId: 'status',
@@ -216,7 +216,7 @@ ResponseEntity<Void> attach(@PathVariable long id, @RequestParam MultipartFile f
     {
       id: 'spring-web-422',
       prompt: 'A client tries to cancel a shipped order. Which status fits?',
-      options: ['422', '400', '404', '500'],
+      options: ['500', '422', '400', '404'],
       answer: '422',
       explanation: '422 is for business-rule violations; 400 for malformed input.',
       stepId: 'status',
@@ -224,7 +224,7 @@ ResponseEntity<Void> attach(@PathVariable long id, @RequestParam MultipartFile f
     {
       id: 'spring-web-validated',
       prompt: 'What does @Validated on a class enable?',
-      options: ['Method-level validation through a proxy, including path variables and params', 'Body validation only', 'Transaction management', 'Nothing in Boot'],
+      options: ['Body validation only', 'Method-level validation through a proxy, including path variables and params', 'Nothing in Boot', 'Transaction management'],
       answer: 'Method-level validation through a proxy, including path variables and params',
       explanation: '@Valid on a parameter validates the request body.',
       stepId: 'validation',
@@ -232,7 +232,7 @@ ResponseEntity<Void> attach(@PathVariable long id, @RequestParam MultipartFile f
     {
       id: 'spring-web-problem',
       prompt: 'What content type does a ProblemDetail response use?',
-      options: ['application/problem+json', 'application/json', 'text/plain', 'application/error'],
+      options: ['application/error', 'application/json', 'application/problem+json', 'text/plain'],
       answer: 'application/problem+json',
       explanation: 'It’s the RFC 9457 standard format.',
       stepId: 'errors',
@@ -240,7 +240,7 @@ ResponseEntity<Void> attach(@PathVariable long id, @RequestParam MultipartFile f
     {
       id: 'spring-web-filter-errors',
       prompt: 'Why doesn’t @RestControllerAdvice catch Spring Security’s authentication errors?',
-      options: ['They’re thrown in filters, before the DispatcherServlet', 'Security errors are unchecked', 'Advice only handles 404s', 'It does'],
+      options: ['It does', 'Advice only handles 404s', 'Security errors are unchecked', 'They’re thrown in filters, before the DispatcherServlet'],
       answer: 'They’re thrown in filters, before the DispatcherServlet',
       explanation: 'They need security’s own entry point and handlers.',
       stepId: 'errors',
@@ -248,7 +248,7 @@ ResponseEntity<Void> attach(@PathVariable long id, @RequestParam MultipartFile f
     {
       id: 'spring-web-keyset',
       prompt: 'Why use keyset pagination for deep paging through a large table?',
-      options: ['OFFSET gets slow the deeper you go', 'Pageable can’t sort', 'It needs no index', 'It returns more rows'],
+      options: ['It needs no index', 'Pageable can’t sort', 'OFFSET gets slow the deeper you go', 'It returns more rows'],
       answer: 'OFFSET gets slow the deeper you go',
       explanation: 'Keyset pages from a cursor, such as created before a given time.',
       stepId: 'api-design',
@@ -256,7 +256,7 @@ ResponseEntity<Void> attach(@PathVariable long id, @RequestParam MultipartFile f
     {
       id: 'spring-web-cors',
       prompt: 'CORS works in tests, but browsers fail the preflight in production behind Spring Security. Why?',
-      options: ['CORS isn’t enabled in the security chain, so the unauthenticated preflight is rejected first', 'Browsers block OPTIONS', 'CORS only works on GET', 'The DTO is wrong'],
+      options: ['CORS only works on GET', 'The DTO is wrong', 'Browsers block OPTIONS', 'CORS isn’t enabled in the security chain, so the unauthenticated preflight is rejected first'],
       answer: 'CORS isn’t enabled in the security chain, so the unauthenticated preflight is rejected first',
       explanation: 'Configure a CorsConfigurationSource and enable it in the chain.',
       stepId: 'wrap-levels',
@@ -264,7 +264,7 @@ ResponseEntity<Void> attach(@PathVariable long id, @RequestParam MultipartFile f
     {
       id: 'spring-web-restclient',
       prompt: 'Which client should new synchronous Spring code use to call another service?',
-      options: ['RestClient, or an HTTP service client built on it', 'RestTemplate', 'WebClient with block()', 'HttpURLConnection'],
+      options: ['WebClient with block()', 'RestTemplate', 'RestClient, or an HTTP service client built on it', 'HttpURLConnection'],
       answer: 'RestClient, or an HTTP service client built on it',
       explanation: 'RestTemplate is in maintenance mode; WebClient is for reactive apps.',
       stepId: 'clients',

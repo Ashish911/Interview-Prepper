@@ -40,9 +40,11 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
   // In a Module with Topic banks, the last Step leads to this Topic's own Question Bank instead.
   const topicBank = hasTopicBank(place)
 
-  // A Step with a playable scene opens on it; "Diagram" swaps in its illustration, per Step.
+  // A Step with a playable scene opens on it, unless its illustration is code
+  // (docs/Design): "Diagram" or "Code" swaps in its illustration, per Step.
   const [diagrams, setDiagrams] = useState<Readonly<Record<string, boolean>>>({})
-  const diagram = Boolean(diagrams[step.id])
+  const isCode = step.illustration?.kind === 'code'
+  const diagram = diagrams[step.id] ?? isCode
   const TryIt = !diagram ? step.tryIt : undefined
 
   const goTo = (target: number) => navigate(stepPath(place, target + 1))
@@ -139,7 +141,7 @@ export function StepPlayer({ place, index, stories }: StepPlayerProps) {
                     Try it
                   </button>
                   <button type="button" aria-pressed={diagram} onClick={() => setDiagrams({ ...diagrams, [step.id]: true })}>
-                    Diagram
+                    {isCode ? 'Code' : 'Diagram'}
                   </button>
                 </span>
               )}

@@ -1395,6 +1395,28 @@ button.pop-button:not(.pop-button--small) {
   margin: -4px 0 0 -8%;
 }
 
+/* The event loop heading a Module page: its program in smaller type (docs/Design). */
+.module-hero__art .cx.is-mini .cl {
+  font-size: 13.5px;
+  line-height: 21px;
+}
+
+.module-hero__art .is-lp .st-ctl {
+  margin-top: 10px;
+}
+
+.module-grid--wide {
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+}
+
+/* Wider cards draw their scene at the card's own size, not cropped. */
+.module-grid--wide .module-card__scene .ms > svg {
+  width: 100%;
+  height: 158px;
+  margin: 0;
+  max-height: none;
+}
+
 /* A still of the Topic's card Step, drawn from its data (docs/Design). */
 .topic-card__scene {
   flex: 0 0 208px;
@@ -1862,25 +1884,6 @@ button.pop-button:not(.pop-button--small) {
     overflow: auto;
   }
 
-  /* The scene takes what the caption leaves, scaled to fit, never cropped. */
-  .player--fit .visual {
-    flex: 1;
-    min-height: 0;
-    grid-template-rows: minmax(0, 1fr) auto;
-  }
-
-  .player--fit .visual__svg {
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    max-height: none;
-  }
-
-  /* Room for two lines always, so a longer caption doesn't shrink the scene. */
-  .player--fit .visual__caption {
-    min-height: calc(2 * 1.5em + 14px);
-  }
-
   .player--fit .player__panel {
     position: static;
     min-height: 0;
@@ -1894,6 +1897,61 @@ button.pop-button:not(.pop-button--small) {
 
   .player--fit .player__controls {
     margin-top: 0;
+  }
+}
+
+/* A short screen puts the event loop's program beside its picture, and its
+   console under the program, so the moment's line stays in view (docs/Design). */
+@media (min-width: 1024px) and (min-height: 600px) and (max-height: 930px) {
+  .player--fit .scene.is-lp {
+    display: grid;
+    grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+    gap: 0 16px;
+  }
+
+  .player--fit .is-lp .st-top,
+  .player--fit .is-lp .st-ctl,
+  .player--fit .is-lp .st-cap {
+    grid-column: 1 / -1;
+  }
+
+  .player--fit .is-lp .st-scene {
+    grid-column: 1;
+    grid-row: 2 / 4;
+  }
+
+  .player--fit .is-lp .cx {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+    max-height: 100%;
+    overflow: auto;
+  }
+
+  .player--fit .is-lp .cl {
+    grid-template-columns: 30px 1fr;
+    padding-right: 10px;
+    font-size: 13px;
+  }
+
+  .player--fit .is-lp .cl i {
+    padding-right: 9px;
+  }
+
+  .player--fit .is-lp .cl code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .player--fit .is-lp .cx-i {
+    min-width: 0;
+  }
+
+  .player--fit .is-lp .rs {
+    grid-column: 2;
+    grid-row: 3;
+    align-items: flex-start;
   }
 }
 
@@ -1951,53 +2009,6 @@ button.pop-button:not(.pop-button--small) {
   font-weight: 700;
   color: transparent;
   -webkit-text-stroke: 1.5px var(--line-strong);
-}
-
-.stage--code {
-  padding: 24px;
-}
-
-.visual {
-  margin: 0;
-  display: grid;
-  padding: 18px 20px 0;
-}
-
-.visual__svg {
-  font-variant-ligatures: none;
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 520px;
-}
-
-/* The stacked layout is tall by design; let it use the stage's full width. */
-.visual--compact .visual__svg {
-  max-height: none;
-}
-
-.visual--compact .phase__text {
-  font-size: 11.5px;
-}
-
-.visual--compact .program__code {
-  font-size: 11px;
-}
-
-/* The caption reads under the scene, below a rule. */
-.visual__caption {
-  margin: 4px 4px 22px;
-  padding: 12px 0 0;
-  font-size: 1.0625rem;
-  line-height: 1.5;
-  color: var(--ink);
-  text-wrap: pretty;
-  border-top: 1px solid var(--line);
-}
-
-/* Block-level, so it can rise into place when the caption changes. */
-.visual__caption-text {
-  display: block;
 }
 
 .code-sample {
@@ -2230,122 +2241,6 @@ button.pop-button:not(.pop-button--small) {
 
 .shelf-entry__tag {
   transition: opacity var(--dur);
-}
-
-/* Event loop scene */
-
-.phase__body {
-  fill: var(--panel);
-  stroke: var(--line-strong);
-  stroke-width: 1.2;
-  transition:
-    fill var(--dur),
-    stroke var(--dur);
-}
-
-.phase[data-current='true'] .phase__body {
-  fill: var(--accent-soft);
-  stroke: var(--accent);
-  stroke-width: 2;
-}
-
-.phase__text {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 600;
-  fill: var(--accent-ink);
-}
-
-.phase[data-current='false'] .phase__text {
-  fill: var(--muted);
-  font-weight: 500;
-}
-
-.phase__arrow {
-  fill: none;
-  stroke: var(--line-strong);
-  stroke-width: 1.4;
-}
-
-.program__card {
-  fill: var(--code-bg);
-  stroke: var(--code-line);
-  stroke-width: 1;
-}
-
-.program__highlight {
-  fill: transparent;
-  transition: fill var(--dur);
-}
-
-.program__line[data-current='true'] .program__highlight {
-  fill: #6f8bff40;
-}
-
-.program__number {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  fill: var(--code-muted);
-}
-
-.program__line[data-current='true'] .program__number {
-  fill: #b3c1ff;
-}
-
-.program__code {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-variant-ligatures: none;
-  fill: var(--code-ink);
-}
-
-.lane__title {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
-  fill: var(--muted);
-}
-
-.lane__track {
-  fill: var(--panel);
-  stroke: var(--line-strong);
-  stroke-width: 1.2;
-  stroke-dasharray: 5 4;
-}
-
-.lane__empty {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  fill: var(--muted);
-}
-
-.chip {
-  animation: appear var(--dur) var(--ease-out) both;
-}
-
-.chip__body {
-  stroke: var(--ink);
-  stroke-width: 1.2;
-  fill: var(--panel);
-}
-
-.chip[data-tone='violet'] .chip__body { fill: var(--tone-violet); stroke: var(--tone-violet-edge); }
-.chip[data-tone='green'] .chip__body { fill: var(--tone-green); stroke: var(--tone-green-edge); }
-.chip[data-tone='orange'] .chip__body { fill: var(--accent-soft); stroke: var(--accent); }
-
-.chip__text {
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  font-weight: 600;
-  fill: var(--ink);
-}
-
-.stack-frame {
-  animation: appear var(--dur) var(--ease-out) both;
-}
-
-.stack-frame .iso-label {
-  font-size: 12px;
 }
 
 /* ---------- Step tiles ---------- */

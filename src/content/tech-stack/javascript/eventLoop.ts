@@ -35,6 +35,7 @@ const frames: Record<string, LoopFrame> = {
     console: ['1'],
     phase: 'task',
     caption: 'setTimeout hands the callback to a host timer and returns at once.',
+    from: 'host',
   },
   'task-queue': {
     line: 2,
@@ -45,6 +46,7 @@ const frames: Record<string, LoopFrame> = {
     console: ['1'],
     phase: 'task',
     caption: 'The timer is due, so its callback joins the task queue and waits.',
+    from: 'due',
   },
   microtasks: {
     line: 3,
@@ -55,6 +57,7 @@ const frames: Record<string, LoopFrame> = {
     console: ['1'],
     phase: 'task',
     caption: 'The promise is already resolved, so its then-callback is queued as a microtask.',
+    from: 'pm',
   },
   'sync-first': {
     line: 4,
@@ -74,6 +77,7 @@ const frames: Record<string, LoopFrame> = {
     console: ['1', '4', '3'],
     phase: 'microtasks',
     caption: 'The script task is done and the stack is empty, so every microtask runs now.',
+    from: 'mq',
   },
   'next-task': {
     stack: ['() => log 2'],
@@ -83,6 +87,7 @@ const frames: Record<string, LoopFrame> = {
     console: ['1', '4', '3', '2'],
     phase: 'task',
     caption: 'Only then does the loop take the next task. Final order: 1, 4, 3, 2.',
+    from: 'tq',
   },
   rendering: {
     stack: [],
@@ -95,7 +100,7 @@ const frames: Record<string, LoopFrame> = {
   },
 }
 
-const scene = eventLoopVisual(program, frames)
+const scene = eventLoopVisual('One thread, two queues', program, frames)
 
 const timeline = timelineVisual({
   'timer-minimums': {
@@ -285,7 +290,7 @@ fs.readFile(__filename, () => {
     {
       id: 'event-loop-classic-order',
       prompt: "What does this print? console.log('1'); setTimeout(() => console.log('2'), 0); Promise.resolve().then(() => console.log('3')); console.log('4')",
-      options: ['1, 4, 3, 2', '1, 2, 3, 4', '1, 4, 2, 3', '1, 3, 4, 2'],
+      options: ['1, 4, 2, 3', '1, 2, 3, 4', '1, 3, 4, 2', '1, 4, 3, 2'],
       answer: '1, 4, 3, 2',
       explanation:
         'Synchronous code runs first (1, 4). Then the stack is empty and all microtasks drain (3). Only then does the loop take the next task, the timer callback (2).',
@@ -296,8 +301,8 @@ fs.readFile(__filename, () => {
       prompt: 'When does the browser run the microtask queue?',
       options: [
         'After each task, once the stack is empty, until the queue is empty',
-        'Once per animation frame, after painting',
         'One microtask between each pair of tasks',
+        'Once per animation frame, after painting',
         'Only when no tasks are waiting',
       ],
       answer: 'After each task, once the stack is empty, until the queue is empty',
@@ -308,7 +313,7 @@ fs.readFile(__filename, () => {
     {
       id: 'event-loop-timer-waits',
       prompt: 'Where does a setTimeout callback wait once its timer is due?',
-      options: ['In the task queue', 'In the microtask queue', 'On the call stack', 'In the rendering pipeline'],
+      options: ['On the call stack', 'In the task queue', 'In the rendering pipeline', 'In the microtask queue'],
       answer: 'In the task queue',
       explanation:
         'The host queues the callback as a task. It runs when the stack is empty, the microtasks have drained, and the loop picks it.',
@@ -318,10 +323,10 @@ fs.readFile(__filename, () => {
       id: 'event-loop-which-microtask',
       prompt: 'Which of these schedules a microtask?',
       options: [
-        'Promise.resolve().then(cb)',
-        'setTimeout(cb, 0)',
-        'requestAnimationFrame(cb)',
         'addEventListener("click", cb)',
+        'setTimeout(cb, 0)',
+        'Promise.resolve().then(cb)',
+        'requestAnimationFrame(cb)',
       ],
       answer: 'Promise.resolve().then(cb)',
       explanation:
@@ -331,7 +336,7 @@ fs.readFile(__filename, () => {
     {
       id: 'event-loop-async-await',
       prompt: "async function run() { console.log('A'); await null; console.log('B') } run(); console.log('C'). What is printed?",
-      options: ['A, C, B', 'A, B, C', 'C, A, B', 'A, C (B never prints)'],
+      options: ['A, B, C', 'A, C, B', 'A, C (B never prints)', 'C, A, B'],
       answer: 'A, C, B',
       explanation:
         'The async function runs synchronously until its first await (A). It then suspends, the caller continues (C), and the rest resumes as a microtask (B).',
@@ -341,9 +346,9 @@ fs.readFile(__filename, () => {
       id: 'event-loop-timeout-zero',
       prompt: 'Is setTimeout(fn, 0) immediate?',
       options: [
-        'No: it waits for the stack, pending microtasks and earlier tasks, and nested timers are clamped to 4 ms or more',
-        'Yes: a 0 ms delay runs the callback synchronously',
         'Yes, but only in Node.js',
+        'Yes: a 0 ms delay runs the callback synchronously',
+        'No: it waits for the stack, pending microtasks and earlier tasks, and nested timers are clamped to 4 ms or more',
         'No: it always waits exactly one animation frame',
       ],
       answer: 'No: it waits for the stack, pending microtasks and earlier tasks, and nested timers are clamped to 4 ms or more',
@@ -355,10 +360,10 @@ fs.readFile(__filename, () => {
       id: 'event-loop-starvation',
       prompt: 'A promise callback keeps scheduling another promise callback, forever. What happens to the page?',
       options: [
-        'It freezes: microtasks drain before any task or render, so the loop never moves on',
-        'Nothing: microtasks run in the background',
         'The browser interleaves them with rendering at 60 fps',
         'It throws a stack overflow error straight away',
+        'It freezes: microtasks drain before any task or render, so the loop never moves on',
+        'Nothing: microtasks run in the background',
       ],
       answer: 'It freezes: microtasks drain before any task or render, so the loop never moves on',
       explanation:
@@ -369,10 +374,10 @@ fs.readFile(__filename, () => {
       id: 'event-loop-yield',
       prompt: 'You split heavy work into chunks. How should you yield between chunks so the browser can paint?',
       options: [
-        'Schedule the next chunk as a task, e.g. with setTimeout',
-        'Schedule the next chunk with queueMicrotask',
-        'Chain the chunks with Promise.then',
         'Call the next chunk directly in a loop',
+        'Schedule the next chunk as a task, e.g. with setTimeout',
+        'Chain the chunks with Promise.then',
+        'Schedule the next chunk with queueMicrotask',
       ],
       answer: 'Schedule the next chunk as a task, e.g. with setTimeout',
       explanation:
@@ -384,8 +389,8 @@ fs.readFile(__filename, () => {
       prompt: 'In Node.js, inside an I/O callback, which runs first: setTimeout(cb, 0) or setImmediate(cb)?',
       options: [
         'setImmediate',
-        'setTimeout',
         'It is non-deterministic',
+        'setTimeout',
         'They run at the same time on different threads',
       ],
       answer: 'setImmediate',

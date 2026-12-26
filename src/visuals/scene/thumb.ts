@@ -1,5 +1,5 @@
-// @ts-nocheck -- generated from docs/Design by scripts/design/port.mjs: the design's own JavaScript
-// (ModulePage.thumb), kept verbatim so the next design drop diffs cleanly. stepGlyph() below is its typed way in.
+// @ts-nocheck -- generated from docs/Design by scripts/design/port.mjs: the design's own JavaScript, kept verbatim
+// (ModulePage.thumb) so the next design drop diffs cleanly. stepGlyph() below is its typed way in.
 import type { GlyphPath, GlyphTone } from '../../catalogue/types'
 import type { DesignVisual } from './StepScene'
 
@@ -12,12 +12,16 @@ function thumb(v) {
   if (v.k === 'layers') { const y = v.layers.slice(-5), n = y.length, g = 38 / n; return y.flatMap((q, i) => { const w = 18 + 34 * (q.size == null ? 1 : q.size); return [R(42 - w / 2, 42 - (i + 1) * g + 2, w, g - 2.5, q.focus || (!y.some((z) => z.focus) && i === n - 1))]; }); }
   if (v.k === 'bars') { const b = v.bars, hi = Math.max(...b.map((q) => q.value)), lo = Math.min(...b.map((q) => q.value).filter((q) => q > 0)), n = b.length, g = 68 / n, top = b.findIndex((q) => q.value === hi); return b.map((q, i) => { const h = v.scale === 'log' && q.value > 0 ? 6 + ((Math.log10(q.value) - Math.log10(lo)) / Math.max(0.3, Math.log10(hi) - Math.log10(lo))) * 32 : Math.max(2, (q.value / hi) * 38); return R(8 + i * g, 43 - h, g - 5, h, i === top); }); }
   if (v.k === 'lane') { const r = (v.ranges || [])[0]; return [L('M6 26H78'), ...(r ? [{ c: 'gh', d: `M${6 + r.from * 72} 21h${Math.max(4, (r.to - r.from) * 72)}v10h${-Math.max(4, (r.to - r.from) * 72)}Z` }] : []), ...v.events.map((e, i) => ({ c: !r && i === v.events.length - 1 ? 'gh' : 'gb', d: `M${6 + e.at * 72 - 5} 26a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z` }))]; }
+  if (v.k === 'loop') { const q = v.frames[v.at || 0], S = q.stack.length, o = []; for (let i = 0; i < Math.max(1, S); i++) o.push(R(6, 33 - i * 9, 20, 7, i === S - 1)); [q.tasks, q.microtasks].forEach((l, k) => { for (let i = 0; i < 3; i++) o.push(R(42 + i * 12, 10 + k * 16, 10, 10, i < l.length)); }); return o; }
+  if (v.k === 'code' && v.src) { const l = v.src.split('\n'), hot = v.w ? v.w[0][0] : [], a = l.length > 7 ? pickLines(l, hot) : l.map((_, i) => i), g = Math.min(6.4, 42 / a.length), m = Math.max(34, ...a.map((i) => l[i].length)); return a.filter((i) => l[i].trim()).map((i) => { const x = l[i].search(/\S/), y = a.indexOf(i); return { c: hot.includes(i + 1) ? 'gh gz' : 'gb gz', d: `M${(6 + (x / m) * 72).toFixed(1)} ${(3 + y * g).toFixed(1)}h${Math.max(5, ((l[i].trim().length) / m) * 72).toFixed(1)}v${(g * 0.56).toFixed(1)}h${-Math.max(5, ((l[i].trim().length) / m) * 72).toFixed(1)}Z` }; }); }
   if (v.k === 'evict') return [0, 1, 2, 3].flatMap((i) => T(12 + i * 15, 12 + i * 5, i === (v.leaving ? 3 : 0))).concat(v.leaving ? [{ c: 'gg', d: 'M74 26l8 4.600v6l-8 4.600l-8 -4.600v-6Z' }] : []);
   return [L('M26 10L12 23L26 36M58 10L72 23L58 36'), L('M48 7L36 39', true)];
 }
 
+function pickLines(l, hot) { const at = Math.max(0, Math.min(l.length - 7, (hot[0] || 1) - 3)); return Array.from({ length: 7 }, (_, i) => at + i); }
+
 /** The design's glyph classes, as the app's glyph tones. */
-const TONE: Record<string, GlyphTone> = { gb: 'side', gt: 'top', gh: 'lit', 'gt gh2': 'top-lit', gl: 'line', 'gl gr': 'line-lit', gg: 'dashed' }
+const TONE: Record<string, GlyphTone> = { gb: 'side', gt: 'top', gh: 'lit', 'gt gh2': 'top-lit', gl: 'line', 'gl gr': 'line-lit', gg: 'dashed', 'gb gz': 'side', 'gh gz': 'lit' }
 
 /** A Step's tile glyph, drawn from the same data as its picture, as docs/Design does. */
 export function stepGlyph(v: DesignVisual): GlyphPath[] {

@@ -168,7 +168,7 @@ ETag: "v42"
     {
       id: 'js-browser-delegation',
       prompt: 'What is event delegation?',
-      options: ['One listener on a parent handles events from many children', 'Passing an event to a Web Worker', 'Calling stopPropagation on every child', 'Listening in the capture phase only'],
+      options: ['Passing an event to a Web Worker', 'Calling stopPropagation on every child', 'One listener on a parent handles events from many children', 'Listening in the capture phase only'],
       answer: 'One listener on a parent handles events from many children',
       explanation: 'It needs fewer listeners and works for elements added later.',
       stepId: 'dom',
@@ -176,7 +176,7 @@ ETag: "v42"
     {
       id: 'js-browser-bubble',
       prompt: 'By default, in which phase do listeners run?',
-      options: ['Bubble', 'Capture', 'Target only', 'Whichever phase was registered first'],
+      options: ['Whichever phase was registered first', 'Capture', 'Target only', 'Bubble'],
       answer: 'Bubble',
       explanation: 'Pass { capture: true } to run in the capture phase instead.',
       stepId: 'event-phases',
@@ -184,7 +184,7 @@ ETag: "v42"
     {
       id: 'js-browser-prevent',
       prompt: 'What does preventDefault() do?',
-      options: ['Cancels the browser’s default action, such as a form submit', 'Stops the event reaching other elements', 'Removes the listener', 'Stops the page from rendering'],
+      options: ['Removes the listener', 'Stops the event reaching other elements', 'Cancels the browser’s default action, such as a form submit', 'Stops the page from rendering'],
       answer: 'Cancels the browser’s default action, such as a form submit',
       explanation: 'stopPropagation is the one that stops the event moving to other elements.',
       stepId: 'event-phases',
@@ -192,7 +192,7 @@ ETag: "v42"
     {
       id: 'js-browser-token',
       prompt: 'Where should a browser app keep its session token?',
-      options: ['An httpOnly, Secure, SameSite cookie', 'localStorage', 'sessionStorage', 'A global variable'],
+      options: ['localStorage', 'sessionStorage', 'A global variable', 'An httpOnly, Secure, SameSite cookie'],
       answer: 'An httpOnly, Secure, SameSite cookie',
       explanation: 'JavaScript can’t read an httpOnly cookie, so an XSS attack can’t steal it.',
       stepId: 'storage',
@@ -200,7 +200,7 @@ ETag: "v42"
     {
       id: 'js-browser-cors',
       prompt: 'Your front end gets a CORS error calling your API. Where is the fix?',
-      options: ['On the server: send Access-Control-Allow-Origin and handle the preflight', 'In the browser settings', 'Switch fetch to XMLHttpRequest', 'Add mode: no-cors and read the response'],
+      options: ['Switch fetch to XMLHttpRequest', 'In the browser settings', 'On the server: send Access-Control-Allow-Origin and handle the preflight', 'Add mode: no-cors and read the response'],
       answer: 'On the server: send Access-Control-Allow-Origin and handle the preflight',
       explanation: 'CORS is the browser protecting users; only the server can allow your origin.',
       stepId: 'threats',
@@ -208,7 +208,7 @@ ETag: "v42"
     {
       id: 'js-browser-csrf',
       prompt: 'Which of these defends against CSRF?',
-      options: ['SameSite cookies', 'textContent instead of innerHTML', 'A Web Worker', 'Minifying JavaScript'],
+      options: ['A Web Worker', 'textContent instead of innerHTML', 'SameSite cookies', 'Minifying JavaScript'],
       answer: 'SameSite cookies',
       explanation: 'Also CSRF tokens and checking the Origin header. textContent is an XSS defence.',
       stepId: 'threats',
@@ -216,7 +216,7 @@ ETag: "v42"
     {
       id: 'js-browser-defer',
       prompt: 'How does defer differ from async on a script tag?',
-      options: ['defer runs after parsing, in order; async runs as soon as it downloads, in any order', 'async blocks parsing; defer doesn’t', 'They are the same', 'defer downloads after parsing'],
+      options: ['They are the same', 'defer downloads after parsing', 'defer runs after parsing, in order; async runs as soon as it downloads, in any order', 'async blocks parsing; defer doesn’t'],
       answer: 'defer runs after parsing, in order; async runs as soon as it downloads, in any order',
       explanation: 'Both download in parallel. Module scripts defer by default.',
       stepId: 'scripts',
@@ -224,7 +224,7 @@ ETag: "v42"
     {
       id: 'js-browser-cache',
       prompt: 'How should hashed asset files like app.3f9a1c.js be cached?',
-      options: ['max-age=31536000, immutable', 'no-store', 'no-cache with an ETag', 'Not at all'],
+      options: ['no-cache with an ETag', 'no-store', 'Not at all', 'max-age=31536000, immutable'],
       answer: 'max-age=31536000, immutable',
       explanation: 'The hash changes when the content does, so the old URL can be cached forever. HTML gets no-cache plus an ETag.',
       stepId: 'caching',
@@ -232,7 +232,7 @@ ETag: "v42"
     {
       id: 'js-browser-vitals',
       prompt: 'Which Core Web Vital measures responsiveness to interactions?',
-      options: ['INP', 'LCP', 'CLS', 'TTFB'],
+      options: ['INP', 'CLS', 'LCP', 'TTFB'],
       answer: 'INP',
       explanation: 'LCP measures loading and CLS visual stability.',
       stepId: 'caching',

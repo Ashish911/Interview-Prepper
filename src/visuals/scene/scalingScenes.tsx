@@ -1,22 +1,21 @@
 import type { Visual, VisualProps } from '../../catalogue/types'
-import { SceneView, type SceneStep } from './engine'
-import { autoscalingSteps, cachingSteps, databaseSteps, statelessSteps } from './scalingTopics'
+import { TopicScene } from './TopicScene'
 
 /**
- * Wraps one Topic's scene as a visual: the Step on screen picks the scene's
- * Step by id, in the order given. One visual serves every Step of its Topic,
- * so the scene stays mounted and eases between Steps.
+ * Wraps one Scaling Topic's scene as a visual: the Step on screen picks the
+ * scene's Step by id, in the order given. One visual serves every Step of its
+ * Topic, so the scene stays mounted and eases between Steps.
  */
-function sceneVisual(steps: readonly SceneStep[], stepIds: readonly string[]): Visual {
-  function TopicScene({ step, setup, tag }: VisualProps) {
-    return <SceneView steps={steps} step={stepIds.indexOf(step.id) + 1} setup={setup} tag={tag} />
+function sceneVisual(topic: string, stepIds: readonly string[]): Visual {
+  function ScalingTopicScene({ step, setup, tag }: VisualProps) {
+    return <TopicScene topic={topic} step={stepIds.indexOf(step.id) + 1} init={setup} tag={tag} />
   }
-  return Object.assign(TopicScene, { stepIds })
+  return Object.assign(ScalingTopicScene, { stepIds })
 }
 
-export const statelessScene = sceneVisual(statelessSteps(), ['any-instance', 'logged-out', 'externalise', 'hidden-state', 'jobs-and-sockets', 'sticky'])
+export const statelessScene = sceneVisual('stateless', ['any-instance', 'logged-out', 'externalise', 'hidden-state', 'jobs-and-sockets', 'sticky'])
 
-export const databaseScene = sceneVisual(databaseSteps(), [
+export const databaseScene = sceneVisual('database', [
   'scaling-ladder',
   'cheapest-first',
   'fix-queries',
@@ -28,7 +27,7 @@ export const databaseScene = sceneVisual(databaseSteps(), [
   'hot-keys',
 ])
 
-export const cachingScene = sceneVisual(cachingSteps(), [
+export const cachingScene = sceneVisual('caching', [
   'cache-trade',
   'cache-layers',
   'cache-failures',
@@ -39,7 +38,7 @@ export const cachingScene = sceneVisual(cachingSteps(), [
   'outbox',
 ])
 
-export const autoscalingScene = sceneVisual(autoscalingSteps(), [
+export const autoscalingScene = sceneVisual('autoscaling', [
   'autoscaling-works',
   'policies',
   'scaling-tips',
