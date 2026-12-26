@@ -106,7 +106,7 @@ new apigwv2.HttpApi(this, 'Http', {
     {
       id: 'aws-iac-why',
       prompt: 'What is the biggest budget benefit of infrastructure as code?',
-      options: ['Environments exist only while needed, and are deleted completely afterwards', 'Lower per-hour prices', 'Free support', 'Faster Lambdas'],
+      options: ['Environments exist only while needed, and are deleted completely afterwards', 'Free support', 'Faster Lambdas', 'Lower per-hour prices'],
       answer: 'Environments exist only while needed, and are deleted completely afterwards',
       explanation: 'cdk destroy removes everything cdk deploy created.',
       stepId: 'tools',
@@ -114,7 +114,7 @@ new apigwv2.HttpApi(this, 'Http', {
     {
       id: 'aws-iac-terraform',
       prompt: 'Which IaC tool also works for GCP and appears most in job ads?',
-      options: ['Terraform / OpenTofu', 'AWS SAM', 'CloudFormation', 'AWS CDK'],
+      options: ['CloudFormation', 'Terraform / OpenTofu', 'AWS SAM', 'AWS CDK'],
       answer: 'Terraform / OpenTofu',
       explanation: 'CDK suits teams already writing TypeScript or Java.',
       stepId: 'tools',
@@ -122,7 +122,7 @@ new apigwv2.HttpApi(this, 'Http', {
     {
       id: 'aws-iac-grant',
       prompt: 'What does table.grantReadWriteData(fn) do in CDK?',
-      options: ['Generates a least-privilege IAM policy for the function', 'Makes the table public', 'Copies data into the function', 'Nothing at deploy time'],
+      options: ['Copies data into the function', 'Generates a least-privilege IAM policy for the function', 'Nothing at deploy time', 'Makes the table public'],
       answer: 'Generates a least-privilege IAM policy for the function',
       explanation: 'The grant* methods write IAM for you.',
       stepId: 'cdk',
@@ -130,7 +130,7 @@ new apigwv2.HttpApi(this, 'Http', {
     {
       id: 'aws-iac-destroy',
       prompt: 'When is RemovalPolicy.DESTROY on a table acceptable?',
-      options: ['For demos, never for real data', 'Always', 'Only in production', 'Never'],
+      options: ['For demos, never for real data', 'Only in production', 'Always', 'Never'],
       answer: 'For demos, never for real data',
       explanation: 'It deletes the table, and its data, with the stack.',
       stepId: 'cdk',
@@ -138,7 +138,7 @@ new apigwv2.HttpApi(this, 'Http', {
     {
       id: 'aws-iac-oidc',
       prompt: 'What should the GitHub deploy role trust?',
-      options: ['Only your repository and branch, through OIDC', 'Any GitHub repository', 'An access key in secrets', 'Everyone in your organisation'],
+      options: ['Any GitHub repository', 'An access key in secrets', 'Everyone in your organisation', 'Only your repository and branch, through OIDC'],
       answer: 'Only your repository and branch, through OIDC',
       explanation: 'No access keys stored in GitHub.',
       stepId: 'pipeline',
@@ -146,7 +146,7 @@ new apigwv2.HttpApi(this, 'Http', {
     {
       id: 'aws-iac-zero-traffic',
       prompt: 'What makes an AWS design answer stand out in interviews?',
-      options: ['Naming each piece’s billing model and its cost at zero traffic', 'Using the most services', 'Always choosing Kubernetes', 'Avoiding managed services'],
+      options: ['Avoiding managed services', 'Always choosing Kubernetes', 'Using the most services', 'Naming each piece’s billing model and its cost at zero traffic'],
       answer: 'Naming each piece’s billing model and its cost at zero traffic',
       explanation: 'Few developers show cost awareness.',
       stepId: 'monitoring',

@@ -168,7 +168,7 @@ class PlaceOrderIT {
     {
       id: 'spring-test-unit-spring',
       prompt: 'Does a unit test of OrderService need a Spring context?',
-      options: ['No: pass mocks into its constructor', 'Yes, always', 'Only with @SpringBootTest', 'Only for @Service classes'],
+      options: ['Only for @Service classes', 'Yes, always', 'No: pass mocks into its constructor', 'Only with @SpringBootTest'],
       answer: 'No: pass mocks into its constructor',
       explanation: 'Constructor injection makes that easy.',
       stepId: 'pyramid',
@@ -176,7 +176,7 @@ class PlaceOrderIT {
     {
       id: 'spring-test-mock-spy',
       prompt: 'How does a spy differ from a mock?',
-      options: ['A spy runs the real methods unless you override them', 'A spy records nothing', 'A mock runs real methods', 'They’re the same'],
+      options: ['They’re the same', 'A mock runs real methods', 'A spy runs the real methods unless you override them', 'A spy records nothing'],
       answer: 'A spy runs the real methods unless you override them',
       explanation: 'Mock collaborators; rarely spy.',
       stepId: 'mockito',
@@ -184,7 +184,7 @@ class PlaceOrderIT {
     {
       id: 'spring-test-webmvc',
       prompt: 'What does @WebMvcTest load?',
-      options: ['The controller layer, its advice, filters, JSON, validation and security', 'The whole application', 'Only repositories', 'Nothing: it is a unit test'],
+      options: ['Nothing: it is a unit test', 'The controller layer, its advice, filters, JSON, validation and security', 'The whole application', 'Only repositories'],
       answer: 'The controller layer, its advice, filters, JSON, validation and security',
       explanation: 'Services are replaced with mocks.',
       stepId: 'slices',
@@ -192,7 +192,7 @@ class PlaceOrderIT {
     {
       id: 'spring-test-mockbean',
       prompt: 'Which annotation replaces Boot’s removed @MockBean?',
-      options: ['@MockitoBean', '@Mock', '@InjectMocks', '@SpyBean'],
+      options: ['@InjectMocks', '@Mock', '@MockitoBean', '@SpyBean'],
       answer: '@MockitoBean',
       explanation: 'It came with Spring Framework 6.2.',
       stepId: 'webmvc-code',
@@ -200,7 +200,7 @@ class PlaceOrderIT {
     {
       id: 'spring-test-h2',
       prompt: 'Why use Testcontainers instead of H2 for integration tests?',
-      options: ['H2 differs from production in dialect, locking and constraints', 'H2 is slower', 'H2 can’t run SQL', 'Testcontainers needs no Docker'],
+      options: ['H2 is slower', 'H2 differs from production in dialect, locking and constraints', 'Testcontainers needs no Docker', 'H2 can’t run SQL'],
       answer: 'H2 differs from production in dialect, locking and constraints',
       explanation: 'Tests can pass on H2 and fail in production.',
       stepId: 'integration',
@@ -208,7 +208,7 @@ class PlaceOrderIT {
     {
       id: 'spring-test-slow',
       prompt: 'Why might a Spring test suite start dozens of contexts?',
-      options: ['Each different mix of configuration and bean overrides needs its own', 'Spring never caches contexts', 'Every test method starts one', 'Mockito does it'],
+      options: ['Mockito does it', 'Spring never caches contexts', 'Each different mix of configuration and bean overrides needs its own', 'Every test method starts one'],
       answer: 'Each different mix of configuration and bean overrides needs its own',
       explanation: '@DirtiesContext also throws cached contexts away.',
       stepId: 'fast',
@@ -216,7 +216,7 @@ class PlaceOrderIT {
     {
       id: 'spring-test-tx-hide',
       prompt: 'What can a @Transactional test hide?',
-      options: ['After-commit listeners never run, because nothing commits', 'SQL syntax errors', 'Compile errors', 'Nothing'],
+      options: ['After-commit listeners never run, because nothing commits', 'Nothing', 'Compile errors', 'SQL syntax errors'],
       answer: 'After-commit listeners never run, because nothing commits',
       explanation: 'It also hides LazyInitializationException and other-thread visibility.',
       stepId: 'fast',
@@ -224,7 +224,7 @@ class PlaceOrderIT {
     {
       id: 'spring-test-wiremock',
       prompt: 'How do you test that a two-second client timeout really fires?',
-      options: ['Stub a slow response in WireMock', 'Mock the client', 'Use H2', 'Call the real service'],
+      options: ['Mock the client', 'Use H2', 'Stub a slow response in WireMock', 'Call the real service'],
       answer: 'Stub a slow response in WireMock',
       explanation: 'It runs a real HTTP server, so timeouts and retries are exercised.',
       stepId: 'stubs',

@@ -95,7 +95,7 @@ RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm ci
     {
       id: 'docker-sec-root',
       prompt: 'Why run containers as a non-root user?',
-      options: ['Root in a container is root on any host files it can reach', 'Root is slower', 'Docker forbids root', 'For smaller images'],
+      options: ['Root is slower', 'Root in a container is root on any host files it can reach', 'Docker forbids root', 'For smaller images'],
       answer: 'Root in a container is root on any host files it can reach',
       explanation: 'Add USER app to the Dockerfile.',
       stepId: 'checklist',
@@ -103,7 +103,7 @@ RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm ci
     {
       id: 'docker-sec-rebuild',
       prompt: 'Your code hasn’t changed in months. Why rebuild the image anyway?',
-      options: ['Base images get security patches', 'Images expire', 'Registries delete old images', 'Docker requires it'],
+      options: ['Docker requires it', 'Registries delete old images', 'Images expire', 'Base images get security patches'],
       answer: 'Base images get security patches',
       explanation: 'Schedule CI rebuilds, not just on code changes.',
       stepId: 'checklist',
@@ -111,7 +111,7 @@ RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm ci
     {
       id: 'docker-sec-socket',
       prompt: 'What does mounting /var/run/docker.sock into a container give it?',
-      options: ['Effectively root on the host', 'Faster builds only', 'Read-only access to logs', 'Nothing dangerous'],
+      options: ['Faster builds only', 'Effectively root on the host', 'Read-only access to logs', 'Nothing dangerous'],
       answer: 'Effectively root on the host',
       explanation: 'Use rootless build tools in CI instead.',
       stepId: 'runtime',
@@ -119,7 +119,7 @@ RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm ci
     {
       id: 'docker-sec-readonly',
       prompt: 'What does --read-only plus --tmpfs /tmp achieve?',
-      options: ['Malware can’t write to the root filesystem; the app still has scratch space', 'Faster disk', 'Smaller images', 'Encrypted storage'],
+      options: ['Faster disk', 'Smaller images', 'Encrypted storage', 'Malware can’t write to the root filesystem; the app still has scratch space'],
       answer: 'Malware can’t write to the root filesystem; the app still has scratch space',
       explanation: 'Pair it with --cap-drop ALL.',
       stepId: 'runtime',
@@ -127,7 +127,7 @@ RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm ci
     {
       id: 'docker-sec-rm-secret',
       prompt: 'You wrote a token in one RUN and deleted it in the next. Is it gone?',
-      options: ['No: the earlier layer still holds it; rotate it', 'Yes', 'Only if you squash', 'Only in private registries'],
+      options: ['Only in private registries', 'No: the earlier layer still holds it; rotate it', 'Only if you squash', 'Yes'],
       answer: 'No: the earlier layer still holds it; rotate it',
       explanation: 'Each layer is stored separately.',
       stepId: 'secrets',
@@ -135,7 +135,7 @@ RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm ci
     {
       id: 'docker-sec-mount',
       prompt: 'How do you use an npm token during a build without it reaching any layer?',
-      options: ['RUN --mount=type=secret', 'ARG NPM_TOKEN', 'ENV NPM_TOKEN', 'COPY .npmrc then rm it'],
+      options: ['COPY .npmrc then rm it', 'ARG NPM_TOKEN', 'RUN --mount=type=secret', 'ENV NPM_TOKEN'],
       answer: 'RUN --mount=type=secret',
       explanation: 'ARG and ENV persist in the image.',
       stepId: 'secret-mount',

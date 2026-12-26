@@ -141,7 +141,7 @@ function OrderList({ orders, onCancel }) {
     {
       id: 'react-comp-pure',
       prompt: 'What does it mean for a React component to be pure?',
-      options: ['The same props and state always give the same JSX, with no side effects while rendering', 'It has no props', 'It never re-renders', 'It uses no hooks'],
+      options: ['The same props and state always give the same JSX, with no side effects while rendering', 'It uses no hooks', 'It never re-renders', 'It has no props'],
       answer: 'The same props and state always give the same JSX, with no side effects while rendering',
       explanation: 'React may render a component several times, so side effects during render run unpredictably.',
       stepId: 'component',
@@ -149,7 +149,7 @@ function OrderList({ orders, onCancel }) {
     {
       id: 'react-comp-and-trap',
       prompt: 'count is 0. What does {count && <Badge />} render?',
-      options: ['0', 'Nothing', '<Badge />', 'false'],
+      options: ['<Badge />', 'false', 'Nothing', '0'],
       answer: '0',
       explanation: 'React renders the number 0. Write {count > 0 && <Badge />}.',
       stepId: 'jsx-rules',
@@ -157,7 +157,7 @@ function OrderList({ orders, onCancel }) {
     {
       id: 'react-comp-if',
       prompt: 'Why can’t you put an if statement inside JSX curly braces?',
-      options: ['Braces hold expressions, not statements', 'React forbids conditionals', 'JSX is HTML', 'if is reserved for effects'],
+      options: ['if is reserved for effects', 'React forbids conditionals', 'JSX is HTML', 'Braces hold expressions, not statements'],
       answer: 'Braces hold expressions, not statements',
       explanation: 'Use a ternary or &&, or put the if above the return.',
       stepId: 'jsx-rules',
@@ -165,7 +165,7 @@ function OrderList({ orders, onCancel }) {
     {
       id: 'react-comp-lowercase',
       prompt: 'You name a component orderRow and render <orderRow />. What happens?',
-      options: ['React treats it as an HTML tag', 'It works normally', 'It throws a syntax error', 'React capitalises it'],
+      options: ['It throws a syntax error', 'React treats it as an HTML tag', 'It works normally', 'React capitalises it'],
       answer: 'React treats it as an HTML tag',
       explanation: 'Component names must start with a capital letter.',
       stepId: 'jsx-rules',
@@ -173,7 +173,7 @@ function OrderList({ orders, onCancel }) {
     {
       id: 'react-comp-child-change',
       prompt: 'How does a child component change data owned by its parent?',
-      options: ['It calls a callback the parent passed as a prop', 'It mutates its props', 'It sets the parent’s state directly', 'It dispatches a DOM event'],
+      options: ['It sets the parent’s state directly', 'It dispatches a DOM event', 'It mutates its props', 'It calls a callback the parent passed as a prop'],
       answer: 'It calls a callback the parent passed as a prop',
       explanation: 'Props are read-only and flow one way.',
       stepId: 'props',
@@ -181,7 +181,7 @@ function OrderList({ orders, onCancel }) {
     {
       id: 'react-comp-forwardref',
       prompt: 'In React 19, how does a function component accept a ref?',
-      options: ['As an ordinary prop', 'Only through forwardRef', 'Through context', 'Function components can’t take refs'],
+      options: ['Function components can’t take refs', 'Through context', 'Only through forwardRef', 'As an ordinary prop'],
       answer: 'As an ordinary prop',
       explanation: 'forwardRef is no longer needed.',
       stepId: 'props',
@@ -189,7 +189,7 @@ function OrderList({ orders, onCancel }) {
     {
       id: 'react-comp-extends',
       prompt: 'You want two components to share behaviour. What does React offer instead of inheritance?',
-      options: ['Composition and custom hooks', 'class extends', 'Mixins', 'Prototype chains'],
+      options: ['class extends', 'Composition and custom hooks', 'Prototype chains', 'Mixins'],
       answer: 'Composition and custom hooks',
       explanation: 'React has no component inheritance.',
       stepId: 'children',
@@ -197,7 +197,7 @@ function OrderList({ orders, onCancel }) {
     {
       id: 'react-comp-strict',
       prompt: 'Why does Strict Mode render components twice in development?',
-      options: ['To surface impure code and missing cleanups early', 'To warm the cache', 'It is a bug', 'To test production performance'],
+      options: ['To warm the cache', 'To test production performance', 'It is a bug', 'To surface impure code and missing cleanups early'],
       answer: 'To surface impure code and missing cleanups early',
       explanation: 'It only happens in development.',
       stepId: 'strict-mode',

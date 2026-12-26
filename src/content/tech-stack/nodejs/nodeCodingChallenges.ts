@@ -226,7 +226,7 @@ async function work(job) {
     {
       id: 'node-cc-201',
       prompt: 'In the CRUD router, what does POST return on success?',
-      options: ['201 with a Location header and the new item', '200 with the list', '204', '202 with a job id'],
+      options: ['201 with a Location header and the new item', '202 with a job id', '200 with the list', '204'],
       answer: '201 with a Location header and the new item',
       explanation: 'Delete returns 204, or 404 if the id is unknown.',
       stepId: 'crud',
@@ -234,7 +234,7 @@ async function work(job) {
     {
       id: 'node-cc-finish',
       prompt: 'Why does the request logger log on the response’s finish event?',
-      options: ['Only then are the status code and duration known', 'finish fires before the handler runs', 'It is the only event Express emits', 'To log twice'],
+      options: ['It is the only event Express emits', 'finish fires before the handler runs', 'To log twice', 'Only then are the status code and duration known'],
       answer: 'Only then are the status code and duration known',
       explanation: 'It measures from the start of the request to the end of the response.',
       stepId: 'logger',
@@ -242,7 +242,7 @@ async function work(job) {
     {
       id: 'node-cc-limit-instances',
       prompt: 'The in-memory rate limiter runs on 4 instances with a limit of 100. Roughly how many requests can one IP make per window?',
-      options: ['Up to about 400', '100', '25', 'Unlimited'],
+      options: ['25', 'Unlimited', 'Up to about 400', '100'],
       answer: 'Up to about 400',
       explanation: 'Each instance counts separately. Keep the count in Redis in production.',
       stepId: 'rate-limit-code',
@@ -250,7 +250,7 @@ async function work(job) {
     {
       id: 'node-cc-429',
       prompt: 'What should a rate-limited response include?',
-      options: ['429 with a Retry-After header', '503 with no body', '400 with an error message', '200 with an empty body'],
+      options: ['400 with an error message', '429 with a Retry-After header', '503 with no body', '200 with an empty body'],
       answer: '429 with a Retry-After header',
       explanation: 'Retry-After tells the client when the window resets.',
       stepId: 'rate-limit',
@@ -258,7 +258,7 @@ async function work(job) {
     {
       id: 'node-cc-retryable',
       prompt: 'Which response should fetchWithRetry retry?',
-      options: ['503', '400', '404', '201'],
+      options: ['201', '400', '404', '503'],
       answer: '503',
       explanation: 'Network errors, 429 and 5xx are retryable; client errors aren’t.',
       stepId: 'retry',
@@ -266,7 +266,7 @@ async function work(job) {
     {
       id: 'node-cc-jitter',
       prompt: 'Why add random jitter to the backoff?',
-      options: ['So many clients don’t retry in lockstep', 'To make tests random', 'To bypass rate limits', 'Jitter shortens the total wait'],
+      options: ['To bypass rate limits', 'So many clients don’t retry in lockstep', 'To make tests random', 'Jitter shortens the total wait'],
       answer: 'So many clients don’t retry in lockstep',
       explanation: 'Synchronised retries hit a recovering service all at once.',
       stepId: 'retry-code',
@@ -274,7 +274,7 @@ async function work(job) {
     {
       id: 'node-cc-idem-lock',
       prompt: 'Why does the idempotency handler take a SET NX lock?',
-      options: ['So two concurrent retries with the same key can’t both charge', 'To cache the response', 'To rate limit the client', 'Redis requires it'],
+      options: ['To rate limit the client', 'Redis requires it', 'So two concurrent retries with the same key can’t both charge', 'To cache the response'],
       answer: 'So two concurrent retries with the same key can’t both charge',
       explanation: 'The second gets 409 while the first is in progress.',
       stepId: 'idempotency',
@@ -282,7 +282,7 @@ async function work(job) {
     {
       id: 'node-cc-bullmq',
       prompt: 'What does BullMQ or SQS give you that an in-memory job queue can’t?',
-      options: ['Persistence across restarts and multiple workers', 'Faster execution', 'Synchronous jobs', 'No need for retries'],
+      options: ['Persistence across restarts and multiple workers', 'Faster execution', 'No need for retries', 'Synchronous jobs'],
       answer: 'Persistence across restarts and multiple workers',
       explanation: 'An in-memory queue loses everything when the process exits.',
       stepId: 'job-queue',

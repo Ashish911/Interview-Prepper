@@ -166,7 +166,7 @@ console.log('sync');
     {
       id: 'node-arch-libuv',
       prompt: 'What does libuv do in Node?',
-      options: ['Runs the event loop and asynchronous I/O, with a small thread pool', 'Compiles JavaScript to machine code', 'Manages npm packages', 'Renders the DOM'],
+      options: ['Compiles JavaScript to machine code', 'Manages npm packages', 'Renders the DOM', 'Runs the event loop and asynchronous I/O, with a small thread pool'],
       answer: 'Runs the event loop and asynchronous I/O, with a small thread pool',
       explanation: 'V8 runs the JavaScript; libuv handles I/O and the loop.',
       stepId: 'layers',
@@ -174,7 +174,7 @@ console.log('sync');
     {
       id: 'node-arch-pool',
       prompt: 'Which work goes to the libuv thread pool?',
-      options: ['File system, DNS lookup, crypto and compression', 'Network sockets', 'Your route handlers', 'Promise callbacks'],
+      options: ['Promise callbacks', 'Your route handlers', 'File system, DNS lookup, crypto and compression', 'Network sockets'],
       answer: 'File system, DNS lookup, crypto and compression',
       explanation: 'Network I/O goes to the operating system instead.',
       stepId: 'io-elsewhere',
@@ -182,7 +182,7 @@ console.log('sync');
     {
       id: 'node-arch-poll',
       prompt: 'In which phase does the event loop wait when nothing is ready?',
-      options: ['poll', 'timers', 'check', 'close callbacks'],
+      options: ['close callbacks', 'poll', 'timers', 'check'],
       answer: 'poll',
       explanation: 'It waits in poll for I/O; setImmediate runs in check, right after.',
       stepId: 'phases',
@@ -190,7 +190,7 @@ console.log('sync');
     {
       id: 'node-arch-idle',
       prompt: 'Why can Node hold 10,000 idle connections cheaply?',
-      options: ['A waiting request is just a callback in a queue, not a parked thread', 'It drops idle connections', 'It runs 10,000 threads', 'V8 compresses them'],
+      options: ['It drops idle connections', 'V8 compresses them', 'It runs 10,000 threads', 'A waiting request is just a callback in a queue, not a parked thread'],
       answer: 'A waiting request is just a callback in a queue, not a parked thread',
       explanation: 'In a thread-per-request server each waiting request holds a thread and its stack.',
       stepId: 'thread-per-request',
@@ -198,7 +198,7 @@ console.log('sync');
     {
       id: 'node-arch-nexttick',
       prompt: 'In a CommonJS file, which prints first: a process.nextTick callback or a promise callback?',
-      options: ['nextTick', 'The promise', 'Either, at random', 'Neither prints'],
+      options: ['Either, at random', 'Neither prints', 'The promise', 'nextTick'],
       answer: 'nextTick',
       explanation: 'nextTick runs before promise microtasks. In an ES module the promise can win.',
       stepId: 'ordering',
@@ -214,7 +214,7 @@ console.log('sync');
     {
       id: 'node-arch-sync',
       prompt: 'Where is fs.readFileSync acceptable?',
-      options: ['At start-up and in CLI scripts', 'Inside request handlers', 'Never', 'Only in worker threads'],
+      options: ['Never', 'Only in worker threads', 'Inside request handlers', 'At start-up and in CLI scripts'],
       answer: 'At start-up and in CLI scripts',
       explanation: 'On a request path it blocks every other request.',
       stepId: 'blocking',
@@ -222,7 +222,7 @@ console.log('sync');
     {
       id: 'node-arch-threads',
       prompt: 'Is Node single-threaded?',
-      options: ['Your JavaScript is, but Node uses a thread pool and V8 background threads', 'Yes, entirely', 'No: each request gets a thread', 'Only on Windows'],
+      options: ['No: each request gets a thread', 'Your JavaScript is, but Node uses a thread pool and V8 background threads', 'Yes, entirely', 'Only on Windows'],
       answer: 'Your JavaScript is, but Node uses a thread pool and V8 background threads',
       explanation: 'The pool has 4 threads by default.',
       stepId: 'single-threaded',

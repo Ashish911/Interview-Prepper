@@ -26,7 +26,7 @@ describe('Section picker', () => {
   it('lists a Section’s Modules, not their Topics, when it is chosen', async () => {
     const { user } = renderApp('/')
 
-    await user.click(screen.getByRole('link', { name: /System Design/ }))
+    await user.click(within(screen.getByRole('navigation', { name: 'Sections' })).getByRole('link', { name: /System Design/ }))
 
     const main = screen.getByRole('main')
     expect(within(main).getByRole('heading', { level: 1, name: 'System Design' })).toBeInTheDocument()

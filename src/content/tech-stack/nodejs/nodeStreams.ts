@@ -175,7 +175,7 @@ const toRecords = new Transform({
     {
       id: 'node-streams-socket',
       prompt: 'Which kind of stream is a TCP socket?',
-      options: ['Duplex', 'Readable', 'Writable', 'Transform'],
+      options: ['Writable', 'Readable', 'Duplex', 'Transform'],
       answer: 'Duplex',
       explanation: 'It reads and writes independently. A Transform derives its output from its input.',
       stepId: 'kinds',
@@ -183,7 +183,7 @@ const toRecords = new Transform({
     {
       id: 'node-streams-pipe',
       prompt: 'Why prefer pipeline() over a.pipe(b).pipe(c)?',
-      options: ['pipeline propagates errors and destroys every stream on failure', 'pipe doesn’t handle backpressure at all', 'pipeline is synchronous', 'pipe only works with files'],
+      options: ['pipe only works with files', 'pipeline propagates errors and destroys every stream on failure', 'pipe doesn’t handle backpressure at all', 'pipeline is synchronous'],
       answer: 'pipeline propagates errors and destroys every stream on failure',
       explanation: '.pipe() neither forwards errors nor cleans up, which leaks file descriptors.',
       stepId: 'pipeline',
@@ -191,7 +191,7 @@ const toRecords = new Transform({
     {
       id: 'node-streams-false',
       prompt: 'writable.write() returns false. What should the producer do?',
-      options: ['Pause until the drain event', 'Retry the write immediately', 'Close the stream', 'Ignore it'],
+      options: ['Close the stream', 'Retry the write immediately', 'Ignore it', 'Pause until the drain event'],
       answer: 'Pause until the drain event',
       explanation: 'false means the buffer passed its highWaterMark. Ignoring it piles data up in memory.',
       stepId: 'backpressure',
@@ -199,7 +199,7 @@ const toRecords = new Transform({
     {
       id: 'node-streams-hwm',
       prompt: 'Since Node 22, what is the default highWaterMark for a byte stream?',
-      options: ['64 KiB', '16 bytes', '1 MiB', 'Unlimited'],
+      options: ['64 KiB', '1 MiB', '16 bytes', 'Unlimited'],
       answer: '64 KiB',
       explanation: 'In object mode it counts objects instead.',
       stepId: 'backpressure',
@@ -207,7 +207,7 @@ const toRecords = new Transform({
     {
       id: 'node-streams-for-await',
       prompt: 'What is the simplest way to read a huge CSV one line at a time?',
-      options: ['for await over a readline interface on a read stream', 'readFile and split on newlines', 'readFileSync in a worker', 'JSON.parse'],
+      options: ['readFile and split on newlines', 'JSON.parse', 'for await over a readline interface on a read stream', 'readFileSync in a worker'],
       answer: 'for await over a readline interface on a read stream',
       explanation: 'Readable streams are async iterables, and memory stays constant.',
       stepId: 'manual',
@@ -215,7 +215,7 @@ const toRecords = new Transform({
     {
       id: 'node-streams-oom',
       prompt: 'Users downloading a 2 GB report crash the service with out-of-memory errors. What’s the fix?',
-      options: ['Stream from the source to the response with pipeline', 'Raise the heap limit to 4 GB', 'Gzip the array before sending', 'Use readFileSync'],
+      options: ['Raise the heap limit to 4 GB', 'Use readFileSync', 'Stream from the source to the response with pipeline', 'Gzip the array before sending'],
       answer: 'Stream from the source to the response with pipeline',
       explanation: 'The report was being built whole in memory before sending.',
       stepId: 'memory',

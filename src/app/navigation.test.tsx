@@ -113,7 +113,8 @@ describe('Way back to the Section picker', () => {
   ])('is reachable from %s', async (_, route) => {
     const { user } = renderApp(route)
 
-    await user.click(screen.getAllByRole('link', { name: /All Sections/ })[0])
+    // The brand leads home, or the not-found page's own link does.
+    await user.click(screen.queryAllByRole('link', { name: /All Sections/ })[0] ?? screen.getByRole('link', { name: 'Interview-Prepper' }))
 
     expect(screen.getByRole('navigation', { name: 'Sections' })).toBeInTheDocument()
   })
@@ -183,5 +184,23 @@ describe('Not found', () => {
       'href',
       '#/tech-stack',
     )
+  })
+})
+
+describe('Section nav', () => {
+  it('lists every Section at the top and marks the open one', () => {
+    renderApp('/system-design/caching')
+    const nav = screen.getByRole('navigation', { name: 'Choose a Section' })
+
+    expect(within(nav).getByRole('link', { name: 'System Design' })).toHaveAttribute('aria-current', 'page')
+    expect(within(nav).getByRole('link', { name: 'Tech Stack' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('offers the other technical Section from the sidebar', async () => {
+    const { user } = renderApp('/system-design/caching')
+
+    await user.click(within(screen.getByRole('navigation', { name: 'Topics' })).getByRole('link', { name: 'Tech Stack' }))
+
+    expect(window.location.hash).toBe('#/tech-stack')
   })
 })

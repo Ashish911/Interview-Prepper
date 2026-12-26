@@ -128,7 +128,7 @@ docker run \\
     {
       id: 'docker-run-ports',
       prompt: 'In -p 9090:8080, which number is the container’s port?',
-      options: ['8080', '9090', 'Both', 'Neither'],
+      options: ['9090', 'Neither', '8080', 'Both'],
       answer: '8080',
       explanation: 'The format is host:container.',
       stepId: 'run',
@@ -136,7 +136,7 @@ docker run \\
     {
       id: 'docker-run-lifetime',
       prompt: 'How long does a container live?',
-      options: ['Exactly as long as its main process, PID 1', 'Until docker rm', 'Until the host reboots', 'Forever once started'],
+      options: ['Until the host reboots', 'Until docker rm', 'Forever once started', 'Exactly as long as its main process, PID 1'],
       answer: 'Exactly as long as its main process, PID 1',
       explanation: 'When PID 1 exits, the container exits.',
       stepId: 'exit-codes',
@@ -144,7 +144,7 @@ docker run \\
     {
       id: 'docker-run-137',
       prompt: 'A container keeps exiting with code 137. What’s the usual cause?',
-      options: ['It was OOMKilled: memory exceeded the limit', 'A clean SIGTERM stop', 'A bad Docker flag', 'An application exception'],
+      options: ['A bad Docker flag', 'A clean SIGTERM stop', 'It was OOMKilled: memory exceeded the limit', 'An application exception'],
       answer: 'It was OOMKilled: memory exceeded the limit',
       explanation: 'Check State.OOMKilled, then size the heap or raise the limit.',
       stepId: 'exit-codes',
@@ -152,7 +152,7 @@ docker run \\
     {
       id: 'docker-run-143',
       prompt: 'What does exit code 143 mean?',
-      options: ['Terminated by SIGTERM: a clean stop', 'Out of memory', 'Command not found', 'Application error'],
+      options: ['Terminated by SIGTERM: a clean stop', 'Out of memory', 'Application error', 'Command not found'],
       answer: 'Terminated by SIGTERM: a clean stop',
       explanation: '137 is SIGKILL.',
       stepId: 'exit-codes',
@@ -160,7 +160,7 @@ docker run \\
     {
       id: 'docker-run-shell-form',
       prompt: 'docker stop always takes 10 seconds and then kills the app. Why?',
-      options: ['Shell-form CMD: the shell is PID 1 and doesn’t forward SIGTERM', 'The app is too big', 'Docker is slow', 'The memory limit is too low'],
+      options: ['Docker is slow', 'Shell-form CMD: the shell is PID 1 and doesn’t forward SIGTERM', 'The app is too big', 'The memory limit is too low'],
       answer: 'Shell-form CMD: the shell is PID 1 and doesn’t forward SIGTERM',
       explanation: 'Use exec form so your process receives the signal.',
       stepId: 'signals',
@@ -168,7 +168,7 @@ docker run \\
     {
       id: 'docker-run-init',
       prompt: 'When should you add --init?',
-      options: ['When your app spawns child processes that need reaping', 'Always', 'For Java only', 'Never'],
+      options: ['Never', 'When your app spawns child processes that need reaping', 'Always', 'For Java only'],
       answer: 'When your app spawns child processes that need reaping',
       explanation: 'PID 1 must reap zombies.',
       stepId: 'signals',
@@ -176,7 +176,7 @@ docker run \\
     {
       id: 'docker-run-env-secrets',
       prompt: 'Why avoid passing secrets as plain environment variables?',
-      options: ['docker inspect shows them to anyone with Docker access', 'They are size-limited', 'Java can’t read them', 'They are logged automatically'],
+      options: ['They are size-limited', 'docker inspect shows them to anyone with Docker access', 'Java can’t read them', 'They are logged automatically'],
       answer: 'docker inspect shows them to anyone with Docker access',
       explanation: 'Mount them as files or use a secret store.',
       stepId: 'config',
@@ -184,7 +184,7 @@ docker run \\
     {
       id: 'docker-run-heap',
       prompt: 'How should a JVM in a 512 MB container size its heap?',
-      options: ['-XX:MaxRAMPercentage, leaving headroom for non-heap memory', '-Xmx512m', 'Leave the default', '-Xmx1g'],
+      options: ['Leave the default', '-XX:MaxRAMPercentage, leaving headroom for non-heap memory', '-Xmx1g', '-Xmx512m'],
       answer: '-XX:MaxRAMPercentage, leaving headroom for non-heap memory',
       explanation: 'A heap equal to the limit leaves nothing for native memory.',
       stepId: 'resources',

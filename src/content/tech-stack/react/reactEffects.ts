@@ -150,7 +150,7 @@ useEffect(() => {
     {
       id: 'react-effects-cleanup',
       prompt: 'When does an effect’s cleanup run?',
-      options: ['Before the effect re-runs, and on unmount', 'Only on unmount', 'Before every render', 'Never in production'],
+      options: ['Before the effect re-runs, and on unmount', 'Never in production', 'Before every render', 'Only on unmount'],
       answer: 'Before the effect re-runs, and on unmount',
       explanation: 'It undoes the previous setup.',
       stepId: 'anatomy',
@@ -158,7 +158,7 @@ useEffect(() => {
     {
       id: 'react-effects-empty',
       prompt: 'What does an empty dependency array mean?',
-      options: ['Run once after mount, clean up on unmount', 'Run after every render', 'Never run', 'Run before the first render'],
+      options: ['Run once after mount, clean up on unmount', 'Never run', 'Run before the first render', 'Run after every render'],
       answer: 'Run once after mount, clean up on unmount',
       explanation: 'Omitting the array runs it after every render.',
       stepId: 'deps',
@@ -166,7 +166,7 @@ useEffect(() => {
     {
       id: 'react-effects-twice',
       prompt: 'Your effect runs twice in development. Why?',
-      options: ['Strict Mode re-mounts once on purpose to expose missing cleanups', 'A bug in React', 'The dependency array is wrong', 'Hot reload'],
+      options: ['A bug in React', 'Hot reload', 'The dependency array is wrong', 'Strict Mode re-mounts once on purpose to expose missing cleanups'],
       answer: 'Strict Mode re-mounts once on purpose to expose missing cleanups',
       explanation: 'Setup → cleanup → setup, in development only.',
       stepId: 'strict-double',
@@ -174,7 +174,7 @@ useEffect(() => {
     {
       id: 'react-effects-derived',
       prompt: 'An effect sets fullName whenever first or last changes. What’s better?',
-      options: ['Compute fullName during render', 'Add a second effect', 'useLayoutEffect', 'Store it in a ref'],
+      options: ['Compute fullName during render', 'Store it in a ref', 'Add a second effect', 'useLayoutEffect'],
       answer: 'Compute fullName during render',
       explanation: 'Derived values need no state and no effect.',
       stepId: 'not-needed',
@@ -182,7 +182,7 @@ useEffect(() => {
     {
       id: 'react-effects-post',
       prompt: 'Where should a POST triggered by a button click go?',
-      options: ['In the click handler', 'In an effect watching a flag', 'In the render body', 'In useMemo'],
+      options: ['In the click handler', 'In an effect watching a flag', 'In useMemo', 'In the render body'],
       answer: 'In the click handler',
       explanation: 'It happens because the user did something, not because a component rendered.',
       stepId: 'not-needed',
@@ -190,7 +190,7 @@ useEffect(() => {
     {
       id: 'react-effects-stale',
       prompt: 'An interval in an effect with [] always sets count to 1. What is the best fix?',
-      options: ['setCount(c => c + 1)', 'Remove the dependency array', 'Use a global variable', 'Silence the lint warning'],
+      options: ['Remove the dependency array', 'Use a global variable', 'setCount(c => c + 1)', 'Silence the lint warning'],
       answer: 'setCount(c => c + 1)',
       explanation: 'The updater never reads the stale count.',
       stepId: 'stale',
@@ -198,7 +198,7 @@ useEffect(() => {
     {
       id: 'react-effects-race',
       prompt: 'Quickly switching users sometimes shows the wrong user’s data. Why?',
-      options: ['An older, slower response arrives last and overwrites the newer one', 'React caches the first user', 'State updates are batched', 'The keys are wrong'],
+      options: ['React caches the first user', 'State updates are batched', 'An older, slower response arrives last and overwrites the newer one', 'The keys are wrong'],
       answer: 'An older, slower response arrives last and overwrites the newer one',
       explanation: 'Abort the old request in the effect’s cleanup.',
       stepId: 'race',
@@ -206,7 +206,7 @@ useEffect(() => {
     {
       id: 'react-effects-abort',
       prompt: 'How does the effect stop a stale response being shown?',
-      options: ['Its cleanup aborts the old request when id changes', 'It checks the response time', 'It retries the fetch', 'It uses useLayoutEffect'],
+      options: ['It checks the response time', 'Its cleanup aborts the old request when id changes', 'It retries the fetch', 'It uses useLayoutEffect'],
       answer: 'Its cleanup aborts the old request when id changes',
       explanation: 'The aborted fetch rejects with an AbortError, which is ignored.',
       stepId: 'abort',

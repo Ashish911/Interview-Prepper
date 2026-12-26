@@ -229,7 +229,7 @@ async function retry(fn, attempts = 3, baseMs = 200) {
     {
       id: 'js-cc-debounce-this',
       prompt: 'Why does debounce return a regular function rather than an arrow?',
-      options: ['So it keeps the caller’s this and can pass it on with apply', 'Arrows can’t use setTimeout', 'Regular functions are faster', 'Arrows can’t take rest parameters'],
+      options: ['Regular functions are faster', 'Arrows can’t take rest parameters', 'So it keeps the caller’s this and can pass it on with apply', 'Arrows can’t use setTimeout'],
       answer: 'So it keeps the caller’s this and can pass it on with apply',
       explanation: 'An arrow wrapper would take this from where debounce was defined.',
       stepId: 'timing',
@@ -237,7 +237,7 @@ async function retry(fn, attempts = 3, baseMs = 200) {
     {
       id: 'js-cc-clone-cycles',
       prompt: 'How does deepClone avoid infinite recursion on an object that refers to itself?',
-      options: ['It records copied objects in a WeakMap and reuses them', 'It stops at depth 10', 'It uses JSON.stringify', 'It can’t: cycles always overflow'],
+      options: ['It records copied objects in a WeakMap and reuses them', 'It uses JSON.stringify', 'It stops at depth 10', 'It can’t: cycles always overflow'],
       answer: 'It records copied objects in a WeakMap and reuses them',
       explanation: 'When it meets an object it has already copied, it returns that copy.',
       stepId: 'deep-clone',
@@ -245,7 +245,7 @@ async function retry(fn, attempts = 3, baseMs = 200) {
     {
       id: 'js-cc-bind-new',
       prompt: 'In a hand-written bind, why check new.target?',
-      options: ['When called with new, this must be the new object, not the bound one', 'To stop it being called twice', 'To support arrow functions', 'To make it asynchronous'],
+      options: ['To stop it being called twice', 'To make it asynchronous', 'When called with new, this must be the new object, not the bound one', 'To support arrow functions'],
       answer: 'When called with new, this must be the new object, not the bound one',
       explanation: 'new takes priority over explicit binding.',
       stepId: 'memo-bind',
@@ -261,7 +261,7 @@ async function retry(fn, attempts = 3, baseMs = 200) {
     {
       id: 'js-cc-promise-all-order',
       prompt: 'How does a hand-written Promise.all keep results in input order?',
-      options: ['It stores each result at its input index', 'It sorts the results at the end', 'It awaits each promise in turn', 'Promises always settle in order'],
+      options: ['It awaits each promise in turn', 'It stores each result at its input index', 'It sorts the results at the end', 'Promises always settle in order'],
       answer: 'It stores each result at its input index',
       explanation: 'A separate counter decides when every promise has fulfilled.',
       stepId: 'promise-all',
@@ -269,7 +269,7 @@ async function retry(fn, attempts = 3, baseMs = 200) {
     {
       id: 'js-cc-pool',
       prompt: 'pool(items, 3, worker). At most how many worker calls are in flight at once?',
-      options: ['3', '1', 'items.length', 'Unlimited'],
+      options: ['1', '3', 'items.length', 'Unlimited'],
       answer: '3',
       explanation: 'It starts min(limit, items.length) runners, each pulling the next index.',
       stepId: 'pool-retry',
@@ -277,7 +277,7 @@ async function retry(fn, attempts = 3, baseMs = 200) {
     {
       id: 'js-cc-lru',
       prompt: 'In a Map-based LRU, which key is evicted when the cache is full?',
-      options: ['The first key in the Map', 'The last key in the Map', 'A random key', 'The key with the largest value'],
+      options: ['The last key in the Map', 'The key with the largest value', 'A random key', 'The first key in the Map'],
       answer: 'The first key in the Map',
       explanation: 'Every read re-inserts its key at the end, so the first key is the least recently used.',
       stepId: 'lru',

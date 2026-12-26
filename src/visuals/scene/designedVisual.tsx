@@ -23,7 +23,7 @@ export function designedVisual<F extends object>(kind: DesignKind, frames: Reado
 export function designOf(step: Step): DesignVisual | null {
   const il = step.illustration
   if (!il) return null
-  if (il.kind === 'code') return { k: 'code', lang: il.language, src: il.source }
+  if (il.kind === 'code') return { k: 'code', lang: il.language, src: il.source, ...(il.walk && { w: il.walk, g: il.gaps ?? [] }) }
   const v = il.visual as Partial<Designed>
   const frame = v.kind && v.frames?.[step.id]
   return frame ? { k: v.kind!, ...frame } : null

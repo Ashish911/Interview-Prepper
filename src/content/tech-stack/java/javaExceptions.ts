@@ -134,7 +134,7 @@ throw new PaymentFailedException("Charge failed for order " + id, e); // keep th
     {
       id: 'java-exc-error',
       prompt: 'Should application code catch OutOfMemoryError?',
-      options: ['No, except perhaps to log at the very top of a thread', 'Yes, and retry', 'Yes, and continue normally', 'It can’t be caught'],
+      options: ['Yes, and continue normally', 'No, except perhaps to log at the very top of a thread', 'It can’t be caught', 'Yes, and retry'],
       answer: 'No, except perhaps to log at the very top of a thread',
       explanation: 'Errors are JVM or environment problems you usually can’t recover from.',
       stepId: 'hierarchy',
@@ -142,7 +142,7 @@ throw new PaymentFailedException("Charge failed for order " + id, e); // keep th
     {
       id: 'java-exc-unchecked',
       prompt: 'Which of these is unchecked?',
-      options: ['IllegalArgumentException', 'IOException', 'SQLException', 'TimeoutException'],
+      options: ['IOException', 'IllegalArgumentException', 'SQLException', 'TimeoutException'],
       answer: 'IllegalArgumentException',
       explanation: 'It extends RuntimeException.',
       stepId: 'checked',
@@ -150,7 +150,7 @@ throw new PaymentFailedException("Charge failed for order " + id, e); // keep th
     {
       id: 'java-exc-spring',
       prompt: 'Why does Spring wrap SQLException in DataAccessException?',
-      options: ['To turn a checked exception into an unchecked one every layer needn’t declare', 'To hide the SQL', 'For performance', 'To retry automatically'],
+      options: ['To retry automatically', 'For performance', 'To hide the SQL', 'To turn a checked exception into an unchecked one every layer needn’t declare'],
       answer: 'To turn a checked exception into an unchecked one every layer needn’t declare',
       explanation: 'Checked exceptions leak details and don’t fit lambdas.',
       stepId: 'checked',
@@ -158,7 +158,7 @@ throw new PaymentFailedException("Charge failed for order " + id, e); // keep th
     {
       id: 'java-exc-finally-return',
       prompt: 'try { return x; } finally { x = 2; } with x = 1. What is returned?',
-      options: ['1', '2', 'It doesn’t compile', 'It throws'],
+      options: ['1', 'It doesn’t compile', 'It throws', '2'],
       answer: '1',
       explanation: 'The return value is captured before finally runs.',
       stepId: 'finally',
@@ -166,7 +166,7 @@ throw new PaymentFailedException("Charge failed for order " + id, e); // keep th
     {
       id: 'java-exc-return-in-finally',
       prompt: 'What does return inside finally do to an exception thrown in try?',
-      options: ['Silently discards it', 'Rethrows it after returning', 'Wraps it', 'Nothing: it still propagates'],
+      options: ['Nothing: it still propagates', 'Silently discards it', 'Wraps it', 'Rethrows it after returning'],
       answer: 'Silently discards it',
       explanation: 'Never return from finally.',
       stepId: 'finally',
@@ -174,7 +174,7 @@ throw new PaymentFailedException("Charge failed for order " + id, e); // keep th
     {
       id: 'java-exc-suppressed',
       prompt: 'In try-with-resources, the body throws and close() throws too. Which exception do you get?',
-      options: ['The body’s, with the close failure attached as suppressed', 'close()’s', 'Both, as a list', 'Neither'],
+      options: ['close()’s', 'Neither', 'Both, as a list', 'The body’s, with the close failure attached as suppressed'],
       answer: 'The body’s, with the close failure attached as suppressed',
       explanation: 'Read them with getSuppressed().',
       stepId: 'twr',
@@ -182,7 +182,7 @@ throw new PaymentFailedException("Charge failed for order " + id, e); // keep th
     {
       id: 'java-exc-close-order',
       prompt: 'In what order are try-with-resources resources closed?',
-      options: ['Reverse order of declaration', 'Declaration order', 'Random', 'Only the first is closed'],
+      options: ['Only the first is closed', 'Declaration order', 'Reverse order of declaration', 'Random'],
       answer: 'Reverse order of declaration',
       explanation: 'The writer closes before the reader it depends on.',
       stepId: 'twr',
@@ -190,7 +190,7 @@ throw new PaymentFailedException("Charge failed for order " + id, e); // keep th
     {
       id: 'java-exc-cause',
       prompt: 'Why pass the original exception as the cause when translating?',
-      options: ['The Caused by: line is often the only clue to the real problem', 'The compiler requires it', 'It makes the exception checked', 'It speeds up logging'],
+      options: ['It speeds up logging', 'It makes the exception checked', 'The Caused by: line is often the only clue to the real problem', 'The compiler requires it'],
       answer: 'The Caused by: line is often the only clue to the real problem',
       explanation: 'Otherwise the stack trace ends at your wrapper.',
       stepId: 'custom',
@@ -198,7 +198,7 @@ throw new PaymentFailedException("Charge failed for order " + id, e); // keep th
     {
       id: 'java-exc-log-once',
       prompt: 'What’s wrong with logging and rethrowing at every layer?',
-      options: ['The same stack trace is printed many times', 'It loses the exception', 'It makes exceptions checked', 'Nothing'],
+      options: ['It loses the exception', 'The same stack trace is printed many times', 'Nothing', 'It makes exceptions checked'],
       answer: 'The same stack trace is printed many times',
       explanation: 'Log once, where the exception is finally handled.',
       stepId: 'habits',

@@ -174,7 +174,7 @@ logging:
     {
       id: 'spring-boot-sibling',
       prompt: 'A @Service in a sibling package of the main class isn’t found. Why?',
-      options: ['@ComponentScan scans the main class’s package and below only', 'Services need @Component', 'Sibling packages are private', 'Auto-configuration excluded it'],
+      options: ['Services need @Component', 'Sibling packages are private', '@ComponentScan scans the main class’s package and below only', 'Auto-configuration excluded it'],
       answer: '@ComponentScan scans the main class’s package and below only',
       explanation: 'Put the main class in the root package.',
       stepId: 'startup',
@@ -182,7 +182,7 @@ logging:
     {
       id: 'spring-boot-backs-off',
       prompt: 'You declare your own DataSource bean. What does auto-configuration do?',
-      options: ['Backs off: its bean is @ConditionalOnMissingBean', 'Creates a second DataSource', 'Fails at startup', 'Overrides yours'],
+      options: ['Fails at startup', 'Backs off: its bean is @ConditionalOnMissingBean', 'Overrides yours', 'Creates a second DataSource'],
       answer: 'Backs off: its bean is @ConditionalOnMissingBean',
       explanation: 'Auto-configuration runs after your configuration.',
       stepId: 'auto-config',
@@ -190,7 +190,7 @@ logging:
     {
       id: 'spring-boot-debug',
       prompt: 'How do you see why an auto-configuration did or didn’t apply?',
-      options: ['Start with --debug for the conditions report, or call /actuator/conditions', 'Read the jar manifest', 'Set logging to TRACE for everything', 'You can’t'],
+      options: ['Start with --debug for the conditions report, or call /actuator/conditions', 'You can’t', 'Read the jar manifest', 'Set logging to TRACE for everything'],
       answer: 'Start with --debug for the conditions report, or call /actuator/conditions',
       explanation: 'The report lists each condition and its outcome.',
       stepId: 'auto-config',
@@ -198,7 +198,7 @@ logging:
     {
       id: 'spring-boot-starter-name',
       prompt: 'What should a company name its own starter?',
-      options: ['acme-audit-spring-boot-starter', 'spring-boot-starter-acme-audit', 'starter-acme', 'Anything'],
+      options: ['acme-audit-spring-boot-starter', 'starter-acme', 'spring-boot-starter-acme-audit', 'Anything'],
       answer: 'acme-audit-spring-boot-starter',
       explanation: 'The spring-boot-starter- prefix is reserved for Spring’s own.',
       stepId: 'own-starter',
@@ -206,7 +206,7 @@ logging:
     {
       id: 'spring-boot-precedence',
       prompt: 'server.port is 8080 in application.yml and SERVER_PORT=9090 is set. Which wins?',
-      options: ['9090: environment variables beat packaged config files', '8080', 'Neither: startup fails', 'Whichever was read last'],
+      options: ['Neither: startup fails', '8080', '9090: environment variables beat packaged config files', 'Whichever was read last'],
       answer: '9090: environment variables beat packaged config files',
       explanation: 'Command-line arguments and system properties rank higher still.',
       stepId: 'config',
@@ -214,7 +214,7 @@ logging:
     {
       id: 'spring-boot-relaxed',
       prompt: 'Which environment variable sets payments.max-retries?',
-      options: ['PAYMENTS_MAXRETRIES', 'payments.max-retries', 'PAYMENTS-MAX-RETRIES', 'MAX_RETRIES'],
+      options: ['PAYMENTS-MAX-RETRIES', 'PAYMENTS_MAXRETRIES', 'MAX_RETRIES', 'payments.max-retries'],
       answer: 'PAYMENTS_MAXRETRIES',
       explanation: 'Relaxed binding maps the spellings to one property.',
       stepId: 'config',
@@ -222,7 +222,7 @@ logging:
     {
       id: 'spring-boot-config-props',
       prompt: 'Why prefer @ConfigurationProperties over many @Value annotations?',
-      options: ['Typed, validated binding: an invalid value stops startup', 'It is the only way to read YAML', 'It is faster at runtime', '@Value is deprecated'],
+      options: ['Typed, validated binding: an invalid value stops startup', 'It is faster at runtime', 'It is the only way to read YAML', '@Value is deprecated'],
       answer: 'Typed, validated binding: an invalid value stops startup',
       explanation: 'It also gives IDE autocompletion.',
       stepId: 'properties',
@@ -230,7 +230,7 @@ logging:
     {
       id: 'spring-boot-secrets',
       prompt: 'Where should a production database password live?',
-      options: ['In a secret store, injected at runtime', 'In application-prod.yml in the repo', 'In the Dockerfile', 'In a @Value default'],
+      options: ['In a @Value default', 'In the Dockerfile', 'In a secret store, injected at runtime', 'In application-prod.yml in the repo'],
       answer: 'In a secret store, injected at runtime',
       explanation: 'Never in the repository, not even in a prod profile file.',
       stepId: 'properties',
@@ -238,7 +238,7 @@ logging:
     {
       id: 'spring-boot-undertow',
       prompt: 'Which embedded server did Boot 4 drop?',
-      options: ['Undertow', 'Tomcat', 'Jetty', 'Reactor Netty'],
+      options: ['Undertow', 'Reactor Netty', 'Tomcat', 'Jetty'],
       answer: 'Undertow',
       explanation: 'It has no Servlet 6.1 implementation.',
       stepId: 'versions',

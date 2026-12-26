@@ -1,4 +1,5 @@
 import type { SceneSetup, Step } from '../catalogue/types'
+import { designOf } from '../visuals/scene/designedVisual'
 import { StepScene } from '../visuals/scene/StepScene'
 
 interface StageProps {
@@ -27,7 +28,7 @@ export function Stage({ step, index, total, setup, tag }: StageProps) {
   if (illustration.kind === 'code') {
     return (
       <div className="stage stage--code">
-        <StepScene v={{ k: 'code', lang: illustration.language, src: illustration.source }} sid={step.id} />
+        <StepScene v={designOf(step)!} sid={step.id} />
       </div>
     )
   }

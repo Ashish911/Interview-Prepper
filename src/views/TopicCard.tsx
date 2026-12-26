@@ -27,7 +27,8 @@ export function TopicCard({ place, number, lit = false, onPoint }: TopicCardProp
   const { reached, total, complete, continueAt } = useProgress().topic(topic)
   const titleId = useId()
   const actionId = useId()
-  const status = complete ? 'Completed' : reached === 0 ? 'Not started' : `${reached} of ${total} Steps`
+  // How long the Topic is, then how far along, as docs/Design words it.
+  const status = `${total} Steps, ` + (complete ? 'finished' : reached === 0 ? 'not started' : `${reached} of ${total} Steps seen`)
 
   return (
     <article

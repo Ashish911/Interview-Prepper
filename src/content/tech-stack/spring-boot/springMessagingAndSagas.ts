@@ -161,7 +161,7 @@ void reserveStock(OrderPlaced event) {
     {
       id: 'spring-msg-coupling',
       prompt: 'What does an asynchronous message give you that a synchronous call doesn’t?',
-      options: ['The producer carries on even if the consumer is down', 'An immediate answer', 'Exactly-once delivery', 'Simpler tracing'],
+      options: ['Simpler tracing', 'Exactly-once delivery', 'The producer carries on even if the consumer is down', 'An immediate answer'],
       answer: 'The producer carries on even if the consumer is down',
       explanation: 'The broker also absorbs spikes.',
       stepId: 'sync-async',
@@ -169,7 +169,7 @@ void reserveStock(OrderPlaced event) {
     {
       id: 'spring-msg-key',
       prompt: 'How do you keep one order’s events in order in Kafka?',
-      options: ['Use the order id as the record key', 'Use one topic per order', 'Set a high priority', 'Kafka orders every topic globally'],
+      options: ['Set a high priority', 'Use the order id as the record key', 'Use one topic per order', 'Kafka orders every topic globally'],
       answer: 'Use the order id as the record key',
       explanation: 'The key picks the partition, and order holds within a partition.',
       stepId: 'kafka',
@@ -177,7 +177,7 @@ void reserveStock(OrderPlaced event) {
     {
       id: 'spring-msg-parallel',
       prompt: 'A topic has 6 partitions. How many members of one consumer group can read in parallel?',
-      options: ['6', 'Unlimited', '1', '12'],
+      options: ['1', '12', 'Unlimited', '6'],
       answer: '6',
       explanation: 'Each partition is read by one group member at a time.',
       stepId: 'kafka',
@@ -185,7 +185,7 @@ void reserveStock(OrderPlaced event) {
     {
       id: 'spring-msg-at-least',
       prompt: 'Offsets are committed after processing. What happens on a crash between the two?',
-      options: ['The message is processed again: at-least-once', 'It is lost', 'Exactly-once is preserved', 'The topic stops'],
+      options: ['The topic stops', 'It is lost', 'The message is processed again: at-least-once', 'Exactly-once is preserved'],
       answer: 'The message is processed again: at-least-once',
       explanation: 'So consumers must be idempotent.',
       stepId: 'delivery',
@@ -193,7 +193,7 @@ void reserveStock(OrderPlaced event) {
     {
       id: 'spring-msg-exactly',
       prompt: 'Does Kafka’s exactly-once cover a consumer that writes to Postgres?',
-      options: ['No: only within Kafka', 'Yes', 'Only with transactions on', 'Only for one partition'],
+      options: ['Only for one partition', 'No: only within Kafka', 'Only with transactions on', 'Yes'],
       answer: 'No: only within Kafka',
       explanation: 'Writing to a database brings you back to at-least-once.',
       stepId: 'delivery',
@@ -201,7 +201,7 @@ void reserveStock(OrderPlaced event) {
     {
       id: 'spring-msg-dlt',
       prompt: 'A message fails every time. Why send it to a dead-letter topic?',
-      options: ['So it stops blocking its partition, and can be replayed once fixed', 'To delete it', 'To speed up retries', 'Kafka requires it'],
+      options: ['So it stops blocking its partition, and can be replayed once fixed', 'Kafka requires it', 'To speed up retries', 'To delete it'],
       answer: 'So it stops blocking its partition, and can be replayed once fixed',
       explanation: 'Monitor the dead-letter topic.',
       stepId: 'kafka-code',
@@ -209,7 +209,7 @@ void reserveStock(OrderPlaced event) {
     {
       id: 'spring-msg-saga',
       prompt: 'How does a saga undo a payment when stock reservation later fails?',
-      options: ['A compensating action refunds it', 'Two-phase commit rolls it back', 'The database rolls back both', 'It can’t'],
+      options: ['The database rolls back both', 'It can’t', 'A compensating action refunds it', 'Two-phase commit rolls it back'],
       answer: 'A compensating action refunds it',
       explanation: 'Each step is a local transaction.',
       stepId: 'sagas',
@@ -217,7 +217,7 @@ void reserveStock(OrderPlaced event) {
     {
       id: 'spring-msg-dual-write',
       prompt: 'What problem does the transactional outbox solve?',
-      options: ['The dual write: saving data and publishing its event atomically', 'Slow queries', 'Message ordering', 'Consumer scaling'],
+      options: ['Consumer scaling', 'The dual write: saving data and publishing its event atomically', 'Slow queries', 'Message ordering'],
       answer: 'The dual write: saving data and publishing its event atomically',
       explanation: 'The event row commits in the same transaction as the change.',
       stepId: 'outbox',
@@ -225,7 +225,7 @@ void reserveStock(OrderPlaced event) {
     {
       id: 'spring-msg-read-tables',
       prompt: 'Reporting wants another service’s data. Why not just read its tables?',
-      options: ['It recreates the coupling the split was meant to remove', 'It is slower', 'SQL can’t join across schemas', 'It’s fine'],
+      options: ['It recreates the coupling the split was meant to remove', 'It is slower', 'It’s fine', 'SQL can’t join across schemas'],
       answer: 'It recreates the coupling the split was meant to remove',
       explanation: 'Use APIs, events, read models, or an analytics pipeline.',
       stepId: 'order-flow',

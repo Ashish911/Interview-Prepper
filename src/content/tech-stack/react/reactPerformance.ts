@@ -141,7 +141,7 @@ function Dashboard({ raw }) {
     {
       id: 'react-perf-measure',
       prompt: 'What should you do before optimising a slow React screen?',
-      options: ['Measure with the React DevTools Profiler', 'Wrap everything in memo', 'Add useCallback everywhere', 'Switch to class components'],
+      options: ['Switch to class components', 'Wrap everything in memo', 'Measure with the React DevTools Profiler', 'Add useCallback everywhere'],
       answer: 'Measure with the React DevTools Profiler',
       explanation: 'Then apply the fix that matches the cause.',
       stepId: 'causes',
@@ -149,7 +149,7 @@ function Dashboard({ raw }) {
     {
       id: 'react-perf-memo-useless',
       prompt: 'A memo’d child still re-renders on every parent render. What’s the likely cause?',
-      options: ['The parent passes a new object, array or inline function each render', 'memo is broken', 'The child uses state', 'Keys are missing'],
+      options: ['The child uses state', 'memo is broken', 'Keys are missing', 'The parent passes a new object, array or inline function each render'],
       answer: 'The parent passes a new object, array or inline function each render',
       explanation: 'Stabilise them with useMemo and useCallback.',
       stepId: 'memo',
@@ -157,7 +157,7 @@ function Dashboard({ raw }) {
     {
       id: 'react-perf-usecallback-all',
       prompt: 'Should you wrap every function in useCallback?',
-      options: ['No: it only helps when identity matters, and costs memory and comparisons', 'Yes, always', 'Only in class components', 'Only for event handlers'],
+      options: ['Only for event handlers', 'Yes, always', 'Only in class components', 'No: it only helps when identity matters, and costs memory and comparisons'],
       answer: 'No: it only helps when identity matters, and costs memory and comparisons',
       explanation: 'Identity matters for a memoised child or an effect dependency. With the Compiler, don’t do it by hand.',
       stepId: 'other-fixes',
@@ -165,7 +165,7 @@ function Dashboard({ raw }) {
     {
       id: 'react-perf-compiler',
       prompt: 'What does the React Compiler do?',
-      options: ['Inserts memoisation automatically at build time', 'Compiles JSX to WebAssembly', 'Removes unused components', 'Type-checks props'],
+      options: ['Inserts memoisation automatically at build time', 'Removes unused components', 'Compiles JSX to WebAssembly', 'Type-checks props'],
       answer: 'Inserts memoisation automatically at build time',
       explanation: 'It relies on code following the rules of React.',
       stepId: 'compiler',
@@ -173,7 +173,7 @@ function Dashboard({ raw }) {
     {
       id: 'react-perf-suspense',
       prompt: 'What does <Suspense> show while a lazy component loads?',
-      options: ['Its fallback', 'Nothing', 'The previous page', 'An error boundary'],
+      options: ['Nothing', 'An error boundary', 'Its fallback', 'The previous page'],
       answer: 'Its fallback',
       explanation: 'It also waits for data read with use(promise).',
       stepId: 'suspense',
@@ -181,7 +181,7 @@ function Dashboard({ raw }) {
     {
       id: 'react-perf-transition',
       prompt: 'Filtering 10,000 rows makes typing laggy. Which fix keeps the input responsive?',
-      options: ['Wrap the filter update in startTransition, or use useDeferredValue', 'useLayoutEffect', 'Put the rows in context', 'Use index keys'],
+      options: ['Put the rows in context', 'Wrap the filter update in startTransition, or use useDeferredValue', 'Use index keys', 'useLayoutEffect'],
       answer: 'Wrap the filter update in startTransition, or use useDeferredValue',
       explanation: 'React can interrupt the non-urgent render for typing.',
       stepId: 'transitions',

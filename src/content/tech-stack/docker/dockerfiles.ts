@@ -122,7 +122,7 @@ ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "org.springframework.boot.loader.
     {
       id: 'docker-df-order',
       prompt: 'Why copy package.json and the lockfile before the rest of the source?',
-      options: ['So the dependency install layer stays cached until the lockfile changes', 'Docker requires that order', 'To make the image smaller', 'For security'],
+      options: ['To make the image smaller', 'For security', 'Docker requires that order', 'So the dependency install layer stays cached until the lockfile changes'],
       answer: 'So the dependency install layer stays cached until the lockfile changes',
       explanation: 'Once a layer changes, every later layer rebuilds.',
       stepId: 'caching',
@@ -130,7 +130,7 @@ ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "org.springframework.boot.loader.
     {
       id: 'docker-df-ignore',
       prompt: 'What does a .dockerignore do?',
-      options: ['Keeps files such as node_modules, .git and .env out of the build context', 'Ignores failed RUN steps', 'Skips layers', 'Hides ports'],
+      options: ['Keeps files such as node_modules, .git and .env out of the build context', 'Skips layers', 'Ignores failed RUN steps', 'Hides ports'],
       answer: 'Keeps files such as node_modules, .git and .env out of the build context',
       explanation: 'A small context builds faster and keeps secrets out.',
       stepId: 'caching',
@@ -138,7 +138,7 @@ ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "org.springframework.boot.loader.
     {
       id: 'docker-df-copy-add',
       prompt: 'Why prefer COPY over ADD?',
-      options: ['ADD also fetches URLs and extracts archives, which surprises people', 'COPY is faster', 'ADD is deprecated', 'COPY compresses files'],
+      options: ['COPY compresses files', 'COPY is faster', 'ADD also fetches URLs and extracts archives, which surprises people', 'ADD is deprecated'],
       answer: 'ADD also fetches URLs and extracts archives, which surprises people',
       explanation: 'COPY does one predictable thing.',
       stepId: 'instructions',
@@ -146,7 +146,7 @@ ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "org.springframework.boot.loader.
     {
       id: 'docker-df-expose',
       prompt: 'Does EXPOSE 8080 make the port reachable from the host?',
-      options: ['No: it only documents it; -p publishes it', 'Yes', 'Only on Linux', 'Only with Compose'],
+      options: ['No: it only documents it; -p publishes it', 'Only with Compose', 'Only on Linux', 'Yes'],
       answer: 'No: it only documents it; -p publishes it',
       explanation: 'Publishing is a run-time decision.',
       stepId: 'instructions',
@@ -162,7 +162,7 @@ ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "org.springframework.boot.loader.
     {
       id: 'docker-df-alpine',
       prompt: 'What is the main risk of an alpine base image?',
-      options: ['musl libc can break native modules and change performance', 'It is too large', 'It has no package manager', 'It can’t run Java'],
+      options: ['It is too large', 'It can’t run Java', 'It has no package manager', 'musl libc can break native modules and change performance'],
       answer: 'musl libc can break native modules and change performance',
       explanation: 'Slim Debian images keep glibc compatibility.',
       stepId: 'base-images',
@@ -170,7 +170,7 @@ ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "org.springframework.boot.loader.
     {
       id: 'docker-df-distroless',
       prompt: 'Why do distroless images have fewer CVEs?',
-      options: ['No shell or package manager: far fewer packages', 'They are scanned daily', 'They use a different kernel', 'They are encrypted'],
+      options: ['They are encrypted', 'They use a different kernel', 'They are scanned daily', 'No shell or package manager: far fewer packages'],
       answer: 'No shell or package manager: far fewer packages',
       explanation: 'The price is harder debugging.',
       stepId: 'base-images',

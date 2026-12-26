@@ -229,8 +229,8 @@ export const SYSTEM_DESIGN: Readonly<Record<string, ModuleDesign>> = {
       'discovery-failure-modes': {
         card: 'outlier',
         tryIt: {
-          'stale': { module: 'disc', set: { old: true, up: [1,0,0,1,1,0], reg: [1,0,0,1,1,0] } },
-          'outlier': { module: 'disc', set: { up: [1,0,1,0,0,0], reg: [1,1,1,0,0,0] } },
+          'stale': { module: 'disc', set: { old: true, up: [1, 0, 0, 1, 1, 0], reg: [1, 0, 0, 1, 1, 0] } },
+          'outlier': { module: 'disc', set: { up: [1, 0, 1, 0, 0, 0], reg: [1, 1, 1, 0, 0, 0] } },
         },
       },
     },
@@ -414,14 +414,14 @@ export const SYSTEM_DESIGN: Readonly<Record<string, ModuleDesign>> = {
         card: 'fixed-window',
         tryIt: {
           'token-bucket': { module: 'rate', set: { how: 'token' } },
-          'empty-bucket': { module: 'rate', set: { log: [["s",14]], how: 'token' } },
-          'fixed-window': { module: 'rate', set: { log: [["w",9],["s",10],["w",1],["s",10]], how: 'fixed' } },
+          'empty-bucket': { module: 'rate', set: { log: [['s', 14]], how: 'token' } },
+          'fixed-window': { module: 'rate', set: { log: [['w', 9], ['s', 10], ['w', 1], ['s', 10]], how: 'fixed' } },
         },
       },
       'where-and-how-to-rate-limit': {
         card: 'race',
         tryIt: {
-          'central-store': { module: 'rate', set: { log: [["s",10]], srv: 3, how: 'token' } },
+          'central-store': { module: 'rate', set: { log: [['s', 10]], srv: 3, how: 'token' } },
         },
       },
       'designing-a-rate-limiter': { card: 'request-flow' },

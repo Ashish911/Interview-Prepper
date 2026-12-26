@@ -153,7 +153,7 @@ export const javaEqualityAndPatterns: TechnicalTopic = {
     {
       id: 'java-eq-enum-db',
       prompt: 'How should an enum be stored in a database?',
-      options: ['By its name', 'By its ordinal', 'As a serialised object', 'By its hash code'],
+      options: ['By its ordinal', 'By its name', 'As a serialised object', 'By its hash code'],
       answer: 'By its name',
       explanation: 'Reordering the constants would silently corrupt ordinal values.',
       stepId: 'enums',
@@ -161,7 +161,7 @@ export const javaEqualityAndPatterns: TechnicalTopic = {
     {
       id: 'java-eq-enum-singleton',
       prompt: 'Why is a single-element enum the most robust singleton?',
-      options: ['The JVM guarantees one instance, even across serialization and reflection', 'Enums are faster', 'Enums can’t have methods', 'Enums are lazily loaded'],
+      options: ['Enums are lazily loaded', 'Enums are faster', 'Enums can’t have methods', 'The JVM guarantees one instance, even across serialization and reflection'],
       answer: 'The JVM guarantees one instance, even across serialization and reflection',
       explanation: 'Class-based singletons can be broken by reflection, serialization and cloning.',
       stepId: 'enums',
@@ -169,7 +169,7 @@ export const javaEqualityAndPatterns: TechnicalTopic = {
     {
       id: 'java-eq-hash-missing',
       prompt: 'You override equals but not hashCode. What breaks?',
-      options: ['Equal objects land in different buckets, so set.contains returns false and duplicates appear', 'Nothing', 'equals stops working', 'Compilation fails'],
+      options: ['Nothing', 'equals stops working', 'Compilation fails', 'Equal objects land in different buckets, so set.contains returns false and duplicates appear'],
       answer: 'Equal objects land in different buckets, so set.contains returns false and duplicates appear',
       explanation: 'Equal objects must have equal hash codes.',
       stepId: 'equals-hashcode',
@@ -177,7 +177,7 @@ export const javaEqualityAndPatterns: TechnicalTopic = {
     {
       id: 'java-eq-collide',
       prompt: 'Must unequal objects have different hash codes?',
-      options: ['No: they may collide', 'Yes, always', 'Only in a HashMap', 'Only for Strings'],
+      options: ['Only for Strings', 'Yes, always', 'No: they may collide', 'Only in a HashMap'],
       answer: 'No: they may collide',
       explanation: 'The contract runs one way: equal objects must have equal hash codes.',
       stepId: 'equals-hashcode',
@@ -185,7 +185,7 @@ export const javaEqualityAndPatterns: TechnicalTopic = {
     {
       id: 'java-eq-mutable-key',
       prompt: 'A field used in hashCode changes after the object is put in a HashMap. What happens?',
-      options: ['It sits in the wrong bucket and can’t be found', 'The map rehashes it', 'An exception is thrown', 'Nothing'],
+      options: ['It sits in the wrong bucket and can’t be found', 'The map rehashes it', 'Nothing', 'An exception is thrown'],
       answer: 'It sits in the wrong bucket and can’t be found',
       explanation: 'Use immutable keys.',
       stepId: 'object-contract',
@@ -193,7 +193,7 @@ export const javaEqualityAndPatterns: TechnicalTopic = {
     {
       id: 'java-eq-compare',
       prompt: 'Why not implement compare as a - b?',
-      options: ['It overflows for large values; use Integer.compare', 'It’s too slow', 'It returns booleans', 'It isn’t transitive for small values'],
+      options: ['It isn’t transitive for small values', 'It’s too slow', 'It overflows for large values; use Integer.compare', 'It returns booleans'],
       answer: 'It overflows for large values; use Integer.compare',
       explanation: 'Overflow flips the sign and corrupts the order.',
       stepId: 'object-contract',
@@ -201,7 +201,7 @@ export const javaEqualityAndPatterns: TechnicalTopic = {
     {
       id: 'java-eq-copyof',
       prompt: 'Why does Order’s constructor call List.copyOf(lines)?',
-      options: ['So the caller can’t change the order’s lines through the list they passed in', 'To sort the lines', 'To make it thread-local', 'It speeds up iteration'],
+      options: ['It speeds up iteration', 'To sort the lines', 'So the caller can’t change the order’s lines through the list they passed in', 'To make it thread-local'],
       answer: 'So the caller can’t change the order’s lines through the list they passed in',
       explanation: 'A defensive, unmodifiable copy.',
       stepId: 'defensive-copy',
@@ -209,7 +209,7 @@ export const javaEqualityAndPatterns: TechnicalTopic = {
     {
       id: 'java-eq-cloneable',
       prompt: 'Why avoid Cloneable?',
-      options: ['clone bypasses constructors, copies shallowly by default and has an awkward signature', 'It’s deprecated and removed', 'It only copies primitives', 'It is not thread-safe'],
+      options: ['It only copies primitives', 'It’s deprecated and removed', 'It is not thread-safe', 'clone bypasses constructors, copies shallowly by default and has an awkward signature'],
       answer: 'clone bypasses constructors, copies shallowly by default and has an awkward signature',
       explanation: 'Prefer a copy constructor or a static copyOf.',
       stepId: 'immutability',
@@ -217,7 +217,7 @@ export const javaEqualityAndPatterns: TechnicalTopic = {
     {
       id: 'java-eq-holder',
       prompt: 'Why is the lazy holder idiom thread-safe?',
-      options: ['The JVM initialises classes atomically, on first use', 'It uses synchronized', 'It uses volatile', 'It isn’t'],
+      options: ['It isn’t', 'It uses synchronized', 'It uses volatile', 'The JVM initialises classes atomically, on first use'],
       answer: 'The JVM initialises classes atomically, on first use',
       explanation: 'The nested holder class loads only when first accessed.',
       stepId: 'patterns',

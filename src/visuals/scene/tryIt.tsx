@@ -1,19 +1,23 @@
 import type { ModulePictureProps, Step, Visual, VisualProps } from '../../catalogue/types'
-import { SceneView, type Bag, type SceneStep } from './engine'
+import type { Bag } from './engine'
 import { ModuleScene } from './ModuleScene'
-import { cachingSteps, databaseSteps } from './scalingTopics'
+import { StepScene, type DesignVisual } from './StepScene'
+import { TechScene } from './TechScene'
+import { TopicScene } from './TopicScene'
 
-/** The Scaling Topics whose scenes other Modules' Steps open. */
-const SCALING: Readonly<Record<string, () => readonly SceneStep[]>> = { caching: cachingSteps, database: databaseSteps }
-
-/** Where a Step's playable scene comes from: a Module's scene, or one of the Scaling Topics' scenes. */
+/**
+ * Where a Step's playable scene comes from: a System Design Module's scene, a
+ * Tech Stack scene, one of the Scaling Topics' scenes, or another picture
+ * drawn by StepScene.
+ */
 export type TryIt =
   | { readonly module: string; readonly set: Readonly<Bag> }
+  | { readonly tech: string; readonly set: Readonly<Bag> }
   | { readonly scaling: string; readonly step: number; readonly setup?: Readonly<Bag> }
+  | { readonly visual: DesignVisual }
 
 const presets = new WeakMap<Step, TryIt>()
 const visuals = new Map<string, Visual>()
-const scaling = new Map<string, readonly SceneStep[]>()
 
 /**
  * The Step, opening in the given scene. Every Step that opens the same scene
@@ -27,39 +31,64 @@ export function withTryIt(step: Step, tryIt: TryIt): Step {
 }
 
 function sharedVisual(tryIt: TryIt): Visual {
-  const key = 'module' in tryIt ? 'm:' + tryIt.module : 's:' + tryIt.scaling
+  const key = 'module' in tryIt ? 'm:' + tryIt.module : 'tech' in tryIt ? 't:' + tryIt.tech : 'scaling' in tryIt ? 's:' + tryIt.scaling : 'v'
   let visual = visuals.get(key)
   if (!visual) {
-    visual = 'module' in tryIt ? moduleTry(tryIt.module) : scalingTry(tryIt.scaling)
+    visual = 'module' in tryIt || 'tech' in tryIt ? sceneTry(tryIt) : 'scaling' in tryIt ? scalingTry(tryIt.scaling) : pictureTry()
     visuals.set(key, visual)
   }
   return visual
 }
 
-function moduleTry(scene: string): Visual {
-  function ModuleTryIt({ step, setup, tag = '' }: VisualProps) {
+function sceneTry(tryIt: Extract<TryIt, { set: unknown }>): Visual {
+  const Scene = 'module' in tryIt ? ModuleScene : TechScene
+  const m = 'module' in tryIt ? tryIt.module : tryIt.tech
+  function SceneTryIt({ step, setup, tag = '' }: VisualProps) {
     const t = presets.get(step)
-    const set = t && 'module' in t ? t.set : {}
-    return <ModuleScene scene={scene} set={{ ...set, ...setup }} tag={tag + step.id} />
+    const set = t && 'set' in t ? t.set : {}
+    return <Scene m={m} set={{ ...set, ...setup }} tag={tag + step.id} />
   }
-  return ModuleTryIt
+  return SceneTryIt
 }
 
 function scalingTry(topic: string): Visual {
   function ScalingTryIt({ step, setup, tag = '' }: VisualProps) {
     const t = presets.get(step)
     if (!t || !('scaling' in t)) return null
-    let steps = scaling.get(topic)
-    if (!steps) scaling.set(topic, (steps = SCALING[topic]()))
-    return <SceneView steps={steps} step={t.step} setup={{ ...t.setup, ...setup }} tag={tag + step.id} />
+    return <TopicScene topic={topic} step={t.step} init={{ ...t.setup, ...setup }} tag={tag + step.id} />
   }
   return ScalingTryIt
 }
 
-/** A Module's scene as a picture for its page and card. */
+function pictureTry(): Visual {
+  function PictureTryIt({ step }: VisualProps) {
+    const t = presets.get(step)
+    if (!t || !('visual' in t)) return null
+    return <StepScene v={t.visual} sid={step.id + '-try'} />
+  }
+  return PictureTryIt
+}
+
+/** A System Design Module's scene as a picture for its page and card. */
 export function moduleScenePicture(scene: string) {
   function Picture({ mini, still }: ModulePictureProps) {
-    return <ModuleScene scene={scene} mini={mini} still={still} />
+    return <ModuleScene m={scene} mini={mini} still={still} />
+  }
+  return Picture
+}
+
+/** A Tech Stack scene as a picture for its Module's page, and in the settings the design gives its card. */
+export function techScenePicture(scene: string, card?: Bag) {
+  function Picture({ mini, still }: ModulePictureProps) {
+    return mini ? <TechScene m={scene} set={card} mini still={still} /> : <TechScene m={scene} moment={0} />
+  }
+  return Picture
+}
+
+/** A picture StepScene draws, e.g. the event loop, for a Module's page, with another for its card. */
+export function visualPicture(hero: DesignVisual, card: DesignVisual) {
+  function Picture({ mini, still }: ModulePictureProps) {
+    return mini ? <StepScene v={card} sid="card" mini still={still} /> : <StepScene v={hero} sid="hero" />
   }
   return Picture
 }

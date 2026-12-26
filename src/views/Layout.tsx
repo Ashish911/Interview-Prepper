@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react'
+import type { Section } from '../catalogue/types'
+import { navigate } from '../routing/hashRoute'
 import type { OpenPage } from '../routing/openPage'
-import { modulePath, pickerPath } from '../routing/paths'
+import { pickerPath, sectionPath } from '../routing/paths'
 import { Link } from '../routing/Link'
 import { Sidebar } from './Sidebar'
 import { Icon } from './Icon'
@@ -8,15 +10,15 @@ import { ThemeToggle } from './ThemeToggle'
 
 interface LayoutProps {
   readonly openPage: OpenPage
+  /** The Sections the top bar offers, in catalogue order. */
+  readonly sections: readonly Section[]
   /** Changes on every route, so the phone menu closes after navigating. */
   readonly path: string
   readonly children: ReactNode
 }
 
-export function Layout({ openPage, path, children }: LayoutProps) {
-  const { section, module } = openPage
-  // On a Topic or a Module's bank, the header leads back to the Module's overview too, as in docs/Design.
-  const insideModule = section && module && !openPage.isModulePage(module) ? { section, module } : null
+export function Layout({ openPage, sections, path, children }: LayoutProps) {
+  const { section } = openPage
   // The phone menu is open for the page it was opened on, so navigating closes it.
   const [menuOpenOn, setMenuOpenOn] = useState<string | null>(null)
   const menuOpen = menuOpenOn === path
@@ -58,28 +60,50 @@ export function Layout({ openPage, path, children }: LayoutProps) {
           <BrandMark />
           <span className="brand__name">Interview-Prepper</span>
         </Link>
-        {insideModule && (
-          <Link className="topbar__overview" to={modulePath(insideModule.section, insideModule.module)}>
-            Module overview
-          </Link>
-        )}
-        {!openPage.isPicker && (
-          <Link className="topbar__sections" to={pickerPath()}>
-            <Icon name="grid" />
-            <span>All Sections</span>
-          </Link>
-        )}
+        <SectionNav sections={sections} open={section} />
         <ThemeToggle />
       </header>
       {section && (
         <div id="sidebar" className="shell__sidebar" data-open={menuOpen}>
-          <Sidebar openPage={{ ...openPage, section }} />
+          <Sidebar openPage={{ ...openPage, section }} other={otherSection(sections, section)} />
         </div>
       )}
       <main id="main" className="shell__main" tabIndex={-1}>
         {children}
       </main>
     </div>
+  )
+}
+
+/**
+ * Every Section at the top of every page, the open one underlined, as in
+ * docs/Design: links when there is room, a drop-down when there isn't.
+ */
+function SectionNav({ sections, open }: { readonly sections: readonly Section[]; readonly open: Section | null }) {
+  return (
+    <nav className="topbar__sections" aria-label="Choose a Section">
+      {sections.map((s) => (
+        <Link key={s.id} className="topbar__section" to={sectionPath(s)} aria-current={s.id === open?.id ? 'page' : undefined}>
+          {s.title}
+        </Link>
+      ))}
+      <select
+        className="topbar__section-select"
+        aria-label="Section"
+        value={open?.id ?? ''}
+        onChange={(event) => {
+          const chosen = sections.find((s) => s.id === event.target.value)
+          if (chosen) navigate(sectionPath(chosen))
+        }}
+      >
+        {!open && <option value="">Sections</option>}
+        {sections.map((s) => (
+          <option key={s.id} value={s.id}>
+            {s.title}
+          </option>
+        ))}
+      </select>
+    </nav>
   )
 }
 
@@ -92,6 +116,12 @@ function BrandMark() {
       <path d="M4 19L15 25L26 19V22L15 28L4 22Z" fill="currentColor" />
     </svg>
   )
+}
+
+/** A technical Section's sidebar offers the next technical Section across, as docs/Design offers Tech Stack and System Design. */
+function otherSection(sections: readonly Section[], section: Section) {
+  if (section.kind !== 'technical') return null
+  return sections.find((s) => s.kind === 'technical' && s.id !== section.id) ?? null
 }
 
 function shellClass(withSidebar: boolean, sidebarHidden: boolean) {

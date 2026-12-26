@@ -124,7 +124,7 @@ spec:
     {
       id: 'k8s-net-why-service',
       prompt: 'Why call a Service instead of a pod’s IP?',
-      options: ['Pod IPs change on every restart; a Service gives a stable IP and name', 'Pod IPs are private', 'Services are faster', 'Pods have no IP'],
+      options: ['Pod IPs are private', 'Pod IPs change on every restart; a Service gives a stable IP and name', 'Pods have no IP', 'Services are faster'],
       answer: 'Pod IPs change on every restart; a Service gives a stable IP and name',
       explanation: 'Never hard-code a pod’s IP.',
       stepId: 'request-path',
@@ -132,7 +132,7 @@ spec:
     {
       id: 'k8s-net-clusterip',
       prompt: 'Which Service type is reachable only inside the cluster?',
-      options: ['ClusterIP', 'LoadBalancer', 'NodePort', 'ExternalName'],
+      options: ['LoadBalancer', 'ExternalName', 'NodePort', 'ClusterIP'],
       answer: 'ClusterIP',
       explanation: 'It is the default, for service-to-service calls.',
       stepId: 'service-types',
@@ -140,7 +140,7 @@ spec:
     {
       id: 'k8s-net-headless',
       prompt: 'What does a headless Service (clusterIP: None) return from DNS?',
-      options: ['Each pod’s IP', 'One virtual IP', 'The node’s IP', 'Nothing'],
+      options: ['One virtual IP', 'Each pod’s IP', 'Nothing', 'The node’s IP'],
       answer: 'Each pod’s IP',
       explanation: 'StatefulSets and client-side load balancing use it.',
       stepId: 'service-types',
@@ -148,7 +148,7 @@ spec:
     {
       id: 'k8s-net-ready',
       prompt: 'Which pods behind a Service receive traffic?',
-      options: ['Only those passing their readiness probe', 'All running pods', 'Only the newest', 'Only those on the same node'],
+      options: ['Only those passing their readiness probe', 'Only those on the same node', 'All running pods', 'Only the newest'],
       answer: 'Only those passing their readiness probe',
       explanation: 'EndpointSlices track the ready backends.',
       stepId: 'service-types',
@@ -156,7 +156,7 @@ spec:
     {
       id: 'k8s-net-dns',
       prompt: 'From namespace web, how do you call the orders-api Service in namespace shop?',
-      options: ['orders-api.shop', 'orders-api', 'shop/orders-api', 'localhost/orders-api'],
+      options: ['shop/orders-api', 'orders-api.shop', 'localhost/orders-api', 'orders-api'],
       answer: 'orders-api.shop',
       explanation: 'Plain orders-api works only within the same namespace.',
       stepId: 'service-yaml',
@@ -164,7 +164,7 @@ spec:
     {
       id: 'k8s-net-gateway',
       prompt: 'What does the Gateway API offer over Ingress?',
-      options: ['Role-oriented resources with header matching and weighted splits built in', 'Faster pods', 'No need for a controller', 'TCP only'],
+      options: ['No need for a controller', 'Role-oriented resources with header matching and weighted splits built in', 'TCP only', 'Faster pods'],
       answer: 'Role-oriented resources with header matching and weighted splits built in',
       explanation: 'Ingress relies on controller-specific annotations.',
       stepId: 'ingress-gateway',
@@ -172,7 +172,7 @@ spec:
     {
       id: 'k8s-net-canary',
       prompt: 'How do you send 10% of traffic to a canary with the Gateway API?',
-      options: ['Weighted backendRefs on an HTTPRoute', 'Run 10% more pods', 'A NodePort', 'An init container'],
+      options: ['Run 10% more pods', 'Weighted backendRefs on an HTTPRoute', 'A NodePort', 'An init container'],
       answer: 'Weighted backendRefs on an HTTPRoute',
       explanation: 'Weights of 90 and 10 split the traffic.',
       stepId: 'httproute',
