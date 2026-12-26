@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { answer, answerAll, currentPrompt, next } from '../../test/questionBank'
-import { renderApp } from '../../test/renderApp'
+import { renderApp, sidebar } from '../../test/renderApp'
 
 const cachingBank = '/system-design/caching/question-bank'
 const javascriptBank = '/tech-stack/javascript/question-bank'
@@ -20,9 +20,9 @@ async function collectPrompts(user: Parameters<typeof answer>[0], answers: strin
 describe('Getting to a Module Question Bank', () => {
   it('is offered in the sidebar', async () => {
     const { user } = renderApp('/system-design/caching/eviction/1')
-    const sidebar = screen.getByRole('navigation', { name: 'Topics' })
+    const nav = sidebar()
 
-    await user.click(within(sidebar).getByRole('link', { name: 'Caching: Module Question Bank' }))
+    await user.click(within(nav).getByRole('link', { name: 'Caching: Module Question Bank' }))
 
     expect(window.location.hash).toBe(`#${cachingBank}`)
     expect(screen.getByRole('heading', { level: 1, name: 'Caching: Question Bank' })).toBeInTheDocument()

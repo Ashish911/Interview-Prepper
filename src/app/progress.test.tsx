@@ -1,10 +1,9 @@
 import { act, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { closures, fakeCatalogue, promises } from '../../test/fakeCatalogue'
-import { renderApp } from '../../test/renderApp'
+import { renderApp, sidebar } from '../../test/renderApp'
 import type { Catalogue, TechnicalTopic } from '../catalogue/types'
 
-const sidebar = () => screen.getByRole('navigation', { name: 'Topics' })
 /** A Topic's own link in the sidebar, whether or not it is marked completed. */
 const topicLink = (title: string) =>
   within(sidebar()).getByRole('link', { name: new RegExp(`^${title}( \\(completed\\))?$`) })

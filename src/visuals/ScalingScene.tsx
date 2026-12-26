@@ -145,9 +145,10 @@ class Stage extends StageLogic<{ readonly step: number }> {
   }
 }
 
-function ScalingScene({ step }: VisualProps) {
-  return <Stage step={Math.max(1, STEP_IDS.indexOf(step.id as (typeof STEP_IDS)[number]) + 1)} />
-}
-
 /** The Scaling Fundamentals scene, for all seven of its Steps. */
-export const scalingScene: Visual = Object.assign(ScalingScene, { stepIds: STEP_IDS })
+export const scalingScene: Visual = Object.assign(
+  function ScalingScene({ step }: VisualProps) {
+    return <Stage step={Math.max(1, STEP_IDS.indexOf(step.id as (typeof STEP_IDS)[number]) + 1)} />
+  },
+  { stepIds: STEP_IDS },
+)

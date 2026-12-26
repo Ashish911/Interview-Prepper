@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { App } from '../src/app/App'
 import type { Catalogue } from '../src/catalogue/types'
@@ -32,3 +32,6 @@ export function renderApp(route = '/', options: RenderAppOptions = {}) {
     },
   }
 }
+
+/** The sidebar: the navigation that lists the open Section's Topics. */
+export const sidebar = () => screen.getByRole('navigation', { name: 'Topics' })
