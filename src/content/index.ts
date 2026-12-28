@@ -14,9 +14,14 @@ import { authenticationModule as securityAuthenticationModule } from './security
 import { browserSecurityModule } from './security/browser-security'
 import { injectionModule } from './security/injection'
 import { accessControlModule } from './security/access-control'
+import { aiSecurityModule } from './security/ai-security'
+import { cloudAndContainersModule } from './security/cloud-and-containers'
 import { cryptographyModule } from './security/cryptography'
+import { detectAndRespondModule } from './security/detect-and-respond'
 import { mindsetModule } from './security/mindset'
+import { privacyModule } from './security/privacy'
 import { serverSideAttacksModule } from './security/server-side-attacks'
+import { supplyChainModule } from './security/supply-chain'
 import { apiCommunicationModule } from './system-design/api-communication'
 import { authenticationModule } from './system-design/authentication'
 import { authorizationModule } from './system-design/authorization'
@@ -155,6 +160,11 @@ const security: Section = {
     accessControlModule,
     cryptographyModule,
     serverSideAttacksModule,
+    supplyChainModule,
+    cloudAndContainersModule,
+    aiSecurityModule,
+    privacyModule,
+    detectAndRespondModule,
   ].map(pictured),
 }
 
