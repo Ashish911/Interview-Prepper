@@ -2,11 +2,16 @@ import type { CSSProperties } from 'react'
 import type { Bag } from '../../visuals/scene/engine'
 import { InterviewerLogic } from './interviewerLogic'
 
+/** Presence's looks for the interviewer, as the design's LOOK lists them. */
+export type Look = 'layers' | 'bars' | 'rings' | 'drops' | 'dots' | 'face'
+
+/** What the interviewer is doing: waiting, asking (speaking), hearing you, or thinking. */
+export type Mood = 'wait' | 'ask' | 'hear' | 'think'
+
 export interface InterviewerProps {
-  /** Which of Presence's looks: layers, bars, rings, drops, dots or face. */
-  readonly kind?: string
-  /** wait, ask (speaking), hear (listening to you) or think. */
-  readonly mode?: string
+  readonly kind?: Look
+  readonly mode?: Mood
+  /** 'dark' draws it for night mode; anything else for day. */
   readonly theme?: string
   /** How loud the voice is right now, 0 to 1, or null to let Presence make one up. */
   readonly level?: (mode: string) => number | null

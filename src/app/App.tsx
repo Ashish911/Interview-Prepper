@@ -90,7 +90,7 @@ function ViewContent({ view, catalogue }: { view: View; catalogue: Catalogue }) 
     case 'room': {
       const { section, at } = view
       const Room = section.room
-      return Room ? <Room section={section} stories={catalogue.stories} at={at} onMove={(to) => navigate(roomPath(section, to))} /> : null
+      return Room ? <Room section={section} stories={catalogue.stories} at={at} onMove={(to, corrected) => navigate(roomPath(section, to), { replace: corrected })} /> : null
     }
     case 'module-bank':
       return (

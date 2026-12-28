@@ -11,7 +11,7 @@ export interface Catalogue {
   readonly stories: readonly Story[]
 }
 
-/** Tech Stack and System Design group their Topics into Modules. */
+/** Tech Stack, System Design and AI group their Topics into Modules. */
 export interface TechnicalSection {
   readonly kind: 'technical'
   readonly id: string
@@ -41,8 +41,12 @@ export interface RoomProps {
   readonly stories: readonly Story[]
   /** The part of the room to show: '' (the lobby), `<topic>/<step>`, `methods/<method>`, `stories/<story>`, `review` or `interview`. */
   readonly at: string
-  /** The room moved by itself, e.g. to the next Step: the address follows. */
-  readonly onMove: (at: string) => void
+  /**
+   * The room moved by itself, e.g. to the next Step: the address follows. With
+   * `corrected`, the room only filled in or fixed the address it was opened at
+   * (`methods` to `methods/star`), so the address is replaced, not added to history.
+   */
+  readonly onMove: (at: string, corrected?: boolean) => void
 }
 
 export type Section = TechnicalSection | BehaviouralSection
@@ -98,7 +102,7 @@ interface TopicBase {
   readonly steps: readonly Step[]
 }
 
-/** A Tech Stack or System Design Topic: has Questions, never Stories. */
+/** A Tech Stack, System Design or AI Topic: has Questions, never Stories. */
 export interface TechnicalTopic extends TopicBase {
   readonly kind: 'technical'
   readonly questions: readonly Question[]

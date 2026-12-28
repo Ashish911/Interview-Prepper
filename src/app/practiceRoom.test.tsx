@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fakeCatalogue, tellMeAboutYourself } from '../../test/fakeCatalogue'
 import { renderApp } from '../../test/renderApp'
+import { voice } from '../../test/voices'
 import type { BehaviouralSection, Catalogue } from '../catalogue/types'
 import { behavioural, stories } from '../content/behavioural'
 
@@ -85,7 +86,6 @@ describe('The Practice Room', () => {
   })
 
   describe('speaks only in a voice on this computer, or one you chose', () => {
-    const voice = (name: string, localService: boolean) => ({ name, lang: 'en-AU', voiceURI: name, localService, default: false })
     function withVoices(voices: ReturnType<typeof voice>[]) {
       const speak = vi.fn()
       vi.stubGlobal('SpeechSynthesisUtterance', class {
@@ -100,7 +100,7 @@ describe('The Practice Room', () => {
     afterEach(() => vi.unstubAllGlobals())
 
     it.each([
-      ['only online voices', [voice('Microsoft Natasha Online (Natural)', false)]],
+      ['only online voices', [voice('Microsoft Natasha Online (Natural)', 'en-AU', false)]],
       ['no voices yet', []],
     ])('stays silent with %s, since the browser’s default may be online', async (_, voices) => {
       const speak = withVoices(voices)
@@ -112,13 +112,75 @@ describe('The Practice Room', () => {
     })
 
     it('speaks in the computer’s own voice', async () => {
-      const speak = withVoices([voice('Karen (Premium)', true), voice('Microsoft Natasha Online (Natural)', false)])
+      const speak = withVoices([voice('Karen (Premium)'), voice('Microsoft Natasha Online (Natural)', 'en-AU', false)])
       const { user } = renderApp('/behavioural', { catalogue })
 
       await user.click(within(main()).getByRole('button', { name: 'Hear the question' }))
       expect(speak).toHaveBeenCalledOnce()
       expect(speak.mock.calls[0][0].voice.name).toBe('Karen (Premium)')
     })
+  })
+
+  describe('switches the microphone on only while you want it', () => {
+    /** A microphone the browser grants only when the test says so. */
+    function slowMicrophone() {
+      const stops: (() => void)[] = []
+      const grants: (() => void)[] = []
+      const getUserMedia = vi.fn(
+        () =>
+          new Promise<MediaStream>((resolve) => {
+            const stop = vi.fn()
+            stops.push(stop)
+            const track = { stop, kind: 'audio' }
+            grants.push(() => resolve({ getTracks: () => [track], getVideoTracks: () => [], getAudioTracks: () => [track] } as unknown as MediaStream))
+          }),
+      )
+      vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { mediaDevices: { getUserMedia } }))
+      return { getUserMedia, stops, grant: async () => grants.shift()?.() }
+    }
+    afterEach(() => vi.unstubAllGlobals())
+
+    it('asks once, however often you press while the browser is still asking', async () => {
+      const mic = slowMicrophone()
+      const { user } = renderApp('/behavioural', { catalogue })
+
+      await user.click(within(main()).getByRole('button', { name: 'Voice only' }))
+      await user.click(within(main()).getByRole('button', { name: 'Check microphone' }))
+      await user.click(within(main()).getByRole('button', { name: 'Check microphone' }))
+      await mic.grant()
+
+      expect(await within(main()).findByRole('button', { name: 'Switch off' })).toBeInTheDocument()
+      expect(mic.getUserMedia).toHaveBeenCalledOnce()
+    })
+
+    it('switches a late answer straight off when you’ve left the lobby', async () => {
+      const mic = slowMicrophone()
+      const { user } = renderApp('/behavioural', { catalogue })
+
+      await user.click(within(main()).getByRole('button', { name: 'Voice only' }))
+      await user.click(within(main()).getByRole('button', { name: 'Check microphone' }))
+      await user.click(within(sidebar()).getByRole('link', { name: 'Ways to answer' }))
+      await mic.grant()
+
+      await vi.waitFor(() => expect(mic.stops[0]).toHaveBeenCalled())
+    })
+  })
+
+  it('adds one page to history for the ways to answer, so Back leaves them', async () => {
+    const { user } = renderApp('/behavioural/conflict/2', { catalogue })
+    const before = window.history.length
+
+    await user.click(within(sidebar()).getByRole('link', { name: 'Ways to answer' }))
+
+    expect(window.location.hash).toBe('#/behavioural/methods/star')
+    expect(window.history.length).toBe(before + 1)
+  })
+
+  it('opens the first way to answer for a method it doesn’t have', () => {
+    renderApp('/behavioural/methods/constructor', { catalogue })
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Ways to answer' })).toBeInTheDocument()
+    expect(window.location.hash).toBe('#/behavioural/methods/star')
   })
 
   it('shows its example review, with notes on the answer', () => {

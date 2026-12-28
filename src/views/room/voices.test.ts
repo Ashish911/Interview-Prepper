@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { pickVoice, rankVoices, voiceLabel, type Voice } from './voices'
-
-const voice = (name: string, lang: string, localService = true): Voice => ({ name, lang, voiceURI: name, localService })
+import { voice } from '../../../test/voices'
+import { pickVoice, rankVoices, voiceLabel } from './voices'
 
 const chrome = [
   voice('Albert', 'en-US'),
@@ -44,6 +43,10 @@ describe('The interviewer’s voice', () => {
     expect(pickVoice(chrome, 'Daniel', 'warm')?.name).toBe('Daniel')
     expect(pickVoice(chrome, 'Somebody gone', 'warm')?.name).toBe('Karen')
     expect(pickVoice([], undefined, 'warm')).toBeNull()
+  })
+
+  it('stays silent rather than read English in a voice for another language', () => {
+    expect(pickVoice([voice('Thomas', 'fr-FR'), voice('Anna', 'de-DE')], undefined, 'warm')).toBeNull()
   })
 
   it('names a voice without its vendor’s long tail', () => {

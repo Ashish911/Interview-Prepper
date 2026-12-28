@@ -28,8 +28,14 @@ export function useHashPath(): string {
   return useSyncExternalStore(subscribe, currentPath)
 }
 
-export function navigate(path: string) {
+/**
+ * Goes to `path`. With `replace`, the current history entry becomes `path`
+ * instead of a new one being added, for a page that only corrects the address
+ * it was opened at, so Back doesn't land on the address it corrected.
+ */
+export function navigate(path: string, { replace = false } = {}) {
   if (currentPath() === path) return
-  window.location.hash = path
+  if (replace) window.history.replaceState(window.history.state, '', `#${path}`)
+  else window.location.hash = path
   for (const listener of listeners) listener()
 }

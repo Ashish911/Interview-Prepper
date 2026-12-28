@@ -3,10 +3,14 @@
  * design's: a live wave of your voice, and a short test recording to watch
  * or listen to before the interview. Like the answers, a test recording lives
  * only in memory, as long as the tab, and you can download it.
+ *
+ * The recording types, bitrate, file ending and wave colour repeat the
+ * design's own (roomLogic.ts's talk() and done()) on purpose: that file is
+ * generated verbatim and can't import these, so they record the same way.
  */
 
 /** A recording's type, in the order the design tries them. */
-export function recordingType(video: boolean): string {
+function recordingType(video: boolean): string {
   if (typeof MediaRecorder === 'undefined') return ''
   const types = video
     ? ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4']
@@ -14,7 +18,7 @@ export function recordingType(video: boolean): string {
   return types.find((t) => MediaRecorder.isTypeSupported(t)) ?? ''
 }
 
-/** A recording of `stream` for `ms`, or null when this browser can't record. */
+/** A recording of `stream` for `ms`, or null when this browser can't record or the recorder fails. */
 export function recordClip(stream: MediaStream, video: boolean, ms: number): Promise<Blob | null> {
   if (typeof MediaRecorder === 'undefined') return Promise.resolve(null)
   const withVideo = video && stream.getVideoTracks().length > 0
@@ -32,7 +36,14 @@ export function recordClip(stream: MediaStream, video: boolean, ms: number): Pro
       if (e.data.size) chunks.push(e.data)
     }
     rec.onstop = () => done(chunks.length ? new Blob(chunks, { type: rec.mimeType || type }) : null)
-    rec.start(250)
+    rec.onerror = () => done(null)
+    try {
+      rec.start(250)
+    } catch {
+      // The stream's tracks have ended, say.
+      done(null)
+      return
+    }
     setTimeout(() => {
       if (rec.state !== 'inactive') rec.stop()
     }, ms)

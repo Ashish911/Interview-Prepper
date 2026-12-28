@@ -35,13 +35,13 @@ const english = (v: Voice) => /^en/i.test(v.lang)
 export const online = (v: Voice) => !v.localService || ONLINE.test(v.name)
 
 /** How human a voice sounds, roughly: higher is better. */
-export function naturalness(v: Voice): number {
+function naturalness(v: Voice): number {
   if (ROBOT.test(v.name)) return -5
   return HUMAN.test(v.name) ? 4 : 0
 }
 
-/** A voice on this computer that sounds like a person. */
-export const sounds = (v: Voice) => !online(v) && naturalness(v) > 0
+/** Whether a voice is on this computer and sounds like a person. */
+export const soundsHuman = (v: Voice) => !online(v) && naturalness(v) > 0
 
 /** The English voices, the most human-sounding first, then Australian, British and the rest. */
 export function rankVoices<V extends Voice>(voices: readonly V[]): V[] {
@@ -64,7 +64,8 @@ export function pickVoice<V extends Voice>(voices: readonly V[], chosen: string 
   const like = tone === 'direct' ? MALE : FEMALE
   const fits = (v: Voice) => like.test(v.name) && !(tone === 'direct' && FEMALE.test(v.name))
   const best = ranked[0]
-  if (!best) return local[0] ?? null
+  // No English voice on this computer: silence beats English read by, say, a French voice.
+  if (!best) return null
   // A voice that fits the interviewer, unless it sounds a lot less human than the best one.
   return ranked.find((v) => fits(v) && naturalness(v) >= naturalness(best) - 1) ?? best
 }

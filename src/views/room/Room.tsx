@@ -8,7 +8,8 @@ import { Interviewer } from './Interviewer'
 import { WAVE_LENGTH, drawWave, extensionOf, recordClip } from './media'
 import { BehaviouralLogic } from './roomLogic'
 import type { RoomDesign, RoomStory } from './types'
-import { online, pickVoice, rankVoices, sounds, voiceLabel } from './voices'
+import { KEPT, visit } from './visit'
+import { online, pickVoice, rankVoices, soundsHuman, voiceLabel } from './voices'
 
 /** What the room needs from its content beyond the Section's Topics and the Stories. */
 export type RoomExtras = Pick<RoomDesign, 'methods' | 'answers' | 'openers'>
@@ -22,15 +23,6 @@ const LETTER: Readonly<Record<StoryPiece, string>> = {
   result: 'R',
   learning: 'L',
 }
-
-/**
- * What the room keeps for the rest of the visit, in memory only: your
- * recordings, the Stories you wrote here, your tries and your settings. The
- * design kept these in browser storage; here only the progress store may write
- * there, so they last until the tab closes (or the page reloads).
- */
-const visit: { takes: Bag[]; kept: Bag } = { takes: [], kept: {} }
-const KEPT = ['mine', 'runs', 'who', 'look', 'voice', 'mode', 'num', 'think', 'back', 'sr'] as const
 
 /** How long the test recording before the interview runs. */
 const TEST_MS = 5000
@@ -50,6 +42,15 @@ function addressOf(a: Bag): string {
   if (a.v === 'review') return 'review'
   if (a.v === 'call') return 'interview'
   return ''
+}
+
+/**
+ * An address with a method the room doesn't have (a typo, or a name every
+ * object has, like `constructor`) shows the first method instead.
+ */
+function known(at: string, methods: RoomExtras['methods']): string {
+  const [a, b] = at.split('/')
+  return a === 'methods' && b && !Object.hasOwn(methods, b) ? 'methods' : at
 }
 
 /** The design's address for where the room opens (its `open` prop). */
@@ -88,6 +89,9 @@ class Room extends BehaviouralLogic<PracticeRoomProps & { readonly open: string 
     for (const k of KEPT) visit.kept[k] = s[k]
   }
 
+  /** Set when the room is handed an address, until its first update shows whether it corrected it. */
+  handed = true
+
   componentDidMount() {
     super.componentDidMount()
     if (visit.takes.length) this.setState({ takes: visit.takes })
@@ -98,32 +102,70 @@ class Room extends BehaviouralLogic<PracticeRoomProps & { readonly open: string 
 
   voicesArrived = () => this.forceUpdate()
 
-  /** The interviewer's voice: yours if you chose one, else the most human-sounding on this computer (voices.ts). */
-  voice(who: string) {
-    return pickVoice<SpeechSynthesisVoice>(this.logic.voices ?? [], (this.state as Bag).voice, who)
+  /** This browser's voices, as the design's logic last listed them (in its own `voices` field). */
+  get browserVoices(): SpeechSynthesisVoice[] {
+    return this.logic.voices ?? []
+  }
+
+  /** The interviewer's voice for a tone: yours if you chose one, else the most human-sounding on this computer (voices.ts). */
+  voice(tone: string) {
+    return pickVoice(this.browserVoices, (this.state as Bag).voice, tone)
   }
 
   /**
    * Speaks only in a voice the room picked or you chose. With none (no voice on
    * this computer, or the list still loading), the browser would use its own
-   * default, which may be online, so the interviewer stays silent instead and
-   * the words show as text for as long as they'd take to say, as the design
-   * does without speech. Unlike the design's, this isn't for good: voices that
+   * default, which may be online, so the interviewer stays silent instead: the
+   * design's own path without speech, which shows the words for as long as
+   * they'd take to say. The design then stays silent for good; here voices that
    * arrive later are used.
    */
-  speak(text: string, who: string, end?: () => void) {
-    if (typeof window.speechSynthesis === 'undefined' || this.voice(who)) return super.speak(text, who, end)
+  speak(text: string, tone: string, end?: () => void) {
+    if (typeof window.speechSynthesis === 'undefined' || this.voice(tone)) return super.speak(text, tone, end)
     const logic = this.logic
-    const id = (logic.say_ = (logic.say_ || 0) + 1 + Math.random())
-    clearTimeout(logic.ft)
+    const silent = logic.noVoice
+    logic.noVoice = true
     try {
-      window.speechSynthesis.cancel()
-    } catch {
-      // nothing to cancel
+      return super.speak(text, tone, end)
+    } finally {
+      logic.noVoice = silent
     }
-    logic.ft = setTimeout(() => {
-      if (logic.up && logic.say_ === id) end?.()
-    }, (logic.cnt(text) / 2.5) * 1000 + 300)
+  }
+
+  /**
+   * The design's drop() switches the camera and microphone off. Counting them
+   * tells getMedia() when one happened while the browser was still asking.
+   */
+  drops = 0
+  drop() {
+    this.drops++
+    super.drop()
+  }
+
+  /** The camera and microphone request under way, so a second one waits for it. */
+  asking: Promise<boolean> | null = null
+
+  /**
+   * The design's getMedia(), one request at a time: a second click while the
+   * browser is still asking would leave the first camera on with nothing to
+   * stop it. And when you switch off, change mode or leave the lobby before the
+   * browser answers, the late camera is switched straight off again.
+   */
+  async getMedia(mode: string): Promise<boolean> {
+    while (this.asking) await this.asking
+    const asked: Promise<boolean> = super.getMedia(mode)
+    const drops = this.drops
+    this.asking = asked
+    try {
+      const on = await asked
+      if (on && this.drops !== drops) {
+        this.drop()
+        return false
+      }
+      return on
+    } finally {
+      this.asking = null
+    }
   }
 
   /** You chose a voice: the interviewer says hello in it. */
@@ -134,7 +176,7 @@ class Room extends BehaviouralLogic<PracticeRoomProps & { readonly open: string 
     const s = this.state as Bag
     this.setState({ voice: e.target.value, talkFace: true }, () => {
       this.kept()
-      logic.speak(logic.WHO[s.who].hi + 'This is how I’ll sound.', s.who, () => this.setState({ talkFace: false }))
+      this.speak(logic.WHO[s.who].hi + 'This is how I’ll sound.', s.who, () => this.setState({ talkFace: false }))
     })
   }
 
@@ -167,10 +209,15 @@ class Room extends BehaviouralLogic<PracticeRoomProps & { readonly open: string 
     logic.quiet()
     this.dropClip()
     this.setState({ testing: true })
-    const blob = await recordClip(logic.stream, s.mode === 'video', TEST_MS)
-    if (!logic.up) return
-    const clip = blob && { url: URL.createObjectURL(blob), video: /^video/.test(blob.type), ext: extensionOf(blob.type) }
-    this.setState({ testing: false, clip, err: '' })
+    let clip: Bag | null = null
+    try {
+      const blob = await recordClip(logic.stream, s.mode === 'video', TEST_MS)
+      if (blob) clip = { url: URL.createObjectURL(blob), video: /^video/.test(blob.type), ext: extensionOf(blob.type) }
+    } catch {
+      // The recorder failed (the camera was unplugged, say): no clip, and the button works again.
+    } finally {
+      if (logic.up) this.setState({ testing: false, clip })
+    }
   }
 
   dropClip() {
@@ -179,16 +226,22 @@ class Room extends BehaviouralLogic<PracticeRoomProps & { readonly open: string 
     this.setState({ clip: null })
   }
 
-  componentDidUpdate(prev: Readonly<PracticeRoomProps>) {
+  componentDidUpdate(prev: Readonly<PracticeRoomProps>, was: Bag) {
     // Back, Forward or a link moved the room: change the view, and leave the recordings alone.
     if (prev.at !== this.props.at && this.props.at !== addressOf(this.logic.at())) {
+      this.handed = true
       this.to(this.props.at)
       return
     }
+    const s = this.state as Bag
+    // A test recording belongs to the way you answer it was made in.
+    if (s.clip && was.mode !== s.mode) this.dropClip()
     const a = this.logic.at()
-    if (a.v === 'call' && !(this.state as Bag).c) return
+    if (a.v === 'call' && !s.c) return
     const here = addressOf(a)
-    if (here !== this.props.at) this.props.onMove(here)
+    // The address the room was handed, filled in (`methods` to `methods/star`) or corrected, replaces it in history.
+    if (here !== this.props.at) this.props.onMove(here, this.handed)
+    this.handed = false
     this.report()
   }
 
@@ -203,7 +256,11 @@ class Room extends BehaviouralLogic<PracticeRoomProps & { readonly open: string 
       }
     }
     const s = this.state as Bag
-    visit.takes = (logic.sess && s.c ? logic.sess : s.takes).filter((t: Bag) => t.url)
+    // Leaving mid-interview keeps this interview's answers; the earlier ones, as finishing it would, are let go.
+    const kept: Bag[] = (logic.sess && s.c ? logic.sess : s.takes).filter((t: Bag) => t.url)
+    for (const t of s.takes as Bag[]) if (t.url && !kept.includes(t)) URL.revokeObjectURL(t.url)
+    visit.takes = kept
+    // The design's cleanup revokes every answer in state, so none of the kept ones are left there.
     s.takes = []
     if (s.clip) URL.revokeObjectURL(s.clip.url)
     cancelAnimationFrame(this.waveFrame)
@@ -221,7 +278,7 @@ class Room extends BehaviouralLogic<PracticeRoomProps & { readonly open: string 
 
   /** Opens the part of the room an address names (the design's interview().to()). */
   to(at: string) {
-    const [a, b] = at.split('/')
+    const [a, b] = known(at, this.MD).split('/')
     if ((this.state as Bag).c) this.logic.leave()
     this.logic.go(
       a === 'methods'
@@ -244,7 +301,7 @@ class Room extends BehaviouralLogic<PracticeRoomProps & { readonly open: string 
         {clip?.video ? <video className="rm-clip" src={clip.url} controls playsInline aria-label="Your test recording" /> : null}
         {clip && !clip.video ? <audio src={clip.url} controls aria-label="Your test recording" /> : null}
         <div className="rm-row">
-          <button className="bt" type="button" onClick={this.testClip} disabled={!!s.testing || !(this.state as Bag).prime}>
+          <button className="bt" type="button" onClick={this.testClip} disabled={!!s.testing || !s.prime}>
             {s.testing ? 'Recording, say something…' : clip ? 'Record another test' : 'Record a 5-second test'}
           </button>
           {clip ? (
@@ -263,11 +320,11 @@ class Room extends BehaviouralLogic<PracticeRoomProps & { readonly open: string 
   /** The voice the interviewer speaks in, from this browser's voices: the computer's own first, the most human-sounding first. */
   voiceView(s: Bag) {
     if (typeof window.speechSynthesis === 'undefined') return null
-    const voices = rankVoices<SpeechSynthesisVoice>(this.logic.voices ?? [])
+    const voices = rankVoices(this.browserVoices)
     const local = voices.filter((v) => !online(v))
     const remote = voices.filter(online)
     const chosen = voices.find((v) => v.voiceURI === s.voice)
-    const auto = pickVoice<SpeechSynthesisVoice>(this.logic.voices ?? [], undefined, s.who)
+    const auto = pickVoice(this.browserVoices, undefined, s.who)
     const option = (v: SpeechSynthesisVoice) => (
       <option key={v.voiceURI} value={v.voiceURI}>
         {voiceLabel(v)}
@@ -292,7 +349,7 @@ class Room extends BehaviouralLogic<PracticeRoomProps & { readonly open: string 
             This voice is online: everything it reads aloud, your Stories included, is sent to Google or Microsoft to
             be spoken.
           </p>
-        ) : voices.length && !local.some(sounds) ? (
+        ) : voices.length && !local.some(soundsHuman) ? (
           <p className="rm-sm">
             The voices on this computer sound robotic. On a Mac, download a Premium voice in System Settings,
             Accessibility, Spoken Content. Edge’s Natural voices sound best, but they’re online.
@@ -1552,7 +1609,7 @@ export function interviewRoom(extras: RoomExtras) {
         {...props}
         extras={extras}
         theme={theme}
-        open={openOf(props.at)}
+        open={openOf(known(props.at, extras.methods))}
         onStep={(topic, index) => progress.recordStepReached(topic, index)}
       />
     )
