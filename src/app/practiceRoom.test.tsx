@@ -70,6 +70,20 @@ describe('The Practice Room', () => {
     expect(within(main()).getByRole('button', { name: 'Saying no to a date' })).toHaveAttribute('aria-pressed', 'true')
   })
 
+  it('sets up the interview: who asks, in six looks, and how they behave', async () => {
+    const { user } = renderApp('/behavioural', { catalogue })
+
+    const looks = within(main()).getByRole('group', { name: 'Who’s asking?' })
+    expect(within(looks).getAllByRole('button').map((b) => b.textContent)).toEqual(['Layers', 'Bars', 'Rings', 'Drops', 'Dots', 'Face'])
+    await user.click(within(looks).getByRole('button', { name: 'Rings' }))
+    expect(within(looks).getByRole('button', { name: 'Rings' })).toHaveAttribute('aria-pressed', 'true')
+
+    const tone = within(main()).getByRole('group', { name: 'How do they behave?' })
+    await user.click(within(tone).getByRole('button', { name: 'Direct' }))
+    expect(tone).toHaveTextContent('Wants details, and stops you after two minutes.')
+    expect(within(main()).getByRole('img', { name: 'The interviewer, waiting' })).toBeInTheDocument()
+  })
+
   it('shows its example review, with notes on the answer', () => {
     renderApp('/behavioural/review', { catalogue })
 

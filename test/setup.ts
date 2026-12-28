@@ -6,6 +6,9 @@ import { afterEach, beforeEach, vi } from 'vitest'
 // Animations end at once in tests, so leaving elements never linger beside arriving ones.
 MotionGlobalConfig.skipAnimations = true
 
+// jsdom has no canvas to draw on, and says so on every getContext(). Drawings check for null.
+HTMLCanvasElement.prototype.getContext = (() => null) as typeof HTMLCanvasElement.prototype.getContext
+
 beforeEach(() => {
   window.localStorage.clear()
   window.location.hash = ''

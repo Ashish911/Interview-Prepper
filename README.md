@@ -55,7 +55,7 @@ Behavioural Topics and Stories are real experiences, so they must never be deplo
 
 The repo is public, so personal Behavioural content isn't committed either: `docs/source/Behavioural/` (the Behavioural interview masterclass) and `src/content/behavioural/private/` (the Topics built from it) are in `.gitignore`. The Section loads whatever `private/*.ts` this computer has, each exporting `topics` and optionally `stories`, and works without them. Keep a copy of both folders: Git can't bring them back.
 
-The Practice Room records with your camera and microphone only when you start an interview, and keeps the recordings in memory. "Write down what I say" uses the browser's speech recognition, which may send your voice to Google or Apple; it is off unless you switch it on.
+The Practice Room records with your camera and microphone only when you start an interview or a 5-second test recording, and keeps the recordings in memory; each one has a Download button, since closing the tab loses it. The interviewer is the design's 3D Presence (six looks, `src/views/room/presence.ts`) and speaks in one of the browser's own text-to-speech voices: the lobby lists the most human-sounding first (Edge's "Natural" voices, Safari's Premium ones, Chrome's Google ones) and picks the best unless you choose one (`src/views/room/voices.ts`). Online voices (Edge's Natural, Chrome's Google) send the question's text to Microsoft or Google to be spoken; the rest speak on the computer. "Write down what I say" uses the browser's speech recognition, which may send your voice to Google or Apple; it is off unless you switch it on.
 
 ## Adding a Topic
 

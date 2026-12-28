@@ -4,9 +4,11 @@ import { useProgress } from '../../progress/ProgressContext'
 import '../../styles/room.css'
 import '../../styles/room-frame.css'
 import type { Bag } from '../../visuals/scene/engine'
-import { Face } from './Face'
+import { Interviewer } from './Interviewer'
+import { WAVE_LENGTH, drawWave, extensionOf, recordClip } from './media'
 import { BehaviouralLogic } from './roomLogic'
 import type { RoomDesign, RoomStory } from './types'
+import { pickVoice, rankVoices, sounds, voiceLabel } from './voices'
 
 /** What the room needs from its content beyond the Section's Topics and the Stories. */
 export type RoomExtras = Pick<RoomDesign, 'methods' | 'answers' | 'openers'>
@@ -28,7 +30,10 @@ const LETTER: Readonly<Record<StoryPiece, string>> = {
  * there, so they last until the tab closes (or the page reloads).
  */
 const visit: { takes: Bag[]; kept: Bag } = { takes: [], kept: {} }
-const KEPT = ['mine', 'runs', 'who', 'mode', 'num', 'think', 'back', 'sr'] as const
+const KEPT = ['mine', 'runs', 'who', 'look', 'voice', 'mode', 'num', 'think', 'back', 'sr'] as const
+
+/** How long the test recording before the interview runs. */
+const TEST_MS = 5000
 
 interface PracticeRoomProps extends RoomProps {
   readonly extras: RoomExtras
@@ -86,7 +91,69 @@ class Room extends BehaviouralLogic<PracticeRoomProps & { readonly open: string 
   componentDidMount() {
     super.componentDidMount()
     if (visit.takes.length) this.setState({ takes: visit.takes })
+    // Browsers list their voices late, so the voice list fills in when they arrive.
+    window.speechSynthesis?.addEventListener?.('voiceschanged', this.voicesArrived)
     this.report()
+  }
+
+  voicesArrived = () => this.forceUpdate()
+
+  /** The interviewer's voice: yours if you chose one, else the most human-sounding (voices.ts). */
+  voice(who: string) {
+    return pickVoice<SpeechSynthesisVoice>(this.logic.voices ?? [], (this.state as Bag).voice, who)
+  }
+
+  /** You chose a voice: the interviewer says hello in it. */
+  setVoice = (e: { target: { value: string } }) => {
+    const logic = this.logic
+    logic.quiet()
+    logic.noVoice = false
+    const s = this.state as Bag
+    this.setState({ voice: e.target.value, talkFace: true }, () => {
+      this.kept()
+      logic.speak(logic.WHO[s.who].hi + 'This is how I’ll sound.', s.who, () => this.setState({ talkFace: false }))
+    })
+  }
+
+  /** Your voice as it comes in, drawn while the microphone is on and the camera isn't. */
+  heard: number[] = []
+  waveFrame = 0
+  meRef = (el: HTMLCanvasElement | null) => {
+    cancelAnimationFrame(this.waveFrame)
+    this.heard = []
+    if (!el) return
+    let last = 0
+    const draw = (now: number) => {
+      if (!el.isConnected) return
+      if (now - last > 40) {
+        last = now
+        this.heard.push(this.logic.level())
+        if (this.heard.length > WAVE_LENGTH) this.heard.shift()
+        drawWave(el, this.heard)
+      }
+      this.waveFrame = requestAnimationFrame(draw)
+    }
+    this.waveFrame = requestAnimationFrame(draw)
+  }
+
+  /** Records a few seconds, so you can see and hear how you come across before you start. */
+  testClip = async () => {
+    const logic = this.logic
+    const s = this.state as Bag
+    if (s.testing || !logic.stream) return
+    logic.quiet()
+    this.dropClip()
+    this.setState({ testing: true })
+    const blob = await recordClip(logic.stream, s.mode === 'video', TEST_MS)
+    if (!logic.up) return
+    const clip = blob && { url: URL.createObjectURL(blob), video: /^video/.test(blob.type), ext: extensionOf(blob.type) }
+    this.setState({ testing: false, clip, err: '' })
+  }
+
+  dropClip() {
+    const clip = (this.state as Bag).clip
+    if (clip) URL.revokeObjectURL(clip.url)
+    this.setState({ clip: null })
   }
 
   componentDidUpdate(prev: Readonly<PracticeRoomProps>) {
@@ -115,6 +182,9 @@ class Room extends BehaviouralLogic<PracticeRoomProps & { readonly open: string 
     const s = this.state as Bag
     visit.takes = (logic.sess && s.c ? logic.sess : s.takes).filter((t: Bag) => t.url)
     s.takes = []
+    if (s.clip) URL.revokeObjectURL(s.clip.url)
+    cancelAnimationFrame(this.waveFrame)
+    window.speechSynthesis?.removeEventListener?.('voiceschanged', this.voicesArrived)
     super.componentWillUnmount()
   }
 
@@ -143,8 +213,69 @@ class Room extends BehaviouralLogic<PracticeRoomProps & { readonly open: string 
     )
   }
 
+  /** The test recording: record a few seconds, then watch or listen, and download it if you like. */
+  testView(s: Bag) {
+    const clip = s.clip
+    return (
+      <div className="rm-test">
+        {clip?.video ? <video className="rm-clip" src={clip.url} controls playsInline aria-label="Your test recording" /> : null}
+        {clip && !clip.video ? <audio src={clip.url} controls aria-label="Your test recording" /> : null}
+        <div className="rm-row">
+          <button className="bt" type="button" onClick={this.testClip} disabled={!!s.testing || !(this.state as Bag).prime}>
+            {s.testing ? 'Recording, say something…' : clip ? 'Record another test' : 'Record a 5-second test'}
+          </button>
+          {clip ? (
+            <a className="bt rv-dl" href={clip.url} download={'test-recording.' + clip.ext}>
+              Download
+            </a>
+          ) : null}
+        </div>
+        <p className="rm-sm">
+          {clip ? 'Only on this tab: it’s gone when you close it.' : 'Check how you look and sound before you start.'}
+        </p>
+      </div>
+    )
+  }
+
+  /** The voice the interviewer speaks in, from this browser's voices, the most human-sounding first. */
+  voiceView(s: Bag) {
+    if (typeof window.speechSynthesis === 'undefined') return null
+    const voices = rankVoices<SpeechSynthesisVoice>(this.logic.voices ?? [])
+    const human = voices.filter(sounds)
+    const rest = voices.filter((v) => !sounds(v))
+    const auto = pickVoice<SpeechSynthesisVoice>(this.logic.voices ?? [], undefined, s.who)
+    const option = (v: SpeechSynthesisVoice) => (
+      <option key={v.voiceURI} value={v.voiceURI}>
+        {voiceLabel(v)}
+      </option>
+    )
+    return (
+      <>
+        <label className="rm-sel rm-vc">
+          <span>
+            Voice
+          </span>
+          <select value={voices.some((v) => v.voiceURI === s.voice) ? s.voice : ''} onChange={this.setVoice}>
+            <option value="">
+              {auto ? `The most natural (${voiceLabel(auto)})` : 'The most natural'}
+            </option>
+            {human.length ? <optgroup label="Sound most like a person">{human.map(option)}</optgroup> : null}
+            {rest.length ? <optgroup label="Other voices">{rest.map(option)}</optgroup> : null}
+          </select>
+        </label>
+        {voices.length && !human.length ? (
+          <p className="rm-sm">
+            This browser’s voices sound robotic. Edge has natural ones, and on a Mac you can download a Premium voice in
+            System Settings, Accessibility, Spoken Content.
+          </p>
+        ) : null}
+      </>
+    )
+  }
+
   render() {
     const r = this.renderVals() as Bag
+    const st = this.state as Bag
     return (
       <div className={r.root} data-theme={this.props.theme} data-accent="blue">
       <div className="bd">
@@ -163,9 +294,9 @@ class Room extends BehaviouralLogic<PracticeRoomProps & { readonly open: string 
               <section className="rm-lob" aria-label="Set up your interview">
                 <div className="rm-stage">
                   <div className="rm-tile">
-                    <Face who={r.who} mood={r.lobMood} theme={r.theme} />
+                    <Interviewer kind={r.look} mode={r.lobMood} theme={r.theme} level={r.faceLevel} grab={r.grab} />
                     <span className="rm-tag">
-                      {r.whoN}
+                      Interviewer
                       <small>
                         {r.whoR}
                       </small>
@@ -242,7 +373,7 @@ class Room extends BehaviouralLogic<PracticeRoomProps & { readonly open: string 
                         <video className="rm-cam" ref={r.camRef} aria-label="Your camera" />
                       </>
                     ) : null}
-                    {r.camOff ? (
+                    {r.camOff && !r.lvOn ? (
                       <>
                         <svg className="rm-you" viewBox="0 0 160 100" aria-hidden="true">
                           <circle cx="80" cy="42" r="18" />
@@ -250,7 +381,11 @@ class Room extends BehaviouralLogic<PracticeRoomProps & { readonly open: string 
                         </svg>
                       </>
                     ) : null}
-                    {r.lvOn ? (
+                    {/* The microphone is on without the camera: your voice shows as a wave. */}
+                    {r.lvOn && r.camOff ? (
+                      <canvas className="rm-wave" ref={this.meRef} width="640" height="200" role="img" aria-label="Your voice, as the microphone hears it" />
+                    ) : null}
+                    {r.lvOn && !r.camOff ? (
                       <>
                         <canvas className="rm-lv" ref={r.lvRef} width="320" height="40" aria-hidden="true" />
                       </>
@@ -259,6 +394,7 @@ class Room extends BehaviouralLogic<PracticeRoomProps & { readonly open: string 
                       {r.tryT}
                     </button>
                   </div>
+                  {r.lvOn || st.clip ? this.testView(st) : null}
                   <fieldset>
                     <legend>
                       How do you want to answer?
@@ -277,12 +413,12 @@ class Room extends BehaviouralLogic<PracticeRoomProps & { readonly open: string 
                     <legend>
                       Who’s asking?
                     </legend>
-                    <div className="rm-3 is-who">
-                      {(r.whos ?? []).map((b: Bag, i9: number) => (
+                    <div className="rm-lk6">
+                      {(r.looks ?? []).map((b: Bag, i9: number) => (
                         <Fragment key={i9}>
                           <button className="rm-wh" type="button" aria-pressed={b.on} onClick={b.go}>
                             <i>
-                              <Face who={b.id} mood="still" room={false} theme={r.theme} />
+                              <Interviewer kind={b.id} mode="wait" theme={r.theme} decorative />
                             </i>
                             <b>
                               {b.t}
@@ -291,9 +427,24 @@ class Room extends BehaviouralLogic<PracticeRoomProps & { readonly open: string 
                         </Fragment>
                       ))}
                     </div>
+                  </fieldset>
+                  <fieldset>
+                    <legend>
+                      How do they behave?
+                    </legend>
+                    <div className="rm-3">
+                      {(r.whos ?? []).map((b: Bag, i9b: number) => (
+                        <Fragment key={i9b}>
+                          <button className="bt" type="button" aria-pressed={b.on} onClick={b.go}>
+                            {b.t}
+                          </button>
+                        </Fragment>
+                      ))}
+                    </div>
                     <p className="rm-sm">
                       {r.whoD}
                     </p>
+                    {this.voiceView(st)}
                   </fieldset>
                   {r.err ? (
                     <>
@@ -371,9 +522,9 @@ class Room extends BehaviouralLogic<PracticeRoomProps & { readonly open: string 
               </div>
               <div className="cl-g">
                 <div className={r.cHerC}>
-                  <Face who={r.who} mood={r.cMood} theme="light" />
+                  <Interviewer kind={r.look} mode={r.cMood} theme="dark" level={r.faceLevel} grab={r.grab} />
                   <span className="rm-tag">
-                    {r.whoN}
+                    Interviewer
                     <small>
                       {r.cDo}
                     </small>
@@ -547,6 +698,11 @@ class Room extends BehaviouralLogic<PracticeRoomProps & { readonly open: string 
                   <p className="rm-sm">
                     {r.rHint}
                   </p>
+                  {r.rDl ? (
+                    <p className="rm-sm">
+                      Your recordings stay only while this tab is open. Download any you want to keep.
+                    </p>
+                  ) : null}
                   {r.rTx ? (
                     <>
                       <div className="rv-t" ref={r.txRef} tabIndex={0} role="group" aria-label="What you said">
@@ -691,7 +847,7 @@ class Room extends BehaviouralLogic<PracticeRoomProps & { readonly open: string 
               </p>
               <div className="tq">
                 <div className="tq-f">
-                  <Face who={r.who} mood={r.lobMood} room={false} theme={r.theme} />
+                  <Interviewer kind={r.look} mode={r.lobMood} theme={r.theme} grab={r.grab} />
                 </div>
                 <h1 className="tq-q">
                   {(r.tq ?? []).map((r: Bag, i25: number) => (

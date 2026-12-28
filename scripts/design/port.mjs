@@ -438,10 +438,23 @@ ${out.join('\n')}
     'it keeps nothing in browser storage: recordings, your own Stories and your',
     'tries live only as long as the tab.',
   ], 'Component', text)
-  logic('src/views/room/faceLogic.ts', 'BehavFace', "import { Component } from 'react'", [
-    "One of the room's three interviewers, from docs/Design's BehavFace: a line",
-    'drawing that talks, listens, writes something down or smiles.',
+  logic('src/views/room/interviewerLogic.ts', 'Interviewer', "import { Component } from 'react'", [
+    "The room's interviewer, from docs/Design's Interviewer: one of Presence's",
+    '3D looks on a canvas, that waits, asks, listens or thinks.',
   ], 'Component')
+  // Presence, the design's own small WebGL renderer for the interviewer, kept
+  // verbatim. It puts itself on window, where Interviewer finds it once
+  // Interviewer.tsx has loaded it.
+  const presence = between('/* The interviewer as a 3D object.', '</script>', html.indexOf('<!-- The interviewer in 3D -->'))
+  write(
+    'src/views/room/presence.ts',
+    `/* eslint-disable */
+${VERBATIM}
+// The interviewer in 3D, from docs/Design: Presence.view(canvas, { kind, mode, dark }).
+
+${presence.trim()}
+`,
+  )
   write(
     'src/content/behavioural/design.ts',
     `import type { RoomDesign } from '../../views/room/types'
