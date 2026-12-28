@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fakeCatalogue, tellMeAboutYourself } from '../../test/fakeCatalogue'
 import { renderApp } from '../../test/renderApp'
 import type { BehaviouralSection, Catalogue } from '../catalogue/types'
@@ -82,6 +82,43 @@ describe('The Practice Room', () => {
     await user.click(within(tone).getByRole('button', { name: 'Direct' }))
     expect(tone).toHaveTextContent('Wants details, and stops you after two minutes.')
     expect(within(main()).getByRole('img', { name: 'The interviewer, waiting' })).toBeInTheDocument()
+  })
+
+  describe('speaks only in a voice on this computer, or one you chose', () => {
+    const voice = (name: string, localService: boolean) => ({ name, lang: 'en-AU', voiceURI: name, localService, default: false })
+    function withVoices(voices: ReturnType<typeof voice>[]) {
+      const speak = vi.fn()
+      vi.stubGlobal('SpeechSynthesisUtterance', class {
+        text: string
+        constructor(text: string) {
+          this.text = text
+        }
+      })
+      vi.stubGlobal('speechSynthesis', { getVoices: () => voices, speak, cancel: () => {}, addEventListener: () => {}, removeEventListener: () => {} })
+      return speak
+    }
+    afterEach(() => vi.unstubAllGlobals())
+
+    it.each([
+      ['only online voices', [voice('Microsoft Natasha Online (Natural)', false)]],
+      ['no voices yet', []],
+    ])('stays silent with %s, since the browser’s default may be online', async (_, voices) => {
+      const speak = withVoices(voices)
+      const { user } = renderApp('/behavioural', { catalogue })
+
+      await user.click(within(main()).getByRole('button', { name: 'Hear the question' }))
+      expect(speak).not.toHaveBeenCalled()
+      expect(within(main()).getByRole('combobox', { name: 'Voice' })).toHaveDisplayValue('None on this computer: the questions show as text')
+    })
+
+    it('speaks in the computer’s own voice', async () => {
+      const speak = withVoices([voice('Karen (Premium)', true), voice('Microsoft Natasha Online (Natural)', false)])
+      const { user } = renderApp('/behavioural', { catalogue })
+
+      await user.click(within(main()).getByRole('button', { name: 'Hear the question' }))
+      expect(speak).toHaveBeenCalledOnce()
+      expect(speak.mock.calls[0][0].voice.name).toBe('Karen (Premium)')
+    })
   })
 
   it('shows its example review, with notes on the answer', () => {

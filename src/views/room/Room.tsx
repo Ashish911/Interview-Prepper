@@ -103,6 +103,29 @@ class Room extends BehaviouralLogic<PracticeRoomProps & { readonly open: string 
     return pickVoice<SpeechSynthesisVoice>(this.logic.voices ?? [], (this.state as Bag).voice, who)
   }
 
+  /**
+   * Speaks only in a voice the room picked or you chose. With none (no voice on
+   * this computer, or the list still loading), the browser would use its own
+   * default, which may be online, so the interviewer stays silent instead and
+   * the words show as text for as long as they'd take to say, as the design
+   * does without speech. Unlike the design's, this isn't for good: voices that
+   * arrive later are used.
+   */
+  speak(text: string, who: string, end?: () => void) {
+    if (typeof window.speechSynthesis === 'undefined' || this.voice(who)) return super.speak(text, who, end)
+    const logic = this.logic
+    const id = (logic.say_ = (logic.say_ || 0) + 1 + Math.random())
+    clearTimeout(logic.ft)
+    try {
+      window.speechSynthesis.cancel()
+    } catch {
+      // nothing to cancel
+    }
+    logic.ft = setTimeout(() => {
+      if (logic.up && logic.say_ === id) end?.()
+    }, (logic.cnt(text) / 2.5) * 1000 + 300)
+  }
+
   /** You chose a voice: the interviewer says hello in it. */
   setVoice = (e: { target: { value: string } }) => {
     const logic = this.logic
@@ -258,7 +281,7 @@ class Room extends BehaviouralLogic<PracticeRoomProps & { readonly open: string 
           </span>
           <select value={chosen ? s.voice : ''} onChange={this.setVoice}>
             <option value="">
-              {auto ? `The most natural on this computer (${voiceLabel(auto)})` : 'The browser’s own'}
+              {auto ? `The most natural on this computer (${voiceLabel(auto)})` : 'None on this computer: the questions show as text'}
             </option>
             {local.length ? <optgroup label="On this computer">{local.map(option)}</optgroup> : null}
             {remote.length ? <optgroup label="Online: sends the words to Google or Microsoft">{remote.map(option)}</optgroup> : null}
