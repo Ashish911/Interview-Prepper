@@ -11,7 +11,7 @@ export interface Catalogue {
   readonly stories: readonly Story[]
 }
 
-/** Tech Stack, System Design and AI group their Topics into Modules. */
+/** Tech Stack, System Design, AI and Security group their Topics into Modules. */
 export interface TechnicalSection {
   readonly kind: 'technical'
   readonly id: string
@@ -102,7 +102,7 @@ interface TopicBase {
   readonly steps: readonly Step[]
 }
 
-/** A Tech Stack, System Design or AI Topic: has Questions, never Stories. */
+/** A Tech Stack, System Design, AI or Security Topic: has Questions, never Stories. */
 export interface TechnicalTopic extends TopicBase {
   readonly kind: 'technical'
   readonly questions: readonly Question[]

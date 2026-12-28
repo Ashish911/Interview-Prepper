@@ -20,8 +20,11 @@ import { cryptographyModule } from './security/cryptography'
 import { detectAndRespondModule } from './security/detect-and-respond'
 import { mindsetModule } from './security/mindset'
 import { privacyModule } from './security/privacy'
+import { realBreachesModule } from './security/real-breaches'
+import { securityInDeliveryModule } from './security/security-in-delivery'
 import { serverSideAttacksModule } from './security/server-side-attacks'
 import { supplyChainModule } from './security/supply-chain'
+import { theSecurityInterviewModule } from './security/the-security-interview'
 import { apiCommunicationModule } from './system-design/api-communication'
 import { authenticationModule } from './system-design/authentication'
 import { authorizationModule } from './system-design/authorization'
@@ -165,6 +168,9 @@ const security: Section = {
     aiSecurityModule,
     privacyModule,
     detectAndRespondModule,
+    securityInDeliveryModule,
+    realBreachesModule,
+    theSecurityInterviewModule,
   ].map(pictured),
 }
 

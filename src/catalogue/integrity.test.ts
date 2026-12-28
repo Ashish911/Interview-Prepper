@@ -180,7 +180,8 @@ describe('The real catalogue', () => {
     expect(checkCatalogue(realCatalogue)).toEqual([])
   })
 
-  it('gives every Module a scene from docs/Design', () => {
+  // Security's come from its own Steps until docs/Design draws it (pictured()).
+  it('gives every Module a scene', () => {
     const modules = realCatalogue.sections.flatMap((s) => (s.kind === 'technical' ? s.modules : []))
     expect(modules.filter((m) => !m.scene).map((m) => m.id)).toEqual([])
   })
@@ -541,6 +542,41 @@ describe('The real catalogue', () => {
     expect(topicsOf('answers-from-your-documents')).toEqual(['The Pipeline', 'Getting It Right'])
     expect(topicsOf('running-it-for-real')).toEqual(['Fast Enough', 'When It Gets Busy'])
     expect(topicsOf('the-ai-interview')).toEqual(['Designing an AI Feature', 'Coding With an Assistant', 'Interviewed by an AI'])
+  })
+
+  it('has a Security Module per part of the Security masterclass, each with its Topics in study order', () => {
+    const { modules, topicsOf } = realModules('security')
+
+    expect(modules.map((m) => m.title)).toEqual([
+      'The Security Mindset',
+      'Injection',
+      'Browser Security',
+      'Authentication',
+      'Access Control',
+      'Cryptography and Secrets',
+      'Server-Side and API Attacks',
+      'Supply Chain and CI/CD',
+      'Cloud and Containers',
+      'AI Security',
+      'Privacy and Australian Rules',
+      'Detect and Respond',
+      'Security in Delivery',
+      'Real Breaches',
+      'The Security Interview',
+    ])
+    expect(topicsOf('mindset')).toEqual(['Trust Boundaries', 'Five Principles', 'Threat Modelling', 'The Risk Map'])
+    expect(topicsOf('access-control')).toEqual([
+      'Reading Someone Else’s Data',
+      'Reaching Functions You Shouldn’t',
+      'Mass Assignment',
+      'Keeping Tenants Apart',
+      'Testing Access',
+    ])
+    expect(topicsOf('the-security-interview')).toEqual([
+      'A Shape for Any Answer',
+      '“How Would You Secure This API?”',
+      'Talking About Security',
+    ])
   })
 
   it('has the Caching Masterclass’s Topics in the Caching Module, in study order', () => {

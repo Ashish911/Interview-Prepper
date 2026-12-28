@@ -10,7 +10,7 @@ import { stackVisual } from '../../../visuals/Stack'
 
 const stack = stackVisual({
   'where-secrets-live': {
-    title: 'Where a secret can live, worst to best',
+    title: 'Where a secret can live',
     layers: [
       { id: 'git', name: 'Code, or .env in Git', note: 'never: Git keeps it forever', tone: 'rose', size: 1 },
       { id: 'front', name: 'React or a mobile app', note: 'never: users can read it', tone: 'rose', size: 0.9 },
