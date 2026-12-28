@@ -13,7 +13,10 @@ import { designed, pictured } from './design'
 import { authenticationModule as securityAuthenticationModule } from './security/authentication'
 import { browserSecurityModule } from './security/browser-security'
 import { injectionModule } from './security/injection'
+import { accessControlModule } from './security/access-control'
+import { cryptographyModule } from './security/cryptography'
 import { mindsetModule } from './security/mindset'
+import { serverSideAttacksModule } from './security/server-side-attacks'
 import { apiCommunicationModule } from './system-design/api-communication'
 import { authenticationModule } from './system-design/authentication'
 import { authorizationModule } from './system-design/authorization'
@@ -149,6 +152,9 @@ const security: Section = {
     injectionModule,
     browserSecurityModule,
     securityAuthenticationModule,
+    accessControlModule,
+    cryptographyModule,
+    serverSideAttacksModule,
   ].map(pictured),
 }
 
