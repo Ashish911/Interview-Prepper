@@ -164,6 +164,21 @@ describe('The Practice Room', () => {
 
       await vi.waitFor(() => expect(mic.stops[0]).toHaveBeenCalled())
     })
+
+    it('doesn’t ask again for a press that was waiting when you left', async () => {
+      const mic = slowMicrophone()
+      const { user } = renderApp('/behavioural', { catalogue })
+
+      await user.click(within(main()).getByRole('button', { name: 'Voice only' }))
+      await user.click(within(main()).getByRole('button', { name: 'Check microphone' }))
+      await user.click(within(main()).getByRole('button', { name: 'Check microphone' }))
+      await user.click(within(sidebar()).getByRole('link', { name: 'Ways to answer' }))
+      await mic.grant()
+
+      await vi.waitFor(() => expect(mic.stops[0]).toHaveBeenCalled())
+      await new Promise((settle) => setTimeout(settle, 20))
+      expect(mic.getUserMedia).toHaveBeenCalledOnce()
+    })
   })
 
   it('adds one page to history for the ways to answer, so Back leaves them', async () => {

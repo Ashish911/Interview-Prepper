@@ -152,7 +152,10 @@ class Room extends BehaviouralLogic<PracticeRoomProps & { readonly open: string 
    * browser answers, the late camera is switched straight off again.
    */
   async getMedia(mode: string): Promise<boolean> {
+    // A request that waited its turn gives up if you switched off or left while it waited.
+    const before = this.drops
     while (this.asking) await this.asking
+    if (this.drops !== before || !this.logic.up) return false
     const asked: Promise<boolean> = super.getMedia(mode)
     const drops = this.drops
     this.asking = asked
