@@ -50,6 +50,10 @@ _Avoid_: Framework, format, template
 The Behavioural **Section's** own page, from the design: an interviewer asks a question aloud, the learner answers on camera or microphone, and then reviews the recording; it also teaches each question in four **Steps**, the **Methods**, and holds the learner's **Stories**. Local-only, and keeps nothing in browser storage but **Step** progress.
 _Avoid_: Interview simulator, mock, room page
 
+**Interviewer**:
+Who asks the questions in the **Practice Room**: a 3D figure in one of six looks (Layers, Bars, Rings, Drops, Dots, Face) that waits, asks, listens or thinks, in one of three tones (Friendly, Direct, Quiet), speaking in a voice on the learner's computer unless they choose an online one.
+_Avoid_: Bot, avatar, persona
+
 ## Self-test
 
 **Question**:

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { catalogue as realCatalogue } from '../content'
+import { AI } from '../content/ai/design'
+import { SYSTEM_DESIGN } from '../content/system-design/design'
+import { TECH_STACK } from '../content/tech-stack/design'
 import { checkCatalogue } from './integrity'
 import type { BehaviouralTopic, Catalogue, Question, TechnicalTopic } from './types'
 
@@ -180,6 +183,30 @@ describe('The real catalogue', () => {
   it('gives every Module a scene from docs/Design', () => {
     const modules = realCatalogue.sections.flatMap((s) => (s.kind === 'technical' ? s.modules : []))
     expect(modules.filter((m) => !m.scene).map((m) => m.id)).toEqual([])
+  })
+
+  // designed() skips what it can't place, so a renamed Topic or Step would quietly lose its card, Try it or code walk.
+  it('places everything docs/Design adds on a Module, Topic and Step that exist', () => {
+    const modules = realCatalogue.sections.flatMap((s) => (s.kind === 'technical' ? s.modules : []))
+    const lost: string[] = []
+    for (const [moduleId, design] of Object.entries({ ...SYSTEM_DESIGN, ...TECH_STACK, ...AI })) {
+      const module = modules.find((m) => m.id === moduleId)
+      if (!module) {
+        lost.push(moduleId)
+        continue
+      }
+      for (const [topicId, d] of Object.entries(design.topics)) {
+        const topic = module.topics.find((t) => t.id === topicId)
+        if (!topic) {
+          lost.push(`${moduleId}/${topicId}`)
+          continue
+        }
+        const steps = new Set(topic.steps.map((s) => s.id))
+        for (const stepId of [d.card, ...Object.keys(d.tryIt ?? {}), ...Object.keys(d.code ?? {})])
+          if (!steps.has(stepId)) lost.push(`${moduleId}/${topicId}/${stepId}`)
+      }
+    }
+    expect(lost).toEqual([])
   })
 
   it('has the v1 Topics where the spec puts them', () => {
