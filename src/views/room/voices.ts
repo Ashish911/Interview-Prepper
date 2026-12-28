@@ -1,10 +1,14 @@
 /**
  * The Practice Room's choice of voice for the interviewer, from the browser's
  * own text-to-speech voices. Browsers ship a few voices that sound like a
- * person (Edge's "Natural" ones, Safari's "Premium" and "Enhanced" ones,
- * Chrome's "Google" ones) among many robotic or novelty ones, so the room
- * puts the human-sounding ones first and picks the best of them unless you
- * choose one yourself.
+ * person (Safari's "Premium" and "Enhanced" ones on the computer, Edge's
+ * "Natural" and Chrome's "Google" ones online) among many robotic or novelty
+ * ones, so the room puts the human-sounding ones first.
+ *
+ * An online voice sends every word it reads to Microsoft or Google, and the
+ * room reads your Stories aloud, which are personal (ADR-0002). So the room
+ * picks only from the voices on this computer, and speaks in an online one
+ * only when you choose it yourself.
  */
 
 /** What the room reads of a SpeechSynthesisVoice. */
@@ -27,14 +31,17 @@ const FEMALE = /female|karen|catherine|natasha|samantha|hazel|susan|serena|moira
 
 const english = (v: Voice) => /^en/i.test(v.lang)
 
+/** Whether a voice is spoken by a server, so the words it reads leave this computer. */
+export const online = (v: Voice) => !v.localService || ONLINE.test(v.name)
+
 /** How human a voice sounds, roughly: higher is better. */
 export function naturalness(v: Voice): number {
   if (ROBOT.test(v.name)) return -5
-  return (HUMAN.test(v.name) ? 4 : 0) + (ONLINE.test(v.name) || !v.localService ? 2 : 0)
+  return HUMAN.test(v.name) ? 4 : 0
 }
 
-/** Whether a voice sounds human enough to list first. */
-export const sounds = (v: Voice) => naturalness(v) >= 2
+/** A voice on this computer that sounds like a person. */
+export const sounds = (v: Voice) => !online(v) && naturalness(v) > 0
 
 /** The English voices, the most human-sounding first, then Australian, British and the rest. */
 export function rankVoices<V extends Voice>(voices: readonly V[]): V[] {
@@ -45,17 +52,19 @@ export function rankVoices<V extends Voice>(voices: readonly V[]): V[] {
 
 /**
  * The voice an interviewer speaks in: the one you chose, if this browser has
- * it, or else the most human-sounding English voice, a man's for the Direct
- * interviewer and a woman's for the others, as the design has it.
+ * it, or else the most human-sounding English voice on this computer, a man's
+ * for the Direct interviewer and a woman's for the others, as the design has
+ * it. Never an online voice you didn't choose.
  */
 export function pickVoice<V extends Voice>(voices: readonly V[], chosen: string | undefined, tone: string): V | null {
   const mine = chosen ? voices.find((v) => v.voiceURI === chosen) : undefined
   if (mine) return mine
-  const ranked = rankVoices(voices)
+  const local = voices.filter((v) => !online(v))
+  const ranked = rankVoices(local)
   const like = tone === 'direct' ? MALE : FEMALE
   const fits = (v: Voice) => like.test(v.name) && !(tone === 'direct' && FEMALE.test(v.name))
   const best = ranked[0]
-  if (!best) return voices[0] ?? null
+  if (!best) return local[0] ?? null
   // A voice that fits the interviewer, unless it sounds a lot less human than the best one.
   return ranked.find((v) => fits(v) && naturalness(v) >= naturalness(best) - 1) ?? best
 }

@@ -8,7 +8,7 @@ import { Interviewer } from './Interviewer'
 import { WAVE_LENGTH, drawWave, extensionOf, recordClip } from './media'
 import { BehaviouralLogic } from './roomLogic'
 import type { RoomDesign, RoomStory } from './types'
-import { pickVoice, rankVoices, sounds, voiceLabel } from './voices'
+import { online, pickVoice, rankVoices, sounds, voiceLabel } from './voices'
 
 /** What the room needs from its content beyond the Section's Topics and the Stories. */
 export type RoomExtras = Pick<RoomDesign, 'methods' | 'answers' | 'openers'>
@@ -98,7 +98,7 @@ class Room extends BehaviouralLogic<PracticeRoomProps & { readonly open: string 
 
   voicesArrived = () => this.forceUpdate()
 
-  /** The interviewer's voice: yours if you chose one, else the most human-sounding (voices.ts). */
+  /** The interviewer's voice: yours if you chose one, else the most human-sounding on this computer (voices.ts). */
   voice(who: string) {
     return pickVoice<SpeechSynthesisVoice>(this.logic.voices ?? [], (this.state as Bag).voice, who)
   }
@@ -237,12 +237,13 @@ class Room extends BehaviouralLogic<PracticeRoomProps & { readonly open: string 
     )
   }
 
-  /** The voice the interviewer speaks in, from this browser's voices, the most human-sounding first. */
+  /** The voice the interviewer speaks in, from this browser's voices: the computer's own first, the most human-sounding first. */
   voiceView(s: Bag) {
     if (typeof window.speechSynthesis === 'undefined') return null
     const voices = rankVoices<SpeechSynthesisVoice>(this.logic.voices ?? [])
-    const human = voices.filter(sounds)
-    const rest = voices.filter((v) => !sounds(v))
+    const local = voices.filter((v) => !online(v))
+    const remote = voices.filter(online)
+    const chosen = voices.find((v) => v.voiceURI === s.voice)
     const auto = pickVoice<SpeechSynthesisVoice>(this.logic.voices ?? [], undefined, s.who)
     const option = (v: SpeechSynthesisVoice) => (
       <option key={v.voiceURI} value={v.voiceURI}>
@@ -255,18 +256,23 @@ class Room extends BehaviouralLogic<PracticeRoomProps & { readonly open: string 
           <span>
             Voice
           </span>
-          <select value={voices.some((v) => v.voiceURI === s.voice) ? s.voice : ''} onChange={this.setVoice}>
+          <select value={chosen ? s.voice : ''} onChange={this.setVoice}>
             <option value="">
-              {auto ? `The most natural (${voiceLabel(auto)})` : 'The most natural'}
+              {auto ? `The most natural on this computer (${voiceLabel(auto)})` : 'The browser’s own'}
             </option>
-            {human.length ? <optgroup label="Sound most like a person">{human.map(option)}</optgroup> : null}
-            {rest.length ? <optgroup label="Other voices">{rest.map(option)}</optgroup> : null}
+            {local.length ? <optgroup label="On this computer">{local.map(option)}</optgroup> : null}
+            {remote.length ? <optgroup label="Online: sends the words to Google or Microsoft">{remote.map(option)}</optgroup> : null}
           </select>
         </label>
-        {voices.length && !human.length ? (
+        {chosen && online(chosen) ? (
           <p className="rm-sm">
-            This browser’s voices sound robotic. Edge has natural ones, and on a Mac you can download a Premium voice in
-            System Settings, Accessibility, Spoken Content.
+            This voice is online: everything it reads aloud, your Stories included, is sent to Google or Microsoft to
+            be spoken.
+          </p>
+        ) : voices.length && !local.some(sounds) ? (
+          <p className="rm-sm">
+            The voices on this computer sound robotic. On a Mac, download a Premium voice in System Settings,
+            Accessibility, Spoken Content. Edge’s Natural voices sound best, but they’re online.
           </p>
         ) : null}
       </>
