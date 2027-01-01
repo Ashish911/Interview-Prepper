@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { renderApp } from '../../test/renderApp'
+import { renderApp, sidebar } from '../../test/renderApp'
 
 const storiesOnScreen = () =>
   within(screen.getByRole('region', { name: 'Stories that answer this' }))
@@ -18,10 +18,10 @@ describe('Behavioural, when running locally', () => {
 
   it('lists its Topics directly, with no Modules', () => {
     renderApp('/behavioural')
-    const sidebar = screen.getByRole('navigation', { name: 'Topics' })
+    const nav = sidebar()
 
-    expect(within(sidebar).queryByRole('heading')).not.toBeInTheDocument()
-    expect(within(sidebar).getByRole('link', { name: 'Tell me about yourself' })).toHaveAttribute(
+    expect(within(nav).queryByRole('heading')).not.toBeInTheDocument()
+    expect(within(nav).getByRole('link', { name: 'Tell me about yourself' })).toHaveAttribute(
       'href',
       '#/behavioural/tell-me-about-yourself/1',
     )

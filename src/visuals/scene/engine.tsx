@@ -1,4 +1,4 @@
-import type { ChangeEvent, CSSProperties, KeyboardEvent, Ref } from 'react'
+import type { ChangeEvent, CSSProperties, KeyboardEvent, ReactNode, Ref } from 'react'
 import '../../styles/scaling-scene.css'
 import '../../styles/scene-paint.css'
 import '../../styles/step-scene.css'
@@ -262,5 +262,45 @@ export function SceneFoot({ r }: { r: Bag }) {
       </p>
       <p className="st-note">{r.note}</p>
     </>
+  )
+}
+
+/**
+ * A whole playable scene, as the design frames it: title and readouts, the
+ * picture with its inset, then its foot. A mini scene is just its picture.
+ */
+export function SceneFrame({ r, viewBox, air }: { r: Bag; viewBox: string; air?: boolean }) {
+  if (r.mini) {
+    return (
+      <MiniScene viewBox={viewBox}>
+        <SceneArt d={r} air={air} />
+      </MiniScene>
+    )
+  }
+  return (
+    <div className="scene sc">
+      <div className="st-top">
+        <div className="st-tag">{r.title}</div>
+        <Reads reads={r.reads} />
+      </div>
+      <div className="st-scene">
+        <svg viewBox={viewBox} role="img" aria-label={r.desc}>
+          <SceneArt d={r} air={air} />
+        </svg>
+        <Inset ins={r.ins} />
+      </div>
+      <SceneFoot r={r} />
+    </div>
+  )
+}
+
+/** A scene's small, unlabelled copy for a card: just its picture. */
+export function MiniScene({ viewBox, children }: { viewBox: string; children: ReactNode }) {
+  return (
+    <div className="scene-paint sc ms">
+      <svg viewBox={viewBox} aria-hidden="true">
+        {children}
+      </svg>
+    </div>
   )
 }

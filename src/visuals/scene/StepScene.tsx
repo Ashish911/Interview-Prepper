@@ -1,4 +1,4 @@
-import { Reads, SceneArt, SceneControl, type Bag } from './engine'
+import { MiniScene, Reads, SceneArt, SceneControl, type Bag } from './engine'
 import { StepSceneLogic } from './stepSceneLogic'
 
 /**
@@ -36,11 +36,9 @@ export class StepScene extends StepSceneLogic<StepSceneProps> {
     const r = this.renderVals() as Bag
     if (r.mini) {
       return (
-        <div className="scene-paint sc ms">
-          <svg viewBox={r.vb} aria-hidden="true">
-            <SceneArt d={r} flags={false} marks={r.marks} chips={r.chips} tags={r.tags} />
-          </svg>
-        </div>
+        <MiniScene viewBox={r.vb}>
+          <SceneArt d={r} flags={false} marks={r.marks} chips={r.chips} tags={r.tags} />
+        </MiniScene>
       )
     }
     return (

@@ -12,6 +12,19 @@ export default defineConfig(({ command }) => ({
     // quietly publish the Stories. `npm run test:build` checks the output.
     __BEHAVIOURAL__: JSON.stringify(command === 'serve'),
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        // React changes far less often than the content, so it is its own
+        // chunk and stays cached across deploys. Motion keeps its lazy chunks.
+        codeSplitting: {
+          groups: [{ name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ }],
+        },
+      },
+    },
+    // Every page needs the whole catalogue, so the app is one ~2.5 MB chunk on purpose.
+    chunkSizeWarningLimit: 3000,
+  },
   test: {
     environment: 'jsdom',
     setupFiles: ['./test/setup.ts'],

@@ -1,11 +1,10 @@
 import { hasTopicBank } from '../catalogue/places'
-import type { GlyphPath, GlyphTone, Step, TopicPlace } from '../catalogue/types'
+import type { GlyphPath, TopicPlace } from '../catalogue/types'
 import { useProgress } from '../progress/ProgressContext'
 import { stepPath, topicBankPath } from '../routing/paths'
 import { Link } from '../routing/Link'
-import { STOCK_GLYPHS } from '../visuals/glyphs'
-import { designOf } from '../visuals/scene/designedVisual'
-import { stepGlyph } from '../visuals/scene/thumb'
+import { glyphOf } from '../visuals/glyphs'
+import { Glyph } from './Glyph'
 
 interface TopicStripProps {
   readonly place: TopicPlace
@@ -40,7 +39,7 @@ export function TopicStrip({ place, current }: TopicStripProps) {
     to: stepPath(place, i + 1),
     number: String(i + 1),
     title: step.heading,
-    glyph: many ? [] : (step.glyph ?? drawnGlyph(step)),
+    glyph: many ? [] : glyphOf(step),
   }))
   if (banked)
     stops.push({ key: 'bank', to: topicBankPath(place), number: '', title: 'Question Bank', glyph: many ? [] : BANK_GLYPH })
@@ -53,13 +52,7 @@ export function TopicStrip({ place, current }: TopicStripProps) {
         {stops.map((stop, i) => (
           <li key={stop.key} className="step-strip__item" data-state={stopState(i, at)} data-past={i < past && i !== at}>
             <Link to={stop.to} aria-current={i === at ? 'step' : undefined}>
-              {stop.glyph.length > 0 && (
-                <svg className="step-strip__glyph" viewBox="0 0 84 46" aria-hidden="true">
-                  {stop.glyph.map((path, j) => (
-                    <path key={j} className={GLYPH_CLASS[path.tone]} d={path.d} />
-                  ))}
-                </svg>
-              )}
+              {stop.glyph.length > 0 && <Glyph className="step-strip__glyph" paths={stop.glyph} />}
               <span className="step-strip__title">
                 {stop.number && <i className="step-strip__number">{stop.number}</i>}
                 {stop.title}
@@ -72,32 +65,11 @@ export function TopicStrip({ place, current }: TopicStripProps) {
   )
 }
 
-const GLYPH_CLASS: Record<GlyphTone, string> = {
-  side: 'glyph__side',
-  top: 'glyph__top',
-  lit: 'glyph__lit',
-  'top-lit': 'glyph__top glyph__top--lit',
-  line: 'glyph__line',
-  'line-lit': 'glyph__line glyph__line--lit',
-  dashed: 'glyph__dashed',
-}
-
 /** The design's tile for a Topic's Question Bank: two ticked boxes and their lines. */
 const BANK_GLYPH: readonly GlyphPath[] = [
   { tone: 'line', d: 'M10 8h9v9h-9ZM10 28h9v9h-9ZM30 12h42M30 32h30' },
   { tone: 'line-lit', d: 'M12 12l3 3l6 -7' },
 ]
-
-/** A small drawing of the Step's picture, made from its data, or a stock glyph. */
-function drawnGlyph(step: Step): readonly GlyphPath[] {
-  const v = designOf(step)
-  return v ? stepGlyph(v) : stockGlyph(step)
-}
-
-function stockGlyph(step: Step): readonly GlyphPath[] {
-  if (!step.illustration) return STOCK_GLYPHS.text
-  return step.illustration.kind === 'code' ? STOCK_GLYPHS.code : STOCK_GLYPHS.visual
-}
 
 function stopState(i: number, current: number) {
   if (i === current) return 'current'

@@ -25,3 +25,7 @@ dist-ssr
 
 # Tooling output
 .playwright-mcp
+.claude/worktrees
+
+# The learner's design exports stay local (README)
+docs/Design

@@ -1,8 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { renderApp } from '../../test/renderApp'
-
-const sidebar = () => screen.getByRole('navigation', { name: 'Topics' })
+import { renderApp, sidebar } from '../../test/renderApp'
 
 describe('Sidebar', () => {
   it('lists the current Section’s Modules and the Topics in each as links', () => {

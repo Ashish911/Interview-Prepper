@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
-import { renderApp } from '../../test/renderApp'
+import { describe, expect, it, vi } from 'vitest'
+import { closures, fakeCatalogue } from '../../test/fakeCatalogue'
+import { renderApp, sidebar } from '../../test/renderApp'
 
 const stepHeading = (name: string) => screen.getByRole('heading', { level: 2, name })
 
@@ -96,5 +97,34 @@ describe('Step player navigation', () => {
     expect(stepHeading('Evict on write')).toBeInTheDocument()
     expect(screen.getByText('Drop the copy when the source changes.')).toBeInTheDocument()
     expect(screen.getByText('Step 2 of 2')).toBeInTheDocument()
+  })
+})
+
+describe('A Step whose picture fails to draw', () => {
+  it('keeps the rest of the page, with a note where the picture was, until the next Step', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const Broken = () => {
+      throw new Error('broken frame')
+    }
+    const [first, ...rest] = closures.steps
+    const broken = { ...closures, steps: [{ ...first, illustration: { kind: 'visual' as const, visual: Broken } }, ...rest] }
+    const catalogue = {
+      ...fakeCatalogue,
+      sections: fakeCatalogue.sections.map((section) =>
+        section.kind === 'technical'
+          ? { ...section, modules: section.modules.map((m) => ({ ...m, topics: m.topics.map((t) => (t.id === 'closures' ? broken : t)) })) }
+          : section,
+      ),
+    }
+
+    const { user } = renderApp('/tech-stack/javascript/closures/1', { catalogue })
+
+    expect(screen.getByText('This picture failed to draw.')).toBeInTheDocument()
+    expect(stepHeading('What a closure is')).toBeInTheDocument()
+    expect(sidebar()).toBeInTheDocument()
+
+    await user.keyboard('{ArrowRight}')
+    expect(stepHeading('A counter factory')).toBeInTheDocument()
+    expect(screen.queryByText('This picture failed to draw.')).not.toBeInTheDocument()
   })
 })

@@ -2,7 +2,8 @@ import { sectionPlaces } from '../catalogue/places'
 import type { Catalogue, Section } from '../catalogue/types'
 import { Link } from '../routing/Link'
 import { sectionPath } from '../routing/paths'
-import { IsoBlock, IsoGrid, type Tone } from '../visuals/iso'
+import { IsoBlock, type Tone } from '../visuals/iso'
+import { plural } from './format'
 import { Icon } from './Icon'
 
 const ART_TONES: readonly (readonly Tone[])[] = [
@@ -17,7 +18,6 @@ function SectionArt({ index }: { index: number }) {
   return (
     <div className="section-card__art" aria-hidden="true">
       <svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice">
-        <IsoGrid width={300} height={120} id={`art-grid-${index}`} />
         <g transform="translate(120 58)">
           <IsoBlock at={[0, 0, 0]} w={70} d={70} h={22} tone="paper" />
           <IsoBlock at={[8, 8, 22]} w={24} d={24} h={26 + index * 4} tone={tones[0]} />
@@ -30,7 +30,6 @@ function SectionArt({ index }: { index: number }) {
 }
 
 function counts(section: Section) {
-  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
   const topics = plural(sectionPlaces(section).length, 'Topic')
   return section.kind === 'technical' ? [plural(section.modules.length, 'Module'), topics] : [topics]
 }

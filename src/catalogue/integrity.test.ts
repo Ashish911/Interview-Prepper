@@ -163,6 +163,11 @@ describe('The real catalogue', () => {
     expect(checkCatalogue(realCatalogue)).toEqual([])
   })
 
+  it('gives every Module a scene from docs/Design', () => {
+    const modules = realCatalogue.sections.flatMap((s) => (s.kind === 'technical' ? s.modules : []))
+    expect(modules.filter((m) => !m.scene).map((m) => m.id)).toEqual([])
+  })
+
   it('has the v1 Topics where the spec puts them', () => {
     const where = realCatalogue.sections.flatMap((section) =>
       section.kind === 'technical'

@@ -12,8 +12,11 @@ npm run dev          # local dev server, including the local-only Behavioural Se
 npm test             # Seam 1 (the app at a route), Seam 2 (content integrity), and the deep modules' own interfaces
 npm run test:build   # Seam 3: production build contains no Behavioural content
 npm run typecheck
+npm run lint         # oxlint; any warning fails, as in CI
 npm run build        # static site in dist/
 ```
+
+CI (`.github/workflows/ci.yml`) runs typecheck, lint, the tests and `test:build` on every pull request and on `main`. The site is deployed on Vercel from `main`, with a preview for every pushed branch; `vercel.json` only lets browsers cache the hashed `assets/` for good. The build keeps React in its own chunk so it stays cached across deploys; everything else is one chunk, because every page needs the whole catalogue.
 
 The site is fully static with hash routing, so deep links work on any static host without rewrites:
 
@@ -21,12 +24,13 @@ The site is fully static with hash routing, so deep links work on any static hos
 | --- | --- |
 | `#/` | Section picker |
 | `#/<section>` | A Section's Modules and Topics |
-| `#/<section>/<module>/<topic>/<step>` | A Step of a technical Topic (1-based) |
+| `#/<section>/<module>` | A Module's page: its scene and a card per Topic |
+| `#/<section>/<module>/<topic>[/<step>]` | A Step of a technical Topic (1-based; the first if left out) |
 | `#/<section>/<module>/<topic>/question-bank` | A Topic's Question Bank |
 | `#/<section>/<module>/question-bank` | A Module's pooled Question Bank |
 | `#/behavioural/<topic>/<step>` | A Behavioural Topic (local only) |
 
-Progress (the furthest Step reached per Topic, and the latest result per Question) is kept in `localStorage` under `interview-prepper:progress`, by the progress store, the only code that touches browser storage. If storage is unavailable, the site still works and simply doesn't remember anything. The light/dark toggle follows your system setting and lasts for the visit. So do the sidebar's folds: each Module folds away, and on a wide screen the whole sidebar can be hidden.
+Progress (the furthest Step reached per Topic, and the latest result per Question) is kept in `localStorage` under `interview-prepper:progress`, by the progress store, the only code that touches browser storage. If storage is unavailable, the site still works and simply doesn't remember anything; a malformed entry is dropped on its own, and progress saved in another tab is picked up when it lands. The site opens in day mode, as the design does, and the night toggle lasts for the visit. So do the sidebar's folds: each Module folds away, and on a wide screen the whole sidebar can be hidden.
 
 On a screen at least 1024×600, the Step player fits under the top bar without scrolling. The stage's visual scales to its box, and the Step's text sits in a fixed window that scrolls, so the panel and its Back/Next buttons stay put from Step to Step. Smaller screens stack the stage and panel, but keep the same fixed text window.
 
@@ -62,9 +66,11 @@ src/
   routing/      Hash routing, paths and route resolution
   views/        Section picker, sidebar, Step player, Question Bank, Stories
   visuals/      Isometric visuals; scene/ holds the design's scene engine
+  styles/       Global styles; scene-paint.css and step-scene.css are generated
 test/           Fake catalogue, render harness, and the Seam 3 build check
 scripts/design/ Regenerates the parts ported verbatim from a design export
 docs/source/    Source Documents
+docs/adr/       Decisions (ADRs); docs/agents/ holds the agent workflow notes
 ```
 
-When a new design export arrives, run `node scripts/design/port.mjs <export.html>`. It rewrites the files it owns (each names it in its header) from the export's own code and Topic data, so the diff shows exactly what the design changed: the scene engine and every scene class (found by parsing the export's script), their styles, each Section's design data, and the order of each Question's options in the Topic files. The scene templates are rebuilt as JSX in the typed components beside each `*Logic.ts`; page and template changes are ported by hand. Then `src/visuals/scene/scenes.test.tsx` checks that every Step, Module and Try it **Scene** still draws.
+When a new design export arrives, run `npm run design:port -- <export.html>`. It rewrites the files it owns (each names it in its header) from the export's own code and Topic data, so the diff shows exactly what the design changed: the scene engine and every scene class (found by parsing the export's script), their styles, each Section's design data, and the order of each Question's options in the Topic files. The scene templates are rebuilt as JSX in the typed components beside each `*Logic.ts`; page and template changes are ported by hand. Then `src/visuals/scene/scenes.test.tsx` checks that every Step, Module and Try it **Scene** still draws.

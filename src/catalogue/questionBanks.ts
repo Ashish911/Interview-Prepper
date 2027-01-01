@@ -12,13 +12,13 @@ export function topicBankItems(place: TopicPlace & { topic: TechnicalTopic }): B
 
 /**
  * A Module Question Bank is derived, never authored: it pools the Questions of
- * every Topic in the Module, in Topic order, with no Question twice.
+ * every Topic in the Module, in Topic order. Question ids are unique across
+ * the catalogue (the integrity checks see to it), so none comes twice.
  */
-export function moduleBankItems(section: TechnicalSection, module: Module): BankItem[] {
-  const seen = new Set<string>()
-  return module.topics
-    .flatMap((topic) => topicBankItems({ section, module, topic }))
-    .filter(({ question }) => !seen.has(question.id) && seen.add(question.id))
-}
+export const moduleBankItems = (section: TechnicalSection, module: Module): BankItem[] =>
+  module.topics.flatMap((topic) => topicBankItems({ section, module, topic }))
 
-export const hasQuestions = (module: Module) => module.topics.some((t) => t.questions.length > 0)
+/** Every Question of a Module's Topics, in Topic order. */
+export const moduleQuestions = (module: Module): Question[] => module.topics.flatMap((topic) => topic.questions)
+
+export const hasQuestions = (module: Module) => moduleQuestions(module).length > 0

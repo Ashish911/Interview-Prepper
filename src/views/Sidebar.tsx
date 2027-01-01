@@ -6,6 +6,7 @@ import { useProgress } from '../progress/ProgressContext'
 import type { OpenPage, TopicOnPage } from '../routing/openPage'
 import { modulePath, sectionPath, stepPath } from '../routing/paths'
 import { Link } from '../routing/Link'
+import { plural, twoDigits } from './format'
 import { Icon } from './Icon'
 import { Meter } from './Meter'
 import { ModuleBankLink } from './ModuleBankLink'
@@ -71,7 +72,7 @@ export function Sidebar({ openPage, other }: SidebarProps) {
                     aria-current={openPage.isModulePage(module) ? 'page' : undefined}
                     aria-label={`${module.title}, ${done} of ${total} Topics completed`}
                   >
-                    <span className="sidebar__index" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="sidebar__index" aria-hidden="true">{twoDigits(i + 1)}</span>
                     <span className="sidebar__module-name">{module.title}</span>
                     <span className="sidebar__count">
                       {done}/{total}
@@ -160,7 +161,7 @@ function SectionProgress({ section }: { section: Section }) {
   return (
     <div className="sidebar__progress">
       <p className="sidebar__progress-text">
-        {done} of {total} {total === 1 ? 'Topic' : 'Topics'} completed
+        {done} of {plural(total, 'Topic')} completed
       </p>
       <Meter value={done} total={total} />
     </div>

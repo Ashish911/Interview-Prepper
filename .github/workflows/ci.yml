@@ -2,7 +2,13 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
+
+# A newer push to the same branch or PR cancels the run it supersedes.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -17,6 +23,6 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
-      # Seam 3 (ADR-0002): the production build must contain no Behavioural content.
+      # Seam 3 (ADR-0002): builds the site for production, which must contain no
+      # Behavioural content. It is the build check too: typecheck already ran.
       - run: npm run test:build
-      - run: npm run build

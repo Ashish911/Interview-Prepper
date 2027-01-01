@@ -1,3 +1,4 @@
+import { moduleQuestions } from '../catalogue/questionBanks'
 import type { Module, Topic } from '../catalogue/types'
 
 /**
@@ -6,8 +7,9 @@ import type { Module, Topic } from '../catalogue/types'
  * for each Question, whether the latest answer was right. Nothing else.
  *
  * Every storage access is guarded. If storage is unavailable, throws, or holds
- * malformed or wrong-version data, the app runs with empty progress that
- * simply isn't remembered.
+ * unreadable or wrong-version data, the app runs with empty progress that
+ * simply isn't remembered. A single bad entry is dropped on its own, so it
+ * can't cost the rest.
  */
 const KEY = 'interview-prepper:progress'
 const VERSION = 1
@@ -29,11 +31,11 @@ function storage(): Storage | null {
   }
 }
 
-const isRecordOf = <T>(value: unknown, isT: (v: unknown) => v is T): value is Record<string, T> =>
-  typeof value === 'object' &&
-  value !== null &&
-  !Array.isArray(value) &&
-  Object.values(value).every(isT)
+/** The entries of a stored record whose values are of the right type; none if it isn't a record. */
+const entriesOf = <T>(value: unknown, isT: (v: unknown) => v is T): Record<string, T> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+    ? Object.fromEntries(Object.entries(value).filter((entry): entry is [string, T] => isT(entry[1])))
+    : {}
 
 const isString = (v: unknown): v is string => typeof v === 'string'
 const isBoolean = (v: unknown): v is boolean => typeof v === 'boolean'
@@ -45,10 +47,8 @@ export function loadProgress(): Progress {
     const parsed: unknown = JSON.parse(raw)
     if (typeof parsed !== 'object' || parsed === null) return emptyProgress
     const { version, steps, results } = parsed as Record<string, unknown>
-    if (version !== VERSION || !isRecordOf(steps, isString) || !isRecordOf(results, isBoolean)) {
-      return emptyProgress
-    }
-    return { steps, results }
+    if (version !== VERSION) return emptyProgress
+    return { steps: entriesOf(steps, isString), results: entriesOf(results, isBoolean) }
   } catch {
     return emptyProgress
   }
@@ -60,6 +60,19 @@ export function saveProgress(progress: Progress) {
   } catch {
     // Not remembered; progress still works for this visit.
   }
+}
+
+/**
+ * Calls `onChange` when another tab saves progress, so this tab picks it up
+ * rather than later writing its older copy over it.
+ */
+export function onSavedElsewhere(onChange: () => void): () => void {
+  const listener = (event: StorageEvent) => {
+    // A null key means that tab cleared all of storage.
+    if (event.key === KEY || event.key === null) onChange()
+  }
+  window.addEventListener('storage', listener)
+  return () => window.removeEventListener('storage', listener)
 }
 
 /**
@@ -109,7 +122,7 @@ export function withResult(progress: Progress, questionId: string, right: boolea
 /** Progress with one Module's Steps and results cleared, and every other Module's kept. */
 export function withoutModule(progress: Progress, module: Module): Progress {
   const topicIds = new Set(module.topics.map((topic) => topic.id))
-  const questionIds = new Set(module.topics.flatMap((topic) => topic.questions.map((question) => question.id)))
+  const questionIds = new Set(moduleQuestions(module).map((question) => question.id))
   const keep = <T>(record: Readonly<Record<string, T>>, ids: ReadonlySet<string>) =>
     Object.fromEntries(Object.entries(record).filter(([id]) => !ids.has(id)))
   return { steps: keep(progress.steps, topicIds), results: keep(progress.results, questionIds) }

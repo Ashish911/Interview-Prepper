@@ -1,4 +1,4 @@
-import type { Module, Section, TechnicalSection, TechnicalTopic, TopicPlace } from './types'
+import type { Module, Section, TechnicalSection, TechnicalTopic, Topic, TopicPlace } from './types'
 
 /** Where each Topic in a Module lives. */
 export const modulePlaces = (section: TechnicalSection, module: Module): TopicPlace[] =>
@@ -34,3 +34,10 @@ export const hasTopicBank = ({ module, topic }: TopicPlace) =>
  */
 export const isInterviews = (section: TechnicalSection, module: Module) =>
   section.modules.some((other) => other.usedIn?.some((id) => module.topics.some((topic) => topic.id === id)))
+
+/** The Design Interviews that use a Module, and the Module they're in, if any do. */
+export function interviewsUsing(section: TechnicalSection, module: Module): { module: Module; topics: Topic[] } | undefined {
+  const uses = (topic: Topic) => module.usedIn?.includes(topic.id) ?? false
+  const interviews = section.modules.find((m) => m.topics.some(uses))
+  return interviews && { module: interviews, topics: interviews.topics.filter(uses) }
+}
