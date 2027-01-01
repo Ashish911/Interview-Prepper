@@ -179,6 +179,45 @@ describe('The Practice Room', () => {
       await new Promise((settle) => setTimeout(settle, 20))
       expect(mic.getUserMedia).toHaveBeenCalledOnce()
     })
+
+    describe('writes down what you say only while it records you', () => {
+      /** The browser's speech recognition, which sends what the microphone hears to the browser's service. */
+      function speechRecognition() {
+        const start = vi.fn()
+        vi.stubGlobal('SpeechRecognition', class {
+          start = start
+          stop() {}
+        })
+        return start
+      }
+
+      /** Switches on "Write down what I say", chooses a mode, and answers the first question. */
+      async function answerIn(mode: string, mic?: ReturnType<typeof slowMicrophone>) {
+        // jsdom has no canvas, and the call draws your sound wave on one (the interviewer's WebGL stays absent).
+        const paint = new Proxy({}, { get: () => () => {} })
+        vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(((kind: string) => (kind === '2d' ? paint : null)) as never)
+        const { user } = renderApp('/behavioural', { catalogue })
+        await user.click(within(main()).getByRole('button', { name: 'Twenty seconds to think first' }))
+        await user.click(within(main()).getByRole('button', { name: 'Write down what I say' }))
+        await user.click(within(main()).getByRole('button', { name: mode }))
+        await user.click(within(main()).getByRole('button', { name: 'Start the interview' }))
+        await mic?.grant()
+        await user.click(await within(main()).findByRole('button', { name: 'Skip to my answer' }))
+        expect(await within(main()).findByRole('button', { name: 'I’m done' })).toBeInTheDocument()
+      }
+
+      it('listens in Voice only', async () => {
+        const start = speechRecognition()
+        await answerIn('Voice only', slowMicrophone())
+        expect(start).toHaveBeenCalledOnce()
+      })
+
+      it('never listens with No recording, though the switch was on before you chose it', async () => {
+        const start = speechRecognition()
+        await answerIn('No recording')
+        expect(start).not.toHaveBeenCalled()
+      })
+    })
   })
 
   it('adds one page to history for the ways to answer, so Back leaves them', async () => {
