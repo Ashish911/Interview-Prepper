@@ -2753,6 +2753,23 @@ button.pop-button:not(.pop-button--small) {
   color: var(--panel);
 }
 
+/* ---------- A Behavioural Section's sidebar ---------- */
+
+/* A Behavioural Section's sidebar: the room's own pages, then its questions under the design's headings. */
+.sidebar__room {
+  margin-bottom: 6px;
+}
+
+.sidebar__group-title {
+  margin: 0;
+  padding: 20px 12px 6px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 21px;
+  color: var(--ink);
+}
+
 /* ---------- Motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {

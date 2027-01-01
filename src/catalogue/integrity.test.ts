@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { catalogue as realCatalogue } from '../content'
+import { AI } from '../content/ai/design'
+import { SYSTEM_DESIGN } from '../content/system-design/design'
+import { TECH_STACK } from '../content/tech-stack/design'
 import { checkCatalogue } from './integrity'
 import type { BehaviouralTopic, Catalogue, Question, TechnicalTopic } from './types'
 
@@ -41,7 +44,7 @@ function catalogueWith(topics: TechnicalTopic[], behaviouralTopics: BehaviouralT
       { kind: 'technical', id: 'tech', title: 'Tech', description: '', modules: [{ id: 'mod', title: 'Mod', summary: '', topics }] },
       { kind: 'behavioural', id: 'behavioural', title: 'Behavioural', description: '', topics: behaviouralTopics },
     ],
-    stories: [{ id: 'story-a', title: 'A', situation: 'S', task: 'T', action: 'A', result: 'R' }],
+    stories: [{ id: 'story-a', title: 'A', pieces: { situation: [[1, 'S']], task: [[1, 'T']], action: [[1, 'A']], result: [[1, 'R']] } }],
   }
 }
 
@@ -132,6 +135,20 @@ describe('Content integrity checks', () => {
     )
   })
 
+  it('catch a Behavioural Topic id that clashes with the Practice Room’s own pages', () => {
+    expect(checkCatalogue(catalogueWith([technical('a')], [behavioural('stories')]))).toContain(
+      'Topic id "stories" is reserved for the Practice Room\'s own pages',
+    )
+  })
+
+  it('catch a room Topic without the room’s four Steps', () => {
+    const room = { q: 'Why?', n: 'Why', sub: '', want: '', sig: [], tip: '', trap: '', pit: [], ask: [], ph: [], mw: [] }
+
+    expect(checkCatalogue(catalogueWith([technical('a')], [behavioural('b', { room })]))).toContain(
+      'Behavioural Topic "b" is taught in the Practice Room, which has four Steps; it has 1',
+    )
+  })
+
   it('catch a Behavioural Topic pointing to a Story that doesn’t exist', () => {
     const topic = behavioural('b', { storyIds: ['story-a', 'ghost'] })
 
@@ -163,9 +180,34 @@ describe('The real catalogue', () => {
     expect(checkCatalogue(realCatalogue)).toEqual([])
   })
 
-  it('gives every Module a scene from docs/Design', () => {
+  // Security's come from its own Steps until docs/Design draws it (pictured()).
+  it('gives every Module a scene', () => {
     const modules = realCatalogue.sections.flatMap((s) => (s.kind === 'technical' ? s.modules : []))
     expect(modules.filter((m) => !m.scene).map((m) => m.id)).toEqual([])
+  })
+
+  // designed() skips what it can't place, so a renamed Topic or Step would quietly lose its card, Try it or code walk.
+  it('places everything docs/Design adds on a Module, Topic and Step that exist', () => {
+    const modules = realCatalogue.sections.flatMap((s) => (s.kind === 'technical' ? s.modules : []))
+    const lost: string[] = []
+    for (const [moduleId, design] of Object.entries({ ...SYSTEM_DESIGN, ...TECH_STACK, ...AI })) {
+      const module = modules.find((m) => m.id === moduleId)
+      if (!module) {
+        lost.push(moduleId)
+        continue
+      }
+      for (const [topicId, d] of Object.entries(design.topics)) {
+        const topic = module.topics.find((t) => t.id === topicId)
+        if (!topic) {
+          lost.push(`${moduleId}/${topicId}`)
+          continue
+        }
+        const steps = new Set(topic.steps.map((s) => s.id))
+        for (const stepId of [d.card, ...Object.keys(d.tryIt ?? {}), ...Object.keys(d.code ?? {})])
+          if (!steps.has(stepId)) lost.push(`${moduleId}/${topicId}/${stepId}`)
+      }
+    }
+    expect(lost).toEqual([])
   })
 
   it('has the v1 Topics where the spec puts them', () => {
@@ -479,6 +521,61 @@ describe('The real catalogue', () => {
       'Three Budget Architectures on Google Cloud',
       'Google Cloud Cost Traps',
       'Deploying: Cloud Run, CI/CD and Terraform',
+    ])
+  })
+
+  it('has the design’s AI Modules and the masterclass’s interview Module, each with its Topics in study order', () => {
+    const { modules, topicsOf } = realModules('ai')
+
+    expect(modules.map((m) => m.title)).toEqual([
+      'Tokens and Context',
+      'How a Model Writes',
+      'Embeddings and Search',
+      'Answers From Your Documents',
+      'Tools and Agents',
+      'Evals',
+      'Keeping It Safe',
+      'Running It for Real',
+      'The AI Interview',
+    ])
+    expect(topicsOf('tokens-and-context')).toEqual(['Tokens', 'The Context Window'])
+    expect(topicsOf('answers-from-your-documents')).toEqual(['The Pipeline', 'Getting It Right'])
+    expect(topicsOf('running-it-for-real')).toEqual(['Fast Enough', 'When It Gets Busy'])
+    expect(topicsOf('the-ai-interview')).toEqual(['Designing an AI Feature', 'Coding With an Assistant', 'Interviewed by an AI'])
+  })
+
+  it('has a Security Module per part of the Security masterclass, each with its Topics in study order', () => {
+    const { modules, topicsOf } = realModules('security')
+
+    expect(modules.map((m) => m.title)).toEqual([
+      'The Security Mindset',
+      'Injection',
+      'Browser Security',
+      'Authentication',
+      'Access Control',
+      'Cryptography and Secrets',
+      'Server-Side and API Attacks',
+      'Supply Chain and CI/CD',
+      'Cloud and Containers',
+      'AI Security',
+      'Privacy and Australian Rules',
+      'Detect and Respond',
+      'Security in Delivery',
+      'Real Breaches',
+      'The Security Interview',
+    ])
+    expect(topicsOf('mindset')).toEqual(['Trust Boundaries', 'Five Principles', 'Threat Modelling', 'The Risk Map'])
+    expect(topicsOf('access-control')).toEqual([
+      'Reading Someone Else’s Data',
+      'Reaching Functions You Shouldn’t',
+      'Mass Assignment',
+      'Keeping Tenants Apart',
+      'Testing Access',
+    ])
+    expect(topicsOf('the-security-interview')).toEqual([
+      'A Shape for Any Answer',
+      '“How Would You Secure This API?”',
+      'Talking About Security',
     ])
   })
 

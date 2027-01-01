@@ -1,0 +1,58 @@
+/* The Practice Room (src/views/room/) in the app's frame. Imported by the room
+   itself, so like room.css it is local-only and left out of a production build
+   (ADR-0002). */
+
+/* The room brings the design's page styles (room.css), scoped to itself. It
+   sits in the app's own frame, so its page drops the frame the design draws:
+   the app's main area already gives it room. */
+.rm-pg.pg {
+  min-height: 0;
+  background: none;
+}
+
+.rm-pg .mn {
+  padding: 0;
+}
+
+/* The interview call fills the screen, over the app's top bar, as in the design. */
+.rm-pg.is-call {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow-y: auto;
+  background: #121212;
+}
+
+/* The room's own additions to the design (Room.tsx): your voice as a live
+   wave when the camera is off, a short test recording, and the voice list. */
+.rm-pg .rm-wave {
+  width: 86%;
+  height: 58%;
+  margin-bottom: 8%;
+}
+
+.rm-pg .rm-test {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rm-pg .rm-test .rm-sm {
+  margin: 0;
+}
+
+.rm-pg .rm-clip {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  background: #1b1b1a;
+}
+
+.rm-pg .rm-test audio {
+  width: 100%;
+}
+
+.rm-pg .rm-vc {
+  margin-top: 14px;
+}

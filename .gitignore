@@ -29,3 +29,8 @@ dist-ssr
 
 # The learner's design exports stay local (README)
 docs/Design
+
+# Behavioural content is personal and local-only (ADR-0002): never committed
+docs/source/Behavioural/
+docs/source/Behavorial/
+src/content/behavioural/private/

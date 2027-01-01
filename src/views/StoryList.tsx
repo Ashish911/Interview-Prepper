@@ -1,15 +1,9 @@
 import { useId } from 'react'
 import type { Story } from '../catalogue/types'
+import { STORY_PIECES, storyText } from '../catalogue/stories'
 import { Icon } from './Icon'
 
-const STAR = [
-  ['situation', 'Situation'],
-  ['task', 'Task'],
-  ['action', 'Action'],
-  ['result', 'Result'],
-] as const
-
-/** The Stories a Behavioural Topic points to, each in Situation–Task–Action–Result form. */
+/** The Stories a Behavioural Topic points to, each piece by piece: Situation, Task, Action, Result and the rest it has. */
 export function StoryList({ stories }: { stories: readonly Story[] }) {
   return (
     <section className="stories" aria-labelledby="stories-heading">
@@ -32,11 +26,11 @@ function StoryCard({ story }: { story: Story }) {
         {story.title}
       </h3>
       <dl className="star">
-        {STAR.map(([field, label]) => (
-          <div key={field} className={`star__row star__row--${field}`}>
+        {STORY_PIECES.filter(([piece]) => story.pieces[piece]?.length).map(([piece, label]) => (
+          <div key={piece} className={`star__row star__row--${piece}`}>
             {/* The big S/T/A/R letter is drawn by CSS from data-letter. */}
             <dt data-letter={label[0]}>{label}</dt>
-            <dd>{story[field]}</dd>
+            <dd>{storyText(story, piece)}</dd>
           </div>
         ))}
       </dl>

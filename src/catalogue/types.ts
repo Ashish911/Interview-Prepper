@@ -11,7 +11,7 @@ export interface Catalogue {
   readonly stories: readonly Story[]
 }
 
-/** Tech Stack and System Design group their Topics into Modules. */
+/** Tech Stack, System Design, AI and Security group their Topics into Modules. */
 export interface TechnicalSection {
   readonly kind: 'technical'
   readonly id: string
@@ -27,6 +27,26 @@ export interface BehaviouralSection {
   readonly title: string
   readonly description: string
   readonly topics: readonly BehaviouralTopic[]
+  /**
+   * The Practice Room that opens the Section and teaches its room Topics
+   * (docs/Design). It comes with the Section's content, never with the app, so
+   * a production build leaves it out with the rest of Behavioural.
+   */
+  readonly room?: ComponentType<RoomProps>
+}
+
+/** What the Practice Room is given: its Section, the Stories, and where in it to be. */
+export interface RoomProps {
+  readonly section: BehaviouralSection
+  readonly stories: readonly Story[]
+  /** The part of the room to show: '' (the lobby), `<topic>/<step>`, `methods/<method>`, `stories/<story>`, `review` or `interview`. */
+  readonly at: string
+  /**
+   * The room moved by itself, e.g. to the next Step: the address follows. With
+   * `corrected`, the room only filled in or fixed the address it was opened at
+   * (`methods` to `methods/star`), so the address is replaced, not added to history.
+   */
+  readonly onMove: (at: string, corrected?: boolean) => void
 }
 
 export type Section = TechnicalSection | BehaviouralSection
@@ -82,7 +102,7 @@ interface TopicBase {
   readonly steps: readonly Step[]
 }
 
-/** A Tech Stack or System Design Topic: has Questions, never Stories. */
+/** A Tech Stack, System Design, AI or Security Topic: has Questions, never Stories. */
 export interface TechnicalTopic extends TopicBase {
   readonly kind: 'technical'
   readonly questions: readonly Question[]
@@ -96,6 +116,46 @@ export interface TechnicalTopic extends TopicBase {
 export interface BehaviouralTopic extends TopicBase {
   readonly kind: 'behavioural'
   readonly storyIds: readonly string[]
+  /** The heading it is listed under in the sidebar, e.g. "Other people". */
+  readonly group?: string
+  /**
+   * How the Practice Room asks and teaches this interview question
+   * (docs/Design). A Topic with one is taught in the room, in its four Steps;
+   * one without is read in the Step player.
+   */
+  readonly room?: RoomTopic
+}
+
+/**
+ * An interview question as the Practice Room teaches it, in docs/Design's own
+ * short names, one per Step: what they're really asking (`want`, `sig`, `ph`),
+ * how to structure it (`mw`, `tip`, `aim`), my answer, and pitfalls (`trap`,
+ * `pit`, `ask`).
+ */
+export interface RoomTopic {
+  /** As the interviewer asks it. */
+  readonly q: string
+  /** Short name, for lists. */
+  readonly n: string
+  /** One line under the question. */
+  readonly sub: string
+  /** What they're really asking. Paragraphs split by a blank line; `**bold**` allowed. */
+  readonly want: string
+  /** What they're listening for, a few words each. */
+  readonly sig: readonly string[]
+  /** The answer's outline: each part's name and what goes in it. */
+  readonly aim?: readonly (readonly [part: string, says: string])[]
+  readonly tip: string
+  /** The usual trap. `**bold**` allowed. */
+  readonly trap: string
+  /** Five sentences of an answer. Three hurt: each of those has its fix and both verdicts, [bad, why, better, why]. */
+  readonly pit: readonly (readonly string[])[]
+  /** Follow-up questions, one per interviewer (Nadia, Tom, Grace). */
+  readonly ask: readonly string[]
+  /** The question, phrase by phrase, each with what it tells you. */
+  readonly ph: readonly (readonly [phrase: string, means: string])[]
+  /** The Methods that suit it, best first, each with why. */
+  readonly mw: readonly (readonly [method: string, why: string])[]
 }
 
 export type Topic = TechnicalTopic | BehaviouralTopic
@@ -225,13 +285,25 @@ export interface Question {
   readonly setup?: SceneSetup
 }
 
+/** The seven pieces a Story is written in, once; each Method tells the ones it needs. */
+export type StoryPiece = 'situation' | 'task' | 'obstacle' | 'options' | 'action' | 'result' | 'learning'
+
+/**
+ * One sentence of a Story, with the shortest telling it belongs in: 1 is in
+ * every telling, 2 in a normal one, 3 only in the long one.
+ */
+export type StorySentence = readonly [length: 1 | 2 | 3, text: string]
+
 export interface Story {
   readonly id: string
   readonly title: string
-  readonly situation: string
-  readonly task: string
-  readonly action: string
-  readonly result: string
+  /** Situation, Task and so on, each a few sentences; a piece may be left out. */
+  readonly pieces: Readonly<Partial<Record<StoryPiece, readonly StorySentence[]>>>
+  /**
+   * A Sample Story: the design's made-up candidate's, which shows how a Method
+   * tells a Story until the learner has written their own.
+   */
+  readonly sample?: boolean
 }
 
 /** Where a Topic lives: Behavioural Topics have no Module. */
