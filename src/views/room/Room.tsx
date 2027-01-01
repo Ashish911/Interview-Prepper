@@ -171,6 +171,18 @@ class Room extends BehaviouralLogic<PracticeRoomProps & { readonly open: string 
     }
   }
 
+  /**
+   * The design's startSr(), only while the room records you. The browser's
+   * speech recognition sends what the microphone hears to its own service, and
+   * the design checks only "Write down what I say", which stays on when you
+   * switch to "No recording" and the switch disappears. With no stream, it would
+   * open the default microphone while the call says "not recorded".
+   */
+  startSr() {
+    if ((this.state as Bag).mode !== 'none') return super.startSr()
+    this.logic.words = []
+  }
+
   /** You chose a voice: the interviewer says hello in it. */
   setVoice = (e: { target: { value: string } }) => {
     const logic = this.logic
