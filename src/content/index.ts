@@ -9,7 +9,22 @@ import { runningItForRealModule } from './ai/running-it-for-real'
 import { theAiInterviewModule } from './ai/the-ai-interview'
 import { tokensAndContextModule } from './ai/tokens-and-context'
 import { toolsAndAgentsModule } from './ai/tools-and-agents'
-import { designed } from './design'
+import { designed, pictured } from './design'
+import { authenticationModule as securityAuthenticationModule } from './security/authentication'
+import { browserSecurityModule } from './security/browser-security'
+import { injectionModule } from './security/injection'
+import { accessControlModule } from './security/access-control'
+import { aiSecurityModule } from './security/ai-security'
+import { cloudAndContainersModule } from './security/cloud-and-containers'
+import { cryptographyModule } from './security/cryptography'
+import { detectAndRespondModule } from './security/detect-and-respond'
+import { mindsetModule } from './security/mindset'
+import { privacyModule } from './security/privacy'
+import { realBreachesModule } from './security/real-breaches'
+import { securityInDeliveryModule } from './security/security-in-delivery'
+import { serverSideAttacksModule } from './security/server-side-attacks'
+import { supplyChainModule } from './security/supply-chain'
+import { theSecurityInterviewModule } from './security/the-security-interview'
 import { apiCommunicationModule } from './system-design/api-communication'
 import { authenticationModule } from './system-design/authentication'
 import { authorizationModule } from './system-design/authorization'
@@ -130,6 +145,35 @@ const ai: Section = {
   ].map((module) => designed(module, AI[module.id])),
 }
 
+const security: Section = {
+  kind: 'technical',
+  id: 'security',
+  title: 'Security',
+  description: 'How systems get attacked, the fix in code, and how to explain it.',
+  // In study order, as the Security masterclass, the Section's Source
+  // Document, lays it out: the way of thinking and the risk map, then the code
+  // you write every day, then everything around the code, then real breaches
+  // and the interview. docs/Design has no Security yet, so each Module is
+  // headed by a picture of its own Steps.
+  modules: [
+    mindsetModule,
+    injectionModule,
+    browserSecurityModule,
+    securityAuthenticationModule,
+    accessControlModule,
+    cryptographyModule,
+    serverSideAttacksModule,
+    supplyChainModule,
+    cloudAndContainersModule,
+    aiSecurityModule,
+    privacyModule,
+    detectAndRespondModule,
+    securityInDeliveryModule,
+    realBreachesModule,
+    theSecurityInterviewModule,
+  ].map(pictured),
+}
+
 /**
  * Behavioural content, with the Practice Room it opens in, on the dev server
  * only. `__BEHAVIOURAL__` is replaced at build time, so in a production build
@@ -141,6 +185,6 @@ const local = __BEHAVIOURAL__ ? await import('./behavioural') : null
 
 /** The real content catalogue. */
 export const catalogue: Catalogue = {
-  sections: local ? [techStack, systemDesign, ai, local.behavioural] : [techStack, systemDesign, ai],
+  sections: local ? [techStack, systemDesign, ai, security, local.behavioural] : [techStack, systemDesign, ai, security],
   stories: local ? local.stories : [],
 }
