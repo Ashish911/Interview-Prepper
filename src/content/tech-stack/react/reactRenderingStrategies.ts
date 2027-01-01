@@ -142,7 +142,7 @@ export async function cancelOrder(formData) { await db.order.cancel(formData.get
     {
       id: 'react-rs-ssg',
       prompt: 'Which strategy suits a marketing site that rarely changes?',
-      options: ['SSG: HTML built at build time', 'CSR', 'SSR per request', 'Streaming SSR'],
+      options: ['SSR per request', 'SSG: HTML built at build time', 'Streaming SSR', 'CSR'],
       answer: 'SSG: HTML built at build time',
       explanation: 'It’s stale until rebuilt, which is fine for content that rarely changes.',
       stepId: 'strategies',
@@ -150,7 +150,7 @@ export async function cancelOrder(formData) { await db.order.cancel(formData.get
     {
       id: 'react-rs-csr-cost',
       prompt: 'What is the cost of client-side rendering?',
-      options: ['Slow first paint and weak SEO', 'Server cost per request', 'Stale content', 'No interactivity'],
+      options: ['Server cost per request', 'No interactivity', 'Stale content', 'Slow first paint and weak SEO'],
       answer: 'Slow first paint and weak SEO',
       explanation: 'Fine for dashboards behind a login.',
       stepId: 'strategies',
@@ -158,7 +158,7 @@ export async function cancelOrder(formData) { await db.order.cancel(formData.get
     {
       id: 'react-rs-hydration',
       prompt: 'What is hydration?',
-      options: ['React attaching event handlers to server-rendered HTML', 'Fetching data on the client', 'Rebuilding static pages', 'Loading CSS'],
+      options: ['React attaching event handlers to server-rendered HTML', 'Loading CSS', 'Rebuilding static pages', 'Fetching data on the client'],
       answer: 'React attaching event handlers to server-rendered HTML',
       explanation: 'A mismatch between server and client output causes warnings.',
       stepId: 'hydration',
@@ -166,7 +166,7 @@ export async function cancelOrder(formData) { await db.order.cancel(formData.get
     {
       id: 'react-rs-mismatch',
       prompt: 'Which causes a hydration mismatch?',
-      options: ['Rendering Date.now() during render', 'Using useState', 'Using keys', 'Fetching in an effect'],
+      options: ['Using keys', 'Using useState', 'Rendering Date.now() during render', 'Fetching in an effect'],
       answer: 'Rendering Date.now() during render',
       explanation: 'The server and client produce different output.',
       stepId: 'hydration',
@@ -174,7 +174,7 @@ export async function cancelOrder(formData) { await db.order.cancel(formData.get
     {
       id: 'react-rs-rsc-js',
       prompt: 'How much JavaScript does a Server Component send to the browser?',
-      options: ['None', 'All of it, to hydrate', 'Only its event handlers', 'Only its state'],
+      options: ['All of it, to hydrate', 'None', 'Only its state', 'Only its event handlers'],
       answer: 'None',
       explanation: 'That’s the key difference from SSR.',
       stepId: 'rsc',
@@ -182,7 +182,7 @@ export async function cancelOrder(formData) { await db.order.cancel(formData.get
     {
       id: 'react-rs-rsc-state',
       prompt: 'Can a Server Component use useState?',
-      options: ['No: state, effects and browser APIs need a Client Component', 'Yes', 'Only with use client', 'Only in Next.js'],
+      options: ['No: state, effects and browser APIs need a Client Component', 'Only in Next.js', 'Yes', 'Only with use client'],
       answer: 'No: state, effects and browser APIs need a Client Component',
       explanation: 'Mark interactive components with \'use client\'.',
       stepId: 'rsc-code',
@@ -190,7 +190,7 @@ export async function cancelOrder(formData) { await db.order.cancel(formData.get
     {
       id: 'react-rs-props',
       prompt: 'Which prop can’t cross from a Server Component to a Client Component?',
-      options: ['An ordinary function', 'A string', 'An array of objects', 'A Server Function'],
+      options: ['A Server Function', 'An array of objects', 'An ordinary function', 'A string'],
       answer: 'An ordinary function',
       explanation: 'Props must be serialisable; Server Functions are the exception.',
       stepId: 'rsc-code',

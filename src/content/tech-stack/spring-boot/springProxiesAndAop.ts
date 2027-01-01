@@ -152,7 +152,7 @@ class OrderImporter {
     {
       id: 'spring-aop-joinpoint',
       prompt: 'In Spring AOP, what is a join point always?',
-      options: ['A method call on a bean', 'A field access', 'A constructor call', 'Any line of code'],
+      options: ['A constructor call', 'A field access', 'Any line of code', 'A method call on a bean'],
       answer: 'A method call on a bean',
       explanation: 'A pointcut is the expression that chooses join points.',
       stepId: 'aop',
@@ -160,7 +160,7 @@ class OrderImporter {
     {
       id: 'spring-aop-around',
       prompt: 'Which advice can decide whether the call proceeds at all?',
-      options: ['@Around', '@Before', '@AfterReturning', '@After'],
+      options: ['@After', '@Around', '@Before', '@AfterReturning'],
       answer: '@Around',
       explanation: 'It wraps the call and controls proceed().',
       stepId: 'aspect-code',
@@ -168,7 +168,7 @@ class OrderImporter {
     {
       id: 'spring-aop-who-gets',
       prompt: 'A bean has @Transactional methods. What do other beans receive when they inject it?',
-      options: ['A proxy wrapping it', 'The original object', 'A copy', 'Nothing until first use'],
+      options: ['A copy', 'Nothing until first use', 'The original object', 'A proxy wrapping it'],
       answer: 'A proxy wrapping it',
       explanation: 'The proxy runs the transaction advice around each call.',
       stepId: 'proxy',
@@ -176,7 +176,7 @@ class OrderImporter {
     {
       id: 'spring-aop-cglib',
       prompt: 'How does a CGLIB proxy work?',
-      options: ['It generates a subclass at runtime and overrides methods', 'It implements the bean’s interfaces', 'It rewrites the bytecode at build time', 'It wraps calls in reflection only'],
+      options: ['It wraps calls in reflection only', 'It implements the bean’s interfaces', 'It generates a subclass at runtime and overrides methods', 'It rewrites the bytecode at build time'],
       answer: 'It generates a subclass at runtime and overrides methods',
       explanation: 'It is Spring Boot’s default.',
       stepId: 'jdk-cglib',
@@ -184,7 +184,7 @@ class OrderImporter {
     {
       id: 'spring-aop-private',
       prompt: 'You put @Transactional on a private method. What happens?',
-      options: ['Nothing: the proxy can’t intercept it, and there’s no warning', 'A transaction starts', 'Startup fails', 'A warning is logged'],
+      options: ['A warning is logged', 'A transaction starts', 'Startup fails', 'Nothing: the proxy can’t intercept it, and there’s no warning'],
       answer: 'Nothing: the proxy can’t intercept it, and there’s no warning',
       explanation: 'The same for final and static methods.',
       stepId: 'jdk-cglib',
@@ -192,7 +192,7 @@ class OrderImporter {
     {
       id: 'spring-aop-self',
       prompt: 'importAll calls this.importOne, which is @Transactional(REQUIRES_NEW). Does each import get a new transaction?',
-      options: ['No: calls on this bypass the proxy', 'Yes', 'Only the first', 'Only if importAll is also @Transactional'],
+      options: ['No: calls on this bypass the proxy', 'Only the first', 'Yes', 'Only if importAll is also @Transactional'],
       answer: 'No: calls on this bypass the proxy',
       explanation: 'That’s the self-invocation trap.',
       stepId: 'self-invocation',
@@ -200,7 +200,7 @@ class OrderImporter {
     {
       id: 'spring-aop-fix',
       prompt: 'What is the clean fix for self-invocation?',
-      options: ['Move the inner method into a separate bean and inject it', 'Make the method public static', 'Add @Order', 'Call it twice'],
+      options: ['Call it twice', 'Add @Order', 'Move the inner method into a separate bean and inject it', 'Make the method public static'],
       answer: 'Move the inner method into a separate bean and inject it',
       explanation: 'TransactionTemplate and AspectJ weaving are alternatives.',
       stepId: 'fix',

@@ -142,7 +142,7 @@ docker push $ECR/orders:$GIT_SHA              # scanned and signed first
     {
       id: 'spring-ship-buildpacks',
       prompt: 'What does ./mvnw spring-boot:build-image give you?',
-      options: ['A non-root, layered image built with Cloud Native Buildpacks, no Dockerfile', 'A fat jar only', 'A native binary', 'A Kubernetes manifest'],
+      options: ['A non-root, layered image built with Cloud Native Buildpacks, no Dockerfile', 'A Kubernetes manifest', 'A native binary', 'A fat jar only'],
       answer: 'A non-root, layered image built with Cloud Native Buildpacks, no Dockerfile',
       explanation: 'It also picks a suitable JRE.',
       stepId: 'buildpacks',
@@ -150,7 +150,7 @@ docker push $ECR/orders:$GIT_SHA              # scanned and signed first
     {
       id: 'spring-ship-exec',
       prompt: 'Why use the exec form of ENTRYPOINT?',
-      options: ['So the JVM receives SIGTERM and shuts down gracefully', 'It starts faster', 'It is required by Docker', 'For smaller images'],
+      options: ['So the JVM receives SIGTERM and shuts down gracefully', 'For smaller images', 'It starts faster', 'It is required by Docker'],
       answer: 'So the JVM receives SIGTERM and shuts down gracefully',
       explanation: 'A shell in between may not forward the signal.',
       stepId: 'buildpacks',
@@ -158,7 +158,7 @@ docker push $ECR/orders:$GIT_SHA              # scanned and signed first
     {
       id: 'spring-ship-layers',
       prompt: 'Why copy dependencies into the image before your application code?',
-      options: ['Dependencies change rarely, so their layer stays cached and only your code re-uploads', 'Docker requires that order', 'It makes the image smaller', 'For security'],
+      options: ['Dependencies change rarely, so their layer stays cached and only your code re-uploads', 'Docker requires that order', 'For security', 'It makes the image smaller'],
       answer: 'Dependencies change rarely, so their layer stays cached and only your code re-uploads',
       explanation: 'Boot’s layer extraction splits them for you.',
       stepId: 'layers',
@@ -166,7 +166,7 @@ docker push $ECR/orders:$GIT_SHA              # scanned and signed first
     {
       id: 'spring-ship-fargate',
       prompt: 'Which AWS option suits most Spring Boot services?',
-      options: ['ECS on Fargate', 'EC2 with manual deploys', 'Lambda for everything', 'App Runner always'],
+      options: ['App Runner always', 'Lambda for everything', 'ECS on Fargate', 'EC2 with manual deploys'],
       answer: 'ECS on Fargate',
       explanation: 'Containers with no servers to manage.',
       stepId: 'aws',
@@ -174,7 +174,7 @@ docker push $ECR/orders:$GIT_SHA              # scanned and signed first
     {
       id: 'spring-ship-same-image',
       prompt: 'Why promote the same image from test to production?',
-      options: ['What was tested is exactly what runs', 'Rebuilding is slow', 'ECR charges per image', 'It isn’t important'],
+      options: ['It isn’t important', 'What was tested is exactly what runs', 'ECR charges per image', 'Rebuilding is slow'],
       answer: 'What was tested is exactly what runs',
       explanation: 'Tag it with the commit, then scan and sign it.',
       stepId: 'pipeline',
@@ -182,7 +182,7 @@ docker push $ECR/orders:$GIT_SHA              # scanned and signed first
     {
       id: 'spring-ship-expand',
       prompt: 'Why can’t you rename a column in one release during a rolling deploy?',
-      options: ['Old and new versions run against the same database at once', 'Postgres forbids renames', 'Flyway can’t rename', 'It’s fine'],
+      options: ['It’s fine', 'Flyway can’t rename', 'Postgres forbids renames', 'Old and new versions run against the same database at once'],
       answer: 'Old and new versions run against the same database at once',
       explanation: 'Expand, migrate, switch, then contract.',
       stepId: 'expand-contract',
@@ -190,7 +190,7 @@ docker push $ECR/orders:$GIT_SHA              # scanned and signed first
     {
       id: 'spring-ship-flags',
       prompt: 'What do feature flags separate?',
-      options: ['Deploying code from releasing behaviour', 'Tests from builds', 'Config from secrets', 'Dev from prod databases'],
+      options: ['Tests from builds', 'Dev from prod databases', 'Deploying code from releasing behaviour', 'Config from secrets'],
       answer: 'Deploying code from releasing behaviour',
       explanation: 'Code can ship dark and switch on later.',
       stepId: 'expand-contract',
@@ -198,7 +198,7 @@ docker push $ECR/orders:$GIT_SHA              # scanned and signed first
     {
       id: 'spring-ship-load',
       prompt: 'How hard should a service be load-tested before launch?',
-      options: ['Two to three times the expected peak', 'Exactly at peak', 'Half the peak', 'Not at all'],
+      options: ['Two to three times the expected peak', 'Half the peak', 'Not at all', 'Exactly at peak'],
       answer: 'Two to three times the expected peak',
       explanation: 'With latency targets met and autoscaling tested.',
       stepId: 'readiness',

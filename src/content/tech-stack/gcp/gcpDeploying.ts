@@ -107,7 +107,7 @@ gcloud run deploy orders-api --source . --region us-central1 \\
     {
       id: 'gcp-dep-max',
       prompt: 'Why set --max-instances on a budget Cloud Run service?',
-      options: ['It caps how far a spike or attack can scale your bill', 'It speeds up cold starts', 'It is required', 'It enables HTTPS'],
+      options: ['It is required', 'It speeds up cold starts', 'It enables HTTPS', 'It caps how far a spike or attack can scale your bill'],
       answer: 'It caps how far a spike or attack can scale your bill',
       explanation: 'A cost guard rail.',
       stepId: 'deploy',
@@ -115,7 +115,7 @@ gcloud run deploy orders-api --source . --region us-central1 \\
     {
       id: 'gcp-dep-revision',
       prompt: 'How do you roll back a Cloud Run deploy?',
-      options: ['Shift traffic to the previous revision with update-traffic', 'Rebuild the old image', 'Delete the service', 'You can’t'],
+      options: ['Shift traffic to the previous revision with update-traffic', 'Delete the service', 'Rebuild the old image', 'You can’t'],
       answer: 'Shift traffic to the previous revision with update-traffic',
       explanation: 'Each deploy creates a new revision, so you can also split traffic.',
       stepId: 'deploy',
@@ -123,7 +123,7 @@ gcloud run deploy orders-api --source . --region us-central1 \\
     {
       id: 'gcp-dep-secrets',
       prompt: 'How does the deploy command give Spring Boot its database password?',
-      options: ['--set-secrets from Secret Manager', 'An env var in the Dockerfile', 'A file in the repo', 'A service-account key'],
+      options: ['A service-account key', 'A file in the repo', 'An env var in the Dockerfile', '--set-secrets from Secret Manager'],
       answer: '--set-secrets from Secret Manager',
       explanation: 'Secrets mount into Cloud Run as env vars or files.',
       stepId: 'deploy',
@@ -131,7 +131,7 @@ gcloud run deploy orders-api --source . --region us-central1 \\
     {
       id: 'gcp-dep-wif',
       prompt: 'What does google-github-actions/auth do with Workload Identity Federation?',
-      options: ['Exchanges GitHub’s OIDC token for short-lived GCP credentials', 'Uploads a key file', 'Creates a service account', 'Disables billing'],
+      options: ['Exchanges GitHub’s OIDC token for short-lived GCP credentials', 'Creates a service account', 'Uploads a key file', 'Disables billing'],
       answer: 'Exchanges GitHub’s OIDC token for short-lived GCP credentials',
       explanation: 'No service-account keys anywhere.',
       stepId: 'wif',
@@ -139,7 +139,7 @@ gcloud run deploy orders-api --source . --region us-central1 \\
     {
       id: 'gcp-dep-terraform',
       prompt: 'Why is Terraform worth learning on GCP?',
-      options: ['The same skills transfer to AWS', 'It is GCP-only', 'It replaces gcloud', 'It is free hosting'],
+      options: ['It is GCP-only', 'It is free hosting', 'The same skills transfer to AWS', 'It replaces gcloud'],
       answer: 'The same skills transfer to AWS',
       explanation: 'terraform destroy cleans up completely.',
       stepId: 'terraform',
@@ -147,7 +147,7 @@ gcloud run deploy orders-api --source . --region us-central1 \\
     {
       id: 'gcp-dep-explain',
       prompt: 'How would you describe Cloud Run to an AWS interviewer?',
-      options: ['Closest to ECS Express Mode or Fargate, but bills per request when idle, like Lambda', 'Exactly Lambda', 'A managed Kubernetes cluster', 'EC2 with autoscaling'],
+      options: ['Closest to ECS Express Mode or Fargate, but bills per request when idle, like Lambda', 'EC2 with autoscaling', 'Exactly Lambda', 'A managed Kubernetes cluster'],
       answer: 'Closest to ECS Express Mode or Fargate, but bills per request when idle, like Lambda',
       explanation: 'Compare, don’t recite.',
       stepId: 'aws-twin',

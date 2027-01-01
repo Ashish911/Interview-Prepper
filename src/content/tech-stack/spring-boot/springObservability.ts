@@ -151,7 +151,7 @@ traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
     {
       id: 'spring-obs-heapdump',
       prompt: 'Why is an exposed /actuator/heapdump dangerous?',
-      options: ['A heap dump can contain passwords and personal data', 'It slows the service', 'It deletes the heap', 'It isn’t'],
+      options: ['It isn’t', 'A heap dump can contain passwords and personal data', 'It slows the service', 'It deletes the heap'],
       answer: 'A heap dump can contain passwords and personal data',
       explanation: 'Expose only what you need, on a separate internal port.',
       stepId: 'actuator',
@@ -159,7 +159,7 @@ traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
     {
       id: 'spring-obs-liveness-db',
       prompt: 'Why not put a database check in the liveness probe?',
-      options: ['A DB blip fails every instance’s liveness and restarts them all at once', 'It’s too slow', 'Liveness can’t reach databases', 'It’s fine'],
+      options: ['It’s fine', 'A DB blip fails every instance’s liveness and restarts them all at once', 'Liveness can’t reach databases', 'It’s too slow'],
       answer: 'A DB blip fails every instance’s liveness and restarts them all at once',
       explanation: 'Liveness reflects internal state only.',
       stepId: 'probes',
@@ -167,7 +167,7 @@ traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
     {
       id: 'spring-obs-readiness',
       prompt: 'What happens when readiness fails?',
-      options: ['The instance is taken out of the load balancer, not restarted', 'It is restarted', 'It is deleted', 'Nothing'],
+      options: ['It is deleted', 'Nothing', 'It is restarted', 'The instance is taken out of the load balancer, not restarted'],
       answer: 'The instance is taken out of the load balancer, not restarted',
       explanation: 'Liveness failures cause restarts.',
       stepId: 'probes',
@@ -175,7 +175,7 @@ traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
     {
       id: 'spring-obs-tags',
       prompt: 'Why never tag a metric with the user id?',
-      options: ['Each distinct tag value makes a new time series and can overwhelm monitoring', 'It’s a privacy law', 'Micrometer forbids it', 'It slows the request'],
+      options: ['It slows the request', 'Micrometer forbids it', 'It’s a privacy law', 'Each distinct tag value makes a new time series and can overwhelm monitoring'],
       answer: 'Each distinct tag value makes a new time series and can overwhelm monitoring',
       explanation: 'Use bounded values such as status or the URI template.',
       stepId: 'metrics',
@@ -183,7 +183,7 @@ traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
     {
       id: 'spring-obs-gauge',
       prompt: 'Which meter fits the current number of pending orders?',
-      options: ['Gauge', 'Counter', 'Timer', 'Distribution summary'],
+      options: ['Timer', 'Gauge', 'Distribution summary', 'Counter'],
       answer: 'Gauge',
       explanation: 'A counter only ever goes up.',
       stepId: 'metrics',
@@ -191,7 +191,7 @@ traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
     {
       id: 'spring-obs-traceparent',
       prompt: 'How does trace context travel between services over HTTP?',
-      options: ['In the W3C traceparent header', 'In a cookie', 'In the URL', 'It doesn’t'],
+      options: ['It doesn’t', 'In the URL', 'In the W3C traceparent header', 'In a cookie'],
       answer: 'In the W3C traceparent header',
       explanation: 'For Kafka, it travels in message headers.',
       stepId: 'tracing',
@@ -199,7 +199,7 @@ traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
     {
       id: 'spring-obs-many-spans',
       prompt: 'A slow trace shows hundreds of identical database spans. What’s the likely cause?',
-      options: ['An N+1 query problem', 'A slow network', 'GC pauses', 'A cold cache'],
+      options: ['GC pauses', 'A slow network', 'An N+1 query problem', 'A cold cache'],
       answer: 'An N+1 query problem',
       explanation: 'One long query span would mean a slow query instead.',
       stepId: 'slow-endpoint',
@@ -207,7 +207,7 @@ traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
     {
       id: 'spring-obs-mdc',
       prompt: 'Why must the MDC be cleared after each request?',
-      options: ['It is thread-local, and pool threads serve the next request', 'It fills the disk', 'Logback requires it', 'It needn’t be'],
+      options: ['It fills the disk', 'It is thread-local, and pool threads serve the next request', 'Logback requires it', 'It needn’t be'],
       answer: 'It is thread-local, and pool threads serve the next request',
       explanation: 'It must also be copied to async threads.',
       stepId: 'logs',
@@ -215,7 +215,7 @@ traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
     {
       id: 'spring-obs-grace',
       prompt: 'Spring waits up to 30 s on shutdown, but the platform grace period is 20 s. What happens?',
-      options: ['The process is killed partway through draining', 'Spring finishes anyway', 'The platform waits for Spring', 'Nothing'],
+      options: ['Spring finishes anyway', 'The process is killed partway through draining', 'Nothing', 'The platform waits for Spring'],
       answer: 'The process is killed partway through draining',
       explanation: 'The platform’s grace must be longer than Spring’s.',
       stepId: 'shutdown',

@@ -167,7 +167,7 @@ function OrdersPage() {
     {
       id: 'react-arch-server-state',
       prompt: 'Which of these is server state?',
-      options: ['The list of a customer’s orders', 'Whether a dropdown is open', 'The current tab’s hover state', 'A modal’s visibility'],
+      options: ['Whether a dropdown is open', 'The list of a customer’s orders', 'A modal’s visibility', 'The current tab’s hover state'],
       answer: 'The list of a customer’s orders',
       explanation: 'Server state is owned by a backend and needs caching and refetching.',
       stepId: 'server-client',
@@ -175,7 +175,7 @@ function OrdersPage() {
     {
       id: 'react-arch-siblings',
       prompt: 'A list and its detail panel both need the selected order. Where does it go?',
-      options: ['Their closest common parent', 'A global store', 'Context at the root', 'localStorage'],
+      options: ['A global store', 'Context at the root', 'localStorage', 'Their closest common parent'],
       answer: 'Their closest common parent',
       explanation: 'Lift state up only as far as needed.',
       stepId: 'kinds-of-state',
@@ -183,7 +183,7 @@ function OrdersPage() {
     {
       id: 'react-arch-query-gives',
       prompt: 'What does TanStack Query give you that a fetch in an effect doesn’t?',
-      options: ['Caching, de-duplication, background refresh, retries and race safety', 'Server-side rendering', 'Type checking', 'Smaller bundles'],
+      options: ['Server-side rendering', 'Caching, de-duplication, background refresh, retries and race safety', 'Smaller bundles', 'Type checking'],
       answer: 'Caching, de-duplication, background refresh, retries and race safety',
       explanation: 'It’s a stale-while-revalidate cache for server state.',
       stepId: 'tanstack-query',
@@ -191,7 +191,7 @@ function OrdersPage() {
     {
       id: 'react-arch-invalidate',
       prompt: 'After cancelling an order, how do the order lists update?',
-      options: ['Invalidate the orders queries so they refetch', 'Reload the page', 'Set state in every list', 'Wait for staleTime'],
+      options: ['Set state in every list', 'Reload the page', 'Wait for staleTime', 'Invalidate the orders queries so they refetch'],
       answer: 'Invalidate the orders queries so they refetch',
       explanation: 'invalidateQueries marks the matching cache entries stale and refetches them.',
       stepId: 'query-code',
@@ -199,7 +199,7 @@ function OrdersPage() {
     {
       id: 'react-arch-staletime',
       prompt: 'What is the difference between staleTime and gcTime?',
-      options: ['staleTime: how long data is fresh; gcTime: how long unused data stays cached', 'They are the same', 'staleTime is for mutations', 'gcTime is the request timeout'],
+      options: ['gcTime is the request timeout', 'staleTime: how long data is fresh; gcTime: how long unused data stays cached', 'staleTime is for mutations', 'They are the same'],
       answer: 'staleTime: how long data is fresh; gcTime: how long unused data stays cached',
       explanation: 'Fresh data isn’t refetched; unused data is dropped after gcTime.',
       stepId: 'query-code',
@@ -207,7 +207,7 @@ function OrdersPage() {
     {
       id: 'react-arch-context',
       prompt: 'Is React context a state manager?',
-      options: ['No: it’s dependency injection for values that rarely change', 'Yes: it replaces Redux', 'Only with useReducer', 'Only in React 19'],
+      options: ['Yes: it replaces Redux', 'Only with useReducer', 'No: it’s dependency injection for values that rarely change', 'Only in React 19'],
       answer: 'No: it’s dependency injection for values that rarely change',
       explanation: 'Every consumer re-renders when its value changes.',
       stepId: 'stores',
@@ -215,7 +215,7 @@ function OrdersPage() {
     {
       id: 'react-arch-url',
       prompt: 'Where should the current search filter live?',
-      options: ['In the URL search params', 'In a ref', 'In context', 'In sessionStorage'],
+      options: ['In a ref', 'In the URL search params', 'In sessionStorage', 'In context'],
       answer: 'In the URL search params',
       explanation: 'It’s shareable, bookmarkable and survives a refresh.',
       stepId: 'url-state',
@@ -223,7 +223,7 @@ function OrdersPage() {
     {
       id: 'react-arch-waterfall',
       prompt: 'What causes a fetch waterfall?',
-      options: ['A child starts fetching only after its parent’s fetch finishes', 'Too many parallel requests', 'A missing key', 'Server Components'],
+      options: ['Server Components', 'A missing key', 'Too many parallel requests', 'A child starts fetching only after its parent’s fetch finishes'],
       answer: 'A child starts fetching only after its parent’s fetch finishes',
       explanation: 'Fetch in parallel at the route level, or move fetching to Server Components.',
       stepId: 'waterfalls',

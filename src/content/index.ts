@@ -27,6 +27,7 @@ import { serviceDiscoveryModule } from './system-design/service-discovery'
 import { testingModule } from './system-design/testing'
 import { timeoutsAndRetriesModule } from './system-design/timeouts-and-retries'
 import { awsModule } from './tech-stack/aws'
+import { TECH_STACK } from './tech-stack/design'
 import { dockerModule } from './tech-stack/docker'
 import { gcpModule } from './tech-stack/gcp'
 import { javaModule } from './tech-stack/java'
@@ -54,7 +55,7 @@ const techStack: Section = {
     kubernetesModule,
     awsModule,
     gcpModule,
-  ],
+  ].map((module) => designed(module, TECH_STACK[module.id])),
 }
 
 const systemDesign: Section = {

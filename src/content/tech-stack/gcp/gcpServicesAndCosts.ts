@@ -80,7 +80,7 @@ export const gcpServicesAndCosts: TechnicalTopic = {
     {
       id: 'gcp-svc-request-billing',
       prompt: 'With request-based billing, when does a Cloud Run service cost money?',
-      options: ['Only while handling requests, beyond the free tier', 'Every hour it exists', 'Per deploy', 'Per image stored'],
+      options: ['Only while handling requests, beyond the free tier', 'Per image stored', 'Per deploy', 'Every hour it exists'],
       answer: 'Only while handling requests, beyond the free tier',
       explanation: 'It scales to zero when idle.',
       stepId: 'compute',
@@ -88,7 +88,7 @@ export const gcpServicesAndCosts: TechnicalTopic = {
     {
       id: 'gcp-svc-concurrency',
       prompt: 'How many concurrent requests can one Cloud Run instance handle, at most?',
-      options: ['Up to 1,000', '1', '10', 'Unlimited'],
+      options: ['1', '10', 'Unlimited', 'Up to 1,000'],
       answer: 'Up to 1,000',
       explanation: 'So one instance can absorb a lot of traffic before another starts.',
       stepId: 'compute',
@@ -96,7 +96,7 @@ export const gcpServicesAndCosts: TechnicalTopic = {
     {
       id: 'gcp-svc-min-instances',
       prompt: 'What does setting min instances to 1 trade?',
-      options: ['Removes cold starts, but the idle instance is billed', 'Nothing: it is free', 'Faster builds', 'More memory'],
+      options: ['Faster builds', 'More memory', 'Removes cold starts, but the idle instance is billed', 'Nothing: it is free'],
       answer: 'Removes cold starts, but the idle instance is billed',
       explanation: 'Roughly $10–30 a month depending on size.',
       stepId: 'always-on',
@@ -104,7 +104,7 @@ export const gcpServicesAndCosts: TechnicalTopic = {
     {
       id: 'gcp-svc-lb',
       prompt: 'When do you need an external Application Load Balancer in front of Cloud Run?',
-      options: ['For Cloud CDN, Cloud Armor or multi-region', 'Always, for HTTPS', 'For a custom domain', 'Never'],
+      options: ['Never', 'For Cloud CDN, Cloud Armor or multi-region', 'Always, for HTTPS', 'For a custom domain'],
       answer: 'For Cloud CDN, Cloud Armor or multi-region',
       explanation: 'Cloud Run already includes an HTTPS URL.',
       stepId: 'always-on',
@@ -112,7 +112,7 @@ export const gcpServicesAndCosts: TechnicalTopic = {
     {
       id: 'gcp-svc-sql-free',
       prompt: 'Does Cloud SQL have a free tier?',
-      options: ['No', 'Yes, one small instance', 'Yes, during weekdays', 'Only for MySQL'],
+      options: ['No', 'Only for MySQL', 'Yes, one small instance', 'Yes, during weekdays'],
       answer: 'No',
       explanation: 'Stop it when idle, or use Firestore or Neon.',
       stepId: 'data',
@@ -120,7 +120,7 @@ export const gcpServicesAndCosts: TechnicalTopic = {
     {
       id: 'gcp-svc-domain',
       prompt: 'How do you give Cloud Run a custom domain without a load balancer?',
-      options: ['Domain mapping or Firebase Hosting rewrites', 'A NAT gateway', 'Cloud CDN', 'You can’t'],
+      options: ['A NAT gateway', 'Cloud CDN', 'Domain mapping or Firebase Hosting rewrites', 'You can’t'],
       answer: 'Domain mapping or Firebase Hosting rewrites',
       explanation: 'Domain mapping is offered only in some regions; rewrites work everywhere.',
       stepId: 'data',

@@ -1,14 +1,15 @@
-import { SceneArt, SceneControl, type Bag } from './engine'
+import { Reads, SceneArt, SceneControl, type Bag } from './engine'
 import { StepSceneLogic } from './stepSceneLogic'
 
 /**
  * A Step's illustration in the design's terms: its kind ("nodes", "layers",
- * "versus", "items", "bars", "lane", "evict" or "code") and that kind's frame.
+ * "versus", "items", "bars", "lane", "evict", "loop" or "code") and that
+ * kind's frame.
  */
 export type DesignVisual = Bag & { readonly k: DesignKind | 'code' }
 
 /** The kinds of picture StepScene draws from a frame. */
-export type DesignKind = 'nodes' | 'layers' | 'versus' | 'items' | 'bars' | 'lane' | 'evict'
+export type DesignKind = 'nodes' | 'layers' | 'versus' | 'items' | 'bars' | 'lane' | 'evict' | 'loop'
 
 export interface StepSceneProps {
   readonly v: DesignVisual
@@ -16,81 +17,62 @@ export interface StepSceneProps {
   readonly sid: string
   /** A small, unlabelled copy for a card. */
   readonly mini?: boolean
-  /** Draws at once, with no easing and no moving packets. */
+  /** Draws at once, with no easing and no moving requests. */
   readonly still?: boolean
 }
 
-type Row = { n: string | number; t: string; s: string; m: string; mc: string; sc: string; cls: string; on: boolean; pick: () => void }
-type TableRow = { t: string; a: string; b: string; ca: string; cb: string; cls: string; on: boolean; pick: () => void }
-type Hop = { n: number; a: string; b: string; t: string; on: boolean; cls: string; later: boolean; pick: () => void }
-type Line = { n: number; p: { t: string; c: string }[]; cls: string; pick: () => void }
+type Part = { t: string; c: string; s: boolean; b: boolean; al?: string; pick?: (e: unknown) => void }
+type Line = { n: number; p: Part[]; cls: string; pick?: (e: unknown) => void }
 
 /**
- * Any Step, drawn from its data, from docs/Design's StepScene: the
- * parts a request touches, a list, a comparison, amounts, time, a cache's
- * eviction, or code. Each is playable: switch parts off, step through the
- * messages, test yourself, or scrub through time.
+ * Any Step, drawn from its data, from docs/Design's StepScene: the parts a
+ * request touches, a list, a comparison, amounts, time, a cache's eviction,
+ * the event loop, or code. Each is playable: switch parts off, step through
+ * the messages, test yourself, or scrub through time. Code you walk through
+ * one stop at a time, then fill its gaps back in from memory.
  */
-export class StepScene extends StepSceneLogic<StepSceneProps, Bag> {
-  state: Bag = {}
-
+export class StepScene extends StepSceneLogic<StepSceneProps> {
   render() {
-    const r = this.vals() as Bag
+    const r = this.renderVals() as Bag
     if (r.mini) {
       return (
         <div className="scene-paint sc ms">
           <svg viewBox={r.vb} aria-hidden="true">
-            <SceneArt d={r} marks={r.marks} chips={r.chips} tags={r.tags} />
+            <SceneArt d={r} flags={false} marks={r.marks} chips={r.chips} tags={r.tags} />
           </svg>
         </div>
       )
     }
     return (
-      <div className="scene sc sx">
+      <div className={'scene sc sx ' + r.isCd}>
         <div className="st-top">
           <div className="st-tag">{r.title}</div>
-          <dl className="st-read">
-            {r.reads.map((q: Bag) => (
-              <div key={q.k} className={q.cls || undefined}>
-                <dt>{q.k}</dt>
-                <dd>{q.v}</dd>
+          <Reads reads={r.reads} />
+          {r.copyOn && (
+            <div className="cd-r">
+              <div className="md" role="group" aria-label="How to study it">
+                {r.modes.map((b: Bag) => (
+                  <button key={b.t} type="button" aria-pressed={b.on} onClick={b.pick}>
+                    {b.t}
+                  </button>
+                ))}
               </div>
-            ))}
-          </dl>
-          {r.isCode && (
-            <button className="bt" type="button" onClick={r.copy}>
-              {r.copyT}
-            </button>
+              <button className="bt cp-b" type="button" onClick={r.copy}>
+                {r.copyT}
+              </button>
+            </div>
           )}
         </div>
-        {r.isCode && (
-          <div className="cx" tabIndex={0} role="group" aria-label="Code sample">
-            <div className="cx-i">
-              {r.lines.map((l: Line) => (
-                <div key={l.n} className={l.cls} onClick={l.pick}>
-                  <i>{l.n}</i>
-                  <code>
-                    {l.p.map((q, i) => (
-                      <span key={i} className={q.c || undefined}>
-                        {q.t}
-                      </span>
-                    ))}
-                  </code>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
         {r.isScene && (
           <div className={r.cls}>
             <div className="st-pic">
               <svg viewBox={r.vb} role="img" aria-label={r.desc}>
-                <SceneArt d={r} marks={r.marks} chips={r.chips} tags={r.tags} />
+                <SceneArt d={r} flags={false} marks={r.marks} chips={r.chips} tags={r.tags} />
               </svg>
             </div>
             {r.rowsOn && (
               <div className="rw">
-                {r.rows.map((w: Row, i: number) => (
+                {r.rows.map((w: Bag, i: number) => (
                   <button key={i} className={w.cls} type="button" aria-pressed={w.on} onClick={w.pick}>
                     <i>{w.n}</i>
                     <span>
@@ -109,7 +91,7 @@ export class StepScene extends StepSceneLogic<StepSceneProps, Bag> {
                   <b>{r.ta}</b>
                   <b>{r.tb}</b>
                 </div>
-                {r.trs.map((w: TableRow, i: number) => (
+                {r.trs.map((w: Bag, i: number) => (
                   <button key={i} className={w.cls} type="button" aria-pressed={w.on} onClick={w.pick}>
                     <i>{w.t}</i>
                     <span className={w.ca}>{w.a}</span>
@@ -120,10 +102,46 @@ export class StepScene extends StepSceneLogic<StepSceneProps, Bag> {
             )}
           </div>
         )}
+        {r.cxOn && (
+          <div className={r.cxc} tabIndex={0} role="group" aria-label="Code sample">
+            <div className="cx-i">
+              {r.lines.map((l: Line) => (
+                <div key={l.n} className={l.cls} onClick={l.pick}>
+                  <i>{l.n}</i>
+                  <code>
+                    {l.p.map((q, i) =>
+                      q.s ? (
+                        <span key={i} className={q.c || undefined}>
+                          {q.t}
+                        </span>
+                      ) : q.b ? (
+                        <button key={i} className={q.c} type="button" aria-label={q.al} onClick={q.pick}>
+                          {q.t}
+                        </button>
+                      ) : null,
+                    )}
+                  </code>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        {r.resOn && (
+          <div className="rs" aria-live="polite">
+            <b>{r.resT}</b>
+            <div>
+              {r.res.map((o: Bag, i: number) => (
+                <span key={i} className={o.c}>
+                  {o.t}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
         <div className={r.cc}>
           {r.hopsOn && (
             <div className="hps">
-              {r.hops.map((h: Hop) => (
+              {r.hops.map((h: Bag) => (
                 <button key={h.n} className={h.cls} type="button" aria-pressed={h.on} onClick={h.pick}>
                   <i>{h.n}</i>
                   <span>
@@ -139,12 +157,39 @@ export class StepScene extends StepSceneLogic<StepSceneProps, Bag> {
             </div>
           )}
           {r.ctls.map((c: Bag, i: number) => (
-            <SceneControl key={i} c={c as never} label={c.range ? 'Move through time' : undefined} />
+            <SceneControl key={i} c={c} label={c.range ? 'Move through time' : undefined} />
           ))}
         </div>
         <p className="st-cap" aria-live="polite">
           {r.caption}
         </p>
+        {r.copyOn && (
+          <div className="wk">
+            {r.play.map((c: Bag, i: number) =>
+              c.stops ? (
+                <div key={i} className="wk-s" role="group" aria-label="Stops">
+                  {c.items.map((b: Bag) => (
+                    <button key={b.t} className={b.c} type="button" aria-pressed={b.on} aria-label={b.al} onClick={b.pick}>
+                      {b.t}
+                    </button>
+                  ))}
+                </div>
+              ) : c.bank ? (
+                <div key={i} className="wk-g" role="group" aria-label="Pieces">
+                  {c.items.map((b: Bag, j: number) => (
+                    <button key={j} className="pc" type="button" disabled={b.off} onClick={b.pick}>
+                      {b.t}
+                    </button>
+                  ))}
+                </div>
+              ) : c.btn ? (
+                <button key={i} className={c.cls} type="button" disabled={c.off} onClick={c.tap}>
+                  {c.t}
+                </button>
+              ) : null,
+            )}
+          </div>
+        )}
         <p className={r.nc}>{r.note}</p>
       </div>
     )

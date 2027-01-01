@@ -152,7 +152,17 @@ export interface CodeIllustration {
   readonly kind: 'code'
   readonly language: CodeLanguage
   readonly source: string
+  /** A walk through the code, one stop at a time (docs/Design). */
+  readonly walk?: readonly CodeStop[]
+  /** Pieces of the code to fill back in from memory once walked through (docs/Design). */
+  readonly gaps?: readonly CodeGap[]
 }
+
+/** One stop on a walk through code: the lines it marks (1-based), what it says, and what it prints. */
+export type CodeStop = readonly [lines: readonly number[], says: string, prints: readonly string[]]
+
+/** A piece of a line to fill back in: the line (0-based), where in it the piece starts, and the piece. */
+export type CodeGap = readonly [line: number, at: number, piece: string]
 
 /**
  * The languages a code sample can be in. Each has its own highlighting rules

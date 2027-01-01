@@ -108,7 +108,7 @@ docker run -d --name db -e POSTGRES_PASSWORD=dev \\
     {
       id: 'docker-vol-persist',
       prompt: 'Where should a local Postgres container keep its data?',
-      options: ['In a named volume', 'In the container’s writable layer', 'In tmpfs', 'In the image'],
+      options: ['In tmpfs', 'In the container’s writable layer', 'In a named volume', 'In the image'],
       answer: 'In a named volume',
       explanation: 'It survives the container being removed.',
       stepId: 'types',
@@ -116,7 +116,7 @@ docker run -d --name db -e POSTGRES_PASSWORD=dev \\
     {
       id: 'docker-vol-bind',
       prompt: 'What suits live-reloading source code in development?',
-      options: ['A bind mount of the source folder', 'A named volume', 'tmpfs', 'Rebuilding the image each change'],
+      options: ['tmpfs', 'A bind mount of the source folder', 'Rebuilding the image each change', 'A named volume'],
       answer: 'A bind mount of the source folder',
       explanation: 'It maps a host path you choose into the container.',
       stepId: 'types',
@@ -124,7 +124,7 @@ docker run -d --name db -e POSTGRES_PASSWORD=dev \\
     {
       id: 'docker-vol-prod',
       prompt: 'In production, where should the database usually live?',
-      options: ['A managed service such as RDS or Cloud SQL', 'A container with a bind mount', 'tmpfs', 'The app container'],
+      options: ['tmpfs', 'A container with a bind mount', 'The app container', 'A managed service such as RDS or Cloud SQL'],
       answer: 'A managed service such as RDS or Cloud SQL',
       explanation: 'Otherwise you own backups and failover yourself.',
       stepId: 'types',
@@ -132,7 +132,7 @@ docker run -d --name db -e POSTGRES_PASSWORD=dev \\
     {
       id: 'docker-vol-mount-syntax',
       prompt: 'Why prefer --mount over -v for volumes?',
-      options: ['It errors on typos instead of silently creating a new volume', 'It is faster', 'It encrypts data', '-v is removed'],
+      options: ['-v is removed', 'It errors on typos instead of silently creating a new volume', 'It is faster', 'It encrypts data'],
       answer: 'It errors on typos instead of silently creating a new volume',
       explanation: 'It is more explicit.',
       stepId: 'persistence',
@@ -140,7 +140,7 @@ docker run -d --name db -e POSTGRES_PASSWORD=dev \\
     {
       id: 'docker-vol-hide',
       prompt: 'You bind-mount ./ over /app and the app can’t find its dependencies. Why?',
-      options: ['The mount hides the node_modules the image installed', 'Bind mounts are read-only', 'npm isn’t installed', 'The volume is full'],
+      options: ['npm isn’t installed', 'Bind mounts are read-only', 'The volume is full', 'The mount hides the node_modules the image installed'],
       answer: 'The mount hides the node_modules the image installed',
       explanation: 'Add an anonymous volume at /app/node_modules.',
       stepId: 'gotchas',
@@ -148,7 +148,7 @@ docker run -d --name db -e POSTGRES_PASSWORD=dev \\
     {
       id: 'docker-vol-uid',
       prompt: 'A container running as uid 1001 gets “permission denied” writing a bind mount. Why?',
-      options: ['The host folder is owned by a different uid', 'Bind mounts are read-only', 'Docker blocks writes', 'The disk is full'],
+      options: ['The disk is full', 'Docker blocks writes', 'Bind mounts are read-only', 'The host folder is owned by a different uid'],
       answer: 'The host folder is owned by a different uid',
       explanation: 'Match uids or adjust permissions.',
       stepId: 'gotchas',
@@ -156,7 +156,7 @@ docker run -d --name db -e POSTGRES_PASSWORD=dev \\
     {
       id: 'docker-vol-backup',
       prompt: 'How do you back up a named volume?',
-      options: ['Mount it into a throwaway container and archive it', 'docker commit the container', 'Copy the image', 'You can’t'],
+      options: ['You can’t', 'docker commit the container', 'Mount it into a throwaway container and archive it', 'Copy the image'],
       answer: 'Mount it into a throwaway container and archive it',
       explanation: 'Or use the database’s own dump tool.',
       stepId: 'backups',

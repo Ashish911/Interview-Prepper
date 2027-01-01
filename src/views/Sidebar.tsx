@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { modulePlaces, sectionPlaces } from '../catalogue/places'
 import type { Module, Section, TopicPlace } from '../catalogue/types'
 import { useProgress } from '../progress/ProgressContext'
@@ -14,9 +14,11 @@ import { enter, leave } from './motion'
 interface SidebarProps {
   /** The page on screen, inside one of a Section's pages. */
   readonly openPage: OpenPage & { readonly section: Section }
+  /** The other technical Section, which the heading offers a way across to, as in docs/Design. */
+  readonly other: Section | null
 }
 
-export function Sidebar({ openPage }: SidebarProps) {
+export function Sidebar({ openPage, other }: SidebarProps) {
   const { section } = openPage
   const progress = useProgress()
   // Only the Module the open page sits in starts unfolded; the learner can
@@ -34,12 +36,26 @@ export function Sidebar({ openPage }: SidebarProps) {
     />
   )
 
+  // The open Topic or Module is scrolled into the sidebar's view, as in docs/Design.
+  const nav = useRef<HTMLElement>(null)
+  const here = openPage.module?.id
+  useEffect(() => {
+    const current = nav.current?.querySelector('[aria-current]')
+    current?.scrollIntoView?.({ block: 'nearest' })
+  }, [here])
+
   return (
-    <nav className="sidebar" aria-label="Topics">
-      <Link className="sidebar__eyebrow" to={sectionPath(section)}>
-        <Icon name="folder" />
-        <span>{section.title}</span>
-      </Link>
+    <nav className="sidebar" aria-label="Topics" ref={nav}>
+      <div className="sidebar__head">
+        <Link className="sidebar__section" to={sectionPath(section)}>
+          {section.title}
+        </Link>
+        {other && (
+          <Link className="sidebar__other" to={sectionPath(other)}>
+            {other.title}
+          </Link>
+        )}
+      </div>
       {section.kind === 'technical' ? (
         <ol className="sidebar__modules">
           {section.modules.map((module, i) => {

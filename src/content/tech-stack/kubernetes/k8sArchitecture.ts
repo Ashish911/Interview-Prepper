@@ -103,7 +103,7 @@ export const k8sArchitecture: TechnicalTopic = {
     {
       id: 'k8s-arch-door',
       prompt: 'Which component is the only one that talks to etcd?',
-      options: ['The API server', 'The scheduler', 'The kubelet', 'kube-proxy'],
+      options: ['The kubelet', 'The scheduler', 'The API server', 'kube-proxy'],
       answer: 'The API server',
       explanation: 'Every other component goes through it.',
       stepId: 'apply',
@@ -111,7 +111,7 @@ export const k8sArchitecture: TechnicalTopic = {
     {
       id: 'k8s-arch-scheduler',
       prompt: 'What does the scheduler do?',
-      options: ['Assigns unscheduled pods to nodes', 'Starts containers', 'Stores cluster state', 'Routes Service traffic'],
+      options: ['Stores cluster state', 'Assigns unscheduled pods to nodes', 'Starts containers', 'Routes Service traffic'],
       answer: 'Assigns unscheduled pods to nodes',
       explanation: 'The kubelet then starts them.',
       stepId: 'apply',
@@ -119,7 +119,7 @@ export const k8sArchitecture: TechnicalTopic = {
     {
       id: 'k8s-arch-kubelet',
       prompt: 'What does the kubelet do?',
-      options: ['Runs and health-checks the pods assigned to its node', 'Schedules pods', 'Stores state', 'Creates load balancers'],
+      options: ['Creates load balancers', 'Runs and health-checks the pods assigned to its node', 'Schedules pods', 'Stores state'],
       answer: 'Runs and health-checks the pods assigned to its node',
       explanation: 'It asks containerd to pull and start containers.',
       stepId: 'components',
@@ -127,7 +127,7 @@ export const k8sArchitecture: TechnicalTopic = {
     {
       id: 'k8s-arch-declarative',
       prompt: 'Why is Kubernetes called declarative?',
-      options: ['You state the desired state and controllers keep reality matching it', 'It uses YAML', 'Commands run in order', 'It has no API'],
+      options: ['Commands run in order', 'It has no API', 'You state the desired state and controllers keep reality matching it', 'It uses YAML'],
       answer: 'You state the desired state and controllers keep reality matching it',
       explanation: 'That’s the reconcile loop.',
       stepId: 'reconcile',
@@ -135,7 +135,7 @@ export const k8sArchitecture: TechnicalTopic = {
     {
       id: 'k8s-arch-etcd-loss',
       prompt: 'What does losing etcd mean?',
-      options: ['Losing the cluster’s state', 'Losing logs only', 'Nothing: it is a cache', 'Losing container images'],
+      options: ['Losing the cluster’s state', 'Losing logs only', 'Losing container images', 'Nothing: it is a cache'],
       answer: 'Losing the cluster’s state',
       explanation: 'Managed control planes handle its backups.',
       stepId: 'components',
@@ -143,7 +143,7 @@ export const k8sArchitecture: TechnicalTopic = {
     {
       id: 'k8s-arch-cp-down',
       prompt: 'The control plane goes down. What happens to running pods?',
-      options: ['They keep running and serving traffic', 'They all stop', 'They restart in a loop', 'They move to other nodes'],
+      options: ['They keep running and serving traffic', 'They restart in a loop', 'They all stop', 'They move to other nodes'],
       answer: 'They keep running and serving traffic',
       explanation: 'Nothing new can be scheduled or healed until it returns.',
       stepId: 'control-plane-down',

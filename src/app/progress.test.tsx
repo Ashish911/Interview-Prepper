@@ -31,7 +31,7 @@ describe('Step progress', () => {
     await user.click(within(screen.getByRole('main')).getByRole('link', { name: 'JavaScript' }))
 
     const card = screen.getByRole('article', { name: 'Closures' })
-    expect(within(card).getByText('2 of 3 Steps')).toBeInTheDocument()
+    expect(within(card).getByText('3 Steps, 2 of 3 Steps seen')).toBeInTheDocument()
   })
 
   it('offers to continue a started Topic from the furthest Step reached', async () => {
@@ -61,7 +61,7 @@ describe('Step progress', () => {
     await user.click(within(screen.getByRole('main')).getByRole('link', { name: 'JavaScript' }))
 
     const card = screen.getByRole('article', { name: 'Closures' })
-    expect(within(card).getByText('1 of 3 Steps')).toBeInTheDocument()
+    expect(within(card).getByText('3 Steps, 1 of 3 Steps seen')).toBeInTheDocument()
     expect(within(card).queryByRole('link', { name: /Continue/ })).not.toBeInTheDocument()
     expect(within(card).getByRole('link', { name: 'Closures' })).toHaveAccessibleDescription(/Start/)
   })
@@ -226,6 +226,6 @@ describe('Progress when storage misbehaves', () => {
     renderApp('/tech-stack/javascript', { catalogue: withJavaScriptTopics([closures, rewritten]) })
 
     expect(topicLink('Promises')).toHaveAccessibleName('Promises')
-    expect(within(screen.getByRole('article', { name: 'Promises' })).getByText('Not started')).toBeInTheDocument()
+    expect(within(screen.getByRole('article', { name: 'Promises' })).getByText(/, not started$/)).toBeInTheDocument()
   })
 })

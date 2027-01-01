@@ -158,7 +158,7 @@ class Order {
     {
       id: 'spring-tx-bound',
       prompt: 'Why does work started on another thread fall outside a @Transactional method’s transaction?',
-      options: ['The connection and EntityManager are bound to the calling thread', 'Threads can’t use databases', 'The proxy blocks it', 'It doesn’t'],
+      options: ['Threads can’t use databases', 'It doesn’t', 'The proxy blocks it', 'The connection and EntityManager are bound to the calling thread'],
       answer: 'The connection and EntityManager are bound to the calling thread',
       explanation: 'An @Async method runs in its own transaction, if any.',
       stepId: 'how',
@@ -166,7 +166,7 @@ class Order {
     {
       id: 'spring-tx-requires-new',
       prompt: 'An audit record of each payment attempt must survive even if the order rolls back. Which propagation?',
-      options: ['REQUIRES_NEW', 'REQUIRED', 'SUPPORTS', 'MANDATORY'],
+      options: ['MANDATORY', 'REQUIRED', 'SUPPORTS', 'REQUIRES_NEW'],
       answer: 'REQUIRES_NEW',
       explanation: 'It suspends the outer transaction and commits independently.',
       stepId: 'propagation',
@@ -174,7 +174,7 @@ class Order {
     {
       id: 'spring-tx-unexpected',
       prompt: 'An inner REQUIRED method throws; the outer method catches it and returns normally. What happens at commit?',
-      options: ['UnexpectedRollbackException: the shared transaction was marked rollback-only', 'It commits', 'Only the inner work rolls back', 'Nothing'],
+      options: ['It commits', 'Only the inner work rolls back', 'UnexpectedRollbackException: the shared transaction was marked rollback-only', 'Nothing'],
       answer: 'UnexpectedRollbackException: the shared transaction was marked rollback-only',
       explanation: 'Both methods share one transaction.',
       stepId: 'propagation',
@@ -182,7 +182,7 @@ class Order {
     {
       id: 'spring-tx-checked',
       prompt: 'A checked exception escapes a @Transactional method. By default, what happens?',
-      options: ['The transaction commits', 'It rolls back', 'It hangs', 'Spring retries'],
+      options: ['Spring retries', 'It rolls back', 'It hangs', 'The transaction commits'],
       answer: 'The transaction commits',
       explanation: 'Only unchecked exceptions and errors roll back by default.',
       stepId: 'rollback',
@@ -190,7 +190,7 @@ class Order {
     {
       id: 'spring-tx-pg-default',
       prompt: 'What is PostgreSQL’s default isolation level?',
-      options: ['READ_COMMITTED', 'SERIALIZABLE', 'REPEATABLE_READ', 'READ_UNCOMMITTED'],
+      options: ['REPEATABLE_READ', 'READ_UNCOMMITTED', 'SERIALIZABLE', 'READ_COMMITTED'],
       answer: 'READ_COMMITTED',
       explanation: 'MySQL InnoDB defaults to REPEATABLE_READ.',
       stepId: 'isolation',
@@ -198,7 +198,7 @@ class Order {
     {
       id: 'spring-tx-optimistic',
       prompt: 'Two agents save the same order; the second save has a stale @Version. What should the API return?',
-      options: ['409 Conflict', '200', '404', '500'],
+      options: ['500', '200', '409 Conflict', '404'],
       answer: '409 Conflict',
       explanation: 'The UPDATE matches no row and Hibernate throws an optimistic-locking exception.',
       stepId: 'locking',
@@ -206,7 +206,7 @@ class Order {
     {
       id: 'spring-tx-pool',
       prompt: 'Will raising the Hikari pool from 20 to 200 speed up a busy service?',
-      options: ['Usually not: the database can only run so many queries in parallel', 'Yes, ten times', 'Yes, always', 'Only with JPA'],
+      options: ['Yes, ten times', 'Usually not: the database can only run so many queries in parallel', 'Yes, always', 'Only with JPA'],
       answer: 'Usually not: the database can only run so many queries in parallel',
       explanation: 'And pool × instances must stay below the database’s limit.',
       stepId: 'production',
@@ -214,7 +214,7 @@ class Order {
     {
       id: 'spring-tx-osiv',
       prompt: 'Why do most teams set spring.jpa.open-in-view=false?',
-      options: ['It hides N+1 problems and holds a connection for the whole request', 'It disables transactions', 'It is deprecated', 'It breaks JSON'],
+      options: ['It breaks JSON', 'It hides N+1 problems and holds a connection for the whole request', 'It disables transactions', 'It is deprecated'],
       answer: 'It hides N+1 problems and holds a connection for the whole request',
       explanation: 'Fetch inside service transactions and return DTOs instead.',
       stepId: 'production',
@@ -222,7 +222,7 @@ class Order {
     {
       id: 'spring-tx-ddl-auto',
       prompt: 'What should spring.jpa.hibernate.ddl-auto be in production?',
-      options: ['validate, with Flyway or Liquibase owning the schema', 'update', 'create-drop', 'create'],
+      options: ['create', 'update', 'create-drop', 'validate, with Flyway or Liquibase owning the schema'],
       answer: 'validate, with Flyway or Liquibase owning the schema',
       explanation: '`update` only ever adds, has no history or review, and can lock large tables at startup.',
       stepId: 'migrations',
@@ -230,7 +230,7 @@ class Order {
     {
       id: 'spring-tx-soft-delete',
       prompt: 'Users are soft-deleted with @SQLDelete and @SQLRestriction. What must a unique constraint on email do?',
-      options: ['Ignore soft-deleted rows', 'Nothing: deleted rows are gone', 'Cover deleted_at too', 'Be dropped'],
+      options: ['Nothing: deleted rows are gone', 'Ignore soft-deleted rows', 'Cover deleted_at too', 'Be dropped'],
       answer: 'Ignore soft-deleted rows',
       explanation: 'The row is still there with deleted_at set, so the same email signing up again would clash.',
       stepId: 'migrations',

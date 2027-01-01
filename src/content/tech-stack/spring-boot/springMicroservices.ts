@@ -153,7 +153,7 @@ private Stock availabilityUnknown(String sku, Throwable cause) {
     {
       id: 'spring-ms-start',
       prompt: 'A small team is starting a new product with an unclear domain. What should they build first?',
-      options: ['A well-modularised monolith', 'Ten microservices', 'A distributed monolith', 'Serverless functions only'],
+      options: ['A well-modularised monolith', 'A distributed monolith', 'Ten microservices', 'Serverless functions only'],
       answer: 'A well-modularised monolith',
       explanation: 'Split later, when there is a real driver.',
       stepId: 'when-to-split',
@@ -169,7 +169,7 @@ private Stock availabilityUnknown(String sku, Throwable cause) {
     {
       id: 'spring-ms-strangler',
       prompt: 'How does the strangler fig pattern break up a monolith?',
-      options: ['Route one extracted bounded context at a time through a gateway', 'Rewrite everything at once', 'Copy the database to every service', 'Split by technical layer'],
+      options: ['Rewrite everything at once', 'Split by technical layer', 'Copy the database to every service', 'Route one extracted bounded context at a time through a gateway'],
       answer: 'Route one extracted bounded context at a time through a gateway',
       explanation: 'Repeat until the monolith is gone, or small.',
       stepId: 'strangler',
@@ -177,7 +177,7 @@ private Stock availabilityUnknown(String sku, Throwable cause) {
     {
       id: 'spring-ms-gateway-logic',
       prompt: 'What should not live in an API gateway?',
-      options: ['Business logic', 'Token validation', 'Rate limits', 'Routing'],
+      options: ['Token validation', 'Business logic', 'Routing', 'Rate limits'],
       answer: 'Business logic',
       explanation: 'Keep the gateway to edge concerns.',
       stepId: 'gateway',
@@ -185,7 +185,7 @@ private Stock availabilityUnknown(String sku, Throwable cause) {
     {
       id: 'spring-ms-same-image',
       prompt: 'Which principle should cross-service configuration follow?',
-      options: ['The same image runs in every environment; config differs', 'One image per environment', 'Secrets baked into images', 'Config in code'],
+      options: ['Secrets baked into images', 'The same image runs in every environment; config differs', 'One image per environment', 'Config in code'],
       answer: 'The same image runs in every environment; config differs',
       explanation: 'Validate config at startup and keep secrets in a secret manager.',
       stepId: 'config',
@@ -193,7 +193,7 @@ private Stock availabilityUnknown(String sku, Throwable cause) {
     {
       id: 'spring-ms-cascade',
       prompt: 'How does one slow service take down its callers?',
-      options: ['Without timeouts, waiting threads pile up until callers fail too', 'It sends them errors', 'It locks their database', 'It can’t'],
+      options: ['It locks their database', 'It sends them errors', 'Without timeouts, waiting threads pile up until callers fail too', 'It can’t'],
       answer: 'Without timeouts, waiting threads pile up until callers fail too',
       explanation: 'That’s a cascading failure.',
       stepId: 'timeouts',
@@ -201,7 +201,7 @@ private Stock availabilityUnknown(String sku, Throwable cause) {
     {
       id: 'spring-ms-half-open',
       prompt: 'What does a half-open circuit breaker do?',
-      options: ['Lets a few trial calls through to test recovery', 'Blocks every call', 'Passes every call', 'Retries forever'],
+      options: ['Passes every call', 'Retries forever', 'Blocks every call', 'Lets a few trial calls through to test recovery'],
       answer: 'Lets a few trial calls through to test recovery',
       explanation: 'It closes on success and reopens on failure.',
       stepId: 'breaker',
@@ -209,7 +209,7 @@ private Stock availabilityUnknown(String sku, Throwable cause) {
     {
       id: 'spring-ms-27',
       prompt: 'Three layers each retry three times. How many calls can one failure become?',
-      options: ['27', '9', '3', '6'],
+      options: ['9', '27', '6', '3'],
       answer: '27',
       explanation: 'Retry in one layer only.',
       stepId: 'retries',

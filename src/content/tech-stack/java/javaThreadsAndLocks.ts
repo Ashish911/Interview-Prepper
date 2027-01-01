@@ -169,7 +169,7 @@ if (rlock.tryLock(500, TimeUnit.MILLISECONDS)) {
     {
       id: 'java-thr-run',
       prompt: 'What happens if you call thread.run() instead of thread.start()?',
-      options: ['run() executes on the current thread, like any method', 'A new thread starts', 'It throws', 'Nothing runs'],
+      options: ['Nothing runs', 'run() executes on the current thread, like any method', 'It throws', 'A new thread starts'],
       answer: 'run() executes on the current thread, like any method',
       explanation: 'Only start() creates a new thread.',
       stepId: 'threads',
@@ -177,7 +177,7 @@ if (rlock.tryLock(500, TimeUnit.MILLISECONDS)) {
     {
       id: 'java-thr-interrupt',
       prompt: 'You catch InterruptedException and can’t stop right away. What should you do?',
-      options: ['Call Thread.currentThread().interrupt() to restore the flag', 'Ignore it', 'Throw a RuntimeException always', 'Call System.exit'],
+      options: ['Ignore it', 'Call System.exit', 'Call Thread.currentThread().interrupt() to restore the flag', 'Throw a RuntimeException always'],
       answer: 'Call Thread.currentThread().interrupt() to restore the flag',
       explanation: 'Throwing InterruptedException cleared the flag.',
       stepId: 'interruption',
@@ -185,7 +185,7 @@ if (rlock.tryLock(500, TimeUnit.MILLISECONDS)) {
     {
       id: 'java-thr-data-race',
       prompt: 'What is a data race?',
-      options: ['Two threads access one variable, at least one writes, with no happens-before order', 'Two threads read the same variable', 'A deadlock', 'A slow lock'],
+      options: ['A deadlock', 'A slow lock', 'Two threads access one variable, at least one writes, with no happens-before order', 'Two threads read the same variable'],
       answer: 'Two threads access one variable, at least one writes, with no happens-before order',
       explanation: 'Race-free programs behave as if sequential.',
       stepId: 'happens-before',
@@ -193,7 +193,7 @@ if (rlock.tryLock(500, TimeUnit.MILLISECONDS)) {
     {
       id: 'java-thr-volatile-atomic',
       prompt: 'Does volatile make count++ thread-safe?',
-      options: ['No: count++ is a read, an add and a write', 'Yes', 'Only for longs', 'Only on 64-bit JVMs'],
+      options: ['Only on 64-bit JVMs', 'No: count++ is a read, an add and a write', 'Only for longs', 'Yes'],
       answer: 'No: count++ is a read, an add and a write',
       explanation: 'Use a lock or an AtomicInteger.',
       stepId: 'volatile',
@@ -209,7 +209,7 @@ if (rlock.tryLock(500, TimeUnit.MILLISECONDS)) {
     {
       id: 'java-thr-aba',
       prompt: 'What is the ABA problem?',
-      options: ['A value changes A → B → A and a CAS expecting A wrongly succeeds', 'Two threads lock A and B', 'An array bounds error', 'A memory leak'],
+      options: ['A memory leak', 'A value changes A → B → A and a CAS expecting A wrongly succeeds', 'Two threads lock A and B', 'An array bounds error'],
       answer: 'A value changes A → B → A and a CAS expecting A wrongly succeeds',
       explanation: 'AtomicStampedReference adds a version number.',
       stepId: 'lost-update',
@@ -217,7 +217,7 @@ if (rlock.tryLock(500, TimeUnit.MILLISECONDS)) {
     {
       id: 'java-thr-wait-sleep',
       prompt: 'How does wait() differ from sleep()?',
-      options: ['wait releases the monitor; sleep keeps any locks', 'They are the same', 'sleep releases locks', 'wait doesn’t need a lock'],
+      options: ['sleep releases locks', 'wait releases the monitor; sleep keeps any locks', 'wait doesn’t need a lock', 'They are the same'],
       answer: 'wait releases the monitor; sleep keeps any locks',
       explanation: 'You must hold the monitor to call wait.',
       stepId: 'synchronized',
@@ -225,7 +225,7 @@ if (rlock.tryLock(500, TimeUnit.MILLISECONDS)) {
     {
       id: 'java-thr-wait-loop',
       prompt: 'Why call wait() inside a while loop?',
-      options: ['Wake-ups can be spurious, and another thread may take the item first', 'wait returns immediately otherwise', 'For performance', 'The compiler requires it'],
+      options: ['wait returns immediately otherwise', 'For performance', 'Wake-ups can be spurious, and another thread may take the item first', 'The compiler requires it'],
       answer: 'Wake-ups can be spurious, and another thread may take the item first',
       explanation: 'Recheck the condition every time you wake.',
       stepId: 'synchronized',
@@ -233,7 +233,7 @@ if (rlock.tryLock(500, TimeUnit.MILLISECONDS)) {
     {
       id: 'java-thr-unlock',
       prompt: 'Where must ReentrantLock.unlock() go?',
-      options: ['In a finally block', 'At the end of the try', 'Nowhere: it unlocks itself', 'In a catch block'],
+      options: ['At the end of the try', 'In a catch block', 'Nowhere: it unlocks itself', 'In a finally block'],
       answer: 'In a finally block',
       explanation: 'Unlike synchronized, it isn’t released automatically.',
       stepId: 'locks',
@@ -241,7 +241,7 @@ if (rlock.tryLock(500, TimeUnit.MILLISECONDS)) {
     {
       id: 'java-thr-deadlock-fix',
       prompt: 'Two transfers deadlock locking accounts in opposite orders. What’s the standard fix?',
-      options: ['Always take locks in one global order, such as by account id', 'Use volatile', 'Add Thread.sleep', 'Use more threads'],
+      options: ['Always take locks in one global order, such as by account id', 'Add Thread.sleep', 'Use more threads', 'Use volatile'],
       answer: 'Always take locks in one global order, such as by account id',
       explanation: 'That removes the circular wait.',
       stepId: 'deadlock',

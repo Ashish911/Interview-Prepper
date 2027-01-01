@@ -42,7 +42,8 @@ export function SectionView({ section }: { section: Section }) {
       </header>
 
       {section.kind === 'technical' ? (
-        <nav aria-label="Modules" className="module-grid">
+        // A Section with few Modules (Tech Stack) gets wider cards, three to a row (docs/Design).
+        <nav aria-label="Modules" className={section.modules.length < 12 ? 'module-grid module-grid--wide' : 'module-grid'}>
           {section.modules.map((module, i) => (
             <ModuleCard key={module.id} section={section} module={module} number={i + 1} />
           ))}

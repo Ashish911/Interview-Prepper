@@ -105,7 +105,7 @@ aws iam delete-access-key --access-key-id AKIA… --user-name me
     {
       id: 'aws-acct-billing-model',
       prompt: 'Which billing model costs money even at zero traffic?',
-      options: ['Per hour', 'Per request', 'Per GB stored, when empty', 'Free tier'],
+      options: ['Per GB stored, when empty', 'Per hour', 'Per request', 'Free tier'],
       answer: 'Per hour',
       explanation: 'NAT gateways, load balancers and idle databases bill every hour.',
       stepId: 'mindset',
@@ -113,7 +113,7 @@ aws iam delete-access-key --access-key-id AKIA… --user-name me
     {
       id: 'aws-acct-free-plan',
       prompt: 'What happens at the end of the free plan if you don’t upgrade?',
-      options: ['The account closes', 'It converts to paid automatically', 'Nothing', 'Credits renew'],
+      options: ['It converts to paid automatically', 'Nothing', 'The account closes', 'Credits renew'],
       answer: 'The account closes',
       explanation: 'The paid plan applies the same credits first.',
       stepId: 'free-tier',
@@ -121,7 +121,7 @@ aws iam delete-access-key --access-key-id AKIA… --user-name me
     {
       id: 'aws-acct-root',
       prompt: 'What should the root user be used for?',
-      options: ['Only billing and account settings, with MFA and no access keys', 'Daily admin work', 'CI deployments', 'Running applications'],
+      options: ['Daily admin work', 'CI deployments', 'Only billing and account settings, with MFA and no access keys', 'Running applications'],
       answer: 'Only billing and account settings, with MFA and no access keys',
       explanation: 'Use an Identity Center user for everything else.',
       stepId: 'checklist',
@@ -129,7 +129,7 @@ aws iam delete-access-key --access-key-id AKIA… --user-name me
     {
       id: 'aws-acct-ci-keys',
       prompt: 'How should GitHub Actions deploy to AWS?',
-      options: ['OIDC federation to assume an IAM role', 'Access keys stored as secrets', 'The root user', 'A shared IAM user'],
+      options: ['Access keys stored as secrets', 'The root user', 'OIDC federation to assume an IAM role', 'A shared IAM user'],
       answer: 'OIDC federation to assume an IAM role',
       explanation: 'No long-lived keys anywhere.',
       stepId: 'checklist',
@@ -137,7 +137,7 @@ aws iam delete-access-key --access-key-id AKIA… --user-name me
     {
       id: 'aws-acct-budget-alert',
       prompt: 'Does an AWS Budget stop spending when it is exceeded?',
-      options: ['No, it only alerts unless you add a budget action', 'Yes, always', 'Only on the free plan', 'Only for EC2'],
+      options: ['No, it only alerts unless you add a budget action', 'Yes, always', 'Only for EC2', 'Only on the free plan'],
       answer: 'No, it only alerts unless you add a budget action',
       explanation: 'An action can deny new resources or stop instances.',
       stepId: 'budget-actions',
@@ -145,7 +145,7 @@ aws iam delete-access-key --access-key-id AKIA… --user-name me
     {
       id: 'aws-acct-tags',
       prompt: 'How do you see what each project costs?',
-      options: ['Tag resources with project and activate it as a cost allocation tag', 'One account per resource', 'Read CloudTrail', 'You can’t'],
+      options: ['You can’t', 'One account per resource', 'Tag resources with project and activate it as a cost allocation tag', 'Read CloudTrail'],
       answer: 'Tag resources with project and activate it as a cost allocation tag',
       explanation: 'Cost Explorer can then group by that tag.',
       stepId: 'budget-actions',
@@ -153,7 +153,7 @@ aws iam delete-access-key --access-key-id AKIA… --user-name me
     {
       id: 'aws-acct-leak',
       prompt: 'You pushed an access key to a public repo. What first?',
-      options: ['Deactivate and delete the key immediately', 'Delete the commit', 'Make the repo private', 'Wait for AWS to email'],
+      options: ['Wait for AWS to email', 'Deactivate and delete the key immediately', 'Make the repo private', 'Delete the commit'],
       answer: 'Deactivate and delete the key immediately',
       explanation: 'Then check every region and open a support case.',
       stepId: 'leaked-key',

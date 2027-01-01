@@ -141,7 +141,7 @@ export const handler = async (event) => {
     {
       id: 'node-prod-exec-form',
       prompt: 'Why use CMD ["node", "dist/server.js"] rather than the shell form?',
-      options: ['In exec form, node is the process that receives SIGTERM', 'It starts faster', 'The shell form can’t run node', 'It enables cluster mode'],
+      options: ['The shell form can’t run node', 'In exec form, node is the process that receives SIGTERM', 'It starts faster', 'It enables cluster mode'],
       answer: 'In exec form, node is the process that receives SIGTERM',
       explanation: 'Otherwise a shell sits in between and graceful shutdown may never run.',
       stepId: 'dockerfile',
@@ -149,7 +149,7 @@ export const handler = async (event) => {
     {
       id: 'node-prod-omit-dev',
       prompt: 'What does npm ci --omit=dev install?',
-      options: ['Only production dependencies, exactly as the lockfile says', 'Everything, then deletes devDependencies', 'Only devDependencies', 'The latest versions'],
+      options: ['Only devDependencies', 'The latest versions', 'Only production dependencies, exactly as the lockfile says', 'Everything, then deletes devDependencies'],
       answer: 'Only production dependencies, exactly as the lockfile says',
       explanation: 'The final image carries no build or test tools.',
       stepId: 'dockerfile',
@@ -157,7 +157,7 @@ export const handler = async (event) => {
     {
       id: 'node-prod-readiness',
       prompt: 'What should a readiness check report that liveness doesn’t?',
-      options: ['Whether the service can serve: dependencies reachable, not shutting down', 'Whether the process exists', 'CPU usage', 'The Node version'],
+      options: ['Whether the service can serve: dependencies reachable, not shutting down', 'The Node version', 'Whether the process exists', 'CPU usage'],
       answer: 'Whether the service can serve: dependencies reachable, not shutting down',
       explanation: 'Liveness only says the process is up.',
       stepId: 'checklist',
@@ -165,7 +165,7 @@ export const handler = async (event) => {
     {
       id: 'node-prod-trust-proxy',
       prompt: 'Behind a load balancer, every request shows the balancer’s IP. What fixes it in Express?',
-      options: ["app.set('trust proxy', 1)", 'Disable keep-alive', 'Use HTTPS in Node', 'Add helmet'],
+      options: ['Add helmet', 'Use HTTPS in Node', "app.set('trust proxy', 1)", 'Disable keep-alive'],
       answer: "app.set('trust proxy', 1)",
       explanation: 'Express then reads the client IP from the forwarded headers.',
       stepId: 'checklist',
@@ -173,7 +173,7 @@ export const handler = async (event) => {
     {
       id: 'node-prod-fargate',
       prompt: 'Which option runs a containerised API without managing servers?',
-      options: ['Cloud Run or ECS on Fargate', 'A single VM with PM2', 'Bare-metal Kubernetes', 'cluster mode'],
+      options: ['A single VM with PM2', 'Cloud Run or ECS on Fargate', 'cluster mode', 'Bare-metal Kubernetes'],
       answer: 'Cloud Run or ECS on Fargate',
       explanation: 'Watch concurrency settings and set minimum instances to avoid cold starts.',
       stepId: 'where-to-run',
@@ -181,7 +181,7 @@ export const handler = async (event) => {
     {
       id: 'node-prod-lambda-client',
       prompt: 'Where should a Lambda function create its database client?',
-      options: ['Outside the handler, so warm invocations reuse it', 'Inside the handler, on every call', 'In a separate Lambda', 'Nowhere: Lambda can’t use databases'],
+      options: ['In a separate Lambda', 'Outside the handler, so warm invocations reuse it', 'Nowhere: Lambda can’t use databases', 'Inside the handler, on every call'],
       answer: 'Outside the handler, so warm invocations reuse it',
       explanation: 'Keep pools tiny and put RDS Proxy in front of Postgres.',
       stepId: 'lambda-db',
@@ -189,7 +189,7 @@ export const handler = async (event) => {
     {
       id: 'node-prod-alerts',
       prompt: 'Which is a good alert for a Node API?',
-      options: ['p99 latency', 'Number of npm packages', 'Lines of code', 'Uptime of the build server'],
+      options: ['Number of npm packages', 'p99 latency', 'Lines of code', 'Uptime of the build server'],
       answer: 'p99 latency',
       explanation: 'Alert on symptoms users feel: errors, latency, loop delay, heap, restarts, pool saturation.',
       stepId: 'alerts',

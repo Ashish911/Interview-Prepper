@@ -98,7 +98,7 @@ export const awsServicesAndCosts: TechnicalTopic = {
     {
       id: 'aws-svc-lambda-free',
       prompt: 'Roughly what does Lambda cost at portfolio traffic?',
-      options: ['Usually $0, inside the always-free allowance', 'About $9 a month', 'About $33 a month', 'It has a minimum charge'],
+      options: ['About $9 a month', 'It has a minimum charge', 'About $33 a month', 'Usually $0, inside the always-free allowance'],
       answer: 'Usually $0, inside the always-free allowance',
       explanation: '1M requests and 400,000 GB-seconds a month are free.',
       stepId: 'compute',
@@ -106,7 +106,7 @@ export const awsServicesAndCosts: TechnicalTopic = {
     {
       id: 'aws-svc-app-runner',
       prompt: 'What does AWS recommend in place of App Runner?',
-      options: ['ECS Express Mode', 'Elastic Beanstalk', 'Lightsail', 'EKS'],
+      options: ['Lightsail', 'Elastic Beanstalk', 'ECS Express Mode', 'EKS'],
       answer: 'ECS Express Mode',
       explanation: 'It creates the service, HTTPS load balancer and auto scaling.',
       stepId: 'compute',
@@ -114,7 +114,7 @@ export const awsServicesAndCosts: TechnicalTopic = {
     {
       id: 'aws-svc-graviton',
       prompt: 'How much cheaper are ARM (Graviton) Fargate tasks, roughly?',
-      options: ['About 20%', 'About 50%', 'They cost more', 'Free'],
+      options: ['About 20%', 'They cost more', 'About 50%', 'Free'],
       answer: 'About 20%',
       explanation: 'An easy saving for containers that run on ARM.',
       stepId: 'compute',
@@ -122,7 +122,7 @@ export const awsServicesAndCosts: TechnicalTopic = {
     {
       id: 'aws-svc-multi-az',
       prompt: 'What does Multi-AZ do to an RDS bill?',
-      options: ['Roughly doubles it', 'Nothing', 'Halves it', 'Adds $1'],
+      options: ['Halves it', 'Nothing', 'Roughly doubles it', 'Adds $1'],
       answer: 'Roughly doubles it',
       explanation: 'Keep dev databases single-AZ.',
       stepId: 'data',
@@ -130,7 +130,7 @@ export const awsServicesAndCosts: TechnicalTopic = {
     {
       id: 'aws-svc-idle-db',
       prompt: 'Which database has no idle cost at all?',
-      options: ['DynamoDB on-demand', 'RDS PostgreSQL', 'ElastiCache Serverless', 'Aurora provisioned'],
+      options: ['DynamoDB on-demand', 'RDS PostgreSQL', 'Aurora provisioned', 'ElastiCache Serverless'],
       answer: 'DynamoDB on-demand',
       explanation: 'It bills per request and storage, with 25 GB free.',
       stepId: 'data',
@@ -146,7 +146,7 @@ export const awsServicesAndCosts: TechnicalTopic = {
     {
       id: 'aws-svc-ipv4',
       prompt: 'Why can an idle Elastic IP cost money?',
-      options: ['Every public IPv4 address bills by the hour', 'It doesn’t', 'Only in Sydney', 'Only when attached'],
+      options: ['Every public IPv4 address bills by the hour', 'Only in Sydney', 'It doesn’t', 'Only when attached'],
       answer: 'Every public IPv4 address bills by the hour',
       explanation: 'About $3.60 a month each.',
       stepId: 'fixed',
@@ -154,7 +154,7 @@ export const awsServicesAndCosts: TechnicalTopic = {
     {
       id: 'aws-svc-http-api',
       prompt: 'Which API Gateway flavour suits most budget APIs?',
-      options: ['HTTP API', 'REST API', 'WebSocket API', 'None: use an ALB'],
+      options: ['None: use an ALB', 'REST API', 'WebSocket API', 'HTTP API'],
       answer: 'HTTP API',
       explanation: 'Cheaper and simpler, at $1.00 per million requests.',
       stepId: 'glue',

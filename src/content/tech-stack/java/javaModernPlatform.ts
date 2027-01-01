@@ -135,7 +135,7 @@ String message = switch (result) {
     {
       id: 'java-modern-lts',
       prompt: 'Which LTS release made virtual threads final?',
-      options: ['Java 21', 'Java 17', 'Java 11', 'Java 25'],
+      options: ['Java 21', 'Java 11', 'Java 25', 'Java 17'],
       answer: 'Java 21',
       explanation: 'It also brought pattern matching for switch and sequenced collections.',
       stepId: 'lts',
@@ -143,7 +143,7 @@ String message = switch (result) {
     {
       id: 'java-modern-var-static',
       prompt: 'Is a variable declared with var dynamically typed?',
-      options: ['No: it is still statically typed, inferred from the initialiser', 'Yes', 'Only in lambdas', 'Only for primitives'],
+      options: ['Yes', 'Only in lambdas', 'Only for primitives', 'No: it is still statically typed, inferred from the initialiser'],
       answer: 'No: it is still statically typed, inferred from the initialiser',
       explanation: 'var just saves typing.',
       stepId: 'var',
@@ -151,7 +151,7 @@ String message = switch (result) {
     {
       id: 'java-modern-var-field',
       prompt: 'Can you use var for a field?',
-      options: ['No: only locals, loop variables, try-with-resources and lambda parameters', 'Yes', 'Only for static fields', 'Only in records'],
+      options: ['Yes', 'Only in records', 'No: only locals, loop variables, try-with-resources and lambda parameters', 'Only for static fields'],
       answer: 'No: only locals, loop variables, try-with-resources and lambda parameters',
       explanation: 'Not for fields, parameters, return types or uninitialised variables.',
       stepId: 'var',
@@ -159,7 +159,7 @@ String message = switch (result) {
     {
       id: 'java-modern-record-gen',
       prompt: 'What does a record generate?',
-      options: ['Private final fields, a canonical constructor, accessors, equals, hashCode and toString', 'Setters', 'A builder', 'A no-argument constructor'],
+      options: ['Setters', 'A no-argument constructor', 'Private final fields, a canonical constructor, accessors, equals, hashCode and toString', 'A builder'],
       answer: 'Private final fields, a canonical constructor, accessors, equals, hashCode and toString',
       explanation: 'A compact constructor can validate the inputs.',
       stepId: 'records',
@@ -167,7 +167,7 @@ String message = switch (result) {
     {
       id: 'java-modern-record-jpa',
       prompt: 'Why are records poor JPA entities?',
-      options: ['JPA needs mutable state and proxies; records are final and immutable', 'Records can’t have fields', 'JPA forbids constructors', 'They aren’t serialisable'],
+      options: ['JPA forbids constructors', 'Records can’t have fields', 'They aren’t serialisable', 'JPA needs mutable state and proxies; records are final and immutable'],
       answer: 'JPA needs mutable state and proxies; records are final and immutable',
       explanation: 'They make excellent DTOs instead.',
       stepId: 'records',
@@ -175,7 +175,7 @@ String message = switch (result) {
     {
       id: 'java-modern-sealed',
       prompt: 'Why does a switch over a sealed interface need no default?',
-      options: ['The compiler knows every permitted subtype, so it can check exhaustiveness', 'default is forbidden', 'Sealed types have one subtype', 'It always needs one'],
+      options: ['default is forbidden', 'The compiler knows every permitted subtype, so it can check exhaustiveness', 'Sealed types have one subtype', 'It always needs one'],
       answer: 'The compiler knows every permitted subtype, so it can check exhaustiveness',
       explanation: 'Adding a subtype breaks every switch that misses it.',
       stepId: 'sealed',
@@ -183,7 +183,7 @@ String message = switch (result) {
     {
       id: 'java-modern-instant',
       prompt: 'Which java.time type should you store for when something happened?',
-      options: ['Instant', 'LocalDateTime', 'LocalDate', 'Date'],
+      options: ['LocalDate', 'LocalDateTime', 'Date', 'Instant'],
       answer: 'Instant',
       explanation: 'LocalDateTime has no zone, so it can’t be placed on the timeline.',
       stepId: 'time',
@@ -191,7 +191,7 @@ String message = switch (result) {
     {
       id: 'java-modern-clock',
       prompt: 'How do you make time-dependent code testable?',
-      options: ['Inject a java.time.Clock instead of calling Instant.now()', 'Use System.currentTimeMillis()', 'Mock the OS clock', 'Sleep in tests'],
+      options: ['Sleep in tests', 'Inject a java.time.Clock instead of calling Instant.now()', 'Mock the OS clock', 'Use System.currentTimeMillis()'],
       answer: 'Inject a java.time.Clock instead of calling Instant.now()',
       explanation: 'Tests can then fix the time.',
       stepId: 'time',
@@ -199,7 +199,7 @@ String message = switch (result) {
     {
       id: 'java-modern-add-opens',
       prompt: 'Why do --add-opens flags appear after upgrading Java?',
-      options: ['The JDK is modular and blocks deep reflection into its internals', 'Old jars are corrupt', 'The heap layout changed', 'They are for performance'],
+      options: ['They are for performance', 'Old jars are corrupt', 'The heap layout changed', 'The JDK is modular and blocks deep reflection into its internals'],
       answer: 'The JDK is modular and blocks deep reflection into its internals',
       explanation: 'Libraries reflecting into JDK packages need them opened.',
       stepId: 'modules',

@@ -126,7 +126,7 @@ export const awsBudgetArchitectures: TechnicalTopic = {
     {
       id: 'aws-arch-cheapest',
       prompt: 'Which shape is cheapest for a portfolio demo that stays up for months?',
-      options: ['Serverless: S3, CloudFront, Lambda, DynamoDB', 'Fargate with RDS', 'EKS', 'Three EC2 instances'],
+      options: ['Fargate with RDS', 'Serverless: S3, CloudFront, Lambda, DynamoDB', 'Three EC2 instances', 'EKS'],
       answer: 'Serverless: S3, CloudFront, Lambda, DynamoDB',
       explanation: 'About $0–5 a month, with no idle cost.',
       stepId: 'shapes',
@@ -134,7 +134,7 @@ export const awsBudgetArchitectures: TechnicalTopic = {
     {
       id: 'aws-arch-lambda-limit',
       prompt: 'What is a hard limit of the serverless shape?',
-      options: ['15 minutes per Lambda invocation', 'No HTTPS', 'No databases', '100 requests a day'],
+      options: ['100 requests a day', 'No HTTPS', '15 minutes per Lambda invocation', 'No databases'],
       answer: '15 minutes per Lambda invocation',
       explanation: 'Also cold starts and access-pattern-first DynamoDB modelling.',
       stepId: 'serverless',
@@ -150,7 +150,7 @@ export const awsBudgetArchitectures: TechnicalTopic = {
     {
       id: 'aws-arch-public-subnet',
       prompt: 'How does the budget containers shape avoid a NAT gateway?',
-      options: ['Tasks run in public subnets with public IPs; security groups restrict access', 'It uses a VPN', 'It disables networking', 'It can’t'],
+      options: ['Tasks run in public subnets with public IPs; security groups restrict access', 'It disables networking', 'It can’t', 'It uses a VPN'],
       answer: 'Tasks run in public subnets with public IPs; security groups restrict access',
       explanation: 'That saves about $33 a month.',
       stepId: 'containers',
@@ -158,7 +158,7 @@ export const awsBudgetArchitectures: TechnicalTopic = {
     {
       id: 'aws-arch-rds-stop',
       prompt: 'You stop a dev RDS instance. What happens after 7 days?',
-      options: ['It restarts itself', 'It is deleted', 'It stays stopped', 'It moves to Aurora'],
+      options: ['It is deleted', 'It moves to Aurora', 'It stays stopped', 'It restarts itself'],
       answer: 'It restarts itself',
       explanation: 'Stop it again, or schedule it.',
       stepId: 'containers',
@@ -166,7 +166,7 @@ export const awsBudgetArchitectures: TechnicalTopic = {
     {
       id: 'aws-arch-one-server',
       prompt: 'What is the main weakness of the one-server shape?',
-      options: ['No high availability, and you patch and back it up', 'It is the most expensive', 'It can’t run Docker', 'No HTTPS'],
+      options: ['It is the most expensive', 'No high availability, and you patch and back it up', 'It can’t run Docker', 'No HTTPS'],
       answer: 'No high availability, and you patch and back it up',
       explanation: 'It is the cheapest always-on option.',
       stepId: 'server',
@@ -174,7 +174,7 @@ export const awsBudgetArchitectures: TechnicalTopic = {
     {
       id: 'aws-arch-spiky',
       prompt: 'Which shape suits spiky or unknown traffic?',
-      options: ['Serverless', 'One server', 'Containers with one task', 'A reserved instance'],
+      options: ['Containers with one task', 'A reserved instance', 'Serverless', 'One server'],
       answer: 'Serverless',
       explanation: 'It scales automatically and costs nothing when idle.',
       stepId: 'choosing',

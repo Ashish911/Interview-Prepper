@@ -157,7 +157,7 @@ Content-Type: application/json
     {
       id: 'node-http-fastify',
       prompt: 'Which framework is schema-first, validating and serialising with JSON Schema?',
-      options: ['Fastify', 'Express 5', 'Hono', 'Koa'],
+      options: ['Express 5', 'Koa', 'Fastify', 'Hono'],
       answer: 'Fastify',
       explanation: 'Choose it when performance matters or you want validation built in.',
       stepId: 'frameworks',
@@ -165,7 +165,7 @@ Content-Type: application/json
     {
       id: 'node-http-error-mw',
       prompt: 'How does Express recognise an error-handling middleware?',
-      options: ['It takes four arguments: err, req, res, next', 'It is registered first', 'It is named onError', 'It returns a promise'],
+      options: ['It takes four arguments: err, req, res, next', 'It is named onError', 'It is registered first', 'It returns a promise'],
       answer: 'It takes four arguments: err, req, res, next',
       explanation: 'Register it last, after the routes and the 404 handler.',
       stepId: 'express-api',
@@ -181,7 +181,7 @@ Content-Type: application/json
     {
       id: 'node-http-hang',
       prompt: 'A middleware neither sends a response nor calls next(). What happens?',
-      options: ['The request hangs', 'Express calls next() for it', 'A 500 is sent', 'The next route runs anyway'],
+      options: ['The next route runs anyway', 'The request hangs', 'A 500 is sent', 'Express calls next() for it'],
       answer: 'The request hangs',
       explanation: 'Every middleware must respond or pass control on.',
       stepId: 'middleware',
@@ -189,7 +189,7 @@ Content-Type: application/json
     {
       id: 'node-http-express4',
       prompt: 'In Express 4, an async route handler throws. What happens?',
-      options: ['The rejection isn’t caught: the request hangs and an unhandled rejection is logged or crashes the process', 'The error middleware handles it', 'Express retries the handler', 'A 400 is sent'],
+      options: ['A 400 is sent', 'The rejection isn’t caught: the request hangs and an unhandled rejection is logged or crashes the process', 'The error middleware handles it', 'Express retries the handler'],
       answer: 'The rejection isn’t caught: the request hangs and an unhandled rejection is logged or crashes the process',
       explanation: 'Express 5 forwards rejected promises to the error middleware.',
       stepId: 'async-errors',
@@ -197,7 +197,7 @@ Content-Type: application/json
     {
       id: 'node-http-201',
       prompt: 'What should a successful create return?',
-      options: ['201 with a Location header', '200 with an empty body', '204', '202 always'],
+      options: ['200 with an empty body', '204', '201 with a Location header', '202 always'],
       answer: '201 with a Location header',
       explanation: '204 is for success with no body; 202 is for accepted background work.',
       stepId: 'status',
@@ -205,7 +205,7 @@ Content-Type: application/json
     {
       id: 'node-http-idempotent',
       prompt: 'Which HTTP method is not idempotent?',
-      options: ['POST', 'PUT', 'DELETE', 'GET'],
+      options: ['GET', 'PUT', 'DELETE', 'POST'],
       answer: 'POST',
       explanation: 'That’s why payments and orders take an Idempotency-Key header.',
       stepId: 'design',
@@ -213,7 +213,7 @@ Content-Type: application/json
     {
       id: 'node-http-upload',
       prompt: 'How do you keep large uploads from passing through your Node service at all?',
-      options: ['Hand the client a pre-signed S3 or GCS URL', 'Raise the body size limit', 'Use readFileSync', 'Gzip them first'],
+      options: ['Gzip them first', 'Raise the body size limit', 'Use readFileSync', 'Hand the client a pre-signed S3 or GCS URL'],
       answer: 'Hand the client a pre-signed S3 or GCS URL',
       explanation: 'The client uploads straight to storage.',
       stepId: 'design',
@@ -221,7 +221,7 @@ Content-Type: application/json
     {
       id: 'node-http-guards',
       prompt: 'In NestJS, what plays the role of Spring’s security filter chain?',
-      options: ['Guards', 'Pipes', 'Interceptors', 'Exception filters'],
+      options: ['Interceptors', 'Exception filters', 'Guards', 'Pipes'],
       answer: 'Guards',
       explanation: 'Pipes validate, interceptors are the AOP equivalent, exception filters replace @ControllerAdvice.',
       stepId: 'nest',

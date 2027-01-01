@@ -118,7 +118,7 @@ describe('POST /orders', () => {
     {
       id: 'node-test-strip',
       prompt: 'node server.ts runs a file with a type error. Why?',
-      options: ['Node only strips types; it doesn’t check them', 'Node ignores .ts files', 'Type errors are warnings in Node', 'It doesn’t: Node refuses to start'],
+      options: ['It doesn’t: Node refuses to start', 'Node ignores .ts files', 'Type errors are warnings in Node', 'Node only strips types; it doesn’t check them'],
       answer: 'Node only strips types; it doesn’t check them',
       explanation: 'Run tsc --noEmit in CI to check them.',
       stepId: 'type-stripping',
@@ -126,7 +126,7 @@ describe('POST /orders', () => {
     {
       id: 'node-test-nodemon',
       prompt: 'Which built-in flag replaces nodemon?',
-      options: ['node --watch', 'node --test', 'node --inspect', 'node --env-file'],
+      options: ['node --env-file', 'node --watch', 'node --inspect', 'node --test'],
       answer: 'node --watch',
       explanation: '--env-file replaces dotenv; --test runs node:test.',
       stepId: 'builtins',
@@ -134,7 +134,7 @@ describe('POST /orders', () => {
     {
       id: 'node-test-export-app',
       prompt: 'Why export the Express app separately from app.listen()?',
-      options: ['So tests can import it without opening a port', 'listen() is deprecated', 'To run two servers', 'So Supertest can bind port 80'],
+      options: ['To run two servers', 'So Supertest can bind port 80', 'So tests can import it without opening a port', 'listen() is deprecated'],
       answer: 'So tests can import it without opening a port',
       explanation: 'Supertest drives the app in-process.',
       stepId: 'supertest',
@@ -142,7 +142,7 @@ describe('POST /orders', () => {
     {
       id: 'node-test-testcontainers',
       prompt: 'How do integration tests get a real Postgres in Node?',
-      options: ['Testcontainers starts one in Docker', 'They mock the pg driver', 'They use SQLite instead', 'They connect to production'],
+      options: ['They mock the pg driver', 'They use SQLite instead', 'Testcontainers starts one in Docker', 'They connect to production'],
       answer: 'Testcontainers starts one in Docker',
       explanation: 'It works the same way as in Java.',
       stepId: 'pyramid',
@@ -150,7 +150,7 @@ describe('POST /orders', () => {
     {
       id: 'node-test-floating',
       prompt: 'Which lint rule catches a forgotten await?',
-      options: ['no-floating-promises', 'no-unused-vars', 'eqeqeq', 'prefer-const'],
+      options: ['eqeqeq', 'no-unused-vars', 'prefer-const', 'no-floating-promises'],
       answer: 'no-floating-promises',
       explanation: 'It comes from typescript-eslint.',
       stepId: 'extra',
@@ -158,7 +158,7 @@ describe('POST /orders', () => {
     {
       id: 'node-test-timers',
       prompt: 'How do you test retry backoff without waiting in real time?',
-      options: ['Enable fake timers, such as mock.timers in node:test', 'Set every delay to 0 in production', 'Use setImmediate', 'Run the test in a worker'],
+      options: ['Use setImmediate', 'Set every delay to 0 in production', 'Enable fake timers, such as mock.timers in node:test', 'Run the test in a worker'],
       answer: 'Enable fake timers, such as mock.timers in node:test',
       explanation: 'vi.useFakeTimers() does the same in Vitest.',
       stepId: 'extra',

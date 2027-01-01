@@ -96,7 +96,7 @@ export const awsCostTraps: TechnicalTopic = {
     {
       id: 'aws-trap-nat',
       prompt: 'How do private resources reach S3 without paying for a NAT gateway?',
-      options: ['A free S3 gateway VPC endpoint', 'A second NAT gateway', 'An internet gateway in a private subnet', 'They can’t'],
+      options: ['An internet gateway in a private subnet', 'They can’t', 'A second NAT gateway', 'A free S3 gateway VPC endpoint'],
       answer: 'A free S3 gateway VPC endpoint',
       explanation: 'DynamoDB has a free gateway endpoint too.',
       stepId: 'traps',
@@ -104,7 +104,7 @@ export const awsCostTraps: TechnicalTopic = {
     {
       id: 'aws-trap-logs',
       prompt: 'Why can CloudWatch Logs become expensive?',
-      options: ['$0.50 per GB ingested, and debug logging can ingest gigabytes a day', 'It charges per query only', 'Logs never expire', 'It isn’t expensive'],
+      options: ['It charges per query only', '$0.50 per GB ingested, and debug logging can ingest gigabytes a day', 'Logs never expire', 'It isn’t expensive'],
       answer: '$0.50 per GB ingested, and debug logging can ingest gigabytes a day',
       explanation: 'Log at INFO in prod and set 7–30 day retention.',
       stepId: 'traps',
@@ -112,7 +112,7 @@ export const awsCostTraps: TechnicalTopic = {
     {
       id: 'aws-trap-cross-az',
       prompt: 'How is cross-AZ data transfer charged?',
-      options: ['Both ways', 'Free', 'Inbound only', 'Only above 1 TB'],
+      options: ['Free', 'Inbound only', 'Both ways', 'Only above 1 TB'],
       answer: 'Both ways',
       explanation: 'Keep chatty dev services in one AZ.',
       stepId: 'more-traps',
@@ -120,7 +120,7 @@ export const awsCostTraps: TechnicalTopic = {
     {
       id: 'aws-trap-eks',
       prompt: 'Why avoid EKS on a personal budget?',
-      options: ['The control plane costs about $73 a month before any nodes', 'It doesn’t run Docker images', 'It needs a support plan', 'It is free'],
+      options: ['It is free', 'The control plane costs about $73 a month before any nodes', 'It needs a support plan', 'It doesn’t run Docker images'],
       answer: 'The control plane costs about $73 a month before any nodes',
       explanation: 'Use ECS, or learn Kubernetes locally with kind.',
       stepId: 'more-traps',
@@ -128,7 +128,7 @@ export const awsCostTraps: TechnicalTopic = {
     {
       id: 'aws-trap-recursion',
       prompt: 'A Lambda writes output to the bucket that triggers it. What happens?',
-      options: ['It loops forever, billing each time', 'AWS ignores the write', 'It runs once', 'It errors on deploy'],
+      options: ['It loops forever, billing each time', 'It errors on deploy', 'It runs once', 'AWS ignores the write'],
       answer: 'It loops forever, billing each time',
       explanation: 'Use separate prefixes or buckets.',
       stepId: 'more-traps',
@@ -136,7 +136,7 @@ export const awsCostTraps: TechnicalTopic = {
     {
       id: 'aws-trap-first',
       prompt: 'A dev account costs $400 a month with almost no traffic. Where do you look first?',
-      options: ['Per-hour resources: NAT gateways, load balancers, Multi-AZ DBs, EKS', 'Savings Plans', 'Lambda invocations', 'S3 requests'],
+      options: ['Lambda invocations', 'S3 requests', 'Per-hour resources: NAT gateways, load balancers, Multi-AZ DBs, EKS', 'Savings Plans'],
       answer: 'Per-hour resources: NAT gateways, load balancers, Multi-AZ DBs, EKS',
       explanation: 'Fix the architecture before discounts.',
       stepId: 'dev-account',
@@ -144,7 +144,7 @@ export const awsCostTraps: TechnicalTopic = {
     {
       id: 'aws-trap-savings',
       prompt: 'When do Savings Plans and Graviton start to matter?',
-      options: ['Once something runs 24×7', 'From day one', 'Never for small accounts', 'Only for Lambda'],
+      options: ['Only for Lambda', 'From day one', 'Never for small accounts', 'Once something runs 24×7'],
       answer: 'Once something runs 24×7',
       explanation: 'Until then, removing idle resources saves more.',
       stepId: 'weekly',

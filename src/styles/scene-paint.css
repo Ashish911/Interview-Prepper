@@ -1,0 +1,113 @@
+/* How the design's scenes are painted (src/visuals/scene/engineLogic.ts and the
+   scenes on it), from docs/Design's "prep" styles from "scene paint" on and its
+   "scene" styles. Scoped like scaling-scene.css, whose tokens they use.
+   Generated from the design by scripts/design/port.mjs, so the next design drop
+   diffs cleanly. */
+
+:is(.scene, .scene-paint) .p { stroke-linejoin:round; stroke-linecap:round; fill:none; }
+:is(.scene, .scene-paint) .dash { stroke-linecap:round; }
+:is(.scene, .scene-paint) .dash.later { stroke:var(--line2); stroke-width:.075; stroke-dasharray:.01 .2; }
+:is(.scene, .scene-paint) .dash.off { stroke:var(--line); stroke-width:.075; stroke-dasharray:.01 .2; }
+:is(.scene, .scene-paint) .wr { stroke:var(--line2); stroke-width:1.5; }
+:is(.scene, .scene-paint) .wr.is-on { stroke:var(--or-line); stroke-width:2; }
+:is(.scene, .scene-paint) .wr.later { stroke-width:3; stroke-dasharray:.1 7; }
+:is(.scene, .scene-paint) .wr.off { stroke:var(--line); stroke-width:3; stroke-dasharray:.1 7; }
+:is(.scene, .scene-paint) .tk-e { stroke:var(--tke); }
+:is(.scene, .scene-paint) .tk-ep { fill:var(--tke); stroke:var(--tke); }
+:is(.scene, .scene-paint) .tk-s { stroke:var(--tks); }
+:is(.scene, .scene-paint) .tk-sp { fill:var(--tks); }
+:is(.scene, .scene-paint) .tk-t { stroke:var(--tk); }
+:is(.scene, .scene-paint) .tk-tp { fill:var(--tk); }
+:is(.scene, .scene-paint) .tk-m { stroke:var(--tks); stroke-dasharray:.16 .14; stroke-linecap:butt; }
+:is(.scene, .scene-paint) .tk-on { stroke:var(--or-l); }
+:is(.scene, .scene-paint) .tk-on.is-bad { stroke:var(--ink); }
+:is(.scene, .scene-paint) .tk-g { fill:var(--or-line); }
+:is(.scene, .scene-paint) .tk-h { stroke:var(--or-line); }
+:is(.scene, .scene-paint) .tk-l { fill:var(--or-soft); stroke:var(--or-line); }
+:is(.scene, .scene-paint) .door { fill:var(--edge); }
+:is(.scene, .scene-paint) .door.is-ink { fill:var(--lg); opacity:.34; }
+:is(.scene, .scene-paint) .pk { pointer-events:none; }
+:is(.scene, .scene-paint) .mt { fill:var(--mt); stroke:var(--edge); stroke-width:1.6; }
+:is(.scene, .scene-paint) .ml { fill:var(--ml); stroke:var(--edge); stroke-width:1.6; }
+:is(.scene, .scene-paint) .mr { fill:var(--mr); stroke:var(--edge); stroke-width:1.6; }
+:is(.scene, .scene-paint) .ol { fill:var(--or); }
+:is(.scene, .scene-paint) .or { fill:var(--or-d); }
+:is(.scene, .scene-paint) .ot { fill:var(--or-l); stroke:var(--edge); stroke-width:1.6; }
+:is(.scene, .scene-paint) .eg { stroke:var(--edge); stroke-width:1.6; }
+:is(.scene, .scene-paint) .vent { stroke:var(--edge); stroke-width:1.7; }
+:is(.scene, .scene-paint) .shade { fill:#000; opacity:.09; }
+:is(.scene, .scene-paint) .lt { fill:var(--lt); stroke:var(--lt); }
+:is(.scene, .scene-paint) .ll { fill:var(--ll); stroke:var(--ll); }
+:is(.scene, .scene-paint) .lr { fill:var(--lr); stroke:var(--lr); }
+:is(.scene, .scene-paint) .lg { stroke:var(--lg); stroke-width:2.6; }
+:is(.scene, .scene-paint) .dd { fill:var(--panel); stroke:var(--line2); stroke-width:1.6; stroke-dasharray:4 4; }
+:is(.scene, .scene-paint) .dx { stroke:var(--or-line); stroke-width:4; }
+:is(.scene, .scene-paint) .pawn { fill:var(--ink); stroke:var(--panel); stroke-width:1.6; }
+:is(.scene, .scene-paint) .ceil { stroke:var(--ink); stroke-width:1.6; stroke-dasharray:6 5; }
+:is(.scene, .scene-paint) .ghost { stroke:var(--line2); stroke-width:1.4; stroke-dasharray:4 5; }
+:is(.scene, .scene-paint) .qt { fill:var(--or-l); stroke:var(--edge); stroke-width:1.1; }
+:is(.scene, .scene-paint) .ql { fill:var(--or); stroke:var(--edge); stroke-width:1.1; }
+:is(.scene, .scene-paint) .qr { fill:var(--or-d); stroke:var(--edge); stroke-width:1.1; }
+:is(.scene, .scene-paint) .tapme { cursor:pointer; }
+:is(.scene, .scene-paint) .tapme:hover .mt { fill:var(--or-soft); }
+:is(.scene, .scene-paint) .nm { font-family:var(--font-mono); font-weight:600; font-size:15px; fill:var(--ink); paint-order:stroke; stroke:var(--panel); stroke-width:4px; stroke-linejoin:round; }
+:is(.scene, .scene-paint) .sb { font-size:14px; fill:var(--muted); paint-order:stroke; stroke:var(--panel); stroke-width:4px; stroke-linejoin:round; }
+:is(.scene, .scene-paint) .sb.is-hot { fill:var(--or-ink); font-weight:600; }
+:is(.scene, .scene-paint) .flag { fill:var(--ink); }
+:is(.scene, .scene-paint) .flagt { font-weight:600; font-size:14px; fill:var(--panel); }
+:is(.scene, .scene-paint) .no { font-family:var(--font-mono); font-weight:600; font-size:21px; fill:var(--ink); }
+:is(.scene, .scene-paint) .no.is-full { fill:#121212; }
+:is(.scene, .scene-paint) .it { font-size:12.5px; fill:var(--muted); }
+:is(.scene, .scene-paint) .it.k { fill:var(--ink); font-weight:600; }
+:is(.scene, .scene-paint) .it.h { fill:var(--or-ink); font-weight:600; }
+:is(.scene, .scene-paint) .ax { stroke:var(--line2); stroke-width:1.2; }
+:is(.scene, .scene-paint) .ln { stroke:var(--line2); stroke-width:2; }
+:is(.scene, .scene-paint) .ln.k { stroke:var(--ink); stroke-width:2.6; }
+:is(.scene, .scene-paint) .ln.h { stroke:var(--or-line); stroke-width:3; }
+:is(.scene, .scene-paint) .bar { fill:var(--line2); }
+:is(.scene, .scene-paint) .bar.h { fill:var(--or); }
+:is(.scene, .scene-paint) .band { fill:var(--or-soft); }
+:is(.scene, .scene-paint) .dot { fill:var(--ink); stroke:var(--panel); stroke-width:2; }
+:is(.scene, .scene-paint) .dot.h { fill:var(--or); stroke:var(--ink); stroke-width:1.6; }
+@container (max-width:600px) {
+  :is(.scene, .scene-paint) .nm { font-size:18px; }
+  :is(.scene, .scene-paint) .sb { font-size:17px; }
+  :is(.scene, .scene-paint) .flagt { font-size:16px; }
+  :is(.scene, .scene-paint) .st-inset { width:36%; }
+  :is(.scene, .scene-paint) .st-inset.is-wide { width:44%; }
+  :is(.scene, .scene-paint) .it { font-size:14px; }
+}
+@container (max-width:520px) {
+  :is(.scene, .scene-paint) .st-inset, :is(.scene, .scene-paint) .st-inset.is-wide { position:static; width:100%; max-width:340px; margin:10px auto 14px; }
+  :is(.scene, .scene-paint) .nm { font-size:23px; }
+  :is(.scene, .scene-paint) .sb { font-size:21px; }
+  :is(.scene, .scene-paint) .flagt { font-size:20px; }
+  :is(.scene, .scene-paint) .it { font-size:12.5px; }
+  :is(.scene, .scene-paint) .st-read { gap:8px 20px; }
+}
+.sc .st-ctl { min-height:106px; align-content:center; gap:8px 26px; }
+.sc .st-inset.is-none { display:none; }
+.sc .sp:not(.sq) .bt { width:auto; font-size:15px; padding:0 13px; }
+.sc .st-read { gap:8px 24px; }
+:is(.scene, .scene-paint) .pawn.is-hi { fill:var(--or); }
+:is(.scene, .scene-paint) .pawn.is-dim { fill:var(--line2); }
+.sc .fld { flex-basis:210px; }
+:is(.scene, .scene-paint) .cur { stroke:var(--ink); stroke-width:1.4; stroke-dasharray:3 3; }
+:is(.scene, .scene-paint) .cell { stroke:var(--line2); stroke-width:1.2; }
+:is(.scene, .scene-paint) .zone { fill:var(--pad); stroke:var(--line2); stroke-width:1.4; stroke-dasharray:6 5; }
+:is(.scene, .scene-paint) .zone.is-off { fill:none; stroke:var(--line); }
+:is(.scene, .scene-paint) .p.is-bad.qt { fill:var(--ink); }
+:is(.scene, .scene-paint) .p.is-bad.ql { fill:var(--ink); }
+:is(.scene, .scene-paint) .p.is-bad.qr { fill:var(--ink2); }
+:is(.scene, .scene-paint) .p.is-old.qt { fill:var(--panel); }
+:is(.scene, .scene-paint) .p.is-old.ql { fill:var(--panel2); }
+:is(.scene, .scene-paint) .p.is-old.qr { fill:var(--line); }
+:is(.scene, .scene-paint) .no.is-sm { font-size:14px; }
+:is(.scene, .scene-paint) .pk.is-ghost { opacity:.4; }
+:is(.scene, .scene-paint) .big { font-family:var(--font-mono); font-weight:700; font-size:27px; fill:var(--ink); }
+:is(.scene, .scene-paint) .it.big2 { font-family:var(--font-mono); font-weight:600; font-size:15px; fill:var(--ink); }
+:is(.scene, .scene-paint) .it.done { fill:var(--muted); }
+:is(.scene, .scene-paint) .it.now { fill:var(--or-ink); font-weight:600; font-size:14px; }
+@container (max-width:600px) {
+  .sc .no.is-sm { font-size:16px; }
+}

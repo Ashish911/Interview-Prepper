@@ -125,7 +125,7 @@ jobs:
     {
       id: 'docker-ci-rebuild',
       prompt: 'Why not rebuild the image separately for each environment?',
-      options: ['It breaks the guarantee that what you tested is what you ship', 'Builds are expensive', 'Registries forbid it', 'Tags would clash'],
+      options: ['It breaks the guarantee that what you tested is what you ship', 'Registries forbid it', 'Builds are expensive', 'Tags would clash'],
       answer: 'It breaks the guarantee that what you tested is what you ship',
       explanation: 'Build once; vary only configuration.',
       stepId: 'build-once',
@@ -133,7 +133,7 @@ jobs:
     {
       id: 'docker-ci-hub',
       prompt: 'CI builds fail intermittently pulling base images from Docker Hub. Why, and what helps?',
-      options: ['Anonymous pulls are rate-limited; mirror base images', 'Docker Hub is down; retry', 'The tag is wrong', 'Images are too big'],
+      options: ['Images are too big', 'Anonymous pulls are rate-limited; mirror base images', 'The tag is wrong', 'Docker Hub is down; retry'],
       answer: 'Anonymous pulls are rate-limited; mirror base images',
       explanation: 'Or authenticate, or pull through your own registry.',
       stepId: 'registries',
@@ -141,7 +141,7 @@ jobs:
     {
       id: 'docker-ci-oidc',
       prompt: 'What does id-token: write give a GitHub Actions workflow?',
-      options: ['OIDC to assume a cloud role without long-lived keys', 'Write access to the repo', 'A Docker Hub token', 'Permission to push tags'],
+      options: ['A Docker Hub token', 'OIDC to assume a cloud role without long-lived keys', 'Permission to push tags', 'Write access to the repo'],
       answer: 'OIDC to assume a cloud role without long-lived keys',
       explanation: 'No access keys stored as secrets.',
       stepId: 'pipeline',
@@ -149,7 +149,7 @@ jobs:
     {
       id: 'docker-ci-sha',
       prompt: 'What should every CI image be tagged with?',
-      options: ['The git commit SHA', 'latest', 'The build date only', 'The branch name only'],
+      options: ['latest', 'The branch name only', 'The build date only', 'The git commit SHA'],
       answer: 'The git commit SHA',
       explanation: 'Immutable and traceable to a commit.',
       stepId: 'tagging',
@@ -157,7 +157,7 @@ jobs:
     {
       id: 'docker-ci-latest',
       prompt: 'Why avoid deploying latest?',
-      options: ['You can’t tell what’s running, and rollbacks are guesswork', 'It is slower to pull', 'It is always unscanned', 'Kubernetes rejects it'],
+      options: ['You can’t tell what’s running, and rollbacks are guesswork', 'Kubernetes rejects it', 'It is always unscanned', 'It is slower to pull'],
       answer: 'You can’t tell what’s running, and rollbacks are guesswork',
       explanation: 'latest moves with every push.',
       stepId: 'tagging',
@@ -165,7 +165,7 @@ jobs:
     {
       id: 'docker-ci-cloudrun',
       prompt: 'Which suits a stateless HTTP service on a tight budget?',
-      options: ['Cloud Run or ECS Express Mode', 'A Kubernetes cluster', 'EKS with three node groups', 'Bare metal'],
+      options: ['Bare metal', 'Cloud Run or ECS Express Mode', 'EKS with three node groups', 'A Kubernetes cluster'],
       answer: 'Cloud Run or ECS Express Mode',
       explanation: 'You manage almost nothing; Cloud Run scales to zero.',
       stepId: 'where-next',

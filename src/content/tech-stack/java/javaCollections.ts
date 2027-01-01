@@ -205,7 +205,7 @@ for (Iterator<Order> it = orders.iterator(); it.hasNext(); )
     {
       id: 'java-coll-map-root',
       prompt: 'Is Map a subtype of Collection?',
-      options: ['No: Map is a separate hierarchy', 'Yes', 'Only HashMap', 'Only SortedMap'],
+      options: ['Yes', 'No: Map is a separate hierarchy', 'Only HashMap', 'Only SortedMap'],
       answer: 'No: Map is a separate hierarchy',
       explanation: 'Collection covers List, Set and Queue.',
       stepId: 'tour',
@@ -213,7 +213,7 @@ for (Iterator<Order> it = orders.iterator(); it.hasNext(); )
     {
       id: 'java-coll-arraylist-grow',
       prompt: 'How does an ArrayList grow when full?',
-      options: ['A new array 1.5 times the size, with everything copied', 'By adding one slot', 'By doubling in place', 'It can’t grow'],
+      options: ['By adding one slot', 'It can’t grow', 'By doubling in place', 'A new array 1.5 times the size, with everything copied'],
       answer: 'A new array 1.5 times the size, with everything copied',
       explanation: 'That makes appends O(1) amortised.',
       stepId: 'lists',
@@ -221,7 +221,7 @@ for (Iterator<Order> it = orders.iterator(); it.hasNext(); )
     {
       id: 'java-coll-linkedlist',
       prompt: 'Why is LinkedList rarely the right choice?',
-      options: ['Index access walks the chain, and each element costs a node and cache misses', 'It can’t hold nulls', 'It is synchronised', 'It has no iterator'],
+      options: ['It can’t hold nulls', 'It is synchronised', 'It has no iterator', 'Index access walks the chain, and each element costs a node and cache misses'],
       answer: 'Index access walks the chain, and each element costs a node and cache misses',
       explanation: 'ArrayDeque beats it for queues and stacks too.',
       stepId: 'lists',
@@ -229,7 +229,7 @@ for (Iterator<Order> it = orders.iterator(); it.hasNext(); )
     {
       id: 'java-coll-equals-check',
       prompt: 'When does HashMap call equals during get?',
-      options: ['Only when a node’s hash matches', 'On every node in the table', 'Never', 'Before computing the hash'],
+      options: ['On every node in the table', 'Only when a node’s hash matches', 'Before computing the hash', 'Never'],
       answer: 'Only when a node’s hash matches',
       explanation: 'It compares the hash first, as a cheap filter.',
       stepId: 'hashmap',
@@ -237,7 +237,7 @@ for (Iterator<Order> it = orders.iterator(); it.hasNext(); )
     {
       id: 'java-coll-treeify',
       prompt: 'When does a HashMap bucket become a red-black tree?',
-      options: ['At 8 nodes, if the table has at least 64 buckets', 'At 2 nodes', 'Always', 'When the load factor is passed'],
+      options: ['At 8 nodes, if the table has at least 64 buckets', 'Always', 'When the load factor is passed', 'At 2 nodes'],
       answer: 'At 8 nodes, if the table has at least 64 buckets',
       explanation: 'With a smaller table it resizes instead.',
       stepId: 'hashmap',
@@ -245,7 +245,7 @@ for (Iterator<Order> it = orders.iterator(); it.hasNext(); )
     {
       id: 'java-coll-first-resize',
       prompt: 'With default settings, when does a HashMap first resize?',
-      options: ['When the 13th entry arrives', 'At 16 entries', 'At 8 entries', 'Never'],
+      options: ['Never', 'At 16 entries', 'At 8 entries', 'When the 13th entry arrives'],
       answer: 'When the 13th entry arrives',
       explanation: 'Capacity 16 × load factor 0.75 = 12.',
       stepId: 'resizing',
@@ -253,7 +253,7 @@ for (Iterator<Order> it = orders.iterator(); it.hasNext(); )
     {
       id: 'java-coll-treeset',
       prompt: 'A TreeSet’s comparator says two different objects are equal. What happens?',
-      options: ['One is silently dropped: TreeSet uses compareTo, not equals', 'Both are kept', 'An exception is thrown', 'They are merged'],
+      options: ['One is silently dropped: TreeSet uses compareTo, not equals', 'Both are kept', 'They are merged', 'An exception is thrown'],
       answer: 'One is silently dropped: TreeSet uses compareTo, not equals',
       explanation: 'Keep comparators consistent with equals.',
       stepId: 'special-maps',
@@ -261,7 +261,7 @@ for (Iterator<Order> it = orders.iterator(); it.hasNext(); )
     {
       id: 'java-coll-pq-iter',
       prompt: 'Does iterating a PriorityQueue give sorted order?',
-      options: ['No: only poll returns elements in order', 'Yes', 'Only for Integers', 'Only after sort()'],
+      options: ['Yes', 'Only for Integers', 'No: only poll returns elements in order', 'Only after sort()'],
       answer: 'No: only poll returns elements in order',
       explanation: 'It’s a heap stored in an array.',
       stepId: 'queues',
@@ -269,7 +269,7 @@ for (Iterator<Order> it = orders.iterator(); it.hasNext(); )
     {
       id: 'java-coll-cme',
       prompt: 'Removing inside a for-each loop throws ConcurrentModificationException on one thread. Why?',
-      options: ['Fail-fast iterators detect changes made outside the iterator', 'Another thread interfered', 'The list is immutable', 'for-each is synchronised'],
+      options: ['Fail-fast iterators detect changes made outside the iterator', 'for-each is synchronised', 'Another thread interfered', 'The list is immutable'],
       answer: 'Fail-fast iterators detect changes made outside the iterator',
       explanation: 'Use removeIf or the iterator’s own remove.',
       stepId: 'iterating',
@@ -277,7 +277,7 @@ for (Iterator<Order> it = orders.iterator(); it.hasNext(); )
     {
       id: 'java-coll-view',
       prompt: 'You wrap a list with Collections.unmodifiableList and then add to the original. What does the view show?',
-      options: ['The new element: it is a read-only view', 'Nothing new: it is a copy', 'An exception', 'It depends on the JVM'],
+      options: ['The new element: it is a read-only view', 'It depends on the JVM', 'Nothing new: it is a copy', 'An exception'],
       answer: 'The new element: it is a read-only view',
       explanation: 'List.copyOf makes a true immutable copy.',
       stepId: 'unmodifiable',
